@@ -2479,6 +2479,11 @@ body.ui2 .app-top {
   cursor: pointer; touch-action: manipulation; font: inherit; }
 .at-ib:active { background: var(--cell-hover); }
 .at-ib:disabled { opacity: .3; cursor: default; }
+/* 全画面（v708）：いまの ようすで 絵を かえる */
+.fs-btn[hidden] { display: none !important; }
+.more-fs { width: 100%; margin: 6px 0 0; flex-direction: row; justify-content: center; gap: 8px; } .more-fs b { font-weight: normal; }
+.fs-btn .fsb-out { display: none; } .fs-btn.on .fsb-in { display: none; } .fs-btn.on .fsb-out { display: inline; }
+#tbFull .ui-ic { width: 20px; height: 20px; }
 .at-ib .ui-ic { width: 23px; height: 23px; }
 .at-aa { font-weight: 800; font-size: 17px; }
 body.ui2 .toolbar:not(.sheets-open) { display: none; }
@@ -4914,6 +4919,8 @@ body.dark {
   <button class="at-ib" id="atRedo" onclick="redoLast()" aria-label="やり直す" title="やり直す" disabled><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   <button class="at-ib at-aa" id="atFmt" onclick="atFmtTap()" aria-label="書式" title="書式・枠線（太字・色・寄せ・罫線）">Aa</button>
   <button class="at-ib" id="atMore" onclick="openTableMenu()" aria-label="この表のメニュー" title="この表のメニュー"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg></button>
+  <!-- 全画面（v708）。できない ブラウザ（iPhone の Safari など）では 出さない -->
+  <button class="at-ib fs-btn" id="atFull" onclick="toggleAppFullscreen()" aria-label="全画面にする" title="全画面にする（もう一度 押すと もどる）" hidden><svg class="ui-ic fsb-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><svg class="ui-ic fsb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button>
 </div>
 <div class="toolbar" id="mainToolbar">
   <span class="toolbar-title" id="recordTitle" onclick="showSaveList()" title="今開いている記録（タップでリストを開く）">📄 自動保存</span>
@@ -4928,6 +4935,7 @@ body.dark {
   <button class="btn-top-extra menu-item" id="tbDefsize" style="display:none" title="新しい表や ▦通常 に戻したときの行数・列数を決めます">▦</button>
   <button class="btn-top-extra menu-item" id="tbNumpad" onclick="toggleNumpadEdge()" style="display:none" title="テンキーを隠す／出す">⌨</button>
   <button class="btn-top-extra btn-top-reset menu-item" id="tbReset" onclick="resetAll()" style="display:none" title="表の中身を消す（戻るで元に戻せます）">🧹</button>
+  <button class="btn-top-extra menu-item fs-btn" id="tbFull" onclick="toggleAppFullscreen()" aria-label="全画面にする" title="全画面にする（もう一度 押すと もどる）" hidden><svg class="ui-ic fsb-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><svg class="ui-ic fsb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button>
   <button class="btn-more" id="moreBtn" onclick="openMoreMenu()" title="メニュー" aria-label="メニュー">☰</button>
   <div class="sheet-bar" id="sheetBar"></div>
 </div>
@@ -5029,6 +5037,8 @@ body.dark {
         <button class="more-item more-big menu-item" id="settingsBtn" onclick="moreDo(toggleSettings)"><span>⚙</span>設定</button>
         <button class="more-item more-big" id="moreHelpBtn" onclick="moreDo(openHelp)"><span>📖</span>使い方</button>
       </div>
+      <!-- 全画面（v708）：前の 画面は 上の バーを たたんで いるので ここからも -->
+      <button class="more-item fs-btn more-fs" id="moreFull" onclick="moreDo(toggleAppFullscreen)" hidden><span class="fsb-in">⛶</span><span class="fsb-out">⛶</span><b class="fsb-in">全画面にする</b><b class="fsb-out">全画面を やめる</b></button>
       <!-- ほかの機能（v459）。中身は前の ⋯ と同じ。畳んでいても上のバーへの登録や長押しはそのまま効く -->
       <details class="more-acc" id="moreAccAll" ontoggle="saveMoreAcc(this)">
         <summary>… ほかの機能<small>ファイル・編集・挿入・書式・データ・表示（Excel・スプレッドシートと 同じ 分け方）</small></summary>
