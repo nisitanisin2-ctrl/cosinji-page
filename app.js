@@ -23892,6 +23892,26 @@ function titleCopy(){
   currentSaveId=id; saveDirty=false; updateRecordTitle();
   toast('「'+name+'」を作って開きました（元の表はそのまま）', 3200);
 }
+/* 全画面（v703）：右上の ボタンで ブラウザの 帯・電池の 列を 消して 表を 広く。もう一度 押すか 端末の「戻る」で もどる */
+function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsCan(){ const de=document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(de.requestFullscreen || de.webkitRequestFullscreen); }
+function fsSync(){
+  const can=fsCan(), on=!!fsEl();
+  ['atFull','tbFull','moreFull'].forEach(id=>{ const b=document.getElementById(id); if(!b) return;
+    b.hidden=!can; b.classList.toggle('on', on);
+    const t=on ? '全画面を やめる' : '全画面にする'; b.setAttribute('aria-label', t); if(id!=='moreFull') b.title=t+(on ? '' : '（もう一度 押すと もどる）'); });
+  document.body.classList.toggle('app-fs', on);
+}
+async function toggleAppFullscreen(){
+  try{
+    if(fsEl()){ if(document.exitFullscreen) await document.exitFullscreen(); else if(document.webkitExitFullscreen) document.webkitExitFullscreen(); }
+    else{ const de=document.documentElement;
+      if(de.requestFullscreen) await de.requestFullscreen({navigationUI:'hide'}); else if(de.webkitRequestFullscreen) de.webkitRequestFullscreen(); }
+  }catch(_){ toast('この ブラウザでは 全画面に できませんでした'); }
+  fsSync();
+}
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fsSync); else setTimeout(fsSync, 0);
 function atFmtTap(){
   if(isDentaku()){ toast('書式は表で使えます'); return; }
   if(numpadHidden){ numpadHidden=false; applyNumpad(); }

@@ -23446,6 +23446,29 @@ async function runNavLook700(browser) {
   await ctx.close();
 }
 
+async function runFullscreen703(browser) {
+  const { ctx, page, errs } = await newPage(browser);
+  console.log('\n── 右上の 全画面 ボタン（v703） ──');
+  const w = ms => page.waitForTimeout(ms);
+  await page.evaluate(() => { localStorage.setItem('excalc_ui2', '1'); }); await w(300); await page.reload(); await w(1300);
+  check('  上の バーの いちばん 右に 全画面（⋮ の 右）', await page.evaluate(() => { const b = document.getElementById('atFull'), m = document.getElementById('atMore'); return [!b.hidden && b.offsetWidth > 0, b.previousElementSibling === m, Math.round(innerWidth - b.getBoundingClientRect().right) <= 6, b.getAttribute('aria-label')].join('/'); }), 'true/true/true/全画面にする');
+  check('  名前と ↶↷・Aa・⋮ は いままでどおり 1行に 入る', await page.evaluate(() => { const t = document.getElementById('appTop').getBoundingClientRect(); return ['atTitle', 'atUndo', 'atRedo', 'atFmt', 'atMore', 'atFull'].every(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1 && r.right <= innerWidth; }); }), true);
+  await page.click('#atFull'); await w(500);
+  check('  押すと 全画面・絵と 名前が「やめる」に', await page.evaluate(() => [!!document.fullscreenElement, document.getElementById('atFull').classList.contains('on'), document.getElementById('atFull').getAttribute('aria-label'), document.body.classList.contains('app-fs'), getComputedStyle(document.querySelector('#atFull .fsb-out')).display].join('/')), 'true/true/全画面を やめる/true/block');
+  await page.click('#atFull'); await w(500);
+  check('  もう一度 押すと もどる', await page.evaluate(() => [!!document.fullscreenElement, document.getElementById('atFull').classList.contains('on'), document.body.classList.contains('app-fs')].join('/')), 'false/false/false');
+  check('  全画面に できない ブラウザでは 出さない', await page.evaluate(() => { const d = Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenEnabled'); Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => false }); Object.defineProperty(document, 'webkitFullscreenEnabled', { configurable: true, get: () => false }); fsSync(); const r = [document.getElementById('atFull').hidden, document.getElementById('atFull').offsetWidth].join('/'); delete document.fullscreenEnabled; delete document.webkitFullscreenEnabled; fsSync(); return r + '/' + document.getElementById('atFull').hidden; }), 'true/0/false');
+  await page.evaluate(() => { localStorage.setItem('excalc_ui2', '0'); }); await w(300); await page.reload(); await w(1300);
+  check('  前の 画面（上の バーは たたむ）：☰ の メニューに 全画面', await page.evaluate(async () => { openMoreMenu(); await new Promise(r => setTimeout(r, 300)); const b = document.getElementById('moreFull'); return [!b.hidden && b.offsetWidth > 0, b.innerText.replace(/\s+/g, '')].join('/'); }), 'true/⛶全画面にする');
+  await page.click('#moreFull'); await w(500);
+  check('  押すと メニューが 閉じて 全画面', await page.evaluate(() => [!!document.fullscreenElement, isDlgOpen('moreMenuOverlay'), document.getElementById('moreFull').classList.contains('on')].join('/')), 'true/false/true');
+  check('  全画面の ときは「全画面を やめる」', await page.evaluate(async () => { openMoreMenu(); await new Promise(r => setTimeout(r, 300)); const t = document.getElementById('moreFull').innerText.replace(/\s+/g, ''); closeMoreMenu(); await new Promise(r => setTimeout(r, 300)); return t; }), '⛶全画面をやめる');
+  await page.evaluate(() => document.exitFullscreen()); await w(500);
+  check('  端末の 戻る（全画面を ぬける）でも 絵が もどる', await page.evaluate(() => document.getElementById('moreFull').classList.contains('on') + '/' + document.getElementById('atFull').classList.contains('on')), 'false/false');
+  check('  エラーなし', errs.join(' / '), '');
+  await ctx.close();
+}
+
 async function runTabetaTime702(browser) {
   const { ctx, page, errs } = await newPage(browser);
   console.log('\n── 🍽 食べた物帳：時刻の 横に ✓ 決定・下の ボタンが いつも 見える（v702） ──');
@@ -23903,6 +23926,7 @@ const SUITES = [
   [['navfold', 'navlook', 'v700'], b => runNavLook700(b)],
   [['tmplvis', 'v701'], b => runTmplVis701(b)],
   [['tabeta702', 'v702'], b => runTabetaTime702(b)],
+  [['fullscreen', 'v703'], b => runFullscreen703(b)],
   [['hyogen', 'v670'], b => runHyoGen670(b)],
   [['hyogen679', 'v679'], b => runHyoGen679(b)],
   [['range680', 'v680'], b => runRange680(b)],
