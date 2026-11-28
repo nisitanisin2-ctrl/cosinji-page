@@ -23446,9 +23446,9 @@ async function runNavLook700(browser) {
   await ctx.close();
 }
 
-async function runFullscreen703(browser) {
+async function runFullscreen708(browser) {
   const { ctx, page, errs } = await newPage(browser);
-  console.log('\n── 右上の 全画面 ボタン（v703） ──');
+  console.log('\n── 右上の 全画面 ボタン（v708） ──');
   const w = ms => page.waitForTimeout(ms);
   await page.evaluate(() => { localStorage.setItem('excalc_ui2', '1'); }); await w(300); await page.reload(); await w(1300);
   check('  上の バーの いちばん 右に 全画面（⋮ の 右）', await page.evaluate(() => { const b = document.getElementById('atFull'), m = document.getElementById('atMore'); return [!b.hidden && b.offsetWidth > 0, b.previousElementSibling === m, Math.round(innerWidth - b.getBoundingClientRect().right) <= 6, b.getAttribute('aria-label')].join('/'); }), 'true/true/true/全画面にする');
@@ -23926,7 +23926,7 @@ const SUITES = [
   [['navfold', 'navlook', 'v700'], b => runNavLook700(b)],
   [['tmplvis', 'v701'], b => runTmplVis701(b)],
   [['tabeta702', 'v702'], b => runTabetaTime702(b)],
-  [['fullscreen', 'v703'], b => runFullscreen703(b)],
+  [['fullscreen', 'v708'], b => runFullscreen708(b)],
   [['hyogen', 'v670'], b => runHyoGen670(b)],
   [['hyogen679', 'v679'], b => runHyoGen679(b)],
   [['range680', 'v680'], b => runRange680(b)],

@@ -19028,7 +19028,7 @@ function attachSettingsSwipe(){
   el.addEventListener('mousedown',  e=>start(e.clientX, e.clientY, e.target));
   el.addEventListener('mouseup',    e=>end(e.clientX, e.clientY));
 }
-const APP_VERSION='v707';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
+const APP_VERSION='v708';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
 /* 説明書の関数一覧を、使える関数の定義そのものから作る。
    関数を増やしたときに説明書だけ古くなる、ということが起きないようにする。 */
 function renderHelpFuncTable(){
@@ -23895,7 +23895,7 @@ function titleCopy(){
   currentSaveId=id; saveDirty=false; updateRecordTitle();
   toast('「'+name+'」を作って開きました（元の表はそのまま）', 3200);
 }
-/* 全画面（v703）：右上の ボタンで ブラウザの 帯・電池の 列を 消して 表を 広く。もう一度 押すか 端末の「戻る」で もどる */
+/* 全画面（v708）：右上の ボタンで ブラウザの 帯・電池の 列を 消して 表を 広く。もう一度 押すか 端末の「戻る」で もどる */
 function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
 function fsCan(){ const de=document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(de.requestFullscreen || de.webkitRequestFullscreen); }
 function fsSync(){
