@@ -601,16 +601,6 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .fr-ctl .fr-cal[hidden]{ display:none; }
 .map.full .fr-ctl{ bottom:calc(194px + env(safe-area-inset-bottom, 0px)); right:calc(16px + env(safe-area-inset-right, 0px)); }
 .fr-stick.tilt{ border-style:dashed; cursor:pointer; }
-/* トリック：円の 左上。空中では 赤く 光る。技の 名前は 画面の まん中の 上 */
-.fr-trk{ position:absolute; right:150px; bottom:84px; width:60px; height:60px; padding:0; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(12,24,40,.5); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:.6; transition:opacity .15s, transform .15s, background .15s, box-shadow .15s; }
-.fr-trk i{ font-style:normal; font-size:1.45rem; line-height:1; }
-.fr-trk span{ font-size:.56rem; font-weight:800; line-height:1; }
-.fr-trk.ready{ opacity:1; background:#e5484d; border-color:#fff; transform:scale(1.1); box-shadow:0 0 0 5px rgba(229,72,77,.32); }
-.fr-trk[hidden]{ display:none; }
-.map.full .fr-trk{ bottom:calc(84px + env(safe-area-inset-bottom, 0px)); right:calc(150px + env(safe-area-inset-right, 0px)); }
-.fr-trkmsg{ position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) scale(.85); margin:0; padding:6px 16px; border-radius:14px; background:rgba(12,24,40,.62); color:#fff; font-weight:900; font-size:1.3rem; letter-spacing:.02em; white-space:nowrap; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; }
-.fr-trkmsg.on{ opacity:1; transform:translate(-50%,-50%) scale(1); }
-.fr-trkmsg.ok{ background:rgba(22,128,74,.82); } .fr-trkmsg.ng{ background:rgba(176,38,38,.82); }
 .fr-stick.tilt .fr-knob{ transition:transform .08s linear; }
 /* フリーランの 小さな 地図（右上）。上の ボタンは ✕ の となりへ */
 .fr-mini{ position:absolute; right:10px; top:10px; width:116px; height:116px; padding:0; border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,.92); background:#dfe6ec; box-shadow:0 8px 22px -10px rgba(8,24,44,.7); cursor:pointer; }
@@ -785,12 +775,10 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
           <p class="fr-help gone" id="frHelp"></p>
           <div class="fr-gauge"><div class="fr-spd" aria-label="速さ"><b id="frV">0</b><small>km/h</small></div><p class="fr-where" id="frWhere" hidden></p></div>
           <button type="button" class="fr-skip" id="frSkip" hidden>⏩ 上まで とばす</button>
-          <button type="button" class="fr-trk" id="frTrk" aria-label="トリック（ジャンプの とちゅうで 押す）" title="トリック：ジャンプの とちゅうで 押す（キーボードは T）"><i aria-hidden="true">🤸</i><span>トリック</span></button>
-          <p class="fr-trkmsg" id="frTrkMsg" aria-live="polite"></p>
           <div class="fr-ctl" id="frCtl" hidden role="group" aria-label="操作の しかた"><button type="button" data-c="stick" aria-pressed="true" aria-label="円で 操作" title="円で 操作"><i class="ic" aria-hidden="true">🕹</i><span class="tx">円</span></button><button type="button" data-c="tilt" aria-pressed="false" aria-label="傾けて 操作" title="傾けて 操作"><i class="ic" aria-hidden="true">📱</i><span class="tx">傾き</span></button><button type="button" class="fr-cal" id="frCal" hidden title="いまの 持ち方を まっすぐに する" aria-label="まっすぐ"><i class="ic" aria-hidden="true">⟲</i><span class="tx">まっすぐ</span></button></div>
           <button type="button" class="fr-mini" id="frMini" aria-pressed="false" aria-label="小さな 地図（押すと 近く／全体）" title="いる所（赤い 矢印）。押すと 近く／全体"><canvas></canvas></button>
         </div>
-        <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
+        <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
         <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" data-nav="tilt" aria-label="真上から見る／ななめから見る" title="真上から／ななめから"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 7 7h10l4.5 12z"/><path d="M12 7v12M4.8 13h14.4"/></svg></button></div>
         <button type="button" class="fsbtn" id="fsBtn" aria-label="全画面で見る" title="全画面">⛶</button>
@@ -2981,7 +2969,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const FR={on:false,x:0,z:0,h:0,v:0,w:0,y:0,vy:0,air:false,sx:0,sy:0,crash:null,lift:null,armed:false,wasFull:false,land:0,hist:[],tl:null,hold:false,edgeT:0,skPh:0,ramp:null};
   // スケーティング（加速の 操作で、ゆっくりの とき：時速 16km まで 全部、27km で クラウチングに 入れかわる）。frSkS＝なめらかにした 強さ（0〜1）
   const frSkW=()=>FR.air?0:Math.max(0,FR.sy)*Math.max(0,Math.min(1,(7.5-FR.v)/3)); let frSkS=0;
-  const frTrk=$("#frTrk"), frTrkM=$("#frTrkMsg"), frBox=box.parentElement, frHud=$("#frHud"), frStick=$("#frStick"), frKnob=frStick.querySelector(".fr-knob"), frVel=$("#frV"), frWhere=$("#frWhere"), frSkip=$("#frSkip"), frHelp=$("#frHelp"), frFlash=$("#frFlash");
+  const frBox=box.parentElement, frHud=$("#frHud"), frStick=$("#frStick"), frKnob=frStick.querySelector(".fr-knob"), frVel=$("#frV"), frWhere=$("#frWhere"), frSkip=$("#frSkip"), frHelp=$("#frHelp"), frFlash=$("#frFlash");
   const FRG=9.8, ZAX=new THREE.Vector3(0,0,1), frP=new THREE.Vector3(), frW=new THREE.Vector3(), frL=new THREE.Vector3(), frF=new THREE.Vector3(), frD=new THREE.Vector3(), frE=new THREE.Vector3(), frQ=new THREE.Quaternion();
   // ぶつかる物：建物（かべ）・リフトの 支柱・木（幹と いちばん下の 枝）
   let frPlant=null; // 植えた木の 早見（16マスごと）
@@ -3061,23 +3049,22 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       else FR.y=g; }
     if(!FR.air){ const L=FR.hist[FR.hist.length-1]; if(!L||Math.hypot(nx-L[0],nz-L[1])>.5){ FR.hist.push([nx,nz]); if(FR.hist.length>40) FR.hist.shift(); } } // 来た道（転んだら 少し もどる）
     { const o=frStation(nx,nz); if(!o) FR.armed=true; else if(FR.armed&&!FR.air) frBoard(o); } }
-  // ===== トリック（ジャンプの とちゅうで 🤸／T）：おりるまでの 時間（地形を 1/60秒ずつ たどって 予想）で 技を えらぶ =====
+  // ===== トリック（ジャンプの とちゅうで もう一度 ジャンプ：円に ふれる・タップ・スペース）：おりるまでの 時間（地形を 1/60秒ずつ たどって 予想）で 技を えらぶ =====
   //  0.3〜0.72秒＝グラブ、〜1.02秒＝360、〜1.32秒＝バックフリップ、それより 長い＝720。おりるまでに まわりきるよう 速さを 合わせる。7割 まわらずに おりると 転ぶ
-  const TRK={on:0,t:0,T:1,spin:0,flip:0,dir:1,name:"",n:0}, trkQ=new THREE.Quaternion(), trkQ2=new THREE.Quaternion(), trkV=new THREE.Vector3(), trkA=new THREE.Vector3(); let trkMsgT=0;
+  const TRK={on:0,t:0,T:1,spin:0,flip:0,dir:1,name:"",n:0}, trkQ=new THREE.Quaternion(), trkQ2=new THREE.Quaternion(), trkV=new THREE.Vector3(), trkA=new THREE.Vector3();
   function frAirLeft(){ const fx=Math.sin(FR.h), fz=Math.cos(FR.h), sW=frSlope(FR.x,FR.z,fx,fz), s=sW/EX, vh=FR.v/Math.sqrt(1+s*s), h=1/60; let x=FR.x, z=FR.z, y=FR.y, vy=FR.vy;
     for(let t=h;t<4;t+=h){ vy-=FRG*h; y+=vy*h; x+=fx*vh*h; z+=fz*vh*h; const rp=rampAt(x,z); if(y<=hAt(x,z)+(rp?rp.y:0)) return t; } return 4; }
-  function frTrkMsg(txt,cls){ frTrkM.textContent=txt; frTrkM.className="fr-trkmsg on"+(cls?" "+cls:""); clearTimeout(trkMsgT); trkMsgT=setTimeout(()=>frTrkM.classList.remove("on"),cls==="ok"||cls==="ng"?1300:1600); }
-  function frTrick(){ if(!FR.on||FR.lift||FR.crash) return; if(!FR.air){ frTrkMsg("ジャンプの とちゅうで 押してね",""); return; } if(TRK.on) return;
-    const tl=frAirLeft(); if(tl<.3){ frTrkMsg("低すぎて できない…","ng"); return; }
+  function frTrick(){ if(!FR.on||FR.lift||FR.crash||!FR.air||TRK.on) return;
+    const tl=frAirLeft(); if(tl<.3) return; // 低すぎる ときは しない
     const k=tl<.72?0:tl<1.02?1:tl<1.32?2:3, L=gear===1?[["インディ グラブ",0,0],["360",1,0],["バックフリップ",0,1],["720",2,0]]:[["セーフティ グラブ",0,0],["360",1,0],["バックフリップ",0,1],["720",2,0]];
     TRK.n++; const dir=TRK.n%2?1:-1; let [name,spin,flip]=L[k]; if(gear===1&&spin) name=(dir>0?"フロントサイド ":"バックサイド ")+name;
-    Object.assign(TRK,{on:1,t:0,T:Math.max(.28,tl*.85),spin,flip,dir,name}); frTrkMsg("🤸 "+name,""); frHelpGone(); }
+    Object.assign(TRK,{on:1,t:0,T:Math.max(.28,tl*.85),spin,flip,dir,name}); frHelpGone(); }
   function frTrickLand(){ if(!TRK.on) return; const p=TRK.t/TRK.T; TRK.on=0;
     if((TRK.spin||TRK.flip)&&p<.7){ // まわりきれずに おりた：転ぶ（その場で すわりこむ）
       const fl=frFall(FR.x,FR.z,3), side=(-Math.cos(FR.h)*fl[0]+Math.sin(FR.h)*fl[1])>=0?1:-1; FR.v=0; FR.w=0; FR.hist.length=0;
-      FR.crash={t:0,T:2.1,side,h0:FR.h,h1:FR.h,kind:"trick"}; frBurst(18,1.2); frTrackBreak(); frTrkMsg("😵 着地 失敗…","ng");
+      FR.crash={t:0,T:2.1,side,h0:FR.h,h1:FR.h,kind:"trick"}; frBurst(18,1.2); frTrackBreak();
       try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){} frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); return; }
-    frTrkMsg("🎉 ナイス！ "+TRK.name,"ok"); }
+  }
   // 技の まわり方（いまの 進み ぐあいで）：スピンは たてじく、バックフリップは スキーは 横じく（頭が うしろへ）、スノボは 進む 向きの じく（頭が かかとがわへ）
   function trkRot(q){ const e=sst(0,1,Math.min(1,TRK.t/TRK.T)), fx=Math.sin(FR.h), fz=Math.cos(FR.h);
     q.setFromAxisAngle(UPV,TRK.dir*TRK.spin*Math.PI*2*e);
@@ -3101,7 +3088,6 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const frK=C=>{ const t=C.t; if(t<.35) return 1-Math.pow(1-t/.35,3); if(t<1.45) return 1; const u=Math.min(1,(t-1.45)/.65); return 1-u*u*(3-2*u); }; // たおれ ぐあい（0〜1）
   // ===== 毎フレーム =====
   function frStep(dt){ frTiltTick(dt); if(TRK.on){ TRK.t+=dt; if(!FR.on||FR.lift||FR.crash) TRK.on=0; }
-    { const rd=!!(FR.air&&!TRK.on&&!FR.crash); if(frTrk.classList.contains("ready")!==rd) frTrk.classList.toggle("ready",rd); if(frTrk.hidden!==!!FR.lift) frTrk.hidden=!!FR.lift; }
     if(FR.crash){ const C=FR.crash; C.t+=dt; if(C.t>1.45){ const u=Math.min(1,(C.t-1.45)/.65); FR.h=wrapA(C.h0+wrapA(C.h1-C.h0)*u*u*(3-2*u)); } if(C.t>=C.T){ FR.crash=null; FR.h=C.h1; } }
     else { let t=dt; while(t>1e-6&&FR.on&&!FR.lift&&!FR.crash){ const st=Math.min(t,1/90); frPhys(st); t-=st; } }
     if(!FR.on||FR.lift) return;
@@ -3223,9 +3209,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     needDraw=true; }
   $("#frBtn").onclick=()=>frStart(); $("#frExit").onclick=()=>frStop();
   const frCoarse=matchMedia("(pointer: coarse)").matches;
-  function frHelpShow(){ frHelp.innerHTML=frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で <b>🤸</b> で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
-      :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br><b>はなす</b>と ジャンプ、空中で <b>🤸</b> で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
-      :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ・空中で <b>T</b> トリック・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
+  function frHelpShow(){ frHelp.innerHTML=frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で もう一度 <b>タップ</b>で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
+      :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br><b>はなす</b>と ジャンプ、空中で 円に <b>ふれる</b>と トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
+      :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ（空中で もう一度 押すと トリック）・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
     frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),10000); }
   function frHelpGone(){ if(frHelp.classList.contains("gone")||frHelp.soon) return; frHelp.soon=true; clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>{ frHelp.classList.add("gone"); frHelp.soon=false; },2500); }
   // 右下の 円（指・マウス）
@@ -3234,9 +3220,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     frKnob.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`;
     let x=dx/lim, y=-dy/lim; const m=Math.hypot(x,y); if(m>1){ x/=m; y/=m; } const f=v=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84; FR.sx=f(x); FR.sy=f(y); }
   function frStickUp(){ frSid=null; FR.sx=FR.sy=0; frKnob.style.transform=""; frStick.classList.remove("on"); }
-  frStick.addEventListener("pointerdown",e=>{ if(!FR.on||FR.lift) return; if(frCtl==="tilt"){ e.preventDefault(); e.stopPropagation(); frJump(); frHelpGone(); return; } if(frSid!==null) return; e.preventDefault(); e.stopPropagation(); frSid=e.pointerId; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
+  let frAirTap=false; // 空中で ふれた（トリック）指は、はなしても ジャンプしない
+  frStick.addEventListener("pointerdown",e=>{ if(!FR.on||FR.lift) return; if(frCtl==="tilt"){ e.preventDefault(); e.stopPropagation(); if(FR.air) frTrick(); else frJump(); frHelpGone(); return; } if(frSid!==null) return; e.preventDefault(); e.stopPropagation(); frAirTap=!!FR.air; if(frAirTap) frTrick(); frSid=e.pointerId; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
   frStick.addEventListener("pointermove",e=>{ if(e.pointerId!==frSid) return; e.preventDefault(); frStickAt(e); });
-  frStick.addEventListener("pointerup",e=>{ if(e.pointerId!==frSid) return; frStickUp(); frJump(); }); // はなすと ジャンプ
+  frStick.addEventListener("pointerup",e=>{ if(e.pointerId!==frSid) return; frStickUp(); if(!frAirTap) frJump(); frAirTap=false; }); // はなすと ジャンプ（空中で もう一度 ふれると トリック）
   ["pointercancel","lostpointercapture"].forEach(t=>frStick.addEventListener(t,e=>{ if(e.pointerId===frSid) frStickUp(); }));
   frStick.addEventListener("contextmenu",e=>e.preventDefault());
   // ===== 傾きで 操作（スマホ）：左右に 傾けて ターン、奥へ 傾けて 加速、手前へ ブレーキ。円を タップで ジャンプ =====
@@ -3273,10 +3260,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function frKeyAxis(){ if(frSid!==null) return; FR.sx=(frKeys.has("r")?1:0)-(frKeys.has("l")?1:0); FR.sy=(frKeys.has("u")?1:0)-(frKeys.has("d")?1:0); }
   addEventListener("keydown",e=>{ if(!FR.on) return; const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; const k=(e.key||"").toLowerCase();
     if(k==="escape"){ frStop(); return; }
-    if(k===" "||k==="spacebar"){ e.preventDefault(); if(!e.repeat) frJump(); return; }
-    if(k==="t"){ e.preventDefault(); if(!e.repeat) frTrick(); return; }
+    if(k===" "||k==="spacebar"){ e.preventDefault(); if(!e.repeat){ if(FR.air) frTrick(); else frJump(); } return; } // 空中で もう一度 スペース＝トリック
     const m=FRK[k]; if(!m||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); frKeys.add(m); frKeyAxis(); frHelpGone(); });
-  frTrk.addEventListener("pointerdown",e=>{ e.preventDefault(); e.stopPropagation(); frTrick(); }); frTrk.addEventListener("click",e=>{ if(e.detail===0) frTrick(); }); // 指を 置いた しゅんかんに（キーボードの Enter／スペースは click）
   addEventListener("keyup",e=>{ const m=FRK[(e.key||"").toLowerCase()]; if(m&&frKeys.delete(m)&&FR.on) frKeyAxis(); });
   addEventListener("blur",()=>{ frKeys.clear(); if(FR.on) frKeyAxis(); });
   if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,trick:()=>frTrick(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
