@@ -3881,7 +3881,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(eyeOn) for(const id in courseObj){ const o=courseObj[id]; if(o.band.visible) o.band.visible=o.flow.visible=false; }
     windSnow(eyeOn&&!rideChair&&!reduce,dt);
     flowT.value=now/1000;
-    if(Math.abs(camera.fov-fovGoal)>.05){ camera.fov+=(fovGoal-camera.fov)*(1-Math.exp(-dt*7)); if(Math.abs(camera.fov-fovGoal)<.08) camera.fov=fovGoal; projUpd(); needDraw=true; } const hideL=!!(follow&&(anim||FR.on)); if(lab.classList.contains("hide")!==hideL) lab.classList.toggle("hide",hideL); /* 札は、目線のあいだだけ かくす */ update(now,dt); SND.tick(dt); if(sndBtn.hidden===FR.on) sndBtn.hidden=!FR.on; controls.update(dt);
+    if(Math.abs(camera.fov-fovGoal)>.05){ camera.fov+=(fovGoal-camera.fov)*(1-Math.exp(-dt*7)); if(Math.abs(camera.fov-fovGoal)<.08) camera.fov=fovGoal; projUpd(); needDraw=true; } const hideL=!!(follow&&(anim||FR.on)); if(lab.classList.contains("hide")!==hideL) lab.classList.toggle("hide",hideL); /* 札は、目線のあいだだけ かくす */ update(now,dt); SND.tick(dt); hintTick(dt); if(sndBtn.hidden===FR.on) sndBtn.hidden=!FR.on; controls.update(dt);
     const moved=!camera.position.equals(pc)||!controls.target.equals(pt), busy=moved||!!tw||!!anim||FR.on, near=!reduce&&camera.position.distanceTo(controls.target)<2000;
     updateDetail(now);
     if(maskDirty){ maskTex.needsUpdate=true; maskDirty=false; needDraw=true; }
@@ -3958,7 +3958,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // ボタンを たたむ（‹ ›）：下の 列・＋－の 列・上の 列（目線・フリーラン）・操作の えらびを かくす（方位・全画面・東鉢／スカイバレイ・✕・小さな 地図・円・🧭 正面は そのまま）。この 端末に 覚える
   const mapEl=box.parentElement, foldBs=[$("#foldBtn"),$("#foldBtn2")]; let uiFold=!!store.get("uiFold",false), foldT=0;
   function foldAria(){ const t=uiFold?"ボタンを ひらく":"ボタンを たたむ"; foldBs.forEach(b=>{ b.setAttribute("aria-expanded",String(!uiFold)); b.setAttribute("aria-label",t); b.title=t; }); }
-  function setFold(f,anim){ uiFold=f; foldAria(); clearTimeout(foldT); mapEl.classList.remove("uianim","uiout");
+  const hintEl=$("#m3dHint"); let hintLeft=5; // たたんで いる ときの 1本指・2本指の 説明：地図が 出てから 5秒だけ
+  function hintTick(dt){ if(!uiFold||hintLeft<=0) return; hintLeft-=dt; if(hintLeft<=0) hintEl.classList.add("gone"); }
+  function setFold(f,anim){ uiFold=f; foldAria(); clearTimeout(foldT); mapEl.classList.remove("uianim","uiout"); if(f&&anim){ hintEl.classList.add("gone"); hintLeft=0; } // たたむと 説明も 消す
     if(!anim||reduce){ mapEl.classList.toggle("uifold",f); return; }
     if(f){ mapEl.classList.add("uiout"); foldT=setTimeout(()=>{ mapEl.classList.remove("uiout"); mapEl.classList.add("uifold"); },150); } // しまう 動きの あとで かくす
     else { mapEl.classList.remove("uifold"); void mapEl.offsetWidth; mapEl.classList.add("uianim"); foldT=setTimeout(()=>mapEl.classList.remove("uianim"),480); } } // 1つずつ 出てくる
