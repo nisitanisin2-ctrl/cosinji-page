@@ -4021,7 +4021,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(env.dirty.jumps) jobs.push(["jumps",{j:objWork("jumps").j.map(b=>b.slice())}]);
     if(!jobs.length){ toast("変えた所は ありません"); return; }
     const b=$("#edSave"); b.disabled=true; b.textContent="保存中…"; let where="db";
-    try{ for(const [k,v] of jobs){ where=await saveEnv(k,v); env.dirty[k]=false; } toast(where==="db"?"保存しました。このアプリの3Dの地図に出ます":"この端末に保存しました"); }
+    try{ for(const [k,v] of jobs){ const w=await saveEnv(k,v); if(where!=="refused") where=w; env.dirty[k]=false; } toast(where==="db"?"保存しました。このアプリの3Dの地図に出ます":where==="refused"?"共有の データに 保存できなかったので、この端末だけに 保存しました":"この端末に保存しました"); }
     catch(err){ toast(err&&err.code==="quota_exceeded"?"保存できる量をこえました":"保存できませんでした。少し待ってからもう一度押してください"); }
     b.disabled=false; b.textContent="保存"; edBar(); }
   function edBar(){ toolBtns.forEach(b=>{ const t=b.dataset.tool; b.classList.toggle("dirty",t==="snow"?env.dirty.snow:t==="tree"?env.dirty.trees:t==="lift"?env.dirty.lifts:t==="bld"?env.dirty.blds:t==="jump"?env.dirty.jumps:false); });
@@ -4391,10 +4391,16 @@ function envClean(k,v){ try{ if(!v||typeof v!=="object") return null; const at=S
         if([x,y,h].every(isFinite)&&x>=0&&y>=0&&x<=GEO3D.w&&y<=GEO3D.h) j.push([Math.round(x*100)/100,Math.round(y*100)/100,Math.round(h*1000)/1000,z===0||z===2?z:1]); }); return {j,at}; }
   }catch(e){} return null; }
 function applyEnv(k,v){ ENV3D[k]=v; if(T3D) T3D.envChanged(k); }
-async function saveEnv(k,val){ const doc=Object.assign({},val,{at:new Date().toISOString()});
-  if(db3d&&db3d.can!==false){ try{ await db3d.db.doc("courses3d/"+ENV_IDS[k]).set(doc); ENV3D[k]=envClean(k,doc); return "db"; }
-    catch(e){ if(!(e&&(e.code==="invalid_argument"||e.code==="not_granted"))) throw e; db3d.can=false; } }
-  const o=store.get("env3d",{})||{}; o[k]=doc; store.set("env3d",o); ENV3D[k]=envClean(k,doc); db3d=null; showEdData(); return "local"; }
+//  共有の データは 1文書 256KiB まで：大きい 絵（木の em・雪の png）は「<id>__p1, __p2 …」（{s, at}）に 分けて 先に 書き、本体（絵は ""・parts＝数）を 最後に 書く
+const ENV_BIG={trees:"em",snow:"png"}, ENV_PART=150000;
+async function dbPutEnv(k,doc){ const id="courses3d/"+ENV_IDS[k], f=ENV_BIG[k], s=f&&typeof doc[f]==="string"?doc[f]:"";
+  if(!f||s.length<=ENV_PART){ await db3d.db.doc(id).set(doc); return; }
+  const n=Math.ceil(s.length/ENV_PART); for(let i=0;i<n;i++) await db3d.db.doc(id+"__p"+(i+1)).set({s:s.slice(i*ENV_PART,(i+1)*ENV_PART),at:doc.at});
+  await db3d.db.doc(id).set(Object.assign({},doc,{[f]:"",parts:n})); }
+async function saveEnv(k,val){ const doc=Object.assign({},val,{at:new Date().toISOString()}); let refused=false;
+  if(db3d&&db3d.can!==false){ try{ await dbPutEnv(k,doc); ENV3D[k]=envClean(k,doc); return "db"; }
+    catch(e){ if(!(e&&(e.code==="invalid_argument"||e.code==="not_granted"))) throw e; db3d.can=false; refused=true; } }
+  const o=store.get("env3d",{})||{}; o[k]=doc; store.set("env3d",o); ENV3D[k]=envClean(k,doc); db3d=null; showEdData(); return refused?"refused":"local"; }
 applyOvr(localOvr()); MY3D=localMy(); Object.entries(SEED3D.my3d||{}).forEach(([id,v])=>{ const c=myItem(id,v); if(c&&!MY3D.some(x=>x.id===id)) MY3D.push(c); }); MY3D.sort((a,b)=>a.id<b.id?-1:1);
 MY3D.forEach(c=>{ GEO3D.courses[c.id]=c.pts; }); showEdData();
 { const o=store.get("env3d",{})||{}, sd=SEED3D.env3d||{}; Object.keys(ENV_IDS).forEach(k=>{ const v=envClean(k,o[k])||envClean(k,sd[k]); if(v) ENV3D[k]=v; }); }
@@ -4404,13 +4410,23 @@ $("#edCopy").onclick=async()=>{ const t=$("#edJson"); try{ await navigator.clipb
   const db=await C.use("db"); if(!db) return;
   const u=await C.use("user"); const can=u?await u.canEdit():null;
   db3d={db,can}; showEdData();
-  db.collection("courses3d").onSnapshot(snap=>{ const next={}, my=[], env={}; let names={};
-      snap.docs.forEach(d=>{ const v=d.data(); if(isMy(d.id)){ const c=myItem(d.id,v); if(c) my.push(c); return; }
+  // この端末にだけ 保存されていた 変更（共有の データより 新しい もの）は、はじめの 1回だけ 共有の データへ 入れる（入れるまで 共有の 古い ほうで 上書きしない）
+  const pend={}; let first=true, last={};
+  const upload=async()=>{ let ok=0; for(const k of Object.keys(pend)){ try{ if(!db3d) throw 0; await dbPutEnv(k,Object.assign({},pend[k])); ok++; } catch(e){ applyEnv(k,last[k]||null); } delete pend[k]; } // 入れられなければ 共有の データを 出す
+    if(ok) toast("この端末だけに 保存されていた 木・建物などの 変更を、共有の データにも 保存しました"); };
+  db.collection("courses3d").onSnapshot(snap=>{ const next={}, my=[], raw={}, parts={}, env={}, wait={}; let names={}; last=env;
+      snap.docs.forEach(d=>{ const v=d.data(), pm=/^(env_[a-z]+)__p(\d+)$/.exec(d.id); if(pm){ (parts[pm[1]]||(parts[pm[1]]={}))[pm[2]]=v; return; }
+        if(isMy(d.id)){ const c=myItem(d.id,v); if(c) my.push(c); return; }
         if(d.id==="names"){ names=namesClean(v); return; }
-        const ek=Object.keys(ENV_IDS).find(k=>ENV_IDS[k]===d.id); if(ek){ env[ek]=envClean(ek,v); return; }
+        const ek=Object.keys(ENV_IDS).find(k=>ENV_IDS[k]===d.id); if(ek){ raw[ek]=v; return; }
         const p=v&&okPts(v.pts); if(p&&COURSE_IDS.has(d.id)) next[d.id]=p; });
+      Object.keys(raw).forEach(k=>{ const v=raw[k], f=ENV_BIG[k], n=v&&+v.parts||0; if(!f||!n){ env[k]=envClean(k,v); return; } // 分けて 保存した 絵を つなぐ（そろって いなければ 次を 待つ）
+        const P=parts[ENV_IDS[k]]||{}; let str=""; for(let i=1;i<=n;i++){ const q=P[i]; if(!q||q.at!==v.at||typeof q.s!=="string"){ wait[k]=1; return; } str+=q.s; } env[k]=envClean(k,Object.assign({},v,{[f]:str})); });
+      if(first){ first=false; if(db3d&&db3d.can!==false){ const loc=store.get("env3d",{})||{};
+          Object.keys(ENV_IDS).forEach(k=>{ const lv=loc[k], la=lv&&String(lv.at||""); if(la&&envClean(k,lv)&&la>String(env[k]&&env[k].at||"")) pend[k]=lv; });
+          if(Object.keys(pend).length) setTimeout(upload,0); } }
       applyOvr(next); applyNames(names); applyMy(my.sort((a,b)=>a.id<b.id?-1:1));
-      Object.keys(ENV_IDS).forEach(k=>{ const nv=env[k]||null; if((nv&&nv.at)!==(ENV3D[k]&&ENV3D[k].at)) applyEnv(k,nv); }); },
+      Object.keys(ENV_IDS).forEach(k=>{ if(wait[k]||pend[k]) return; const nv=env[k]||null; if((nv&&nv.at)!==(ENV3D[k]&&ENV3D[k].at)) applyEnv(k,nv); }); },
     err=>{ console.warn("courses3d:",err&&err.code); });
 }catch(e){ console.warn("db:",e); } })();
 /* ---------- コースの名前（公式のコースも 変えられる）：共有の courses3d/names {N:{id:名前}}、なければ この端末 ---------- */
