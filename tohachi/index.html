@@ -1837,7 +1837,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       o+=c; g.dispose(); });
     const out=new THREE.BufferGeometry(); out.setAttribute("position",new THREE.BufferAttribute(pos,3)); out.setAttribute("normal",new THREE.BufferAttribute(nor,3)); if(col) out.setAttribute("color",new THREE.BufferAttribute(col,3)); out.setIndex(new THREE.BufferAttribute(idx,1)); return out; }
   const gLocal=(F,lx,lz)=>{ _p.set(lx,0,lz).applyMatrix4(F); return hAt(_p.x,_p.z)-F.elements[13]; }; // 駅の部品の下の地面の高さ（駅の足もとから）
-  const shB=[], shS=[], SUN=[.4226,-.9063]; // 影：まるい影／支柱の細長い影（日の光と同じ向き）
+  const shB=[], shS=[], SUN=[.4226,-.9063]; // 影：まるい影／支柱の 影（柱と 腕。日の光と同じ向き）
   const litAt=(x,z)=>{ const gx=Math.max(0,Math.min(gw-1.001,(x/M+W2)/G.step)), gy=Math.max(0,Math.min(gh-1.001,(z/M+H2)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*gw+i;
     return (LIT[k*2]*(1-fx)+LIT[k*2+2]*fx)*(1-fy)+(LIT[(k+gw)*2]*(1-fx)+LIT[(k+gw)*2+2]*fx)*fy; }; // 日なた=1、山の影=0
   // 支柱：柱の 上に 腕（ワイヤーより 上）。腕の はしから 内がわを 下りる 金具で、ワイヤーの 下の 滑車（4こずつ）を つる。
@@ -1851,7 +1851,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       for(const hf of [-1,1]){ const al=-Math.atan((hf<0?sIn:sOut)||0), ca=Math.cos(al), sa=Math.sin(al), c=hf*.86; // 滑車の はり（ワイヤーの 真下）
         put(mSteelD,BX,F,[sd*HR,h-.45-c*sa,c*ca],[.16,.14,1.72],[al,0,0]);
         for(const sz of [hf*.42,hf*1.25]) put(mSteelD,WHEEL,F,[sd*HR,h-.45+.18*ca-sz*sa,.18*sa+sz*ca],null,[0,0,Math.PI/2]); } }
-    shB.push([x,z,1.5]); if(litAt(x,z)>.5) shS.push([x,z,(ay+.2)*1.96,.8]); }
+    shB.push([x,z,1.2]); if(litAt(x,z)>.5) shS.push([x,z,ay+.2,ay,aw,yaw]); }
   // 駅（写真に合わせて）。ワイヤーは -z がわから来る。HB＝ワイヤーの高さ
   //  下：滑車の上に 茶色の かまぼこ屋根、赤茶の はり と 柱（下は オレンジの クッション）、手前に 灰色の 滑車の わく、白い 小屋（青い 屋根）、乗り場の オレンジの 板
   //  上：大きな 茶色の 平たい 滑車を 1本の 柱と ななめの 支えで、焦げ茶の 小屋（かた屋根）と 緑の トイレ、降り場の 雪の 台
@@ -1957,15 +1957,23 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 影（雪の上に、地面の形にそわせて）
   const shadowMat=draw=>{ const c=document.createElement("canvas"); c.width=c.height=64; draw(c.getContext("2d")); const t=new THREE.CanvasTexture(c);
     return new THREE.MeshBasicMaterial({map:t,color:0x0e1822,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}); };
+  //  地形の 網（5m ごとの 三角形）と 同じ 高さ。hAt は なめらかな 補間で、網とは 少し ちがう（前は その ずれの ぶん 0.9m 上に 置いて いて、影が 浮いて 見えた）
+  const hMesh=(x,z)=>{ const gx=Math.max(0,Math.min(G.gw-1.001,(x/M+W2)/G.step)), gy=Math.max(0,Math.min(G.gh-1.001,(z/M+H2)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*G.gw+i, w=G.gw;
+    const h=fx+fy<=1?HGT[k]+(HGT[k+1]-HGT[k])*fx+(HGT[k+w]-HGT[k])*fy:HGT[k+w+1]+(HGT[k+w]-HGT[k+w+1])*(1-fx)+(HGT[k+1]-HGT[k+w+1])*(1-fy); return (h-hmin)*EX; };
   function drape(list,mat){ const P=[],U=[],I=[];
-    list.forEach(q=>{ const b0=P.length/3; for(let j=0;j<=q.nj;j++) for(let i=0;i<=q.ni;i++){ const [x,z]=q.at(i/q.ni,j/q.nj); P.push(x,hAt(x,z)+.9,z); U.push(i/q.ni,1-j/q.nj); }
+    list.forEach(q=>{ const b0=P.length/3; for(let j=0;j<=q.nj;j++) for(let i=0;i<=q.ni;i++){ const [x,z]=q.at(i/q.ni,j/q.nj); P.push(x,hMesh(x,z)+.05,z); U.push(i/q.ni,1-j/q.nj); }
       for(let j=0;j<q.nj;j++) for(let i=0;i<q.ni;i++){ const a=b0+j*(q.ni+1)+i; I.push(a,a+q.ni+1,a+1,a+1,a+q.ni+1,a+q.ni+2); } });
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(P,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2)); g.setIndex(I);
     const m=new THREE.Mesh(g,mat); m.renderOrder=1; m.frustumCulled=false; scene.add(m); return m; }
   const shMatB=shadowMat(x=>{ const g=x.createRadialGradient(32,32,1,32,32,31); g.addColorStop(0,"rgba(255,255,255,.5)"); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(0,0,64,64); });
-  const shMatS=shadowMat(x=>{ const im=x.createImageData(64,64); for(let j=0;j<64;j++) for(let i=0;i<64;i++){ const u=Math.abs(i/63-.5)*2, k=(j*64+i)*4; im.data[k]=im.data[k+1]=im.data[k+2]=255; im.data[k+3]=255*(1-u*u*u)*(.4*(1-j/63)+.05); } x.putImageData(im,0,0); });
-  function liftShadows(){ liftParts.push(drape(shB.map(([x,z,r])=>({ni:6,nj:6,at:(u,v)=>[x+(u-.5)*2*r,z+(v-.5)*2*r]})),shMatB),
-    drape(shS.map(([x,z,len,w])=>({ni:1,nj:Math.max(2,Math.ceil(len/3)),at:(u,v)=>[x+SUN[0]*len*v-SUN[1]*(u-.5)*w,z+SUN[1]*len*v+SUN[0]*(u-.5)*w]})),shMatS)); }
+  const shMatS=shadowMat(x=>{ const im=x.createImageData(64,64); for(let j=0;j<64;j++) for(let i=0;i<64;i++){ const u=Math.abs(i/63-.5)*2, k=(j*64+i)*4; im.data[k]=im.data[k+1]=im.data[k+2]=255; im.data[k+3]=255*(1-u*u*u)*(.42-.12*j/63); } x.putImageData(im,0,0); });
+  // 支柱の 影：柱の 根もとから 日と 反対へ（坂に 合わせて 長さが かわる：日に 向いた 坂は 短く、反対の 坂は 長く）、先に 腕の 影。高さ 27° の 日
+  const shMatA=shadowMat(x=>{ const im=x.createImageData(64,64); for(let j=0;j<64;j++) for(let i=0;i<64;i++){ const u=Math.abs(j/63-.5)*2, k=(j*64+i)*4; im.data[k]=im.data[k+1]=im.data[k+2]=255; im.data[k+3]=255*.32*(1-u*u*u); } x.putImageData(im,0,0); }); // 腕の 影（はばの はしを ぼかす）
+  function liftShadows(){ const sl=(x,z)=>{ const g=(hAt(x+SUN[0]*2,z+SUN[1]*2)-hAt(x-SUN[0]*2,z-SUN[1]*2))/4; return 1/Math.max(.12,.51+g); }, P=[], A=[];
+    shS.forEach(([x,z,ht,ay,aw,yaw])=>{ const f=sl(x,z), L=ht*f, La=ay*f, ax=Math.cos(yaw)*aw/2, az=-Math.sin(yaw)*aw/2, cx=x+SUN[0]*La, cz=z+SUN[1]*La;
+      P.push({ni:1,nj:Math.max(2,Math.ceil(L/.8)),at:(u,v)=>[x+SUN[0]*L*v-SUN[1]*(u-.5)*.7,z+SUN[1]*L*v+SUN[0]*(u-.5)*.7]}); // 柱（はば 0.7m）
+      A.push({ni:Math.max(2,Math.ceil(aw/.8)),nj:1,at:(u,v)=>[cx+ax*(2*u-1)+SUN[0]*(v-.5)*.5,cz+az*(2*u-1)+SUN[1]*(v-.5)*.5]}); }); // 腕（はば 0.5m）
+    liftParts.push(drape(shB.map(([x,z,r])=>({ni:8,nj:8,at:(u,v)=>[x+(u-.5)*2*r,z+(v-.5)*2*r]})),shMatB),drape(P,shMatS),drape(A,shMatA)); }
   buildLifts();
   // ===== ふもとの 建物：航空写真の 屋根の 場所・大きさ・向き・色から。かべ と 切妻屋根（冬なので 雪が のる）=====
   //  [x,y（地図）, 長さm, はばm, 向き（地図の上で 長い辺の 角度）, 屋根の色]
