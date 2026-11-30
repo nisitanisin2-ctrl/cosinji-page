@@ -494,6 +494,7 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .fsbtn{ position:absolute; z-index:4; top:9px; right:66px; width:40px; height:38px; border-radius:11px; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--text); font-size:1.05rem; font-weight:700; cursor:pointer; box-shadow:var(--shadow); }
 .map3d.editing .fsbtn{ display:none; }
 .fsbar{ display:none; }
+.fswrap{ display:none; }
 body.fs3d .stage-map{ z-index:90; }
 .map.full{ position:fixed; inset:0; z-index:80; border-radius:0; border:none; display:flex; flex-direction:column; background:var(--bg); }
 .map.full .nowbar{ flex:none; padding-top:max(7px, env(safe-area-inset-top, 0px)); }
@@ -501,6 +502,15 @@ body.fs3d .stage-map{ z-index:90; }
 .map.full .fsbtn{ right:10px; }
 .map.full .fsbar{ display:flex; flex:none; flex-wrap:nowrap; overflow-x:auto; margin:0; gap:6px; padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--line); background:var(--panel); scrollbar-width:none; }
 .map.full .fsbar::-webkit-scrollbar{ display:none; }
+/* 全画面の 下の 列：はみ出した ぶんは ‹ › ・ホイール・マウスで ドラッグ でも 動かせる（パソコンは 横に スクロール できないので）*/
+.map.full .fswrap{ display:block; position:relative; flex:none; }
+.fsar{ position:absolute; top:1px; bottom:0; z-index:2; width:46px; padding:0; border:0; cursor:pointer; color:var(--text); font:700 1.5rem/1 system-ui,sans-serif; display:flex; align-items:center; -webkit-tap-highlight-color:transparent; }
+.fsar.l{ left:0; justify-content:flex-start; padding-left:10px; background:linear-gradient(90deg,var(--panel) 45%,color-mix(in srgb, var(--panel) 0%, transparent)); }
+.fsar.r{ right:0; justify-content:flex-end; padding-right:10px; background:linear-gradient(270deg,var(--panel) 45%,color-mix(in srgb, var(--panel) 0%, transparent)); }
+.fsar[hidden]{ display:none; }
+.fsar:hover{ color:var(--acc); }
+.map.full .fsbar.drag{ cursor:grabbing; user-select:none; -webkit-user-select:none; }
+.map.full .fsbar.drag .chip{ pointer-events:none; }
 .map.full .fsbar .chip{ flex:none; white-space:nowrap; }
 .map.full .fsbar .chip.rec::after{ display:none; }
 .map.full .fsbar > span.chipsep{ width:auto; flex:none; align-self:center; letter-spacing:.06em; padding:0 2px 0 10px; margin-left:4px; border-left:1px solid var(--line); white-space:nowrap; }
@@ -555,7 +565,7 @@ body.fs3d .toast{ z-index:95; bottom:calc(env(safe-area-inset-bottom, 0px) + 124
 .map3d.edrow3 .ed-help{ top:210px; }
 .map3d.editing.edrow3 .m3d-nav{ top:266px; }
 /* ===== 3D：フリーラン（右下の 円で すべる）===== */
-.map.free3d .m3d-ui, .map.free3d .m3d-nav, .map.free3d .m3d-compass, .map.free3d .m3d-hint, .map.free3d .fsbtn, .map.free3d .areasw, .map.free3d .nowbar, .map.free3d .fsbar{ display:none !important; }
+.map.free3d .m3d-ui, .map.free3d .m3d-nav, .map.free3d .m3d-compass, .map.free3d .m3d-hint, .map.free3d .fsbtn, .map.free3d .areasw, .map.free3d .nowbar, .map.free3d .fsbar, .map.free3d .fswrap{ display:none !important; }
 .map.full.free3d .povbar{ top:calc(10px + env(safe-area-inset-top, 0px)); }
 .fr-hud{ position:absolute; inset:0; z-index:5; pointer-events:none; }
 .fr-hud[hidden]{ display:none; }
@@ -848,7 +858,7 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
           <button type="button" class="ed-reset" id="edReset" hidden>元の線にもどす</button>
         </div>
       </div>
-      <div class="chiprow fsbar" id="fsBar" aria-label="コースとリフト"></div>
+      <div class="fswrap"><button type="button" class="fsar l" id="fsL" tabindex="-1" aria-hidden="true" title="左へ" hidden>‹</button><div class="chiprow fsbar" id="fsBar" aria-label="コースとリフト"></div><button type="button" class="fsar r" id="fsR" tabindex="-1" aria-hidden="true" title="右へ" hidden>›</button></div>
     </div>
   </div>
   <div class="stage-side">
@@ -1527,6 +1537,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const controls=mapControls3D(THREE,camera,renderer.domElement,ctlOpt);
   scene.fog=new THREE.Fog(0xdfeaf5,2500,24000);
   const SUNV=new THREE.Vector3(-.3766,.454,.8075).normalize(); // 太陽の向き（山の影の計算と同じ：南南西、高さ27°）
+  // 物の 影（木・建物・ジャンプ台・リフトの 支柱・人）の 長さは、日を 45° の 高さに して 決める：高さの 約1倍（27° の ままだと 約2倍で 長すぎた）。向きと 山の 影・明るさは そのまま
+  const SHV=new THREE.Vector3(SUNV.x,0,SUNV.z).normalize().multiplyScalar(Math.SQRT1_2).setY(Math.SQRT1_2), SHT=1, SHR=.51; // SHT＝tan45°、SHR＝前の 長さに かける 数
   const hemi=new THREE.HemisphereLight(0xc9dcf2,0x626a72,2.4); scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xffeedd,3.3); sun.position.copy(SUNV).multiplyScalar(2000); scene.add(sun);
 
@@ -1987,9 +1999,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const m=new THREE.Mesh(g,mat); m.renderOrder=1; m.frustumCulled=false; scene.add(m); return m; }
   const shMatB=shadowMat(x=>{ const g=x.createRadialGradient(32,32,1,32,32,31); g.addColorStop(0,"rgba(255,255,255,.5)"); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(0,0,64,64); });
   const shMatS=shadowMat(x=>{ const im=x.createImageData(64,64); for(let j=0;j<64;j++) for(let i=0;i<64;i++){ const u=Math.abs(i/63-.5)*2, k=(j*64+i)*4; im.data[k]=im.data[k+1]=im.data[k+2]=255; im.data[k+3]=255*(1-u*u*u)*(.42-.12*j/63); } x.putImageData(im,0,0); });
-  // 支柱の 影：柱の 根もとから 日と 反対へ（坂に 合わせて 長さが かわる：日に 向いた 坂は 短く、反対の 坂は 長く）、先に 腕の 影。高さ 27° の 日
+  // 支柱の 影：柱の 根もとから 日と 反対へ（坂に 合わせて 長さが かわる：日に 向いた 坂は 短く、反対の 坂は 長く）、先に 腕の 影。長さは 45° の 日（SHT）
   const shMatA=shadowMat(x=>{ const im=x.createImageData(64,64); for(let j=0;j<64;j++) for(let i=0;i<64;i++){ const u=Math.abs(j/63-.5)*2, k=(j*64+i)*4; im.data[k]=im.data[k+1]=im.data[k+2]=255; im.data[k+3]=255*.32*(1-u*u*u); } x.putImageData(im,0,0); }); // 腕の 影（はばの はしを ぼかす）
-  function liftShadows(){ const sl=(x,z)=>{ const g=(hAt(x+SUN[0]*2,z+SUN[1]*2)-hAt(x-SUN[0]*2,z-SUN[1]*2))/4; return 1/Math.max(.12,.51+g); }, P=[], A=[];
+  function liftShadows(){ const sl=(x,z)=>{ const g=(hAt(x+SUN[0]*2,z+SUN[1]*2)-hAt(x-SUN[0]*2,z-SUN[1]*2))/4; return 1/Math.max(.17,SHT+g); }, P=[], A=[];
     shS.forEach(([x,z,ht,ay,aw,yaw])=>{ const f=sl(x,z), L=ht*f, La=ay*f, ax=Math.cos(yaw)*aw/2, az=-Math.sin(yaw)*aw/2, cx=x+SUN[0]*La, cz=z+SUN[1]*La;
       P.push({ni:1,nj:Math.max(2,Math.ceil(L/.8)),at:(u,v)=>[x+SUN[0]*L*v-SUN[1]*(u-.5)*.7,z+SUN[1]*L*v+SUN[0]*(u-.5)*.7]}); // 柱（はば 0.7m）
       A.push({ni:Math.max(2,Math.ceil(aw/.8)),nj:1,at:(u,v)=>[cx+ax*(2*u-1)+SUN[0]*(v-.5)*.5,cz+az*(2*u-1)+SUN[1]*(v-.5)*.5]}); }); // 腕（はば 0.5m）
@@ -2405,7 +2417,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 少しずつ（3,000本ずつ）描いて、とちゅうで画面が止まらないように。描きおわってから 地形に わたす
   // 建てた 建物と ジャンプ台の かげ（元からの 建物は 写真に かげが 写っている）
   function objShadows(x,k){ const poly=pts=>{ x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill(); };
-    const sunOff=(wx,wz)=>{ const gx=(hAt(wx+2,wz)-hAt(wx-2,wz))/4, gz=(hAt(wx,wz+2)-hAt(wx,wz-2))/4, D=Math.max(.12,SUNV.y-(gx*SUNV.x+gz*SUNV.z)); return [-SUNV.x/D*k,-SUNV.z/D*k]; };
+    const sunOff=(wx,wz)=>{ const gx=(hAt(wx+2,wz)-hAt(wx-2,wz))/4, gz=(hAt(wx,wz+2)-hAt(wx,wz-2))/4, D=Math.max(.12,SHV.y-(gx*SHV.x+gz*SHV.z)); return [-SHV.x/D*k,-SHV.z/D*k]; };
     const T=(wx,wz,hh,o)=>[(wx/M+W2)*TSK+o[0]*hh,(wz/M+H2)*TSK+o[1]*hh];
     for(const r of jmpCur){ const J=r.J, fx=Math.sin(r.h), fz=Math.cos(r.h), lx=Math.cos(r.h), lz=-Math.sin(r.h), o=sunOff(r.x+fx*J.L/2,r.z+fz*J.L/2), P=(u,v,hh)=>T(r.x+fx*u+lx*v,r.z+fz*u+lz*v,hh,o), pts=[P(0,-J.W/2,0)];
       for(let i=1;i<=8;i++){ const u=J.L*i/8; pts.push(P(u,-J.W/2,jProf(u,J))); } for(let i=8;i>=1;i--){ const u=J.L*i/8; pts.push(P(u,J.W/2,jProf(u,J))); } pts.push(P(0,J.W/2,0)); poly(pts); }
@@ -2415,7 +2427,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function drawShadows(){ if(!tsTex) return; if(!tsCv){ tsCv=document.createElement("canvas"); tsCv.width=TSW; tsCv.height=TSH; }
     const gen=++shGen, x=tsCv.getContext("2d",{willReadFrequently:true}), k=TSK/M; x.clearRect(0,0,TSW,TSH); x.fillStyle=x.strokeStyle="#000"; x.lineCap="round"; x.lineWidth=Math.max(.7,.55*k);
     const one=(mx,my,sc)=>{ const sx=sc*(.85+.3*sgH2(mx,my)), sy=sc*(.85+.35*sgH1(mx,my)), wx=(mx-W2)*M, wz=(my-H2)*M, gx=(hAt(wx+2,wz)-hAt(wx-2,wz))/4, gz=(hAt(wx,wz+2)-hAt(wx,wz-2))/4;
-      const D=Math.max(.12,SUNV.y-(gx*SUNV.x+gz*SUNV.z)), ox=-SUNV.x/D*k, oz=-SUNV.z/D*k, bx=mx*TSK, bz=my*TSK, h=SG.H*sy-.7, cb=SG.cb*SG.H*sy-.7, yw=cb+.12*(h-cb), rr=SG.rm*SG.H*sx*k;
+      const D=Math.max(.12,SHV.y-(gx*SHV.x+gz*SHV.z)), ox=-SHV.x/D*k, oz=-SHV.z/D*k, bx=mx*TSK, bz=my*TSK, h=SG.H*sy-.7, cb=SG.cb*SG.H*sy-.7, yw=cb+.12*(h-cb), rr=SG.rm*SG.H*sx*k;
       const c1x=bx+ox*yw, c1z=bz+oz*yw, c2x=bx+ox*h, c2z=bz+oz*h, dx=c2x-c1x, dz=c2z-c1z, d=Math.hypot(dx,dz);
       x.beginPath(); x.moveTo(bx,bz); x.lineTo(bx+ox*cb,bz+oz*cb); x.stroke(); x.beginPath();
       if(d<=rr) x.arc(c1x,c1z,rr,0,6.2832); else { const ph=Math.atan2(dz,dx), al=Math.acos(rr/d); x.moveTo(c2x,c2z); x.arc(c1x,c1z,rr,ph+al,ph+6.2832-al); x.closePath(); } x.fill(); };
@@ -2558,7 +2570,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     for(let j=0;j<3;j++) for(let i=0;i<3;i++){ uv.push(i/2,j/2); if(i<2&&j<2){ const a=j*3+i; idx.push(a,a+3,a+1, a+1,a+3,a+4); } } g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx);
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:shMatB.map,color:0x0e1822,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));
     m.frustumCulled=false; m.visible=false; m.renderOrder=1; scene.add(m); return m; })();
-  function riderShadow(x,z,hd){ const L=2.8, Wd=.95, a=rSh.geometry.attributes.position, fx=Math.sin(hd), fz=Math.cos(hd);
+  function riderShadow(x,z,hd){ const L=2.8*SHR, Wd=.95, a=rSh.geometry.attributes.position, fx=Math.sin(hd), fz=Math.cos(hd);
     for(let j=0;j<7;j++){ const cx=x+SUN[0]*L*j/6, cz=z+SUN[1]*L*j/6; for(let k=0;k<2;k++){ const sd=k?1:-1, px=cx-SUN[1]*sd*Wd/2, pz=cz+SUN[0]*sd*Wd/2; a.setXYZ(j*2+k,px,hAt(px,pz)+.06,pz); } } a.needsUpdate=true;
     const b=rBlob.geometry.attributes.position; for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const u=(i-1)*.42, v=(j-1)*1.0, px=x+fz*u+fx*v, pz=z-fx*u+fz*v; b.setXYZ(j*3+i,px,hAt(px,pz)+.05,pz); } b.needsUpdate=true;
     if(!rSh.visible) rSh.visible=rBlob.visible=true; }
@@ -2632,8 +2644,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const ti=Math.min(1,Math.abs(skTurn)/.8), v=FR.on?FR.v:(anim&&anim.v||0);
     if(ti>.3&&v>6){ const out=skTurn>0?1:-1, n=Math.min(9,Math.floor((ti-.25)*v*dt*12+Math.random())); if(n>0){ eA.set(gear===1?-out*.05:-out*.2,.03,gear===1?(out>0?-.5:.5):-.15); skiG.localToWorld(eA);
       sprayEmit(n,eA,skH.x*v*.85+rt.x*out*2.6,1.3,skH.z*v*.85+rt.z*out*2.6,.16,.035); } }
-    // 自分の影：日と反対へ のびる（目の高さ 約3m に合わせた長さ）
-    const L=3, Wd=.85, Fx=skiG.position.x, Fz=skiG.position.z, a=meSh.geometry.attributes.position;
+    // 自分の影：日と反対へ のびる（体の 高さ くらいの 長さ）
+    const L=3*SHR, Wd=.85, Fx=skiG.position.x, Fz=skiG.position.z, a=meSh.geometry.attributes.position;
     for(let j=0;j<7;j++){ const cx=Fx+SUN[0]*L*j/6, cz=Fz+SUN[1]*L*j/6; for(let k=0;k<2;k++){ const sd=k?1:-1, x=cx-SUN[1]*sd*Wd/2, z=cz+SUN[0]*sd*Wd/2; a.setXYZ(j*2+k,x,hAt(x,z)+.06,z); } }
     a.needsUpdate=true; }
 
@@ -4315,6 +4327,20 @@ svCourses3D().forEach(c=>mkChip($("#fsBar"),c.id,c.short,"","",LVC[c.lv]));
 Object.entries(SV_AREAS).filter(([id])=>has3D(id)).forEach(([id,a])=>mkChip($("#fsBar"),id,a.name,"",""));
 SV_LIFTS.concat(SV3D_LIFTS).filter(L=>has3D(L.id)).forEach(L=>mkChip($("#fsBar"),L.id,L.chip,"",""));
 buildMyChips();
+// 全画面の 下の 列を 動かす：‹ › （はみ出して いる 方だけ 出る）・ホイール（たて → よこ）・マウスで ドラッグ（指は いつもの 横スクロール）
+{ const bar=$("#fsBar"), L=$("#fsL"), R=$("#fsR");
+  const upd=()=>{ const m=bar.scrollWidth-bar.clientWidth; L.hidden=!(bar.scrollLeft>2); R.hidden=!(m>2&&bar.scrollLeft<m-2); };
+  bar.addEventListener("scroll",upd,{passive:true}); addEventListener("resize",upd);
+  if(window.ResizeObserver) new ResizeObserver(upd).observe(bar); new MutationObserver(upd).observe(bar,{childList:true});
+  const go=d=>bar.scrollBy({left:d*Math.max(160,bar.clientWidth*.75),behavior:smooth()});
+  L.onclick=()=>go(-1); R.onclick=()=>go(1);
+  bar.addEventListener("wheel",e=>{ if(bar.scrollWidth<=bar.clientWidth+2) return; const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; if(!d) return;
+    e.preventDefault(); bar.scrollLeft+=d*(e.deltaMode===1?40:e.deltaMode===2?bar.clientWidth:1); upd(); },{passive:false});
+  let dg=null; // マウスで つかんで 横へ（少しでも 動かしたら ボタンは 押さない）
+  bar.addEventListener("pointerdown",e=>{ if(e.pointerType!=="mouse"||e.button!==0) return; dg={x:e.clientX,s:bar.scrollLeft,id:e.pointerId,on:false}; });
+  bar.addEventListener("pointermove",e=>{ if(!dg||e.pointerId!==dg.id) return; const dx=e.clientX-dg.x; if(!dg.on&&Math.abs(dx)>6){ dg.on=true; bar.classList.add("drag"); try{ bar.setPointerCapture(e.pointerId); }catch(_){} } if(dg.on){ bar.scrollLeft=dg.s-dx; upd(); } });
+  const end=e=>{ if(!dg||(e&&e.pointerId!==dg.id)) return; const was=dg.on; dg=null; bar.classList.remove("drag"); if(was){ const stop=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; bar.addEventListener("click",stop,{capture:true,once:true}); setTimeout(()=>bar.removeEventListener("click",stop,{capture:true}),0); } };
+  bar.addEventListener("pointerup",end); bar.addEventListener("pointercancel",end); bar.addEventListener("lostpointercapture",end); upd(); }
 
 /* ---------- レベル ---------- */
 let level=store.get("level","first");
