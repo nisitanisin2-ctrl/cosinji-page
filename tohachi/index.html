@@ -3072,7 +3072,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
           return Math.max(0,L.f0-fl,fl-L.f1)+Math.max(0,Math.abs(sl)-L.s)+(1-Math.cos(t))*.02+(t0==null?0:.1*(1-Math.cos(t-t0))); };
         let tb=t0==null?0:t0, cb=cost(tb); for(let i=0;i<36;i++){ const t=i/36*Math.PI*2, c=cost(t); if(c<cb){ cb=c; tb=t; } }
         for(let st=Math.PI/36;st>.002;st*=.5) for(const t of [tb-st,tb+st]){ const c=cost(t); if(c<cb){ cb=c; tb=t; } }
-        Kn.copy(kc).addScaledVector(ku,h*Math.cos(tb)).addScaledVector(kv,h*Math.sin(tb)); (B.kt||(B.kt=[]))[k]=tb; }
+        Kn.copy(kc).addScaledVector(ku,h*Math.cos(tb)).addScaledVector(kv,h*Math.sin(tb)); (B.kt||(B.kt=[]))[k]=tb; (B.kc||(B.kc=[]))[k]=cb; }
       seg(B.thigh[k],H,Kn); seg(B.shin[k],Kn,A); B.knee[k].position.copy(Kn); along(B.cuff[k],A,Kn,ct); }
     // ブーツの 筒を すねに あわせる（足首で 曲げる。曲がれる はんいまで）。形を まぜた あとも
     function cuffOf(B,k,bt){ const c=bt&&bt.userData.cuff; if(!c) return; const L=bt.userData.bt; sD.set(0,-1,0).applyQuaternion(B.shin[k].quaternion); bootQ(bt,bq); sD.applyQuaternion(qI.copy(bq).invert());
@@ -3153,7 +3153,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     //  トゥ：ひざを 雪へ 入れ（後ろの ひざを 前の ひざへ よせる）、上体を 前へ たおして 頭は 上げる。ヒール：腰を 落とし、むねを ひざの 上へ、両手を 前（つま先がわ）へ。
     //  深い ターン：内の 手（後ろの 手）で 雪を なで、外の 手（前の 手）は 上げて バランス。慣性：板の かたむきが 急に かわると、むねと 手は 少し おくれて ついてくる
     const IN={cs:0,csv:0,hx:[0,0],hv:[0,0]}, fA=V(), kF=V(), kR=V(), gA=V();
-    function poseBoard(P){ const B=BB, c=P.c, tk=P.tk, ai=P.air, bk=P.bk, s=P.s, ti=P.ti, toe=s<0?ti:0, heel=s>0?ti:0, sk=P.sk||0, q=(P.ph||0)%1, gr=P.grab||0, lift=.3*ai+.12*gr, dt=P.dt||0;
+    function poseBoard(P){ const B=BB, c=P.c, tk=P.tk, ai=P.air, bk=P.bk, s=P.s, ti=P.ti, toe=s<0?ti:0, heel=s>0?ti:0, sk=P.sk||0, q=(P.ph||0)%1, gr=P.grab||0, lift=.22*ai+.12*gr, dt=P.dt||0;
       const ST=BDST[bdIdx]||BDST[0], sl=ST.sl*(1-sk), hz=ST.half, dc=P.dc||0, ep=P.lean, phi=P.phi==null?ep:P.phi, es=ep+(P.cs||0), fa=(P.fa||0)*(1-sk)*(1-ai), ps=(P.ps||0)*(1-sk)*(1-ai), eL=.125*Math.abs(Math.tan(Math.max(-1.25,Math.min(1.25,es))))*(1-ai); // eL＝深く たおすと 内の エッジで 立つ ぶん 持ち上げる
       BG.position.y=lift+eL; BG.rotation.set(-.12*ai,0,.3*gr); // グラブは 板を ひねる
       // スケーティング（スケートボードの ように）：前の 足は ビンディングの まま、後ろの 足を はずして 板の つま先がわ（前の 足の 横）に 置き、
@@ -3166,7 +3166,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       fA.set(.062*Math.cos(a0),.13+lift+eL,hz-.062*Math.sin(a0)); gA.set(Math.cos(ep),Math.sin(ep),0); // gA＝前後に 起こす 軸（板と いっしょに たおれる 前の 横の 向き）
       if(dt>0&&dt<.25){ const m=Math.ceil(dt/.016), h=dt/m, ea=Math.max(-50,Math.min(50,P.ea||0)); for(let i=0;i<m;i++){ IN.csv+=(-64*IN.cs-9*IN.csv+.2*ea)*h; IN.cs+=IN.csv*h; for(let k=0;k<2;k++){ IN.hv[k]+=(-120*IN.hx[k]-12*IN.hv[k]-.28*ea)*h; IN.hx[k]+=IN.hv[k]*h; } } }
       const t=P.t||0, onE=(1-sk)*(1-ai)*(1-gr), dp=Math.min(1,dc*(toe+heel)), tw=toe>heel;
-      const hipY=(.845-.07*c*(1-.3*heel)-.02*toe-.05*heel-.2*tk-.12*bk-.2*ai-.16*dc*(1-.65*heel)-.07*sl-.06*gr)*(1-sk)+(.81-.045*pk+.1*up)*sk+.007*nz(t,1.2)*(1-sk)+eL, hipZ=(.04*fa+.07*tk)*(1-sk)+(.2+.02*pk)*sk; // 加速は 前足に 乗る
+      const hipY=(.845-.07*c*(1-.3*heel)-.02*toe-.05*heel-.2*tk-.12*bk-.13*ai-.16*dc*(1-.65*heel)-.07*sl-.06*gr)*(1-sk)+(.81-.045*pk+.1*up)*sk+.007*nz(t,1.2)*(1-sk)+eL, hipZ=(.04*fa+.07*tk)*(1-sk)+(.2+.02*pk)*sk; // 加速は 前足に 乗る
       const tsk=(P.tsk||0)*(1-sk)*(1-ai), yP=(-Math.PI/2+.3+.7*sl-.35*tsk+.14*tk*(1-.5*sl))*(1-sk)+(-.42-.14*pk)*sk, lr=V().set(0,0,.1).lerp(V().set(Math.cos(yP)*.1,0,-Math.sin(yP)*.1),Math.max(sk,sl)); // lr＝腰から 左（前の 足）の つけねへ（スラロームは 腰と いっしょに 回す）
       kF.set(-1,.12,.2+.1*toe).lerp(V().set(-.58,.12,.81),sl).lerp(V().set(-.55,.12,.85),sk); kR.set(-1,.12,-.2+.35*toe).lerp(V().set(-.66,.12,.75),sl).lerp(V().set(-.3,.1,1),sk); // ひざは つま先の 向き。トゥは 後ろの ひざを 前の ひざへ よせる
       // 上体：むねは つま先がわ（−x）を 向いて 板の 先へ 少し ひらく（ヒールは もう少し）。背骨は 骨盤から 半分ずつ 曲がり・ねじれる。ターンの 入りは 肩を 板の 先の 方へ 少し 下げる
@@ -3213,7 +3213,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         return comOf(B,T,hip,fA,foot); }
       // 重心を 線に のせる：板が エッジに 立つほど（wE）内の エッジを とおる 線へ。板が 平らな ときは 板の 上（±9cm）なら そのまま
       //  前後も 同じ：重心が 重力と 加速の 合力の 線（ps）に のるまで 腰を 板の 先・うしろへ（足の 間で）
-      let hx=(-.03-.05*c-.06*toe+.06*heel)*(1-sk)+(-.12-.02*pk)*sk, hz2=hipZ, cm=place(hx,hz2);
+      let hx=(-.03-.05*c-.06*toe+.06*heel)*(1-sk)+(-.12-.02*pk)*sk, hz2=hipZ, cm;
+      if(onE<.99){ hx+=.1*ai; let R=hxR(hY2,hz2); for(let i=0;i<5&&R[1]-R[0]<.02;i++){ hY2+=.04; R=hxR(hY2,hz2); } // 空中は ひざを むねへ 引きよせる：腰は かかとの うしろ（すねは ブーツの 中）
+        hx+=(Math.max(R[0],Math.min(R[1],hx))-hx)*(1-onE); }
+      cm=place(hx,hz2);
+      if(onE<.5) for(let i=0;i<6&&Math.max(B.kc[0]||0,B.kc[1]||0)>.12;i++){ hY2+=.035; cm=place(hx,hz2); } // ひざが ブーツの はんいに おさまらない（たたみすぎ）→ 腰を 上げる
       if(onE>.01) for(let it=0;it<3;it++){ const xe=.125*Math.tanh(es/.07), line=xe+(cm.y-eL)*Math.tan(phi-ep), fr=Math.max(-.09,Math.min(.09,cm.x)), wE=sst(.02,.1,Math.abs(es)), dx=(fr+(line-fr)*wE-cm.x)/.83*onE,
           dz=(((cm.y-eL)*Math.cos(ep)-(cm.x-xe)*Math.sin(ep))*Math.tan(ps)+.04*fa+.07*tk-cm.z)/.83*onE;
         if(Math.abs(dx)<.003&&Math.abs(dz)<.003) break; hz2=Math.max(-.14+.07*sl,Math.min(.14,hz2+dz)); let R=hxR(hY2,hz2); const want=hx+dx;
