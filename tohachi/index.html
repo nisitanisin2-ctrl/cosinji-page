@@ -3255,7 +3255,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       wd=setTimeout(hush,2500); // 念のため：描くのが 止まったら 音も 止める（タブ・画面を はなれた ときは すぐ 止める。重い 端末の 一時的な もたつきでは 止めない）
       const t=ctx.currentTime;
       if(ctx.state!=="running"){ const n=performance.now(); if(n-rsT>1000){ rsT=n; rs(); } }
-      if(!live){ live=true; clearTimeout(sd); out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(.8,t,.08); }
+      if(!live){ live=true; clearTimeout(sd); out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(.4,t,.08); } // 全体の 大きさ（はじめの 0.8 では 大きすぎたので 半分に）
       const lift=!!FR.lift, cr=!!FR.crash, air=!lift&&FR.air, v=lift||cr?0:FR.v, gnd=!lift&&!air&&!cr, brd=gear===1, cm=CAMS[camIdx][0], kS=cm==="eye"?1:cm==="near"?.85:.7, kW=cm==="eye"?1:cm==="near"?.6:.4;
       gust+=((Math.random()*2-1)-gust)*Math.min(1,dt*1.2); rough+=((Math.random()*2-1)-rough)*Math.min(1,dt*6); // 風の 強弱・雪の でこぼこ
       const s=Math.min(1,v/22), aL=Math.abs(FR.w)*v, turn=Math.min(1,Math.abs(FR.w)/1.6);
