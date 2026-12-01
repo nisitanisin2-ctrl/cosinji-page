@@ -514,6 +514,10 @@ body.fs3d .toast{ z-index:95; bottom:calc(env(safe-area-inset-bottom, 0px) + 124
 .m3d-nav{ position:absolute; z-index:4; right:10px; top:56px; display:flex; flex-direction:column; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 92%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:var(--shadow); }
 .m3d-nav button{ width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .m3d-nav button:last-child{ border-bottom:0; }
+/* v719：右の ボタンの 列は すける（地図が 見える）。線の 絵は まわりを 地の 色で ぼかして どの 背景でも 見える ように */
+.m3d-nav{ background:color-mix(in srgb, var(--panel) 28%, transparent); border-color:color-mix(in srgb, var(--line) 55%, transparent); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
+.m3d-nav button{ border-bottom-color:color-mix(in srgb, var(--line) 45%, transparent); }
+.m3d-nav svg{ filter:drop-shadow(0 0 1px var(--panel)) drop-shadow(0 0 2px var(--panel)); }
 .m3d-nav button:hover{ background:color-mix(in srgb, var(--acc) 8%, transparent); }
 .m3d-nav button:active{ background:color-mix(in srgb, var(--acc) 18%, transparent); }
 .m3d-nav svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -1600,7 +1604,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
         </div>
         <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
-        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" data-nav="tilt" aria-label="真上から見る／ななめから見る" title="真上から／ななめから"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19 7 7h10l4.5 12z"/><path d="M12 7v12M4.8 13h14.4"/></svg></button></div>
+        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
         <button type="button" class="fsbtn" id="fsBtn" aria-label="全画面で見る" title="全画面">⛶</button>
         <p class="m3d-msg" id="m3dMsg" hidden></p>
         <div class="m3d-edit" id="m3dEdit" hidden>
@@ -4071,7 +4075,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function stopRide(){ lifts.forEach(o=>{ o.mul=1; }); rideChair=null; lab.classList.remove("hide"); if(camera.near!==5){ camera.near=5; camera.updateProjectionMatrix(); } }
   const eyeP=new THREE.Vector3(), eyeT=new THREE.Vector3(), lookP=new THREE.Vector3();
   // 目線のあいだ：1本指（マウス）のドラッグで見る向きを変える（動きは止めない）。yaw＋＝左を向く、pitch＋＝上を向く
-  let lookYaw=0, lookPitch=0, lookHome=false, lookDrag=null, baseOK=false; const baseC=new THREE.Vector3(), baseT=new THREE.Vector3(), hv=new THREE.Vector3();
+  let lookYaw=0, lookPitch=0, lookHome=false, lookDrag=null, baseOK=false, yawTw=null; const baseC=new THREE.Vector3(), baseT=new THREE.Vector3(), hv=new THREE.Vector3();
   // 自分の目線（滑る人の目・いす）：その場で首を回す
   function headTurn(cam,tgt){ hv.copy(tgt).sub(cam); const d=hv.length()||1;
     if(lookYaw||lookPitch){ hv.applyAxisAngle(UPV,lookYaw); const hz=Math.hypot(hv.x,hv.z)||1e-6, el=Math.max(-1.35,Math.min(1.1,Math.atan2(hv.y,hz)+lookPitch)), h2=Math.cos(el)*d; hv.set(hv.x/hz*h2,Math.sin(el)*d,hv.z/hz*h2); }
@@ -4467,10 +4471,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   addEventListener("blur",()=>{ frKeys.clear(); if(FR.on) frKeyAxis(); });
   if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,snd:SND,trick:()=>frTrick(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
     tp:(x,z,h)=>{ FR.x=x; FR.z=z; FR.y=hAt(x,z); FR.ramp=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; },
-    cs:id=>frCourseStart(id), tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
+    cs:id=>frCourseStart(id), tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
     tree:(X,Z,R)=>{ const px=X/M+W2, py=Z/M+H2, r=R/M; let b=null, bd=1e18; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-px)**2+(AF.y[i]-py)**2; if(d<bd&&d<r*r){ bd=d; b=[(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,frTreeR(AF.x[i],AF.y[i],AF.s[i])]; } } return b; }};
   function update(now,dt){ if(window.__frz) dt=0; // 確かめ用：止める
     if(!reduce) lifts.forEach(o=>{ o.off+=dt*LIFT_V*o.mul; if(o.off>=o.L) o.off-=o.L; });
+    if(yawTw&&(lookHome||lookDrag||!follow)) yawTw=null; // 正面に もどす・指で 見回す・追いかけ おわりは とめる
+    if(yawTw){ const k=Math.min(1,(performance.now()-yawTw.t0)/yawTw.ms), e=k<.5?2*k*k:1-Math.pow(2-2*k,2)/2; lookYaw=yawTw.a+(yawTw.b-yawTw.a)*e; if(k>=1){ lookYaw=wrapA(lookYaw); yawTw=null; } needDraw=true; }
     if(lookHome){ const f=Math.exp(-dt*9); lookYaw*=f; lookPitch*=f; if(Math.abs(lookYaw)+Math.abs(lookPitch)<.01){ lookYaw=lookPitch=0; lookHome=false; } }
     if(anim&&anim.fp){ const o=anim.o, sc=sOf(anim.c);
       anim.el=(anim.el||0)+dt; if((sc>o.upLen+1&&sc<o.upLen+40)||anim.el*1000>anim.dur*1.6){ /* 予備の終わり：動きの時間で数える（遅い端末でも 途中で終わらない） */ anim=null; stopRide(); o.set(selected===o.Lf.id); if(FR.on) frLiftDone(o); else if(follow){ endFollow(); controls.repivot(); } }
@@ -5077,6 +5083,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const folZoom=(mul)=>{ folZ=Math.max(.4,Math.min(2.6,folZ*mul)); needDraw=true; toast(`🔍 ${(1/folZ).toFixed(1)}倍（追いかけた まま）`); };
   $$("#m3dNav [data-nav]").forEach(b=>b.onclick=()=>{ const k=b.dataset.nav, s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target));
     if(follow&&anim&&anim.kind==="ski"&&(k==="in"||k==="out")){ folZoom(k==="in"?.72:1.38); return; } // v719：コースを すべって いる 間は 追いかけた まま 倍率だけ かえる
+    if(follow&&anim&&anim.kind==="ski"&&(k==="left"||k==="right")){ lookHome=false; yawTw={a:lookYaw,b:(yawTw?yawTw.b:lookYaw)+(k==="left"?-1:1)*Math.PI/6,t0:performance.now(),ms:reduce?1:420}; needDraw=true; return; } // 回すのも 追いかけた まま
     if(k==="in") orbitTo(.55,0,null); else if(k==="out") orbitTo(1.8,0,null);
     else if(k==="left") orbitTo(1,-Math.PI/6,null); else if(k==="right") orbitTo(1,Math.PI/6,null);
     else if(k==="tilt") orbitTo(1,0,s.phi>.45?.06:.98,650); });
