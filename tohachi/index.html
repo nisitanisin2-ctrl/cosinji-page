@@ -4979,10 +4979,10 @@ function renderTech(){
 }
 const vidIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{ e.target._vis=e.isIntersecting; vidSync(e.target); }),{threshold:.35}):null;
 function vidSync(v){ const want=v._vis&&!v._stop&&!document.hidden;
-  if(want&&v.paused){ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); } else if(!want&&!v.paused) v.pause();
+  if(want&&v.paused){ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{ v._stop=true; vidSync(v); }); } else if(!want&&!v.paused) v.pause(); // 自動で 動かせない ときは ▶ に
   const b=v.parentNode.querySelector(".vbtn"); if(b){ b.classList.toggle("off",!!v._stop); b.setAttribute("aria-label",v._stop?"動きを 見る":"動きを 止める"); b.title=b.getAttribute("aria-label"); } }
 function techVids(){ if(vidIO) vidIO.disconnect(); const still=reduce||!!(navigator.connection&&navigator.connection.saveData);
-  $$("#techs video").forEach(v=>{ v.muted=true; v._stop=still; v._vis=!vidIO; const b=v.parentNode.querySelector(".vbtn"); b.onclick=()=>{ v._stop=!v._stop; vidSync(v); };
+  $$("#techs video").forEach(v=>{ v.muted=true; v._stop=still; v._vis=!vidIO; const b=v.parentNode.querySelector(".vbtn"); b.onclick=v.onclick=()=>{ v._stop=!v._stop; vidSync(v); };
     v.addEventListener("error",()=>{ b.hidden=true; }); if(vidIO) vidIO.observe(v); vidSync(v); }); }
 document.addEventListener("visibilitychange",()=>$$("#techs video").forEach(vidSync));
 
