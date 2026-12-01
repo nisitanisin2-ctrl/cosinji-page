@@ -3694,18 +3694,45 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     function poleAt(B,k,hand,d){ seg(B.pole[k],hand.clone().addScaledVector(d,-.04),hand.clone().addScaledVector(d,SKP)); along(B.grip[k],hand.clone().addScaledVector(d,-.035),hand.clone().addScaledVector(d,1),0);
       B.bask[k].position.copy(hand).addScaledVector(d,SKP-.09); B.bask[k].quaternion.copy(B.pole[k].quaternion); }
     function reach(A,Cp,L){ tD.copy(Cp).sub(A); const d=tD.length(); return d>L?A.clone().addScaledVector(tD,L/d):Cp; }
+    // 人の 可動域（v718）：関節が 人の 体では 動かない 向き・角度に ならない ように。
+    //  ひざ：曲げは 140° まで（腰と 足首を 0.29m より 近づけない）。ひざの 向きは つま先から ±30°（すねの ねじれ）
+    //  股関節：前へ 125°・うしろへ 20°・外へ 45°・内へ 25°・ひねり 内 35°／外 45°（ひざの 置き場所を えらぶ ときに 入れる）
+    //  背骨（骨盤 → むね）：前へ 70°・うしろへ 25°・横 30°・ねじれ 40°。首（むね → 頭）：前へ 45°・うしろへ 55°・横 35°・ねじれ 70°。ひじ：145° まで
+    const DG=Math.PI/180, KMIN=.29, EMIN=.17, HFL=125*DG, HEX=20*DG, HAB=45*DG, HAD=25*DG, HRE=45*DG, HRI=35*DG, TIB=30*DG;
+    const rY=new THREE.Vector3(0,1,0), rV=V(), rQs=new THREE.Quaternion(), rQt=new THREE.Quaternion(), qCh=new THREE.Quaternion(), qN=new THREE.Quaternion();
+    // q（親に 対する 回り）を、y 軸（背骨・首の 向き）の 前・うしろ・横への まげと、y 軸まわりの ねじれに 分けて、はんいに おさめる
+    function rom(q,fw,bk,sd,tw){ rV.set(0,1,0).applyQuaternion(q); const fl=Math.atan2(rV.z,rV.y), la=Math.atan2(rV.x,rV.y);
+      rQs.setFromUnitVectors(rY,rV); rQt.copy(rQs).invert().multiply(q); let t=2*Math.atan2(rQt.y,rQt.w); if(t>Math.PI) t-=2*Math.PI; else if(t<-Math.PI) t+=2*Math.PI;
+      const fl2=Math.max(-bk,Math.min(fw,fl)), la2=Math.max(-sd,Math.min(sd,la)), t2=Math.max(-tw,Math.min(tw,t));
+      if(fl2===fl&&la2===la&&t2===t) return q;
+      rV.set(Math.tan(la2),1,Math.tan(fl2)).normalize(); rQs.setFromUnitVectors(rY,rV); rQt.setFromAxisAngle(rY,t2); return q.copy(rQs).multiply(rQt); }
+    function reachMin(A,Cp,L){ tD.copy(Cp).sub(A); const d=tD.length(); return d<L&&d>1e-6?A.clone().addScaledVector(tD,L/d):Cp; } // 手が 肩に 近すぎる（ひじを 曲げすぎ）ときは はなす
+    // 骨盤の 向き（trunk と 同じ 作り方）
+    function pelQ(q,pel,gz,gx,ga){ eP.set(pel[0],pel[1],pel[2],"YXZ"); q.setFromEuler(eP); if(gz) q.premultiply(qZ.setFromAxisAngle(Z1,gz*.4)); if(gx) q.premultiply(qZ.setFromAxisAngle(ga||X1,gx*.5)); return q; }
+    // ひざが 140° より 深く 曲がらない 腰の 高さ：腰の つけね（hj）と 足首（A）が KMIN より 近い ときに いる 高さ
+    function hipUp(y,hj,A){ const dx=hj.x-A.x, dz=hj.z-A.z, r=KMIN*KMIN-dx*dx-dz*dz; return r>0?Math.max(y,A.y+Math.sqrt(r)):y; }
     // 脚：腰から 足首へ（2本の 骨）。bt（ブーツ）が あれば すねは ブーツの 筒の 中：ひざが 置ける 輪（腰と 足首から 決まる）の 上で、ブーツが 曲がれる はんいに 入る 所のうち
     //  ひざの 向き（pole）に いちばん 近い 所へ（はんいに 入らない ときは いちばん 近い 所）。足首は ビンディングから はなさない
     const bq=new THREE.Quaternion(), qI=new THREE.Quaternion(), bU=V(), bF=V(), bL=V(), kc=V(), ku=V(), kv=V(), kp=V(), sD=V();
     function bootQ(bt,q){ q.identity(); for(let o=bt;o&&o!==S&&o!==Bo;o=o.parent) q.premultiply(o.quaternion); return q; }
-    function legs(B,k,H,A,pole,ct,bt){ const Kn=V(), L=bt&&bt.userData.bt;
+    const lPx=V(), lPy=V(), lPz=V(), lO=V(), lKd=V(), lTh=V(), lNf=V(), lKq=V(), lOp=V(), lSh=V(), lFp=V(), lCr=V(), lNy=V(), lQ=new THREE.Quaternion();
+    function legs(B,k,H,A,pole,ct,bt,pel){ const Kn=V(), L=bt&&bt.userData.bt;
+      if(pel){ lPx.set(1,0,0).applyQuaternion(pel.q); lPy.set(0,1,0).applyQuaternion(pel.q); lPz.set(0,0,1).applyQuaternion(pel.q); lO.copy(lPx).multiplyScalar(tD.copy(H).sub(pel.c).dot(lPx)<0?-1:1); }
       if(!L){ A=reach(H,A,.848); ik(H,A,.43,.42,pole,Kn); }
       else { bootQ(bt,bq); bU.set(0,1,0).applyQuaternion(bq); bF.set(L.fw[0],L.fw[1],L.fw[2]).applyQuaternion(bq); bL.crossVectors(bU,bF);
         const t0=B.kt0?B.kt0[k]:null; // 前の フレームで えらんだ ひざの 向き
         tB.copy(H).sub(A); const d=Math.max(1e-4,Math.min(.849,tB.length())); tB.normalize(); const a=(.42*.42-.43*.43+d*d)/(2*d), h=Math.sqrt(Math.max(0,.42*.42-a*a)); kc.copy(A).addScaledVector(tB,a);
         ku.copy(pole).addScaledVector(tB,-pole.dot(tB)); if(ku.lengthSq()<1e-8) ku.set(0,0,1); ku.normalize(); kv.crossVectors(tB,ku);
-        const cost=t=>{ kp.copy(kc).addScaledVector(ku,h*Math.cos(t)).addScaledVector(kv,h*Math.sin(t)).sub(A); const u=Math.max(1e-3,kp.dot(bU)), fl=Math.atan2(kp.dot(bF),u), sl=Math.atan2(kp.dot(bL),u);
-          return Math.max(0,L.f0-fl,fl-L.f1)+Math.max(0,Math.abs(sl)-L.s)+(1-Math.cos(t))*.02+(t0==null?0:.1*(1-Math.cos(t-t0))); };
+        const cost=t=>{ const ct=Math.cos(t), st=Math.sin(t); kp.copy(kc).addScaledVector(ku,h*ct).addScaledVector(kv,h*st).sub(A); const u=Math.max(1e-3,kp.dot(bU)), fl=Math.atan2(kp.dot(bF),u), sl=Math.atan2(kp.dot(bL),u);
+          let e=Math.max(0,L.f0-fl,fl-L.f1)+Math.max(0,Math.abs(sl)-L.s)+(1-ct)*.02+(t0==null?0:.1*(1-Math.cos(t-t0)));
+          if(pel&&h>.03){ lKd.copy(ku).multiplyScalar(ct).addScaledVector(kv,st); lTh.copy(A).add(kp).sub(H).normalize(); // ひざの 向き・もも（腰 → ひざ）
+            const ab=Math.asin(Math.max(-1,Math.min(1,lTh.dot(lO)))), fx=Math.atan2(lTh.dot(lPz),-lTh.dot(lPy)); e+=Math.max(0,ab-HAB,-HAD-ab)+Math.max(0,fx-HFL,-HEX-fx);
+            lQ.setFromUnitVectors(lNy.copy(lPy).negate(),lTh); lNf.copy(lPz).applyQuaternion(lQ); lNf.addScaledVector(lTh,-lNf.dot(lTh)).normalize(); // ももを まげた ときの 中立の 前
+            lKq.copy(lKd).addScaledVector(lTh,-lKd.dot(lTh)).normalize(); lOp.crossVectors(lTh,lNf); if(lOp.dot(lO)<0) lOp.negate();
+            const hr=Math.atan2(lKq.dot(lOp),lKq.dot(lNf)); e+=Math.max(0,hr-HRE,-HRI-hr); // ももの ひねり（＋＝ひざが 外）
+            lSh.copy(kp).negate().normalize(); lFp.copy(bF).addScaledVector(lSh,-bF.dot(lSh)).normalize(); lKq.copy(lKd).addScaledVector(lSh,-lKd.dot(lSh)).normalize();
+            e+=Math.max(0,Math.abs(Math.atan2(lCr.crossVectors(lFp,lKq).dot(lSh),lFp.dot(lKq)))-TIB); } // ひざの 向きは つま先から ±30° まで
+          return e; };
         let tb=t0==null?0:t0, cb=cost(tb); for(let i=0;i<36;i++){ const t=i/36*Math.PI*2, c=cost(t); if(c<cb){ cb=c; tb=t; } }
         for(let st=Math.PI/36;st>.002;st*=.5) for(const t of [tb-st,tb+st]){ const c=cost(t); if(c<cb){ cb=c; tb=t; } }
         Kn.copy(kc).addScaledVector(ku,h*Math.cos(tb)).addScaledVector(kv,h*Math.sin(tb)); (B.kt||(B.kt=[]))[k]=tb; (B.kc||(B.kc=[]))[k]=cb; }
@@ -3718,7 +3745,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const hM=new THREE.Matrix4(), hX=V(), hY=V(), hZ=V();
     function handBasis(g,a,pn){ hZ.copy(pn).addScaledVector(a,-pn.dot(a)); if(hZ.lengthSq()<1e-4){ g.quaternion.setFromUnitVectors(UP1,a); return; } hZ.normalize();
       hY.copy(a).addScaledVector(hZ,.32).normalize(); hZ.addScaledVector(hY,-hZ.dot(hY)).normalize(); hX.crossVectors(hY,hZ); hM.makeBasis(hX,hY,hZ); g.quaternion.setFromRotationMatrix(hM); }
-    function arm(B,k,sh,hand,pole,palm){ const el=V(); hand=reach(sh,hand,.558); ik(sh,hand,.29,.27,pole,el); seg(B.uarm[k],sh,el); seg(B.farm[k],el,hand); const g=B.glove[k]; g.position.copy(hand); tD.copy(hand).sub(el);
+    function arm(B,k,sh,hand,pole,palm){ const el=V(); hand=reachMin(sh,reach(sh,hand,.558),EMIN); ik(sh,hand,.29,.27,pole,el); seg(B.uarm[k],sh,el); seg(B.farm[k],el,hand); const g=B.glove[k]; g.position.copy(hand); tD.copy(hand).sub(el);
       if(tD.lengthSq()>1e-8){ tD.normalize(); if(palm) handBasis(g,tD,palm); else g.quaternion.setFromUnitVectors(UP1,tD); } return hand; }
     // 上体：骨盤と むねの 向きを 決めて、背骨（おなか・むね）を 半分ずつ 曲げて・ねじって つなぐ。pel（骨盤の 向き）が なければ まっすぐ（むねと 同じ）
     //  gz：上体を 進む 向き（板の 長さの 向き）の まわりに 起こす（板と いっしょに たおれた 体を、ひざ・腰で 起こす。骨盤は その 4割）
@@ -3727,11 +3754,13 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     function trunk(B,hip,yaw,lean,roll,pel,gz,gx,ga){ tE.set(lean,yaw,roll,"YXZ"); qC.setFromEuler(tE); if(pel){ eP.set(pel[0],pel[1],pel[2],"YXZ"); qP.setFromEuler(eP); } else qP.copy(qC);
       if(gz){ qC.premultiply(qZ.setFromAxisAngle(Z1,gz)); qP.premultiply(qZ.setFromAxisAngle(Z1,gz*.4)); }
       if(gx){ qC.premultiply(qZ.setFromAxisAngle(ga||X1,gx)); qP.premultiply(qZ.setFromAxisAngle(ga||X1,gx*.5)); }
-      const S=B.sp; S[0].position.copy(hip); S[0].quaternion.copy(qP); qH.copy(qP).invert().multiply(qC); S[1].quaternion.identity().slerp(qH,.5); S[2].quaternion.copy(S[1].quaternion);
+      qH.copy(qP).invert().multiply(qC); rom(qH,70*DG,25*DG,30*DG,40*DG); qC.copy(qP).multiply(qH); qCh.copy(qC); // 背骨の 可動域
+      const S=B.sp; S[0].position.copy(hip); S[0].quaternion.copy(qP); S[1].quaternion.identity().slerp(qH,.5); S[2].quaternion.copy(S[1].quaternion);
       const qM=qP.clone().multiply(S[1].quaternion), up=V().set(0,1,0).applyQuaternion(qC), rx=V().set(1,0,0).applyQuaternion(qC), c0=V().set(0,.12,0).applyQuaternion(qP).add(hip), c1=V().set(0,.16,0).applyQuaternion(qM).add(c0);
       return {up,rx,fw:V().set(0,0,1).applyQuaternion(qC),c0,c1,neck:c1.clone().addScaledVector(up,.275),sh:sd=>c1.clone().addScaledVector(up,.17).addScaledVector(rx,sd*.2)}; }
     // 頭：首（むねの 上）から、むねと 頭の 間の 向きに 10cm（cu＝むねの 上向き。なければ まっすぐ 上）
     function headAt(B,neck,yaw,pitch,roll,cu){ B.headG.rotation.set(pitch,yaw,roll||0,"YXZ");
+      qN.copy(qCh).invert().multiply(B.headG.quaternion); rom(qN,45*DG,55*DG,35*DG,70*DG); B.headG.quaternion.copy(qCh).multiply(qN); // 首の 可動域（むねに 対して）
       if(cu){ tB.set(0,1,0).applyQuaternion(B.headG.quaternion).add(cu).normalize(); B.headG.position.copy(neck).addScaledVector(tB,.1); } else B.headG.position.copy(neck).add(tB.set(0,.1,0)); }
     // 肩：手を 前へ のばすと 肩も 前へ（〜4.5cm）、上げると 上がり、下げると 少し 下がる
     function girdle(sh,hand,T){ tD.copy(hand).sub(sh); const L=tD.length()||1, f=tD.dot(T.fw)/L, u=tD.dot(T.up)/L; return sh.addScaledVector(T.fw,.045*Math.max(-.5,Math.min(1,f))).addScaledVector(T.up,.035*Math.max(-.4,Math.min(1,u+.2))); }
@@ -3749,10 +3778,14 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       for(let k=0;k<2;k++){ const sd=k?-1:1, g=SK[k], f=F[k];
         g.position.set(sd*lw*(1-sk)+hx+sd*f[0]*sk,snowY(sd*lw,P.lean+cs0)*(1-sk)+ai*(.13+.03*sd*s)+.16*gr+f[2]*sk,(sd===s?.075*ti:-.02*ti)*(1-sk)+f[1]*sk);
         g.rotation.set(-.24*ai-.12*gr,-sd*.28*plow+sd*f[3]*sk,sd*f[4]*sk+sd*.1*plow); g.updateMatrix(); } // ハの字は 内エッジで
-      const t=P.t||0, hipY=.885-.17*c-.27*tk-.07*plow-.16*ai-.05*gr-.012*sk-.2*dc-dip*.8+.007*nz(t,1.3)*(1-sk), hipZ=(-.065-.1*c-.07*tk-.05*plow+.03*ai-.03*dc)*(1-sk)+.06*sk, hipX=s*.05*ti*(1-sk)*(1-2*Bw)+hx, hip=V().set(hipX,hipY,hipZ); // ボーゲンの ターンは 腰を 外の 板の 上へ
-      for(let k=0;k<2;k++){ const sd=k?-1:1, yw=sd*F[k][3]*sk; legs(B,k,V().set(sd*.1+hipX,hipY,hipZ),V().set(0,.15,-.092).applyMatrix4(SK[k].matrix),V().set(-sd*.35*plow+Math.sin(yw),.1,Math.cos(yw)),.24,SK[k].userData.boot); } // ひざは 板の 向きへ
-      B.pelvis.position.copy(hip); B.pelvis.rotation.set(0,P.cr*.4+.5*hx,P.lean*.25-.3*hx);
-      const yT=P.cr+.2*hx+.03*nz(t,.7)*(1-sk), pT=.42+.22*c+.62*tk+.1*ai+.25*gr+.16*sk+.3*cr-.1*Bw+.12*dc+.02*nz(t,.9), T=trunk(B,hip,yT,pT,P.lean*(.62-.07*dc)-.25*hx+s*.07*ti*Bw); // 上体は かたむきの 6割を もどして 起こす（アンギュレーション）
+      const t=P.t||0, hipZ=(-.065-.1*c-.07*tk-.05*plow+.03*ai-.03*dc)*(1-sk)+.06*sk, hipX=s*.05*ti*(1-sk)*(1-2*Bw)+hx; let hipY=.885-.17*c-.27*tk-.07*plow-.16*ai-.05*gr-.012*sk-.2*dc-dip*.8+.007*nz(t,1.3)*(1-sk); // ボーゲンの ターンは 腰を 外の 板の 上へ
+      const yT=P.cr+.2*hx+.03*nz(t,.7)*(1-sk), pT=.42+.22*c+.62*tk+.1*ai+.25*gr+.16*sk+.3*cr-.1*Bw+.12*dc+.02*nz(t,.9), roll=P.lean*(.62-.07*dc)-.25*hx+s*.07*ti*Bw; // 上体は かたむきの 6割を もどして 起こす（アンギュレーション）
+      const pel=[.45*Math.max(0,pT-.08),P.cr*.4+.5*hx,P.lean*.25-.3*hx], pq=pelQ(new THREE.Quaternion(),pel), An=[0,1].map(k=>V().set(0,.15,-.092).applyMatrix4(SK[k].matrix)), hj=[0,1].map(k=>V().set(k?-.1:.1,0,0).applyQuaternion(pq)); // 骨盤（むねの 前の かたむきの 45%・ひねりの 4割）と 脚の つけね
+      for(let k=0;k<2;k++) hipY=hipUp(hipY,V().set(hipX+hj[k].x,hipY+hj[k].y,hipZ+hj[k].z),An[k]); // ひざを 140° より 曲げない
+      const hip=V().set(hipX,hipY,hipZ), pc={q:pq,c:hip};
+      for(let k=0;k<2;k++){ const sd=k?-1:1, yw=sd*F[k][3]*sk; legs(B,k,hip.clone().add(hj[k]),An[k],V().set(-sd*.35*plow+Math.sin(yw),.1,Math.cos(yw)),.24,SK[k].userData.boot,pc); } // ひざは 板の 向きへ
+      B.pelvis.position.copy(hip); B.pelvis.rotation.set(pel[0]*.5,pel[1],pel[2]);
+      const T=trunk(B,hip,yT,pT,roll,pel);
       headAt(B,T.neck,P.cr*.6+.05*hx+.06*nz(t,.45)*(1-sk),-(.3+.22*c+.55*tk)-.16*sk-.28*cr+.03*nz(t,.6),P.lean*.3); // 頭は 体の かたむきを もどして 水平に
       // ストック：ターンの 切りかえで 内がわを つく。スケーティングは 1歩ごとに 両手で 前に ついて、上体を まるめて うしろへ おす
       const AR=ARMS[armIdx]||ARMS[0], g=a=>a[0]+(a[1]-a[0])*vS0; // えらんだ 腕の 形（ゆっくり〜速いを まぜる）
@@ -3824,7 +3857,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       let hY2=hipY; // 腰の 高さ（ヒールで 腰を うしろへ 出せない ときは 腰を 落として すわる）
       function place(hx,hzz){ const hip=V().set(hx,hY2,hzz);
         for(let k=0;k<2;k++){ const A=k?foot:fA, jx=hx+(k?-lr.x:lr.x)-A.x, jz=hzz+(k?-lr.z:lr.z)-A.z, r=.835*.835-jx*jx-jz*jz; if(r>.01) hip.y=Math.min(hip.y,A.y+Math.sqrt(r)); } // 脚の とどく 所（足首は ビンディングから はなさない）
-        legs(B,0,hip.clone().add(lr),fA,kF,.2,BGf[0].userData.boot); legs(B,1,hip.clone().sub(lr),foot,kR,.2,bR());
+        for(let k=0;k<2;k++){ const A=k?foot:fA; hip.y=hipUp(hip.y,V().set(hx+(k?-lr.x:lr.x),hip.y,hzz+(k?-lr.z:lr.z)),A); } // ひざを 140° より 曲げない（近すぎる ときは 腰を 上げる）
+        const pc={q:pelQ(new THREE.Quaternion(),pel,gz+gzE,.85*ps+.28*tk*(1-sk),gA),c:hip};
+        legs(B,0,hip.clone().add(lr),fA,kF,.2,BGf[0].userData.boot,pc); legs(B,1,hip.clone().sub(lr),foot,kR,.2,bR(),pc);
         B.pelvis.position.copy(hip); B.pelvis.rotation.set(pel[0]*.5,yP,0);
         const T=trunk(B,hip,yaw,lean,roll,pel,gz+gzE,.85*ps+.28*tk*(1-sk),gA); headAt(B,T.neck,hY,hP,hR,T.up); // 加速は 板の 先の 方へ 前傾
         const shL=T.sh(1), shR=T.sh(-1);
