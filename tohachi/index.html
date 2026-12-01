@@ -14,10 +14,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2367D1F5'/%3E%3Cpath d='M6 50 26 18l8 12 6-8 18 28z' fill='%230B1320'/%3E%3C/svg%3E">
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}</script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
-/* デザイン B「ナイト・リゾートアプリ」（v717〜）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
+/* デザイン B「リゾートアプリ」（v717〜。v718 から A・C・D にも 切りかえられる。いちばん 下の「デザインの 切りかえ」）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
    右上の 太陽／月の ボタンで 夜の 紺（空色の アクセント）に 切りかえ（えらんだ ほうを 覚える）。3Dマップは どちらでも 昼の 光。
    下の :root は 夜の 色、:root[data-theme="light"] が 明るい版（<head> の 小さな スクリプトが はじめに data-theme を つける）。
    日本語は スマホに 入っている ゴシック体（文字の データを 読みこまないので ゲレンデの 弱い 電波でも 速い）。
@@ -953,6 +952,523 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .liftgrid span{ display:block; margin-top:4px; font-family:var(--f-num); font-weight:800; font-size:1.12rem; line-height:1.2; }
 #infobasic .card{ margin-top:0; }
 
+/* ===== デザインの 切りかえ（v718〜）：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド =====
+   <html data-design="a|b|c|d">（<head> の 小さな スクリプトが はじめに つける。右上の パレットで えらび、この端末に 覚える）。
+   部品（HTML）は どれも 同じで、見た目だけ かえる。どの デザインも 明るい版と 夜の 版が ある（data-theme）。3Dマップの 画面は そのまま。
+   文字の データ：B・C は Inter、D は Barlow Condensed（英字と 数字だけ）を、その デザインの ときだけ 読みこむ。
+   A の 明朝体は スマホ・パソコンに 入っている ものを 使う（読みこまないので 重くならない。明朝体が ない 機械では ふつうの 文字） */
+:root{
+  --f-min:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"BIZ UDPMincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif JP",serif;
+  --arr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E");
+}
+.brand-en, .hero-en, .qen, .chead{ display:none; }
+.brand-en .en-d{ display:none; }
+#designBtn{ margin-right:-2px; }
+/* デザインを えらぶ 窓（ヘッダーの 右上から 出る） */
+.dsgmenu{ position:absolute; z-index:65; top:calc(100% + 6px); right:max(8px, env(safe-area-inset-right, 0px)); width:min(340px, calc(100vw - 16px)); max-height:calc(100vh - var(--head) - 24px); overflow:auto; overscroll-behavior:contain;
+  padding:14px; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08), 0 18px 44px -18px rgba(0,0,0,.45); }
+.dsgmenu[hidden]{ display:none; }
+.dsg-h{ margin:0 4px 10px; font-size:.78rem; font-weight:700; color:var(--sub); }
+.dsg-list{ display:grid; gap:6px; }
+.dsg-list button{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:8px 12px 8px 8px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.dsg-list button:hover{ background:var(--panel2); }
+.dsg-list button[aria-pressed="true"]{ border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc); }
+.dsg-list .dt{ flex:1; min-width:0; }
+.dsg-list b{ display:block; font-size:.92rem; font-weight:700; line-height:1.35; }
+.dsg-list small{ display:block; margin-top:1px; font-size:.72rem; line-height:1.45; color:var(--sub); }
+.dsg-list .ok{ flex:none; width:20px; height:20px; fill:none; stroke:var(--acc); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; visibility:hidden; }
+.dsg-list button[aria-pressed="true"] .ok{ visibility:visible; }
+.dsg-note{ margin:10px 4px 0; font-size:.72rem; line-height:1.55; color:var(--sub); }
+/* 見本の 小さな 絵（どの デザインでも 同じ 色） */
+.sw{ flex:none; position:relative; width:46px; height:46px; border-radius:10px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); }
+.sw::before, .sw::after{ content:""; position:absolute; }
+.sw-a{ background:#FAFAF8; }
+.sw-a::before{ right:8px; top:0; width:12px; height:31px; background:#1A2230; }
+.sw-a::after{ content:"あ"; left:7px; bottom:6px; font:700 18px/1 var(--f-min); color:#1A2230; }
+.sw-b{ background:#F4F6F8; }
+.sw-b::before{ left:7px; right:7px; top:8px; height:16px; border-radius:6px; background:#0771B0; }
+.sw-b::after{ left:7px; width:20px; bottom:8px; height:10px; border-radius:5px; background:#FFFFFF; box-shadow:0 0 0 1px #CBD5E1; }
+.sw-c{ background:#FDFDFC; }
+.sw-c::before{ left:7px; right:7px; top:9px; height:4px; background:#111111; }
+.sw-c::after{ content:"43"; left:7px; bottom:6px; font:800 19px/1 "Inter","Helvetica Neue",Arial,sans-serif; letter-spacing:-.05em; color:#D81E2A; }
+.sw-d{ background:#15171A; }
+.sw-d::before{ left:9px; top:10px; width:14px; height:26px; background:#F15A22; transform:skewX(-14deg); }
+.sw-d::after{ left:27px; top:10px; width:10px; height:26px; box-shadow:inset 0 0 0 2px #FFFFFF; transform:skewX(-14deg); }
+
+/* --- A 上質エディトリアル：生成りの 白・墨の 紺・くすんだ 青。明朝体の 見出し、細い 線、角は 直角 --- */
+:root[data-design="a"][data-theme="light"]{
+  --bg:#FAFAF8; --panel:#FFFFFF; --panel2:#F0EEE8; --text:#1A2230; --sub:#5A6270; --sub2:#3E4655; --faint:#6A7080;
+  --line:#E2E0DA; --line2:#CFCCC4; --acc:#2C5F8A; --acc2:#1F4566; --on-acc:#FFFFFF; --gold:#8A5A12;
+  --lv1:#1F7A45; --lv2:#2672B8; --lv3:#C43B3B; --lv0:#A55F00;
+  --seg-on:transparent; --seg-on-fg:#1A2230; --seg-off:#5A6270; --seg-sh:none; --tab-bg:#FAFAF8; --tab-line:#E2E0DA; --tab-on:transparent; --scrim:rgba(250,250,248,.9);
+  --ink:#1A2230; --on-ink:#FFFFFF; --shadow:none; }
+:root[data-design="a"][data-theme="dark"]{
+  --bg:#13161C; --panel:#1A1E25; --panel2:#232831; --text:#ECE7DE; --sub:#A8A397; --sub2:#CFC9BE; --faint:#8E897F;
+  --line:#2C313A; --line2:#3B414C; --acc:#9EC0DE; --acc2:#C3DAEE; --on-acc:#13161C; --gold:#E2B36A;
+  --lv1:#5FC68C; --lv2:#74B3F0; --lv3:#F07A7A; --lv0:#F0A33C;
+  --seg-on:transparent; --seg-on-fg:#ECE7DE; --seg-off:#A8A397; --seg-sh:none; --tab-bg:#13161C; --tab-line:#2C313A; --tab-on:transparent; --scrim:rgba(19,22,28,.86);
+  --ink:#ECE7DE; --on-ink:#13161C; --shadow:none; }
+/* --- C スイス・サイン：白と 黒、赤は 1色だけ（番号・いちばん 急な 数字・ロゴ）。太い 線と 表、角は 直角 --- */
+:root[data-design="c"][data-theme="light"]{
+  --bg:#FDFDFC; --panel:#FFFFFF; --panel2:#F0F0EE; --text:#111111; --sub:#5C5C5C; --sub2:#333333; --faint:#666666;
+  --line:#DCDCDC; --line2:#BDBDBD; --acc:#D81E2A; --acc2:#B0141F; --on-acc:#FFFFFF; --gold:#9A5B00;
+  --lv1:#1E8A4A; --lv2:#1F66C2; --lv3:#C8202B; --lv0:#C24E00;
+  --seg-on:#111111; --seg-on-fg:#FFFFFF; --seg-off:#111111; --seg-sh:none; --tab-bg:#FDFDFC; --tab-line:#111111; --tab-on:transparent; --scrim:rgba(253,253,252,.92);
+  --ink:#111111; --on-ink:#FFFFFF; --shadow:none; }
+:root[data-design="c"][data-theme="dark"]{
+  --bg:#0D0D0D; --panel:#151515; --panel2:#1F1F1F; --text:#F4F4F4; --sub:#A6A6A6; --sub2:#D0D0D0; --faint:#8C8C8C;
+  --line:#2E2E2E; --line2:#474747; --acc:#FF4D4D; --acc2:#FF7A7A; --on-acc:#0D0D0D; --gold:#F2B33D;
+  --lv1:#3FCF7A; --lv2:#5AA8FF; --lv3:#FF5A5F; --lv0:#FF9F43;
+  --seg-on:#F4F4F4; --seg-on-fg:#0D0D0D; --seg-off:#F4F4F4; --seg-sh:none; --tab-bg:#0D0D0D; --tab-line:#F4F4F4; --tab-on:transparent; --scrim:rgba(13,13,13,.9);
+  --ink:#F4F4F4; --on-ink:#0D0D0D; --shadow:none; }
+/* --- D アウトドア・ブランド：チャコールの 帯・雪の 白・シグナルオレンジ。英字と 数字は 細長い 太字、ななめの 札、角は 直角 --- */
+:root[data-design="d"]{ --f-num:"Barlow Condensed","Roboto Condensed","Arial Narrow","Avenir Next Condensed","Hiragino Sans","Noto Sans JP",system-ui,sans-serif; }
+:root[data-design="d"][data-theme="light"]{
+  --bg:#F4F4F2; --panel:#FFFFFF; --panel2:#E9E9E6; --text:#15171A; --sub:#53575E; --sub2:#3A3F46; --faint:#62666D;
+  --line:#E1E1DD; --line2:#C9CCD1; --acc:#C2410C; --acc2:#9A3412; --on-acc:#FFFFFF; --gold:#A16207;
+  --lv1:#1E8A4A; --lv2:#1F66C2; --lv3:#D23B3B; --lv0:#C25E00;
+  --seg-on:#15171A; --seg-on-fg:#FFFFFF; --seg-off:#3A3F46; --seg-sh:none; --tab-bg:#15171A; --tab-line:#15171A; --tab-on:transparent; --scrim:rgba(21,23,26,.82);
+  --ink:#15171A; --ink2:#1E2125; --on-ink:#FFFFFF; --ink-sub:#B9BEC6; --ink-line:#3A3F46; --fill:#F15A22; --on-fill:#15171A; --btn:#15171A; --btn-fg:#FFFFFF; --shadow:none; }
+:root[data-design="d"][data-theme="dark"]{
+  --bg:#0E1012; --panel:#17191C; --panel2:#202327; --text:#F2F3F5; --sub:#B3B8C0; --sub2:#D3D7DD; --faint:#8D939B;
+  --line:#2B2E33; --line2:#3A3F46; --acc:#FF8A50; --acc2:#FFA577; --on-acc:#0E1012; --gold:#F2B33D;
+  --lv1:#47C97C; --lv2:#62B8FF; --lv3:#FF6B6B; --lv0:#FFAD3B;
+  --seg-on:#F2F3F5; --seg-on-fg:#0E1012; --seg-off:#B3B8C0; --seg-sh:none; --tab-bg:#08090A; --tab-line:#08090A; --tab-on:transparent; --scrim:rgba(14,16,18,.82);
+  --ink:#08090A; --ink2:#17191C; --on-ink:#F2F3F5; --ink-sub:#A9AFB8; --ink-line:#30343A; --fill:#F2662C; --on-fill:#0E1012; --btn:#F2662C; --btn-fg:#0E1012; --shadow:none; }
+
+/* ===== A 上質エディトリアル ===== */
+:root[data-design="a"] body{ line-height:1.8; }
+:root[data-design="a"] h2, :root[data-design="a"] h3, :root[data-design="a"] .screen section h2, :root[data-design="a"] .sechead h2, :root[data-design="a"] .apptitle, :root[data-design="a"] .stamphead h2{ font-family:var(--f-min); }
+:root[data-design="a"] h2, :root[data-design="a"] .screen section h2, :root[data-design="a"] .sechead h2{ font-size:1.5rem; font-weight:700; letter-spacing:.05em; line-height:1.45; }
+:root[data-design="a"] h3{ font-weight:700; letter-spacing:.03em; }
+:root[data-design="a"] .subh{ font-size:1.12rem; }
+:root[data-design="a"] .screen section{ padding-block:46px 6px; }
+:root[data-design="a"] .subnav + section{ padding-top:24px; }
+/* 見出しの 上に 番号（01・02…）と 細い 線 */
+:root[data-design="a"] .screen{ counter-reset:sec; }
+:root[data-design="a"] .screen section > h2::before, :root[data-design="a"] .screen section > .sechead h2::before{ counter-increment:sec; content:counter(sec, decimal-leading-zero); content:counter(sec, decimal-leading-zero) / "";
+  display:block; margin:0 0 12px; font-family:var(--f-min); font-size:.78rem; font-weight:400; letter-spacing:.2em; line-height:1.2; color:var(--acc);
+  background:linear-gradient(var(--line), var(--line)) no-repeat right 55% / calc(100% - 3.4em) 1px; }
+:root[data-design="a"] .sechead{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:14px; }
+:root[data-design="a"] .sechead > span{ padding-bottom:7px; }
+/* ヘッダー：明朝の「東鉢ガイド」と 小さな 英字。下に 細い 線 */
+:root[data-design="a"] header.top{ border-bottom:1px solid var(--line); }
+:root[data-design="a"] .brand{ align-items:baseline; gap:10px; }
+:root[data-design="a"] .brand .logo{ display:none; }
+:root[data-design="a"] .brand b{ font-family:var(--f-min); font-size:1.18rem; font-weight:700; letter-spacing:.08em; }
+:root[data-design="a"] .brand-en{ display:inline; font-size:.56rem; font-weight:500; letter-spacing:.24em; color:var(--sub); white-space:nowrap; }
+@media (max-width:379px){ :root[data-design="a"] .brand-en{ display:none; } }
+:root[data-design="a"] .apptitle{ font-size:1.3rem; font-weight:700; letter-spacing:.08em; }
+:root[data-design="a"] header.top .iconbtn{ border-radius:0; color:var(--text); }
+:root[data-design="a"] header.top .iconbtn svg{ stroke-width:1.5; }
+/* 写真：画面の はしまで。右に 紺の 帯と たて書きの 名前。下に 明朝の ひとこと */
+:root[data-design="a"] #scr-home .hero{ display:block; position:relative; margin:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:4/3.3; border-radius:0; }
+:root[data-design="a"] .hero-tag{ display:none; }
+:root[data-design="a"] .hero-band{ display:block; padding:28px 0 0; background:transparent; color:var(--text); }
+:root[data-design="a"] .hero-band h1{ position:absolute; z-index:4; top:0; right:22px; margin:0; padding:22px 13px 20px; writing-mode:vertical-rl; background:var(--ink); color:var(--on-ink);
+  font-family:var(--f-min); font-size:clamp(1.3rem, 6.4vw, 2.1rem); font-weight:800; line-height:1.32; letter-spacing:.14em; }
+:root[data-design="a"] .hero-band h1 span{ display:block; }
+:root[data-design="a"] .hero-loc{ margin:0 0 10px; font-size:.72rem; letter-spacing:.14em; color:var(--sub); }
+:root[data-design="a"] .hero-band .tagline{ margin:0; font-family:var(--f-min); font-size:1.42rem; font-weight:700; line-height:1.6; letter-spacing:.03em; color:var(--text); }
+@media (max-width:719px){
+  :root[data-design="a"] #scr-home .hero{ margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+  :root[data-design="a"] .hero-band{ padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+}
+@media (min-width:720px){ :root[data-design="a"] #scr-home .hero{ margin-top:16px; } :root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:16/9; } :root[data-design="a"] .hero-band h1{ right:40px; padding:30px 18px 26px; } :root[data-design="a"] .hero-band .tagline{ font-size:1.8rem; } }
+@media (min-width:1100px){ :root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:2/1; } }
+/* 数字：細い 線の 表、明朝の 数字 */
+:root[data-design="a"] .spec{ margin:28px 0 0; padding:0; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; grid-template-columns:repeat(2,minmax(0,1fr)); }
+:root[data-design="a"] .spec > div{ align-items:flex-start; text-align:left; padding:14px 0; border-right:0; border-bottom:1px solid var(--line); }
+:root[data-design="a"] .spec dd{ font-family:var(--f-min); font-size:2rem; font-weight:700; line-height:1.15; letter-spacing:0; }
+:root[data-design="a"] .spec dd small{ margin-left:3px; font-size:.5em; font-weight:700; color:var(--text); }
+:root[data-design="a"] .spec dt{ margin-top:4px; font-size:.68rem; color:var(--sub); }
+@media (max-width:719px){ :root[data-design="a"] .spec > div:nth-child(odd){ padding-right:14px; border-right:1px solid var(--line); } :root[data-design="a"] .spec > div:nth-child(even){ padding-left:18px; } }
+@media (min-width:720px){ :root[data-design="a"] .spec{ grid-template-columns:repeat(4,minmax(0,1fr)); } :root[data-design="a"] .spec > div{ padding:16px 18px; border-right:1px solid var(--line); } :root[data-design="a"] .spec > div:first-child{ padding-left:0; } :root[data-design="a"] .spec > div:last-child{ border-right:0; } :root[data-design="a"] .spec dd{ font-size:2.3rem; } :root[data-design="a"] .spec dt{ font-size:.76rem; } }
+/* よく 使う 4つ：線で 区切った 行と 矢じるし */
+:root[data-design="a"] .quick4{ grid-template-columns:1fr; gap:0; margin:30px 0 0; border-top:1px solid var(--line); }
+:root[data-design="a"] .qa, :root[data-design="a"] .qa-main{ flex-direction:row; align-items:center; justify-content:flex-start; gap:14px; min-height:58px; padding:0 4px 0 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--text); }
+:root[data-design="a"] .qa .qic, :root[data-design="a"] .qa-main .qic{ width:22px; height:22px; stroke:var(--acc); stroke-width:1.5; }
+:root[data-design="a"] .qa .qt{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; }
+:root[data-design="a"] .qa b{ font-size:.98rem; font-weight:500; }
+:root[data-design="a"] .qa small, :root[data-design="a"] .qa-main small{ font-size:.72rem; color:var(--sub); opacity:1; }
+:root[data-design="a"] .qa::after{ content:""; flex:none; width:7px; height:7px; margin-right:8px; border-right:1.5px solid var(--sub); border-bottom:1.5px solid var(--sub); transform:rotate(-45deg); }
+:root[data-design="a"] .qa:active{ transform:none; background:var(--panel2); }
+@media (min-width:720px){ :root[data-design="a"] .quick4{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:36px; } }
+/* レベル：下線の 切りかえ */
+:root[data-design="a"] #scr-home .levels{ gap:0; padding:0; border-radius:0; background:transparent; border-bottom:1px solid var(--line); }
+:root[data-design="a"] #scr-home .levels .lv{ min-height:46px; border-radius:0; color:var(--sub); }
+:root[data-design="a"] #scr-home .levels .lv[aria-pressed="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+/* おすすめ：写真と 明朝の 名前（板なし） */
+:root[data-design="a"] #recCards{ margin-top:18px; }
+:root[data-design="a"] .reccard{ border:0; border-radius:0; background:transparent; }
+:root[data-design="a"] .reccard .rph, :root[data-design="a"] .reccard.hasph .rph{ height:140px; }
+:root[data-design="a"] .reccard .rband{ align-items:flex-end; padding:10px 0 2px; }
+:root[data-design="a"] .reccard .rk{ font-weight:500; }
+:root[data-design="a"] .reccard .rtx b{ font-family:var(--f-min); font-size:1.08rem; }
+:root[data-design="a"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-size:.7rem; color:var(--sub); text-decoration:underline; text-underline-offset:3px; }
+/* 板（カード）の かわりに 上の 線で 区切る */
+:root[data-design="a"] .card{ --cardpad:0px; padding:18px 0 16px; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; box-shadow:none; }
+:root[data-design="a"] .lvpanel h3{ font-size:1.05rem; }
+/* 体験する：正方形の 写真と 明朝の 名前 */
+:root[data-design="a"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+@media (min-width:720px){ :root[data-design="a"] .tiles{ max-width:640px; gap:20px; } }
+:root[data-design="a"] .tile{ flex-direction:column; align-items:stretch; gap:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="a"] .tile:hover{ background:transparent; }
+:root[data-design="a"] .tile .tph{ width:100%; height:auto; aspect-ratio:1; margin:0 0 10px; border-radius:0; }
+:root[data-design="a"] .tile .ttx b{ font-family:var(--f-min); font-size:.9rem; }
+:root[data-design="a"] .tile .ttx span{ font-size:.7rem; }
+:root[data-design="a"] .tile .chev{ display:none; }
+/* コース制覇 */
+:root[data-design="a"] .stampcount b{ font-family:var(--f-min); }
+:root[data-design="a"] .stampbar{ height:4px; border-radius:0; }
+:root[data-design="a"] .stampbar i{ border-radius:0; }
+:root[data-design="a"] .badge2{ border-radius:0; }
+/* コース：細い 線の 表。最大斜度は 明朝の 数字（棒は なし） */
+:root[data-design="a"] .clist{ padding:0; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="a"] .crow{ grid-template-columns:14px minmax(0,1fr) auto; min-height:58px; }
+:root[data-design="a"] .crow .cbar{ display:none; }
+:root[data-design="a"] .crow .cn b{ font-size:.96rem; font-weight:500; }
+:root[data-design="a"] .crow .cmax{ font-family:var(--f-min); font-size:1.08rem; font-weight:700; }
+/* 目次：下線の 切りかえ */
+:root[data-design="a"] .subnav{ gap:0; padding:0; border-radius:0; background:var(--bg); border-bottom:1px solid var(--line); }
+:root[data-design="a"] .subnav button{ min-height:46px; border-radius:0; color:var(--sub); }
+:root[data-design="a"] .subnav button[aria-current="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+/* 情報：数字 3つは 線の 表、基本情報は 左に 見出しの 2列 */
+:root[data-design="a"] .keyfacts{ gap:0; margin:4px 0 22px; border-top:1px solid var(--text); border-bottom:1px solid var(--line); }
+:root[data-design="a"] .keyfacts > div{ padding:12px 10px 14px 0; border:0; border-radius:0; background:transparent; }
+:root[data-design="a"] .keyfacts > div + div{ padding-left:12px; border-left:1px solid var(--line); }
+:root[data-design="a"] .keyfacts svg{ display:none; }
+:root[data-design="a"] .keyfacts b{ margin-top:0; font-family:var(--f-min); font-size:1.18rem; font-weight:700; line-height:1.25; }
+:root[data-design="a"] .keyfacts b small{ color:var(--text); }
+:root[data-design="a"] .card.infolist{ padding:0; }
+:root[data-design="a"] dl.info > div{ grid-template-columns:6.4em minmax(0,1fr); column-gap:14px; padding:14px 0; }
+:root[data-design="a"] dl.info > div::before{ display:none; }
+:root[data-design="a"] dl.info dt{ grid-column:1; grid-row:1; padding-top:3px; font-size:.74rem; }
+:root[data-design="a"] dl.info dd{ grid-column:2; grid-row:1; }
+:root[data-design="a"] .callbtn{ height:38px; border:1px solid var(--text); border-radius:0; background:transparent; color:var(--text); font-weight:500; }
+:root[data-design="a"] .liftgrid{ gap:0; border-top:1px solid var(--text); }
+:root[data-design="a"] .liftgrid > div{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:12px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .liftgrid b{ font-size:.74rem; }
+:root[data-design="a"] .liftgrid span{ margin-top:0; font-family:var(--f-min); font-size:1.06rem; font-weight:700; }
+@media (max-width:719px){ :root[data-design="a"] .liftgrid > div:nth-child(odd){ padding-right:12px; border-right:1px solid var(--line); } :root[data-design="a"] .liftgrid > div:nth-child(even){ padding-left:12px; } }
+@media (min-width:720px){ :root[data-design="a"] .liftgrid > div{ padding:12px 14px; border-right:1px solid var(--line); } :root[data-design="a"] .liftgrid > div:first-child{ padding-left:0; } :root[data-design="a"] .liftgrid > div:last-child{ border-right:0; } }
+/* 折りたたみ：線で 区切った 行 */
+:root[data-design="a"] .accs{ gap:0; border-top:1px solid var(--text); }
+:root[data-design="a"] .accs > details.acc{ padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .accs > details.acc > summary{ font-weight:500; }
+@media (min-width:720px){ :root[data-design="a"] .accs{ column-gap:36px; } }
+/* ボタン・切りかえ */
+:root[data-design="a"] .btn{ border-radius:0; border-color:var(--text); background:var(--text); color:var(--bg); font-weight:500; letter-spacing:.06em; }
+:root[data-design="a"] .btn:hover{ border-color:var(--sub2); background:var(--sub2); }
+:root[data-design="a"] .btn.ghost{ border-color:var(--text); background:transparent; color:var(--text); }
+:root[data-design="a"] .btn.ghost:hover{ border-color:var(--text); background:var(--panel2); }
+:root[data-design="a"] .btn.wide{ border-radius:0; }
+:root[data-design="a"] .seg{ gap:0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .seg button{ border-radius:0; color:var(--sub); }
+:root[data-design="a"] .seg button[aria-pressed="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+:root[data-design="a"] .quiz .opt, :root[data-design="a"] .stepbtn, :root[data-design="a"] .stepno, :root[data-design="a"] .tl .it, :root[data-design="a"] .ref, :root[data-design="a"] .tech img.ph, :root[data-design="a"] .tech video.ph, :root[data-design="a"] .slopesvg, :root[data-design="a"] .sunbar, :root[data-design="a"] .stepper button, :root[data-design="a"] .toast, :root[data-design="a"] .dsgmenu, :root[data-design="a"] .dsg-list button, :root[data-design="a"] .progress, :root[data-design="a"] .progress i{ border-radius:0; }
+:root[data-design="a"] .warn{ border-radius:0; background:transparent; border-left:2px solid var(--gold); padding:4px 0 4px 14px; }
+:root[data-design="a"] table.price tr:first-child th{ border-bottom-color:var(--text); }
+@media (min-width:1000px){ :root[data-design="a"] .tabbar{ border-top:0; } }
+
+/* ===== C スイス・サイン ===== */
+:root[data-design="c"] body{ line-height:1.7; }
+:root[data-design="c"] h2, :root[data-design="c"] .screen section h2, :root[data-design="c"] .sechead h2{ font-size:1.38rem; font-weight:900; letter-spacing:0; }
+:root[data-design="c"] h3{ font-weight:800; }
+:root[data-design="c"] .screen section{ padding-block:38px 4px; }
+/* 見出しの 前に 赤い 番号（01・02…） */
+:root[data-design="c"] .screen{ counter-reset:sec; }
+:root[data-design="c"] .screen section > h2::before, :root[data-design="c"] .screen section > .sechead h2::before{ counter-increment:sec; content:counter(sec, decimal-leading-zero); content:counter(sec, decimal-leading-zero) / "";
+  margin-right:10px; font-family:var(--f-num); font-size:.8rem; font-weight:800; vertical-align:.18em; color:var(--acc); }
+:root[data-design="c"] .sechead > span{ font-weight:700; color:var(--text); }
+:root[data-design="c"] .lead{ color:var(--sub2); }
+/* ヘッダー：赤い 四角の ロゴ、下に 太い 黒の 線 */
+:root[data-design="c"] header.top{ border-bottom:2px solid var(--text); }
+:root[data-design="c"] .brand .logo{ width:28px; height:28px; border-radius:0; background:var(--acc); }
+:root[data-design="c"] .brand .logo svg{ stroke:#FFFFFF; }
+:root[data-design="c"] .brand b{ font-size:1.02rem; font-weight:900; letter-spacing:.02em; }
+:root[data-design="c"] .apptitle{ font-size:1.4rem; font-weight:900; letter-spacing:0; }
+:root[data-design="c"] header.top .iconbtn{ border-radius:0; color:var(--text); }
+:root[data-design="c"] header.top .iconbtn:hover{ background:var(--panel2); }
+/* 写真：名前を 写真の 上に 大きく、写真は 画面の はしまで */
+:root[data-design="c"] #scr-home .hero{ display:flex; flex-direction:column; margin:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="c"] .hero-band{ order:1; padding:24px 0 20px; background:transparent; color:var(--text); }
+:root[data-design="c"] #scr-home .hero-pic{ order:2; aspect-ratio:16/10; border-radius:0; }
+:root[data-design="c"] .hero-loc{ font-size:.74rem; font-weight:800; letter-spacing:.02em; color:var(--text); }
+:root[data-design="c"] .hero-band h1{ margin:10px 0 0; font-size:clamp(2.3rem, 11.4vw, 3.8rem); font-weight:900; line-height:1.1; letter-spacing:-.02em; }
+:root[data-design="c"] .hero-band h1 span{ display:inline-block; }
+:root[data-design="c"] .hero-band .tagline{ margin-top:12px; font-size:.95rem; color:var(--sub2); }
+:root[data-design="c"] .hero-tag{ border-radius:0; background:var(--text); color:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; }
+:root[data-design="c"] .hero-tag svg{ stroke:var(--bg); }
+@media (max-width:719px){ :root[data-design="c"] #scr-home .hero-pic{ margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
+@media (min-width:900px){ :root[data-design="c"] #scr-home .hero{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); column-gap:36px; align-items:end; margin-top:8px; }
+  :root[data-design="c"] .hero-band{ grid-column:1; grid-row:1; padding:0 0 6px; } :root[data-design="c"] #scr-home .hero-pic{ grid-column:2; grid-row:1; } :root[data-design="c"] .hero-band h1{ font-size:3.4rem; } }
+/* 数字：太い 線の 表に とても 大きな 数字（最大斜度は 赤） */
+:root[data-design="c"] .spec{ margin:0; padding:0; border:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); border-radius:0; background:transparent; grid-template-columns:repeat(2,minmax(0,1fr)); }
+:root[data-design="c"] .spec > div{ align-items:flex-start; text-align:left; padding:14px 0 16px; border-right:0; border-bottom:1px solid var(--line); }
+:root[data-design="c"] .spec dd{ font-size:2.5rem; font-weight:800; line-height:1; letter-spacing:-.045em; }
+:root[data-design="c"] .spec dd small{ margin-left:2px; font-size:.4em; font-weight:800; color:var(--text); letter-spacing:0; }
+:root[data-design="c"] .spec > div:nth-child(2) dd{ color:var(--acc); }
+:root[data-design="c"] .spec dt{ margin-top:7px; font-size:.68rem; font-weight:800; color:var(--text); }
+@media (max-width:719px){ :root[data-design="c"] .spec > div:nth-child(odd){ padding-right:12px; border-right:1px solid var(--line); } :root[data-design="c"] .spec > div:nth-child(even){ padding-left:16px; } :root[data-design="c"] .spec > div:nth-child(n+3){ border-bottom:0; } }
+@media (min-width:720px){ :root[data-design="c"] .spec{ grid-template-columns:repeat(4,minmax(0,1fr)); } :root[data-design="c"] .spec > div{ padding:18px; border-bottom:0; border-right:1px solid var(--line); } :root[data-design="c"] .spec > div:first-child{ padding-left:0; } :root[data-design="c"] .spec > div:last-child{ border-right:0; } :root[data-design="c"] .spec dd{ font-size:3rem; } }
+/* よく 使う 4つ：黒い 線の 四角い 絵（3Dマップは 黒地）と 名前 */
+:root[data-design="c"] .quick4{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:22px 0 0; }
+:root[data-design="c"] .qa, :root[data-design="c"] .qa-main{ align-items:stretch; justify-content:flex-start; gap:8px; min-height:0; padding:0; border:0; border-radius:0; background:transparent; color:var(--text); text-align:center; }
+:root[data-design="c"] .qa .qic, :root[data-design="c"] .qa-main .qic{ display:block; box-sizing:border-box; width:100%; height:auto; aspect-ratio:1; padding:28%; border:2px solid var(--text); background:transparent; stroke:var(--text); stroke-width:1.8; }
+:root[data-design="c"] .qa-main .qic{ background:var(--text); stroke:var(--bg); }
+:root[data-design="c"] .qa .qt{ display:block; }
+:root[data-design="c"] .qa b{ font-size:.76rem; font-weight:800; line-height:1.3; }
+:root[data-design="c"] .qa small{ display:none; }
+:root[data-design="c"] .qa:active{ transform:none; }
+:root[data-design="c"] .qa:active .qic{ background:var(--panel2); }
+@media (min-width:720px){ :root[data-design="c"] .quick4{ max-width:560px; gap:16px; } :root[data-design="c"] .qa b{ font-size:.86rem; } }
+/* レベル：黒い 線の 箱、えらんだ ものは 黒地 */
+:root[data-design="c"] #scr-home .levels{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] #scr-home .levels .lv{ min-height:44px; border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] #scr-home .levels .lv + .lv{ border-left:1px solid var(--text); }
+:root[data-design="c"] #scr-home .levels .lv[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* おすすめ */
+:root[data-design="c"] .reccard{ border:0; border-top:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .reccard .rph, :root[data-design="c"] .reccard.hasph .rph{ height:124px; }
+:root[data-design="c"] .reccard .rband{ padding:10px 0 4px; }
+:root[data-design="c"] .reccard .rk{ font-weight:800; }
+:root[data-design="c"] .reccard .rtx b{ font-weight:900; }
+:root[data-design="c"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-weight:800; color:var(--text); }
+/* 板（カード）の かわりに 上の 太い 線 */
+:root[data-design="c"] .card{ --cardpad:0px; padding:16px 0 14px; border:0; border-top:2px solid var(--text); border-radius:0; background:transparent; box-shadow:none; }
+/* コース：黒い 見出しの 表（いちばん 急な 数字は 赤） */
+:root[data-design="c"] .chead{ display:grid; grid-template-columns:14px minmax(0,1fr) auto; gap:10px; align-items:center; min-height:34px; padding:0 10px; background:var(--text); color:var(--bg); font-size:.7rem; font-weight:800; }
+:root[data-design="c"] .chead span:first-child{ grid-column:2; }
+:root[data-design="c"] .clist{ display:block; padding:0 10px; border:0; border-bottom:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .crow{ grid-template-columns:14px minmax(0,1fr) auto; min-height:54px; }
+:root[data-design="c"] .crow .cbar{ display:none; }
+:root[data-design="c"] .crow .cn b{ font-weight:800; }
+:root[data-design="c"] .crow .cmax{ font-size:1.1rem; font-weight:800; }
+:root[data-design="c"] .crow.top .cmax{ color:var(--acc); }
+@media (min-width:720px){ :root[data-design="c"] .crow:nth-last-child(2):nth-child(odd){ border-bottom:1px solid var(--line); } }
+/* 体験する：写真なしの 表の 行と 矢じるし */
+:root[data-design="c"] .tiles{ grid-template-columns:1fr; gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .tile{ min-height:64px; padding:10px 2px; gap:12px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .tile:last-child{ border-bottom:0; }
+:root[data-design="c"] .tile:hover{ background:var(--panel2); }
+:root[data-design="c"] .tile .tph{ display:none; }
+:root[data-design="c"] .tile .ttx b{ font-size:1rem; font-weight:900; }
+:root[data-design="c"] .tile .chev{ width:22px; height:22px; stroke:var(--text); stroke-width:2.2; }
+@media (min-width:720px){ :root[data-design="c"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:28px; } :root[data-design="c"] .tile{ border-bottom:0; } }
+/* コース制覇 */
+:root[data-design="c"] .stampbar{ height:6px; border-radius:0; background:var(--line); }
+:root[data-design="c"] .stampbar i{ border-radius:0; background:var(--text); }
+:root[data-design="c"] .stampcount b{ letter-spacing:-.03em; }
+:root[data-design="c"] .badge2{ border-radius:0; }
+/* 目次：黒い 線の 箱 */
+:root[data-design="c"] .subnav{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:var(--bg); }
+:root[data-design="c"] .subnav button{ min-height:42px; border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] .subnav button + button{ border-left:1px solid var(--text); }
+:root[data-design="c"] .subnav button[aria-current="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* 情報 */
+:root[data-design="c"] .keyfacts{ gap:12px; }
+:root[data-design="c"] .keyfacts > div{ padding:8px 0 0; border:0; border-top:5px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .keyfacts > div:first-child{ border-top-color:var(--acc); }
+:root[data-design="c"] .keyfacts svg{ display:none; }
+:root[data-design="c"] .keyfacts b{ margin-top:0; font-size:1.45rem; font-weight:800; line-height:1.08; letter-spacing:-.035em; }
+:root[data-design="c"] .keyfacts b small{ color:var(--text); }
+:root[data-design="c"] .keyfacts span{ margin-top:6px; font-size:.64rem; font-weight:700; color:var(--text); }
+:root[data-design="c"] .card.infolist{ padding:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] dl.info > div{ grid-template-columns:6.4em minmax(0,1fr); column-gap:14px; padding:13px 0; }
+:root[data-design="c"] dl.info > div::before{ display:none; }
+:root[data-design="c"] dl.info dt{ grid-column:1; grid-row:1; padding-top:2px; font-size:.74rem; font-weight:800; color:var(--text); }
+:root[data-design="c"] dl.info dd{ grid-column:2; grid-row:1; }
+:root[data-design="c"] dl.info .telrow .num{ font-weight:800; }
+:root[data-design="c"] .callbtn{ height:38px; border-radius:0; background:var(--text); color:var(--bg); }
+:root[data-design="c"] .liftgrid{ grid-template-columns:1fr; gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .liftgrid > div{ display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .liftgrid > div:last-child{ border-bottom:0; }
+:root[data-design="c"] .liftgrid b{ font-size:.86rem; font-weight:800; color:var(--text); }
+:root[data-design="c"] .liftgrid span{ margin-top:0; font-size:1.32rem; font-weight:800; letter-spacing:-.03em; }
+@media (min-width:720px){ :root[data-design="c"] .liftgrid{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; } :root[data-design="c"] .liftgrid > div:nth-last-child(2){ border-bottom:0; } }
+/* 折りたたみ：太い 線の 表、＋／− */
+:root[data-design="c"] .accs{ gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .accs > details.acc{ padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .accs > details.acc:last-child{ border-bottom:0; }
+:root[data-design="c"] .accs > details.acc > summary{ font-weight:800; }
+:root[data-design="c"] details.acc > summary::after{ width:auto; height:auto; margin:0 2px 0 0; border:0; transform:none; content:"+"; content:"+" / ""; font-family:var(--f-num); font-size:1.35rem; font-weight:700; line-height:1; color:var(--text); }
+:root[data-design="c"] details.acc[open] > summary::after{ transform:none; content:"−"; content:"−" / ""; }
+@media (min-width:720px){ :root[data-design="c"] .accs{ column-gap:32px; } }
+:root[data-design="c"] table.price tr:first-child th{ background:var(--text); color:var(--bg); font-weight:800; }
+:root[data-design="c"] table.price td.n{ font-weight:800; }
+/* ボタン・切りかえ：黒、角は 直角 */
+:root[data-design="c"] .btn{ border-radius:0; border-color:var(--text); background:var(--text); color:var(--bg); font-weight:800; }
+:root[data-design="c"] .btn:hover{ border-color:var(--acc); background:var(--acc); color:#FFFFFF; }
+:root[data-design="c"] .btn.ghost{ border:2px solid var(--text); background:transparent; color:var(--text); }
+:root[data-design="c"] .btn.ghost:hover{ border-color:var(--text); background:var(--text); color:var(--bg); }
+:root[data-design="c"] .btn.wide{ border-radius:0; }
+:root[data-design="c"] .seg{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .seg button{ border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] .seg button + button{ border-left:1px solid var(--text); }
+:root[data-design="c"] .seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+:root[data-design="c"] .quiz .opt, :root[data-design="c"] .stepbtn, :root[data-design="c"] .stepno, :root[data-design="c"] .tl .it, :root[data-design="c"] .ref, :root[data-design="c"] .tech img.ph, :root[data-design="c"] .tech video.ph, :root[data-design="c"] .slopesvg, :root[data-design="c"] .sunbar, :root[data-design="c"] .stepper button, :root[data-design="c"] .toast, :root[data-design="c"] .dsgmenu, :root[data-design="c"] .dsg-list button, :root[data-design="c"] .progress, :root[data-design="c"] .progress i{ border-radius:0; }
+:root[data-design="c"] .quiz .opt:hover, :root[data-design="c"] .stepbtn:hover{ border-color:var(--text); }
+:root[data-design="c"] .warn{ border-radius:0; background:transparent; border:2px solid var(--text); }
+:root[data-design="c"] .dsgmenu{ border:2px solid var(--text); box-shadow:none; }
+:root[data-design="c"] .dsg-list button[aria-pressed="true"]{ border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text); }
+:root[data-design="c"] .dsg-list .ok{ stroke:var(--text); }
+/* 下の タブ：上に 太い 黒の 線、えらんだ ものは 黒 */
+:root[data-design="c"] .tabbar{ border-top-width:2px; }
+:root[data-design="c"] .tabbar button[aria-current="page"]{ color:var(--text); font-weight:800; }
+@media (min-width:1000px){ :root[data-design="c"] .tabbar{ border-top:0; border-right-width:2px; } }
+
+/* ===== D アウトドア・ブランド ===== */
+:root[data-design="d"] body{ line-height:1.7; }
+:root[data-design="d"] .eyebrow{ display:block; margin:0 0 2px; font-family:var(--f-num); font-size:.9rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--acc); }
+:root[data-design="d"] .eyebrow::after{ display:none; }
+:root[data-design="d"] h2, :root[data-design="d"] .screen section h2, :root[data-design="d"] .sechead h2{ font-size:1.6rem; font-weight:900; letter-spacing:.01em; line-height:1.3; }
+:root[data-design="d"] h3{ font-weight:800; }
+:root[data-design="d"] .sechead{ align-items:flex-end; }
+:root[data-design="d"] .sechead > span{ padding-bottom:4px; }
+/* ヘッダー：チャコールの 帯に オレンジの 山と「TOHACHI GUIDE」 */
+:root[data-design="d"] body::before{ background:var(--ink); }
+:root[data-design="d"] header.top{ border-bottom:0; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .brand{ gap:8px; }
+:root[data-design="d"] .brand .logo{ width:28px; height:22px; border-radius:0; background:transparent; }
+:root[data-design="d"] .brand .logo svg{ width:28px; height:22px; fill:var(--fill); stroke:none; }
+:root[data-design="d"] .brand b{ display:none; }
+:root[data-design="d"] .brand-en{ display:inline; font-family:var(--f-num); font-size:1.42rem; font-weight:800; line-height:1; letter-spacing:.03em; color:var(--on-ink); white-space:nowrap; }
+:root[data-design="d"] .brand-en .en-a{ display:none; }
+:root[data-design="d"] .brand-en .en-d{ display:inline; }
+:root[data-design="d"] .apptitle{ color:var(--on-ink); font-weight:900; }
+:root[data-design="d"] header.top .iconbtn{ border-radius:0; color:var(--on-ink); }
+:root[data-design="d"] header.top .iconbtn:hover{ background:rgba(255,255,255,.12); color:var(--on-ink); }
+:root[data-design="d"] header.top .backhyo{ border-color:var(--ink-line); color:var(--on-ink); }
+/* 写真と、チャコールの 帯に 大きな「HYPER BOWL」 */
+:root[data-design="d"] #scr-home .hero{ margin:6px 0 0; border:0; border-radius:0; background:var(--ink); }
+:root[data-design="d"] #scr-home .hero-pic{ aspect-ratio:16/10; }
+:root[data-design="d"] .hero-tag{ top:14px; left:14px; height:26px; padding:0 10px; border-radius:0; background:var(--fill); color:var(--on-fill); font-weight:700; backdrop-filter:none; -webkit-backdrop-filter:none; }
+:root[data-design="d"] .hero-tag svg{ stroke:var(--on-fill); }
+:root[data-design="d"] .hero-band{ display:flex; flex-direction:column; padding:16px 18px 20px; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .hero-en{ display:block; margin:0 0 8px; font-family:var(--f-num); font-size:clamp(3rem, 15vw, 4.4rem); font-style:italic; font-weight:800; line-height:.84; letter-spacing:-.005em; text-transform:uppercase; color:var(--on-ink); }
+:root[data-design="d"] .hero-band h1{ margin:0; font-size:1.5rem; font-weight:900; color:var(--on-ink); }
+:root[data-design="d"] .hero-band .tagline{ color:var(--ink-sub); }
+:root[data-design="d"] .hero-loc{ order:5; margin:8px 0 0; color:var(--ink-sub); }
+@media (min-width:900px){ :root[data-design="d"] .hero-band{ padding:28px; justify-content:flex-end; } :root[data-design="d"] .hero-en{ font-size:4.6rem; } }
+/* 数字の 帯：細長い 太い 数字（最大斜度は オレンジ） */
+:root[data-design="d"] .spec{ margin:0; padding:14px 4px; border:0; border-radius:0; background:var(--ink2); color:var(--on-ink); grid-template-columns:repeat(4,auto); justify-content:space-between; }
+:root[data-design="d"] .spec > div{ align-items:flex-start; text-align:left; padding:0 10px; border-right:1px solid var(--ink-line); }
+:root[data-design="d"] .spec > div:last-child{ border-right:0; }
+:root[data-design="d"] .spec dd{ font-size:clamp(1.35rem, 6.4vw, 1.75rem); font-weight:800; letter-spacing:0; }
+:root[data-design="d"] .spec dd small{ font-size:.55em; font-weight:800; color:var(--on-ink); text-transform:uppercase; }
+:root[data-design="d"] .spec > div:nth-child(2) dd{ color:var(--fill); }
+:root[data-design="d"] .spec dt{ font-size:.62rem; color:var(--ink-sub); }
+@media (min-width:720px){ :root[data-design="d"] .spec{ padding:18px 8px; } :root[data-design="d"] .spec dd{ font-size:2.4rem; } }
+/* よく 使う 4つ：英字の 札・矢じるし・太い 名前の 四角（フリーランは オレンジ） */
+:root[data-design="d"] .quick4{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 0; }
+@media (min-width:720px){ :root[data-design="d"] .quick4{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+:root[data-design="d"] .qa, :root[data-design="d"] .qa-main{ position:relative; justify-content:space-between; gap:18px; min-height:104px; padding:12px 14px 14px; border:2px solid var(--text); border-radius:0; background:transparent; color:var(--text); }
+:root[data-design="d"] .qa .qic{ display:none; }
+:root[data-design="d"] .qen{ display:block; font-family:var(--f-num); font-size:.88rem; font-weight:800; line-height:1; letter-spacing:.1em; color:var(--acc); }
+:root[data-design="d"] .qa::after{ content:""; position:absolute; top:10px; right:10px; width:16px; height:16px; background:currentColor; -webkit-mask:var(--arr) center / contain no-repeat; mask:var(--arr) center / contain no-repeat; }
+:root[data-design="d"] .qa .qt{ display:block; }
+:root[data-design="d"] .qa b{ font-size:1.08rem; font-weight:900; }
+:root[data-design="d"] .qa small{ display:none; }
+:root[data-design="d"] .qa-main{ border-color:var(--panel); background:var(--panel); color:var(--text); }
+:root[data-design="d"] .qa-main .qen{ color:var(--text); }
+:root[data-design="d"] #qaFree{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); }
+:root[data-design="d"] #qaFree .qen{ color:var(--on-fill); }
+:root[data-design="d"] .qa:active{ transform:translateY(1px); }
+/* レベル：ななめの 札 */
+:root[data-design="d"] #scr-home .levels{ display:flex; flex-wrap:wrap; gap:8px; padding:2px 0 2px 6px; border-radius:0; background:transparent; }
+:root[data-design="d"] #scr-home .levels .lv{ width:auto; min-height:40px; padding:0 14px; border:2px solid var(--text); border-radius:0; background:transparent; color:var(--text); font-weight:800; font-style:italic; transform:skewX(-12deg); }
+:root[data-design="d"] #scr-home .levels .lv[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* おすすめ：写真の 下に チャコールの 帯 */
+:root[data-design="d"] .reccard{ border:0; border-radius:0; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .reccard .rph, :root[data-design="d"] .reccard.hasph .rph{ height:150px; }
+:root[data-design="d"] .reccard .rband{ padding:10px 12px 12px; }
+:root[data-design="d"] .reccard .rk{ align-self:flex-start; padding:1px 7px; background:var(--c); color:#FFFFFF; font-weight:800; }
+:root[data-design="d"][data-theme="dark"] .reccard .rk{ color:#0E1012; }
+:root[data-design="d"] .reccard .rk .lvdot{ display:none; }
+:root[data-design="d"] .reccard .rtx b{ color:var(--on-ink); font-weight:900; }
+:root[data-design="d"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-family:var(--f-num); font-size:.8rem; font-weight:800; letter-spacing:.06em; color:var(--fill); }
+/* 板（カード）は 白い 四角 */
+:root[data-design="d"] .card{ border:0; border-radius:0; background:var(--panel); box-shadow:none; }
+/* コース：白い 行に 色の 棒と 大きな ななめの 数字。いちばん 急な コースは 黒 */
+:root[data-design="d"] .clist{ display:grid; gap:6px; padding:0; border:0; border-radius:0; background:transparent; }
+@media (min-width:720px){ :root[data-design="d"] .clist{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:10px; } }
+:root[data-design="d"] .crow{ grid-template-columns:4px minmax(0,1fr) auto; gap:12px; min-height:64px; padding:0 14px; border:0; background:var(--panel); }
+:root[data-design="d"] .crow .lvdot{ width:4px; height:38px; border-radius:0; transform:none; }
+:root[data-design="d"] .crow .cbar{ display:none; }
+:root[data-design="d"] .crow .cn b{ font-weight:900; }
+:root[data-design="d"] .crow .cmax{ font-family:var(--f-num); font-size:2.05rem; font-style:italic; font-weight:800; line-height:1; }
+:root[data-design="d"] .crow.top{ background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .crow.top .cn small{ color:var(--ink-sub); }
+:root[data-design="d"] .crow.top .cmax{ color:var(--fill); }
+:root[data-design="d"] .crow:active{ background:var(--panel2); }
+/* 体験する：写真に 黒い 名札 */
+:root[data-design="d"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+@media (min-width:720px){ :root[data-design="d"] .tiles{ max-width:620px; } }
+:root[data-design="d"] .tile{ position:relative; display:block; min-height:0; padding:0; border:0; border-radius:0; background:var(--ink); aspect-ratio:1; overflow:hidden; }
+:root[data-design="d"] .tile:hover{ background:var(--ink); }
+:root[data-design="d"] .tile .tph{ width:100%; height:100%; margin:0; border-radius:0; }
+:root[data-design="d"] .tile .ttx{ position:absolute; left:0; bottom:0; display:block; max-width:100%; padding:5px 8px; background:var(--ink); }
+:root[data-design="d"] .tile .ttx b{ display:block; font-size:.8rem; font-weight:900; line-height:1.3; color:var(--on-ink); }
+:root[data-design="d"] .tile .ttx span{ display:none; }
+:root[data-design="d"] .tile .chev{ display:none; }
+/* コース制覇 */
+:root[data-design="d"] .stampbar{ height:10px; border-radius:0; background:var(--panel2); }
+:root[data-design="d"] .stampbar i{ border-radius:0; background:var(--fill); }
+:root[data-design="d"] .stampcount b{ font-size:1.8rem; }
+:root[data-design="d"] .badge2{ border-radius:0; }
+/* 目次：ななめの 札（いま 読んで いる 節は オレンジ） */
+:root[data-design="d"] .subnav{ display:flex; gap:8px; padding:8px 6px 8px 10px; border-radius:0; background:var(--bg); overflow-x:auto; }
+:root[data-design="d"] .subnav button{ flex:none; min-height:38px; padding:0 16px; border:2px solid var(--text); border-radius:0; color:var(--text); font-weight:800; font-style:italic; transform:skewX(-10deg); }
+:root[data-design="d"] .subnav button:hover{ border:2px solid var(--text); }
+:root[data-design="d"] .subnav button[aria-current="true"]{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); box-shadow:none; }
+/* 情報：チャコールの 帯に 数字 3つ、白い 四角の 基本情報、黒い 四角の リフトの 時間 */
+:root[data-design="d"] .keyfacts{ gap:0; padding:14px 6px; background:var(--ink2); }
+:root[data-design="d"] .keyfacts > div{ padding:0 10px; border:0; border-right:1px solid var(--ink-line); border-radius:0; background:transparent; color:var(--on-ink); }
+:root[data-design="d"] .keyfacts > div:last-child{ border-right:0; }
+:root[data-design="d"] .keyfacts svg{ display:none; }
+:root[data-design="d"] .keyfacts b{ margin-top:0; font-size:1.6rem; font-weight:800; line-height:1.02; }
+:root[data-design="d"] .keyfacts > div:nth-child(2) b{ color:var(--fill); }
+:root[data-design="d"] .keyfacts b small{ color:var(--on-ink); }
+:root[data-design="d"] .keyfacts span{ color:var(--ink-sub); }
+:root[data-design="d"] .card.infolist{ padding:0; background:transparent; }
+:root[data-design="d"] dl.info{ display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+:root[data-design="d"] dl.info > div{ grid-template-columns:minmax(0,1fr); padding:12px 14px; border-bottom:0; background:var(--panel); }
+:root[data-design="d"] dl.info > div::before{ display:none; }
+:root[data-design="d"] dl.info dt{ grid-column:1; }
+:root[data-design="d"] dl.info dd{ grid-column:1; font-weight:700; }
+:root[data-design="d"] dl.info .telrow .num{ font-family:var(--f-num); font-size:1.5rem; font-weight:800; }
+:root[data-design="d"] .callbtn{ border-radius:0; background:var(--btn); color:var(--btn-fg); }
+:root[data-design="d"] .liftgrid > div{ padding:10px 14px 12px; border:0; border-radius:0; background:var(--ink); }
+:root[data-design="d"] .liftgrid b{ font-weight:900; color:var(--fill); }
+:root[data-design="d"] .liftgrid span{ font-size:1.7rem; color:var(--on-ink); }
+:root[data-design="d"] .accs{ gap:6px; }
+:root[data-design="d"] .accs > details.acc{ border:0; border-radius:0; background:var(--panel); }
+:root[data-design="d"] .accs > details.acc > summary{ font-weight:900; }
+:root[data-design="d"] table.price tr:first-child th{ background:var(--ink); color:var(--on-ink); font-weight:800; }
+:root[data-design="d"] table.price td.n{ font-size:1.12rem; }
+/* ボタン・切りかえ */
+:root[data-design="d"] .btn{ border-radius:0; border-color:var(--btn); background:var(--btn); color:var(--btn-fg); font-weight:900; }
+:root[data-design="d"] .btn:hover{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); }
+:root[data-design="d"] .btn.ghost{ border:2px solid var(--text); background:transparent; color:var(--text); }
+:root[data-design="d"] .btn.ghost:hover{ border-color:var(--text); background:var(--text); color:var(--bg); }
+:root[data-design="d"] .btn.wide{ border-radius:0; }
+:root[data-design="d"] .seg{ gap:3px; padding:3px; border:0; border-radius:0; background:var(--panel2); }
+:root[data-design="d"] .seg button{ border-radius:0; color:var(--seg-off); font-weight:700; }
+:root[data-design="d"] .seg button[aria-pressed="true"]{ background:var(--seg-on); color:var(--seg-on-fg); box-shadow:none; }
+:root[data-design="d"] .quiz .opt, :root[data-design="d"] .stepbtn, :root[data-design="d"] .tl .it, :root[data-design="d"] .ref, :root[data-design="d"] .tech img.ph, :root[data-design="d"] .tech video.ph, :root[data-design="d"] .slopesvg, :root[data-design="d"] .sunbar, :root[data-design="d"] .stepper button, :root[data-design="d"] .toast, :root[data-design="d"] .dsgmenu, :root[data-design="d"] .dsg-list button, :root[data-design="d"] .progress, :root[data-design="d"] .progress i{ border-radius:0; }
+:root[data-design="d"] .stepno{ border-radius:0; transform:skewX(-10deg); }
+:root[data-design="d"] .warn{ border-radius:0; background:var(--panel); border-left:4px solid var(--fill); }
+:root[data-design="d"] .progress i{ background:var(--fill); }
+:root[data-design="d"] .dsg-list button[aria-pressed="true"]{ border-color:var(--fill); box-shadow:inset 0 0 0 1px var(--fill); }
+:root[data-design="d"] .dsg-list .ok{ stroke:var(--fill); }
+/* 下の タブ：チャコール、えらんだ ものは オレンジの 線 */
+:root[data-design="d"] .tabbar{ border-top:0; }
+:root[data-design="d"] .tabbar button{ color:var(--ink-sub); }
+:root[data-design="d"] .tabbar button[aria-current="page"]{ color:var(--fill); }
+:root[data-design="d"] .tabbar button[aria-current="page"]::before{ inset:0 26% auto; width:auto; height:3px; border-radius:0; background:var(--fill); }
+@media (min-width:1000px){ :root[data-design="d"] .tabbar{ border-right:0; } :root[data-design="d"] .tabbar button[aria-current="page"]::before{ inset:22% auto 22% 0; width:3px; height:auto; } }
 </style>
 </head>
 <body data-tab="home">
@@ -960,9 +1476,20 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 <header class="top">
   <div class="wrap">
     <button type="button" class="backhyo" id="backHyo" hidden title="表電卓の画面へ">← 表電卓</button>
-    <div class="brand" aria-label="東鉢ガイド"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg></span><b aria-hidden="true">東鉢ガイド</b></div>
+    <div class="brand" aria-label="東鉢ガイド"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg></span><b aria-hidden="true">東鉢ガイド</b><small class="brand-en" aria-hidden="true"><span class="en-a">HYPER BOWL TOHACHI</span><span class="en-d">TOHACHI GUIDE</span></small></div>
     <div class="apptitle" id="appTitle" aria-live="polite">ホーム</div>
+    <button type="button" class="iconbtn" id="designBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="designMenu" aria-label="デザインを えらぶ" title="デザインを えらぶ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.9 2-1.9 0-1.2-1.1-1.7-1.1-2.7 0-1 .8-1.7 1.9-1.7h2.3a3.4 3.4 0 0 0 3.4-3.4c0-4.1-3.8-7.3-8.5-7.3z"/><circle cx="7.8" cy="11.6" r="1.2"/><circle cx="10.4" cy="7.6" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg></button>
     <button type="button" class="iconbtn" id="themeBtn" aria-label="表示の明るさを切りかえる" title="表示の明るさを切りかえる"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
+  </div>
+  <div class="dsgmenu" id="designMenu" role="dialog" aria-label="デザインを えらぶ" hidden>
+    <p class="dsg-h">デザイン（中身は 同じで、見た目だけ かわります）</p>
+    <div class="dsg-list">
+      <button type="button" data-design="a" aria-pressed="false"><i class="sw sw-a" aria-hidden="true"></i><span class="dt"><b>A 上質エディトリアル</b><small>明朝体の 見出しと 細い 線。雑誌の ように 落ち着いた 形</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      <button type="button" data-design="b" aria-pressed="true"><i class="sw sw-b" aria-hidden="true"></i><span class="dt"><b>B リゾートアプリ</b><small>角の 丸い カードと 大きな 数字（ふだんの 形）</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      <button type="button" data-design="c" aria-pressed="false"><i class="sw sw-c" aria-hidden="true"></i><span class="dt"><b>C スイス・サイン</b><small>白と 黒の 表と とても 大きな 数字。案内板の ように 速く 見つかる</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      <button type="button" data-design="d" aria-pressed="false"><i class="sw sw-d" aria-hidden="true"></i><span class="dt"><b>D アウトドア・ブランド</b><small>チャコールの 帯と オレンジ、太い 英字と ななめの 札</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+    </div>
+    <p class="dsg-note">明るさは となりの 太陽／月で 切りかえます。どちらも この 端末に 覚えます。3Dマップの 画面は どの デザインでも 同じです。</p>
   </div>
 </header>
 
@@ -980,8 +1507,9 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
     <p class="hero-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>シーズン 12月下旬〜3月上旬ごろ</p>
   </figure>
   <div class="hero-band">
+    <p class="hero-en" aria-hidden="true">Hyper<br>Bowl</p>
     <p class="hero-loc">兵庫県養父市・鉢伏山の東側</p>
-    <h1>ハイパーボウル東鉢</h1>
+    <h1><span>ハイパーボウル</span><span>東鉢</span></h1>
     <p class="tagline">はじめての1本から、43°の急斜面まで。</p>
   </div>
 </div>
@@ -992,13 +1520,14 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
   <div><dt>大阪・神戸から</dt><dd>120<small>分</small></dd></div>
 </dl>
 <nav class="quick4" aria-label="すぐに使う">
-  <button type="button" class="qa qa-main" data-go3d="1"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span><b>3Dマップ</b><small>地形と全コース</small></span></button>
-  <button type="button" class="qa" id="qaFree"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5c7 2.5 7 6 1 9s-1 6.5 6 8"/><path d="M10.5 3.5c5 2 5 5 .5 7.5"/></svg><span><b>フリーラン</b><small>自分で操作して滑る</small></span></button>
-  <button type="button" class="qa" data-go="plan"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><b>1日のプラン</b><small>朝から夕方まで</small></span></button>
-  <button type="button" class="qa" data-go="cost"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 6 7.5L18 4M12 11.5V20M7.5 13h9M7.5 16.5h9"/></svg><span><b>料金を計算</b><small>リフト券・レンタル</small></span></button>
+  <button type="button" class="qa qa-main" data-go3d="1"><span class="qen" aria-hidden="true">3D MAP</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="qt"><b>3Dマップ</b><small>地形と全コース</small></span></button>
+  <button type="button" class="qa" id="qaFree"><span class="qen" aria-hidden="true">FREE RUN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5c7 2.5 7 6 1 9s-1 6.5 6 8"/><path d="M10.5 3.5c5 2 5 5 .5 7.5"/></svg><span class="qt"><b>フリーラン</b><small>自分で操作して滑る</small></span></button>
+  <button type="button" class="qa" data-go="plan"><span class="qen" aria-hidden="true">PLAN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="qt"><b>1日のプラン</b><small>朝から夕方まで</small></span></button>
+  <button type="button" class="qa" data-go="cost"><span class="qen" aria-hidden="true">COST</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 6 7.5L18 4M12 11.5V20M7.5 13h9M7.5 16.5h9"/></svg><span class="qt"><b>料金を計算</b><small>リフト券・レンタル</small></span></button>
 </nav>
 <!-- ============ LEVEL（レベルと おすすめ）============ -->
 <section id="level" class="reveal">
+  <p class="eyebrow" aria-hidden="true">Find your line</p>
   <div class="sechead"><h2>あなたのレベル</h2><span>おすすめが変わります</span></div>
   <div class="levels" id="levels" role="group" aria-label="レベル"></div>
   <p class="recfor sr"><span id="recFor"></span>のおすすめ</p>
@@ -1007,12 +1536,15 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ COURSES（コースを ひと目で くらべる）============ -->
 <section id="clist-sec">
+  <p class="eyebrow" aria-hidden="true">Courses</p>
   <div class="sechead"><h2>コース</h2><span>最大斜度</span></div>
+  <div class="chead" aria-hidden="true"><span>コース</span><span>最大斜度</span></div>
   <div class="clist" id="courseList"></div>
   <p class="note">棒と数字は最大斜度（いちばん急な43°で棒がいっぱい）。押すと、3Dマップでそのコースを見られます。</p>
 </section>
 <!-- ============ 体験する ============ -->
 <section id="quick">
+  <p class="eyebrow" aria-hidden="true">Learn &amp; play</p>
   <h2>体験する</h2>
   <div class="tiles">
     <button type="button" class="tile" data-go="slope"><img class="tph" src="img/real/t-slope.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>斜度を体感</b><span>43°ってどのくらい？</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -1126,7 +1658,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
         <span><i class="box" style="background:#0f1d2e"></i>数字＝リフト</span>
       </div>
       <div class="map-about">
-        <p class="eyebrow">Course map</p>
+        <p class="eyebrow" aria-hidden="true">Course map</p>
         <h2>3Dコースマップ</h2>
         <p class="lead">本物の地形の上で、選んだコースが光り、滑る人が走ります。地図の 左下の ボタン：<b>🛠</b> エディター（コースの線・木・建物・ジャンプ台を変える）、<b>❄</b> 冬／<b>☀</b> 写真、<b>🗺</b> ルートの 出し方（<b>〰</b> 細い線・<b>🚫</b> なし）、<b>🎿</b> 目線（滑る人やリフトの目線。上の <b>👀</b> 見る位置・<b>🎿</b> 道具・<b>⛷</b> 速さ・<b>🧭</b> 正面）、<b>⛷</b> フリーラン（右下の円で自由に滑る。リフトにも乗れる）、<b>⟲</b> 全体。マップは画面に止まったままなので、下のボタンを押しながら見くらべられます。</p>
       </div>
@@ -1141,7 +1673,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 <nav class="subnav" aria-label="この画面の中"><button type="button" data-go="slope">斜度</button><button type="button" data-go="quiz">診断</button><button type="button" data-go="basic">はじめて</button></nav>
 <!-- ============ SLOPE ============ -->
 <section id="slope" class="reveal">
-  <p class="eyebrow">Slope</p>
+  <p class="eyebrow" aria-hidden="true">Slope</p>
   <h2>斜度ってどのくらい？</h2>
   <p class="lead">「最大43°」と言われてもピンとこないもの。スライダーやコース名を押して、坂の角度と滑る速さを体感してください。</p>
   <div class="slopebox">
@@ -1160,14 +1692,14 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ QUIZ ============ -->
 <section id="quiz" class="reveal">
-  <p class="eyebrow">Course finder</p>
+  <p class="eyebrow" aria-hidden="true">Course finder</p>
   <h2>30秒 コース診断</h2>
   <p class="lead">4つの質問に答えると、あなたに合うコースと回り方をおすすめします。</p>
   <div class="card quiz" id="quizBox"></div>
 </section>
 <!-- ============ BASIC ============ -->
 <section id="basic" class="reveal">
-  <p class="eyebrow">Basics</p>
+  <p class="eyebrow" aria-hidden="true">Basics</p>
   <h2>はじめての人へ</h2>
   <p class="lead">いちばん確実なのはスクールに入ること。コースは緑の線（初級）をたどれば、ふもとまで安心です。</p>
   <div class="card stepcard">
@@ -1230,7 +1762,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 <nav class="subnav" aria-label="この画面の中"><button type="button" data-go="plan">1日のプラン</button><button type="button" data-go="cost">料金</button></nav>
 <!-- ============ PLAN ============ -->
 <section id="plan" class="reveal">
-  <p class="eyebrow">One day</p>
+  <p class="eyebrow" aria-hidden="true">One day</p>
   <h2>1日のモデルプラン</h2>
   <p class="lead">いま選んでいるレベル：<b id="planLv"></b>（ホームの「あなたのレベル」で変えられます）</p>
   <div class="sunbar" id="sunbar"><div class="sun" id="sun"></div><div class="hrs"><span>6時</span><span>9時</span><span>12時</span><span>15時</span><span>18時</span></div></div>
@@ -1238,7 +1770,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ COST ============ -->
 <section id="cost" class="reveal">
-  <p class="eyebrow">Lift tickets</p>
+  <p class="eyebrow" aria-hidden="true">Lift tickets</p>
   <h2>料金と1日の費用</h2>
   <p class="lead">人数とレンタルを入れると、だいたいの合計を出します。リフト券と駐車場は公式サイトの料金（2026年11月確認）です。</p>
   <div class="grid g2">
@@ -1280,7 +1812,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 <nav class="subnav" aria-label="この画面の中"><button type="button" data-go="infobasic">基本</button><button type="button" data-go="access">アクセス</button><button type="button" data-go="tips">知っ得</button><button type="button" data-go="about-app">このアプリ</button></nav>
 <!-- ============ BASICS（いちばん 知りたい ことを 先に）============ -->
 <section id="infobasic" class="reveal">
-  <p class="eyebrow">Basics</p>
+  <p class="eyebrow" aria-hidden="true">Basics</p>
   <h2>基本情報</h2>
   <div class="keyfacts">
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>8:30–<br>16:40</b><span>1号リフト</span></div>
@@ -1306,7 +1838,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ ABOUT ============ -->
 <section id="about" class="reveal">
-  <p class="eyebrow">About</p>
+  <p class="eyebrow" aria-hidden="true">About</p>
   <h2>どんなスキー場？</h2>
   <p class="lead">兵庫県北部、鉢伏山（はちぶせやま）の東側にあるスキー場です。読みは「<b>とうはち</b>」。となりの <b>スカイバレイ</b> とつながっていて、リフト券は共通で使えます。</p>
   <div class="grid g3">
@@ -1317,7 +1849,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ ACCESS ============ -->
 <section id="access" class="reveal">
-  <p class="eyebrow">Access</p>
+  <p class="eyebrow" aria-hidden="true">Access</p>
   <h2>アクセス</h2>
   <p class="lead">大阪・神戸から車で約120分。出発地が晴れていても、スキー場の近くは雪道です。スタッドレスタイヤとチェーンを必ず用意しましょう。</p>
   <div class="grid">
@@ -1367,7 +1899,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 </section>
 <!-- ============ TIPS ============ -->
 <section id="tips" class="reveal">
-  <p class="eyebrow">Good to know</p>
+  <p class="eyebrow" aria-hidden="true">Good to know</p>
   <h2>知っておくと得すること</h2>
   <div class="accs">
     <details class="acc" open><summary>ランチ</summary><div class="accb"><p>「<b>シルバーホルン</b>」は1号リフト乗り場の少し上。テーブルサービスのお店で、営業は9:00〜17:00。ハンバーグランチ・ビーフシチューランチ・カレー・パスタ・ショコラケーキ、生クリームたっぷりのココアも人気。<b>ランチは朝イチから閉店まで</b>注文OK。中腹にはカフェテリア「フライングフォックス」も。<span class="src">（公式）</span></p></div></details>
@@ -1424,14 +1956,37 @@ const store={get(k,d){try{const v=localStorage.getItem("tohachi_"+k);return v==n
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const smooth=()=>reduce?"auto":"smooth";
 
-/* ---------- テーマ ---------- */
+/* ---------- テーマ・デザイン ---------- */
 const root=document.documentElement;
-// デザイン B：ふだんは 明るい版（白地）。右上の 太陽／月で 夜の 紺に して、えらんだ ほうを 覚える（D の ときの 設定は 使わない）
-const themeMeta=()=>{ const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=root.dataset.theme==="light"?"#F4F6F8":"#0B1320"; };
-root.dataset.theme=store.get("themeB",null)==="dark"?"dark":"light"; themeMeta();
+// 明るさ：ふだんは 明るい版（白地）。右上の 太陽／月で 夜の 版に して、えらんだ ほうを 覚える
+// デザイン：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド。右上の パレットで えらび、この端末に 覚える
+const DSG=["a","b","c","d"], DSG_TC={a:["#FAFAF8","#13161C"],b:["#F4F6F8","#0B1320"],c:["#FDFDFC","#0D0D0D"],d:["#15171A","#08090A"]};
+const themeMeta=()=>{ const m=document.querySelector('meta[name="theme-color"]'), t=DSG_TC[root.dataset.design]||DSG_TC.b; if(m) m.content=t[root.dataset.theme==="light"?0:1]; };
+root.dataset.theme=store.get("themeB",null)==="dark"?"dark":"light";
+{ const d=store.get("design","b"); root.dataset.design=DSG.includes(d)?d:"b"; }
+themeMeta();
 $("#themeBtn").onclick=()=>{
   root.dataset.theme=root.dataset.theme==="light"?"dark":"light"; store.set("themeB",root.dataset.theme); themeMeta(); paintScene(); if(reduce) heroFrame(3500);
 };
+const dsgBtn=$("#designBtn"), dsgMenu=$("#designMenu");
+function dsgMark(){ dsgMenu.querySelectorAll("[data-design]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.design===root.dataset.design))); }
+function setDesign(d){
+  if(!DSG.includes(d)||d===root.dataset.design) return;
+  root.dataset.design=d; store.set("design",d);
+  try{ if(window.tohachiFont) window.tohachiFont(d); }catch(e){}
+  themeMeta(); dsgMark(); paintScene(); if(reduce) heroFrame(3500);
+  dispatchEvent(new Event("resize")); // 写真の 大きさが かわるので 雪の 絵などを 測りなおす
+}
+function dsgOpen(on){
+  dsgMenu.hidden=!on; dsgBtn.setAttribute("aria-expanded",String(on));
+  if(on){ dsgMark(); const c=dsgMenu.querySelector('[aria-pressed="true"]')||dsgMenu.querySelector("[data-design]"); if(c) c.focus({preventScroll:true}); }
+}
+dsgBtn.onclick=()=>dsgOpen(dsgMenu.hidden);
+dsgMenu.addEventListener("click",e=>{ const b=e.target.closest("[data-design]"); if(b) setDesign(b.dataset.design); });
+document.addEventListener("pointerdown",e=>{ if(!dsgMenu.hidden&&!dsgMenu.contains(e.target)&&!dsgBtn.contains(e.target)) dsgOpen(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!dsgMenu.hidden){ dsgOpen(false); dsgBtn.focus(); } });
+dsgMenu.addEventListener("focusout",e=>{ const t=e.relatedTarget; if(!dsgMenu.hidden&&t&&!dsgMenu.contains(t)&&t!==dsgBtn) dsgOpen(false); }); // キーボードで 窓の 外へ 出たら 閉じる
+dsgMark();
 
 /* ---------- データ（公式サイト・公式マップより） ---------- */
 // コース図の線（公式マップの位置関係をもとにした略図の座標）
@@ -4736,7 +5291,7 @@ function renderHome(){
 function renderCourseList(){ const box=$("#courseList"); if(!box) return;
   const list=COURSES.filter(c=>c.len&&c.max&&!c.route&&!c.tag), top=Math.max(...list.map(c=>c.max));
   box.innerHTML=list.map(c=>{ const done=stamps.includes(c.id), w=Math.round(c.max/top*100);
-    return `<button type="button" class="crow" data-id="${c.id}" style="--c:${LVC[c.lv]}"><i class="lvdot ${LVSH[c.lv]||"c"}" aria-hidden="true"></i><span class="cn"><b>${esc(c.short)}${done?" ✓":""}</b><small>${esc(c.lv)}・${c.len.toLocaleString()}m</small></span><span class="cbar" aria-hidden="true"><i style="width:${w}%"></i></span><span class="cmax"><span class="sr">最大斜度 </span>${c.max}°</span></button>`; }).join("");
+    return `<button type="button" class="crow${c.max===top?" top":""}" data-id="${c.id}" style="--c:${LVC[c.lv]}"><i class="lvdot ${LVSH[c.lv]||"c"}" aria-hidden="true"></i><span class="cn"><b>${esc(c.short)}${done?" ✓":""}</b><small>${esc(c.lv)}・${c.len.toLocaleString()}m</small></span><span class="cbar" aria-hidden="true"><i style="width:${w}%"></i></span><span class="cmax"><span class="sr">最大斜度 </span>${c.max}°</span></button>`; }).join("");
   $$("#courseList .crow").forEach(b=>b.onclick=()=>revealMap(()=>select(b.dataset.id,false)));
 }
 
