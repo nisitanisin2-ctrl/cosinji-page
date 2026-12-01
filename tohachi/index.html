@@ -423,7 +423,8 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .m3d-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
 .m3d-vig{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(130% 100% at 50% 40%, transparent 58%, rgba(8,24,44,.17)); }
 .m3d-labels{ position:absolute; inset:0; pointer-events:none; overflow:hidden; transition:opacity .3s; }
-.spdln{ position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+.spdln{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.spdln canvas{ display:block; width:100%; height:100%; }
 .spdfx{ position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .3s; background:radial-gradient(ellipse 75% 70% at 50% 52%, transparent 55%, rgba(12,22,38,.16) 78%, rgba(12,22,38,.46) 100%); }
 .m3d-labels.hide{ opacity:0; }
 .m3d-lab{ position:absolute; left:0; top:0; white-space:nowrap; font-size:.6rem; line-height:1.45; font-weight:700; color:#0f1d2e; background:rgba(255,255,255,.84); padding:1px 6px; border-radius:99px; box-shadow:0 1px 3px rgba(0,0,0,.18); transition:opacity .2s; will-change:transform; }
@@ -3440,12 +3441,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 速いと 見る 先が 小さく ふるえる（雪の 細かい でこぼこ）。v：秒速
   // 速さの 演出（v718：時速60kmを こえると 少しずつ。目線・近くの カメラ）：画面の ふちを 白い 風の すじが、進む 先から 外へ 流れる
   //  （目線の 細かい ゆれ＝ブルブルは やめた。かわりに これと、見える はばを 少し 広げる・ふちを 少し 暗く・風の 音を 少し 強く）
-  const spdLn=document.createElement("canvas"); spdLn.className="spdln"; spdLn.setAttribute("aria-hidden","true"); spdLn.hidden=true; box.append(spdLn); const slx=spdLn.getContext("2d");
+  const spdLn=document.createElement("div"), spdCv=document.createElement("canvas"); spdLn.className="spdln"; spdLn.setAttribute("aria-hidden","true"); spdLn.hidden=true; spdLn.append(spdCv); box.append(spdLn); const slx=spdCv.getContext("2d"); // キャンバスは 枠の 中に（3Dの 画面の じかの 子は 3Dの キャンバス 1つの まま）
   const SL=[], slNew=(L,r)=>{ L.a=Math.random()*6.2832; L.r=r; L.s=.75+Math.random()*.6; L.w=.8+Math.random()*1; L.l=.16+Math.random()*.22; return L; };
   for(let i=0;i<38;i++) SL.push(slNew({},.3+Math.random()*.85));
   let spdK=0; const slVP=new THREE.Vector3(), spdDir=new THREE.Vector3();
   function speedFx(kT,dt,dir){ spdK+=(kT-spdK)*(1-Math.exp(-dt*(kT>spdK?2:4))); const on=spdK>.02&&!reduce; if(spdLn.hidden===on) spdLn.hidden=!on; if(!on) return;
-    const dpr=Math.min(2,window.devicePixelRatio||1), W=Math.max(1,Math.round(box.clientWidth*dpr)), H=Math.max(1,Math.round(box.clientHeight*dpr)); if(spdLn.width!==W||spdLn.height!==H){ spdLn.width=W; spdLn.height=H; }
+    const dpr=Math.min(2,window.devicePixelRatio||1), W=Math.max(1,Math.round(box.clientWidth*dpr)), H=Math.max(1,Math.round(box.clientHeight*dpr)); if(spdCv.width!==W||spdCv.height!==H){ spdCv.width=W; spdCv.height=H; }
     let cx=W/2, cy=H*.42; if(dir&&dir.lengthSq()>.5){ slVP.copy(camera.position).addScaledVector(dir,400).project(camera); if(slVP.z<1&&Math.abs(slVP.x)<.9&&Math.abs(slVP.y)<.9){ cx=(slVP.x+1)/2*W; cy=(1-slVP.y)/2*H; } } // 進む 先（消える 点）
     const R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy)); slx.clearRect(0,0,W,H); slx.lineCap="round";
     for(const L of SL){ L.r+=dt*L.s*(.35+1.9*L.r)*(.55+.9*spdK); if(L.r>1.15) slNew(L,.3+Math.random()*.1); // 外へ 行くほど 速く（近くを 通りすぎる ように）
