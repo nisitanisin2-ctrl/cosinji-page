@@ -3055,7 +3055,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   //  フリー＝やわらかい ブーツ・ビンディングは 前の 足 +15°／後ろ −6°、体は つま先がわを 向いて 板の 先へ 少し ひらく。
   //  スラローム（アルペン）＝かたい ブーツで ビンディングを 前へ 大きく 向け（前 約55°・後ろ 約49°）、足の はばは せまく、体は 板の 先を 向いて 低く 構え、
   //  手は 体の 前（スキーの ように）。深い ターンでは 内の 手で 雪を なでる。板は 細長い
-  const BDST=[{n:"フリー",ang:[.26,-.1],half:.26,sl:0},{n:"スラローム（アルペン）",ang:[.96,.86],half:.22,sl:1}]; let bdIdx=0;
+  const BDST=[{n:"フリー",ang:[.21,.05],half:.26,sl:0},{n:"スラローム（アルペン）",ang:[.96,.86],half:.22,sl:1}]; let bdIdx=0;
   const RIG=(()=>{ const std=GK.std, CAP=(r,l)=>new THREE.CapsuleGeometry(r,l,8,22), V=()=>new THREE.Vector3(), UP1=new THREE.Vector3(0,1,0), C=h=>new THREE.Color(h);
     const mk=(geo,m,par)=>{ const k=new THREE.Mesh(geo,m); k.frustumCulled=false; par.add(k); return k; };
     // 上着：腰の 関節が 原点。輪切りの 形（高さ, 半径）を まわし、横に 広く・前後に うすく。色は 高さと 向きで 塗りわける（頂点の 色）
@@ -3236,7 +3236,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       const t=P.t||0, onE=(1-sk)*(1-ai)*(1-gr), dp=Math.min(1,dc*(toe+heel)), tw=toe>heel;
       const hipY=(.845-.07*c*(1-.3*heel)-.02*toe-.05*heel-.2*tk-.12*bk-.13*ai-.16*dc*(1-.65*heel)-.07*sl-.06*gr)*(1-sk)+(.81-.045*pk+.1*up)*sk+.007*nz(t,1.2)*(1-sk)+eL, hipZ=(.04*fa+.07*tk)*(1-sk)+(.2+.02*pk)*sk; // 加速は 前足に 乗る
       const tsk=(P.tsk||0)*(1-sk)*(1-ai), yP=(-Math.PI/2+.3+.7*sl-.35*tsk+.14*tk*(1-.5*sl))*(1-sk)+(-.42-.14*pk)*sk, lr=V().set(0,0,.1).lerp(V().set(Math.cos(yP)*.1,0,-Math.sin(yP)*.1),Math.max(sk,sl)); // lr＝腰から 左（前の 足）の つけねへ（スラロームは 腰と いっしょに 回す）
-      kF.set(-1,.12,.2+.1*toe).lerp(V().set(-.58,.12,.81),sl).lerp(V().set(-.55,.12,.85),sk); kR.set(-1,.12,-.2+.35*toe).lerp(V().set(-.66,.12,.75),sl).lerp(V().set(-.3,.1,1),sk); // ひざは つま先の 向き。トゥは 後ろの ひざを 前の ひざへ よせる
+      kF.set(-1,.12,-.04+.06*toe).lerp(V().set(-.58,.12,.81),sl).lerp(V().set(-.55,.12,.85),sk); kR.set(-1,.12,.1+.25*toe).lerp(V().set(-.66,.12,.75),sl).lerp(V().set(-.3,.1,1),sk); // ひざは つま先の 向きで 少し 内へ（ガニ股に しない）。トゥは 後ろの ひざを 前の ひざへ よせる
       // 上体：むねは つま先がわ（−x）を 向いて 板の 先へ 少し ひらく（ヒールは もう少し）。背骨は 骨盤から 半分ずつ 曲がり・ねじれる。ターンの 入りは 肩を 板の 先の 方へ 少し 下げる
       const yaw=(-Math.PI/2+.55+.62*sl+P.cr*.35-.25*bk+.05*heel-.04*toe-.75*tsk+.34*tk*(1-.5*sl))*(1-sk)+(-.36-.1*pk)*sk, // 加速（tk）は 体を 板の 先の 方へ 少し 向ける
         lean=(.14+.12*c+.1*toe*dc+.3*tk+.45*ai+.14*sl+.15*gr)*(1-sk)+(.28+.09*pk)*sk, roll=-.06*fa*(1-sl), pel=[.45*Math.max(0,lean-.08),yP,0],
@@ -3259,16 +3259,16 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         B.pelvis.position.copy(hip); B.pelvis.rotation.set(pel[0]*.5,yP,0);
         const T=trunk(B,hip,yaw,lean,roll,pel,gz+gzE,.85*ps+.28*tk*(1-sk),gA); headAt(B,T.neck,hY,hP,hR,T.up); // 加速は 板の 先の 方へ 前傾
         const shL=T.sh(1), shR=T.sh(-1);
-        // 手（フリー・写真の フリーラン）：腕は 板に そって 大きく ひらく。前の 手は 板の 先の 方（こしと むねの 間）、後ろの 手は 板の うしろの 方（こしの 高さ）。ひじは 少し 曲げる。
-        //  ターンでは 内がわの 手を 雪の 方へ 下げ、外がわの 手を 上げて 肩を とおる 対角線に：ヒールは 後ろの 手が かかとがわの 雪へ・前の 手は 前・上へ、
-        //  トゥは 後ろの 手が つま先がわの 雪へ（後ろの ひざの 前）・前の 手は 板の 先へ のばす。慣性で 少し おくれる
-        let front=shL.clone().addScaledVector(T.rx,.3).addScaledVector(T.fw,.16).addScaledVector(T.up,-.3).add(V().set(IN.hx[0]*onE+.015*nz(t,1.1),.015*nz(t+2,1.3),0)),
-          rear=shR.clone().addScaledVector(T.rx,-.26).addScaledVector(T.fw,.06).addScaledVector(T.up,-.42).add(V().set(.1*bk+IN.hx[1]*onE,.015*nz(t+4,1.2),0));
-        front.lerp(shL.clone().addScaledVector(T.rx,.36).addScaledVector(T.fw,.28).addScaledVector(T.up,-.02),heel).lerp(shL.clone().addScaledVector(T.rx,.42).addScaledVector(T.fw,.14).addScaledVector(T.up,-.14),toe);
+        // 手（フリー）：両うでとも 力を ぬいて 体の 横に。前の 手（左手）は 前の 腰の 少し 前・外、後ろの 手は 後ろの 腰の 横。ひじは 少し 曲げる
+        //  （前の 手を 板の 先の 方へ 出しつづけると 不自然）。ターンでは 内がわの 手を 雪の 方へ 下げ、外がわの 手は 少しだけ 上げる：
+        //  ヒールは 後ろの 手が かかとがわの 雪へ・前の 手は つま先がわの 腰の 前へ、トゥは 後ろの 手が つま先がわの 雪へ（後ろの ひざの 前）。慣性で 少し おくれる
+        let front=shL.clone().addScaledVector(T.rx,.13).addScaledVector(T.fw,.12).addScaledVector(T.up,-.5).add(V().set(IN.hx[0]*onE+.015*nz(t,1.1),.015*nz(t+2,1.3),0)),
+          rear=shR.clone().addScaledVector(T.rx,-.15).addScaledVector(T.fw,.06).addScaledVector(T.up,-.48).add(V().set(.1*bk+IN.hx[1]*onE,.015*nz(t+4,1.2),0));
+        front.lerp(shL.clone().addScaledVector(T.rx,.16).addScaledVector(T.fw,.24).addScaledVector(T.up,-.36),heel).lerp(shL.clone().addScaledVector(T.rx,.18).addScaledVector(T.fw,.14).addScaledVector(T.up,-.4),toe);
         rear.lerp(V().set(.34,snowY(.34,es)+.24-.12*dp,-.3),heel).lerp(V().set(-.42,snowY(-.42,es)+.24-.12*dp,-.04),toe);
         // 加速（クラウチング）：板の 先の 方を 向いて 前へ かがみ、両手は 前の ひざの 前で まとめる
         front.lerp(V().set(-.2,hip.y+.04,.62),tk); rear.lerp(V().set(-.2,hip.y+.02,.3),tk*.9);
-        rear.lerp(tw?V().set(-.5,snowY(-.5,es)+.06,-.06):V().set(.4,snowY(.4,es)+.06,-.28),drag); front.lerp(tw?V().set(-.26,hip.y+.38,.58):shL.clone().addScaledVector(T.rx,.3).addScaledVector(T.fw,.3).addScaledVector(T.up,.06),.8*drag); // 深い ターン：後ろの 手で 雪を なで、前の 手は 前へ のばす
+        rear.lerp(tw?V().set(-.5,snowY(-.5,es)+.06,-.06):V().set(.4,snowY(.4,es)+.06,-.28),drag); front.lerp(tw?V().set(-.3,hip.y+.16,.3):shL.clone().addScaledVector(T.rx,.16).addScaledVector(T.fw,.26).addScaledVector(T.up,-.22),.8*drag); // 深い ターン：後ろの 手で 雪を なで、前の 手は 前の ひざの 上あたり（前へ のばしすぎない）
         if(sl>0){ // スラローム（写真の カービング）：前の 手は 進む 方へ むねの 高さで のばし、後ろの 手は 後ろの 腰の 横に 下げる。深い ターンは 内の 手で 雪を なで（トゥ＝後ろの 手、ヒール＝前の 手）、もう 片方の 手は 前へ のばす
           const fH=shL.clone().addScaledVector(T.fw,.5).addScaledVector(T.rx,-.04).addScaledVector(T.up,-.1), rH=shR.clone().addScaledVector(T.fw,.32).addScaledVector(T.rx,-.1).addScaledVector(T.up,-.34), dw=Math.min(1,1.1*dc); // 後ろの 手は ももに おかず、腰の 前・少し 外に 浮かせる
           rH.lerp(V().set(-.46,snowY(-.46,es)+.07,.12),dw*toe).lerp(shR.clone().addScaledVector(T.fw,.48).addScaledVector(T.up,-.05),dw*heel*.8); fH.lerp(V().set(.44,snowY(.44,es)+.07,.08),dw*heel).lerp(shL.clone().addScaledVector(T.fw,.5).addScaledVector(T.up,.06),dw*toe*.6);
