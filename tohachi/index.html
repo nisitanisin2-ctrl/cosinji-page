@@ -3001,7 +3001,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     pT(BX,[-.1,-.56,.6],[.09,.03,1.6],[-.05,0,0],SKI,0),pT(BX,[.1,-.56,.6],[.09,.03,1.6],[-.05,0,0],SKI,0)]);
   const gRiderB=mergeT([pT(BX,[0,.36,-.04],[.46,.6,.3],[-.08,0,0],W,1),pT(BX,[0,.33,.12],[.6,.13,.3],null,W,1),pT(BX,[0,.8,-.02],[.25,.27,.27],null,LC(0x8f969e),0),
     pT(BX,[0,.08,.22],[.4,.15,.48],null,PNT,2),pT(BX,[0,-.2,.44],[.36,.5,.14],null,PNT,2),pT(BX,[0,-.47,.5],[.38,.14,.3],null,BOOT,0),
-    pT(BX,[.02,-.62,.64],[.28,.04,1.45],[.42,.62,-.18],LC(0x17a39a),0)]); // 遠くの スノボの 人（板 1枚）
+    pT(BX,[.02,-.5,.64],[.28,.04,1.45],[-.35,.62,-.18],LC(0x17a39a),0)]); // 遠くの スノボの 人（板 1枚）
   // 近くの 人：すわった 形（腰・もも・ひざ・すね・ブーツ・上着・うで・手袋・首・ヘルメット・ゴーグル）。スキー（ストックつき）2通りと スノボ
   const segP=(a,b,r,col,t,seg)=>{ const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]), L=d.length(), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()), e=new THREE.Euler().setFromQuaternion(q);
     return pT(seg||new THREE.CapsuleGeometry(r,Math.max(.01,L),3,10),[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],seg?[1,L,1]:null,[e.x,e.y,e.z],col,t); };
@@ -3025,7 +3025,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     else L.push(pT(new THREE.SphereGeometry(.118,14,8,0,Math.PI*2,0,Math.PI*.56),[0,.783,-.03],[1,.98,1.12],null,V.helmet,0)); // ヘルメット
     L.push(pT(new THREE.CylinderGeometry(.123,.123,.066,14,1,true,-1.1,2.2),[0,.772,-.01],null,null,V.lens,0)); // ゴーグル
     return mergeT(L); }
-  const BDP=[.42,.62,-.18,.02,-.56,.64]; // スノボの 板の 置き方（前へ 下げる・横へ 回す・ころがす、まん中の 位置）
+  const BDP=[-.35,.62,-.18,.02,-.47,.64]; // スノボの 板の 置き方（v719：前を 上げ、うしろを いすの 下へ 下げる・横へ 回す・ころがす、まん中の 位置）
   const RIDERV=[{ski:LC(0xc8302a),boot:LC(0xeeeeea),helmet:LC(0xf2f2f0),lens:LC(0xff7a1a),glove:LC(0x15161a),gaiter:LC(0x1a1b1f)},
     {ski:LC(0x1b1d22),boot:LC(0x2b2e35),helmet:LC(0x1d1e22),lens:LC(0x3d7bff),glove:LC(0x2a2c31),gaiter:LC(0x26282d)},
     {bd:1,board:LC(0x17a39a),board2:LC(0xf2f2ee),bind:LC(0x1a1c20),boot:LC(0x3a3f47),helmet:LC(0x8f969e),lens:LC(0x8ff0ff),glove:LC(0x1d2638),gaiter:LC(0x1d2638)},
