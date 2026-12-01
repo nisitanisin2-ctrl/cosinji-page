@@ -4810,7 +4810,7 @@ let slStatic=null, slDpr=0, slNoise=null, slBuilt=null;
 const slImg=src=>{ const im=new Image(); im.decoding="async"; im.onload=()=>{ slStatic=null; slDraw(); }; im.src=src; return im; };
 const SL_BG=slImg("img/real/slope-bg.webp");
 // 姿勢ごとの 切りぬき：足の 間（雪に つく 所）の 位置。1m＝188ピクセル
-const SL_A={ski:{stand:[164,305.3],run:[164,290.3],tuck:[164,191.8],stop:[72.5,238.3]},board:{stand:[149,310.3],run:[149,304.3],tuck:[149,254.8],stop:[104,291.8]}}, SL_K=38/188;
+const SL_A={ski:{stand:[164,305.3],run:[164,290.3],tuck:[164,191.8],stop:[72.5,238.3]},board:{stand:[149,310.3],run:[149,303.8],tuck:[149,254.8],stop:[107.5,295.3]}}, SL_K=38/188;
 const SL_SPR={}; for(const g in SL_A){ SL_SPR[g]={}; for(const k in SL_A[g]) SL_SPR[g][k]={im:slImg(`img/real/rider-${g}-${k}.webp`),ax:SL_A[g][k][0],ay:SL_A[g][k][1]}; }
 // 雪の つぶ（ふちが やわらかい 丸）
 const SL_DOT=(()=>{ const c=document.createElement("canvas"); c.width=c.height=24; const x=c.getContext("2d"), g=x.createRadialGradient(12,12,0,12,12,12); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.5,"rgba(250,252,255,.8)"); g.addColorStop(1,"rgba(240,246,255,0)"); x.fillStyle=g; x.fillRect(0,0,24,24); return c; })();
