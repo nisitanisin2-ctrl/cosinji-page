@@ -617,6 +617,15 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 /* ===== 地図を 広く 見せる：図の上の ボタンは 絵だけで 小さく（名前は 指を のせると 出る title と 読み上げ）===== */
 .map3d{ height:min(56vh,560px); height:min(56svh,560px); }
 @media (min-width:900px){ .map3d{ height:min(680px, calc(100vh - var(--head) - 60px)); } }
+/* v719：スマホは ふだん 地図を 少し 低く（下の コースの 名前を 広く 見せる）。目線・後ろから すべる 間と フリーランは 大きく */
+@media (max-width:899px){
+  .map3d{ height:max(250px, min(40vh,420px)); height:max(250px, min(40svh,420px)); }
+  .map.pov3d .map3d, .map.free3d .map3d{ height:max(250px, min(58vh,580px)); height:max(250px, min(58svh,580px)); }
+  .stage-map{ padding-block:4px 6px; }
+  .stage-side .chiprow{ gap:5px; margin-bottom:8px; }
+  .stage-side .chip{ padding:4px 10px; font-size:.8rem; gap:5px; }
+  .stage-side .chip .tag{ font-size:.62rem; padding:0 6px; }
+}
 .m3d-ui button .tx, .speedbtn .tx, .fr-ctl button .tx{ display:none; }
 .speedbtn[hidden], .m3d-ui button[hidden], .fr-ctl button[hidden]{ display:none; }
 .speedbtn.arm{ position:relative; } .speedbtn.arm::after{ content:attr(data-n); position:absolute; right:-4px; bottom:-4px; min-width:16px; height:16px; padding:0 3px; border-radius:8px; background:#0e3a66; color:#fff; font:800 .62rem/16px system-ui,sans-serif; text-align:center; box-sizing:border-box; } /* 腕の 案の 番号 */ /* 絵だけの ボタンも、かくした ときは 出さない */
@@ -4491,11 +4500,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const W=anim.W, qa=W?wAt(W,anim.sM,W.x,W.y):(t=>[t.x,t.y])(at(anim.A,e)), la=ahead(anim.A,W?anim.sM/(anim.A.len*M):e,45/M), eye=P3(qa[0],qa[1],EYE), look=P3(la[0],la[1],EYE-45*EYE_P), g=hAny(eye.x,eye.z)+1.2; if(eye.y<g) eye.y=g; look.y=Math.max(look.y,eye.y-26); eye.y+=anim.ro||0; look.y+=(anim.ro||0)*.5; // ジャンプ台の 上・空中
         if(anim.snap||!baseOK){ baseC.copy(eye); baseT.copy(look); baseOK=true; } else { baseC.lerp(eye,1-Math.exp(-dt*10)); baseT.lerp(look,1-Math.exp(-dt*5)); } anim.snap=false; headTurn(baseC,baseT); bank(baseC,baseT,dt); }
       else if(follow&&fwd&&fwd.lengthSq()>0){ if(fwdC&&fwdC.lengthSq()>1e-6) fwd=fwdC; fwd.y=0; fwd.normalize(); const ski=anim.kind==="ski", nr=vm==="near"; // カメラは コースの向き（ターンで ゆれない）
-        const want=pos3.clone().addScaledVector(fwd,ski?(nr?-20:-42):-70); want.y=pos3.y+(ski?(nr?8:16):30);
+        const zf=ski?folZ:1, want=pos3.clone().addScaledVector(fwd,(ski?(nr?-20:-42):-70)*zf); want.y=pos3.y+(ski?(nr?8:16):30)*zf;
         const g=elev(want.x/M+W2,want.z/M+H2); want.y=Math.max(want.y,(g-hmin)*EX+(nr?6:9));
         const look=pos3.clone().addScaledVector(fwd,ski?(nr?32:60):130); look.y=ski?pos3.y-(nr?4:8):pos3.y+18;
         if(anim.snap||!baseOK){ baseC.copy(want); baseT.copy(look); baseOK=true; } else { baseC.lerp(want,1-Math.exp(-dt*(nr?5:4))); baseT.lerp(look,1-Math.exp(-dt*(nr?7:4))); } anim.snap=false;
-        chaseTurn(pos3,baseC,baseT,ski?(nr?20:42):70); }
+        chaseTurn(pos3,baseC,baseT,(ski?(nr?20:42):70)*zf); }
       if(k>=1){ const wasEye=follow&&vm==="eye";
         if(wasEye&&!reduce&&baseOK){ // ゴール：シュッと横を向いて止まる（雪けむり）。止まったら 少し上から ふりかえる
           const f=new THREE.Vector3(baseT.x-baseC.x,0,baseT.z-baseC.z); if(f.lengthSq()<1e-6) f.set(0,0,1); f.normalize();
@@ -4967,7 +4976,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function loop(now){ if(!running) return; if(curTab!=="map"){ running=false; SND.stop(); return; } requestAnimationFrame(loop);
     const dt=Math.min(.1,(now-last)/1000||0); last=now; const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
     { const vv=frOn?FR.v:(anim&&anim.v||0), cm=CAMS[camIdx][0], eye=cm==="eye", fk=(spOn||frOn)&&!rideChair&&cm!=="far"&&!(frOn&&FR.crash)?sst(16.7,24,vv):0; // fk＝時速60kmを こえた ぐあい（85kmで 1）
-      fovGoal=spOn||frOn?camFov(cm)+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
+      fovGoal=spOn||frOn?camFov(cm)*(spOn&&eye?Math.max(.45,Math.min(1.3,folZ)):1)+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
     const offOn=follow&&Math.abs(lookYaw)+Math.abs(lookPitch)>.06; if(frontBtn.hidden===offOn) frontBtn.hidden=!offOn;
     const eyeOn=(spOn||frOn)&&CAMS[camIdx][0]==="eye"; if(!eyeOn&&camera.up.y<.99999) camera.up.set(0,1,0); if(eyeOn!==eyeWas){ eyeWas=eyeOn; if(!rideChair){ camera.near=eyeOn||FR.on?1:5; camera.updateProjectionMatrix(); } if(anim&&anim.kind==="ski") skier.visible=!eyeOn; routeKey=""; }
@@ -5030,6 +5039,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   box.addEventListener("dblclick",e=>{ if(follow) e.stopPropagation(); },true);
   const frontBtn=$("#frontBtn"); frontBtn.onclick=()=>{ lookHome=true; };
   // 速さのボタン（目線で滑っているあいだだけ出る）
+  let folZ=1; // すべって いる 間の 倍率（1より 小さい＝近づく。目線は 見える はばを せまく）
   const CAMS=[["eye","👀 目線",.75],["near","🎥 近く",.8],["far","🚁 遠く",1]]; let camIdx=Math.max(0,Math.min(2,store.get("povCam",0)|0)); // 見る位置と、そのときの速さ
   let eyeWas=false, fovGoal=FOV0;
   const wideFov=(deg,mx)=>{ const a=camera.aspect; return Math.min(mx,Math.max(FOV0,2*Math.atan(Math.tan(deg*Math.PI/180)/Math.min(1,a))*180/Math.PI)); };
@@ -5040,7 +5050,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const spBtn=$("#speedBtn"), spLabel=()=>{ icoLab(spBtn,SPEEDS[spIdx][1]); }; spLabel();
   spBtn.onclick=()=>{ spIdx=(spIdx+1)%SPEEDS.length; store.set("skiSpeed",spIdx); spLabel(); };
   const camBtn=$("#camBtn"), camLabel=()=>{ icoLab(camBtn,CAMS[camIdx][1]); }; camLabel();
-  camBtn.onclick=()=>{ camIdx=(camIdx+1)%CAMS.length; store.set("povCam",camIdx); camLabel(); needDraw=true; };
+  camBtn.onclick=()=>{ camIdx=(camIdx+1)%CAMS.length; store.set("povCam",camIdx); camLabel(); folZ=1; needDraw=true; }; // 見る 位置を かえたら 倍率は もとに
+  box.addEventListener("wheel",e=>{ if(!(follow&&anim&&anim.kind==="ski")) return; e.preventDefault(); folZ=Math.max(.4,Math.min(2.6,folZ*Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004))); needDraw=true; },{passive:false}); // ホイールでも
   const gearBtn=$("#gearBtn"), gearLabel=()=>{ icoLab(gearBtn,gear?"🏂 スノボ":"🎿 スキー"); }; gearLabel();
   gearBtn.onclick=()=>{ gear=1-gear; store.set("povGear",gear); gearLabel(); skisG.visible=!gear; boardG.visible=!!gear; meSh.material.map=rSh.material.map=meTex[gear]; meSh.material.needsUpdate=rSh.material.needsUpdate=true; needDraw=true; };
   // 💪 腕の 形・すべり方（11案を 押すたびに 次へ。番号は ボタンの すみ、名前は 下に 出る）
@@ -5063,7 +5074,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   $("#homeBtn3d").onclick=()=>home();
   // ＋－・回す・傾き・方位のボタン
   const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const folZoom=(mul)=>{ folZ=Math.max(.4,Math.min(2.6,folZ*mul)); needDraw=true; toast(`🔍 ${(1/folZ).toFixed(1)}倍（追いかけた まま）`); };
   $$("#m3dNav [data-nav]").forEach(b=>b.onclick=()=>{ const k=b.dataset.nav, s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target));
+    if(follow&&anim&&anim.kind==="ski"&&(k==="in"||k==="out")){ folZoom(k==="in"?.72:1.38); return; } // v719：コースを すべって いる 間は 追いかけた まま 倍率だけ かえる
     if(k==="in") orbitTo(.55,0,null); else if(k==="out") orbitTo(1.8,0,null);
     else if(k==="left") orbitTo(1,-Math.PI/6,null); else if(k==="right") orbitTo(1,Math.PI/6,null);
     else if(k==="tilt") orbitTo(1,0,s.phi>.45?.06:.98,650); });
