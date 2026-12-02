@@ -2711,7 +2711,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     chunks.push({mesh,box:g.boundingBox.clone(),cx,cy,i0,j0,nx,ny,url:`img/d18/${cx}_${cy}.jpg`,base:baseMat,U:innerU,det:null,loading:false,failed:false,d:1e9,vis:false});
   }
   // 細かい写真の読みこみ：画面に見えていて、近い所から（同時に2つまで）。遠くなったら手ばなす
-  const DCAP=matchMedia("(pointer: coarse)").matches?8:16, frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
+  const DCAP=matchMedia("(pointer: coarse)").matches?8:16, TFD=DCAP===8?1250:2050, TFX=TFD+950, tThin=d=>Math.max(.22,Math.min(1,1-(d-500)/(TFD-550)*.78)), frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
   function dropDetail(c){ c.mesh.material=c.base; c.det.tex.dispose(); c.det.mat.dispose(); c.det=null; needDraw=true; }
   function loadDetail(c){ c.loading=true; detBusy++;
     new THREE.TextureLoader().load(c.url,t=>{ detBusy--; c.loading=false; t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO;
@@ -2722,11 +2722,12 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const ALL=XC.length&&extBase&&extBase.visible?chunks.concat(XC):chunks; // まわりの かたまりも（写真が 出てから）
     for(const c of ALL){ c.d=c.box.distanceToPoint(camera.position); c.vis=frusD.intersectsBox(c.box); if(c.det&&c.d>DROP) dropDetail(c); }
     if(ALL!==chunks) xcLod(); if(XT.n) xtUpd(frusD);
+    if(EXTon&&!xtReq){ const p=FR.on?FR:controls.target, mx=p.x/M+W2, my=p.z/M+H2, m=25; if(mx<m||my<m||mx>G.w-2-m||my>G.h-2-m) xtLoad(); } // 東鉢の はし（約100m）まで 来たら
     const cp=camera.position;
-    for(const c of AF.chunks){ const d=c.box.isEmpty()?1e9:c.box.distanceToPoint(cp), v=show3d()&&d<2050&&frusD.intersectsBox(c.box);
+    for(const c of AF.chunks){ const d=c.box.isEmpty()?1e9:c.box.distanceToPoint(cp), v=show3d()&&d<TFD&&frusD.intersectsBox(c.box);
       const dx=Math.max(Math.abs(cp.x-c.box.min.x),Math.abs(cp.x-c.box.max.x)), dy=Math.max(Math.abs(cp.y-c.box.min.y),Math.abs(cp.y-c.box.max.y)), dz=Math.max(Math.abs(cp.z-c.box.min.z),Math.abs(cp.z-c.box.max.z)), dM=Math.sqrt(dx*dx+dy*dy+dz*dz);
       const v2=v&&dM>SG.mid*.84; if(c.im.visible!==v2){ c.im.visible=v2; needDraw=true; }
-      if(v){ const k=Math.max(1,Math.round(c.n*Math.max(.22,Math.min(1,1-(d-500)/1500*.78)))); if(c.im.count!==k){ c.im.count=k; needDraw=true; } } }
+      if(v){ const k=Math.max(1,Math.round(c.n*tThin(d))); if(c.im.count!==k){ c.im.count=k; needDraw=true; } } }
     const want=ALL.filter(c=>c.vis&&c.d<LOAD&&!c.det&&!c.loading&&!c.failed).sort((a,b)=>a.d-b.d);
     for(const c of want){ if(detBusy>=2) break;
       if(ALL.filter(x=>x.det||x.loading).length>=DCAP){ const far=ALL.filter(x=>x.det).sort((a,b)=>b.d-a.d)[0]; if(far&&far.d>c.d*1.3) dropDetail(far); else break; }
@@ -2828,12 +2829,13 @@ function build3D(THREE,img,litImg,forImg,treImg){
     imgQ("img/ext/ext_f.png").then(im=>{ if(!im) return; const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
       XF=new Uint8Array(W*H); for(let i=0;i<W*H;i++) XF[i]=d[i*4];
       const t=new THREE.DataTexture(XF,W,H,THREE.RedFormat); t.unpackAlignment=1; t.minFilter=t.magFilter=THREE.LinearFilter; t.needsUpdate=true; U.uLand.value=t; U.uLandOn.value=1; miniBgX=null; needDraw=true; }); // 林と 雪の 色わけ
-    imgQ("img/ext/ext_t.png").then(im=>{ if(im) xtInit(im); }); // 木の 場所
     [["ハチ北",300,-230],["ハチ高原",-120,250],["氷ノ山国際",-150,1000]].forEach(([t,x,y])=>LABELS.push({d:mk(t,"area"),p:P3(x,y,45)}));
     innerU.uFad.value.set(IX0-1e5,IZ0-1e5,IX1,IZ1+1e5); innerU.uBlend.value=60; } // まんなかは 東の はしだけ 林の 色わけを うすく。写真の つなぎは みじかく
   // 林らしさ（地図の 座標）
   const xForestAt=(x,y)=>{ if(!XF) return 0; const W=BXo.w*2-2, H=BXo.h*2-2, i=Math.floor(x-BXo.x), j=Math.floor(y-BXo.y); return i<0||j<0||i>=W||j>=H?0:XF[j*W+i]/255; };
   // 木：地図 1px に 1本まで（R＝大きさ、G・B＝マスの 中の 位置）。16px の マスごとに ならべる。8×8 マスごとの かたまりは 近づいたら 作る
+  let xtReq=false; // 広げた所の 木の データは、東鉢の はしに 近づいた ときに はじめて 読みこむ（東鉢だけなら 読まない）
+  function xtLoad(){ if(xtReq||XT.n||!EXTon) return; xtReq=true; imgQ("img/ext/ext_t.png").then(im=>{ if(im) xtInit(im); else setTimeout(()=>{ xtReq=false; },30000); }); }
   function xtInit(im){ const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
     const NCX=Math.ceil(W/16), NCY=Math.ceil(H/16), cs=new Uint32Array(NCX*NCY+1); let n=0;
     for(let j=0;j<H;j++) for(let i=0;i<W;i++) if(d[(j*W+i)*4]){ cs[(j>>4)*NCX+(i>>4)+1]++; n++; }
@@ -2853,13 +2855,13 @@ function build3D(THREE,img,litImg,forImg,treImg){
     L.forEach((p,k)=>{ sgMatrix(T.x[p],T.y[p],T.s[p],_fm); im.setMatrixAt(k,_fm); im.setColorAt(k,_fc.setRGB(T.c[p],T.c[p],T.c[p])); });
     im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; im.visible=false; scene.add(im); t.im=im; }
   function xtUpd(fr){ const cp=camera.position, on=show3d(); let built=0;
-    for(const t of XT.ch){ const d=t.box.distanceToPoint(cp), v=on&&d<2050&&fr.intersectsBox(t.box);
+    for(const t of XT.ch){ const d=t.box.distanceToPoint(cp), v=on&&d<TFD&&fr.intersectsBox(t.box);
       if(v&&!t.im){ if(built>=2) continue; xtBuild(t); built++; }
       if(!t.im) continue;
-      if(!v&&d>3000){ scene.remove(t.im); t.im.dispose(); t.im=null; continue; } // 遠くなったら 手ばなす
+      if(!v&&d>TFX){ scene.remove(t.im); t.im.dispose(); t.im=null; continue; } // 遠くなったら 手ばなす
       const dx=Math.max(Math.abs(cp.x-t.box.min.x),Math.abs(cp.x-t.box.max.x)), dy=Math.max(Math.abs(cp.y-t.box.min.y),Math.abs(cp.y-t.box.max.y)), dz=Math.max(Math.abs(cp.z-t.box.min.z),Math.abs(cp.z-t.box.max.z)), dM=Math.sqrt(dx*dx+dy*dy+dz*dz);
       const v2=v&&dM>SG.mid*.84; if(t.im.visible!==v2){ t.im.visible=v2; needDraw=true; }
-      if(v){ const k=Math.max(1,Math.round(t.n*Math.max(.22,Math.min(1,1-(d-500)/1500*.78)))); if(t.im.count!==k){ t.im.count=k; needDraw=true; } } } }
+      if(v){ const k=Math.max(1,Math.round(t.n*tThin(d))); if(t.im.count!==k){ t.im.count=k; needDraw=true; } } } }
   const imgQ=src=>imgP(src).catch(()=>null); // 影の絵（なくてもよい）
   let outerDone; const outerReady=new Promise(r=>{ outerDone=r; });
   Promise.all([imgP("img/near3d_h.png"),imgP("img/mid3d_h.png"),imgP("img/far3d_h.png"),imgQ("img/near3d_l.png"),imgQ("img/mid3d_l.png"),imgQ("img/far3d_l.png"),imgQ("img/ext/ext_h.png"),imgQ("img/ext/ext_l.png")]).then(([ni,mi,fi,nl,ml,fl,xh,xl])=>{
