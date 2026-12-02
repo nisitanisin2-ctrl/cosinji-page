@@ -2091,7 +2091,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
             <dt><span class="ht-b">👀</span></dt><dd>見る 位置：👀 目線 → 🎥 近く → 🚁 遠く</dd>
             <dt><span class="ht-b">🎿</span></dt><dd>道具：🎿 スキー ⇄ 🏂 スノーボード</dd>
             <dt><span class="ht-b">⛷</span></dt><dd>速さ：🐢 ゆっくり → ⛷ ふつう → 🐇 はやい</dd>
-            <dt><span class="ht-b">💪</span></dt><dd>すべり方：スキー 6つ・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く の ときに 出ます</dd>
+            <dt><span class="ht-b">💪</span></dt><dd>すべり方：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く の ときに 出ます</dd>
             <dt><span class="ht-b">🔊</span></dt><dd>すべる 音（はじめは オフ。パソコンは <kbd>M</kbd> キーでも）</dd>
             <dt><span class="ht-b">🧭</span></dt><dd>正面：見回した あとに 出ます。押すと 正面に もどる</dd>
           </dl>
@@ -3136,23 +3136,29 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const BLDS=[[730.62,390.0,29.2,26.8,0.436,"#766c68"],[707.0,405.25,24.3,19.5,0.524,"#78463c"],[708.25,400.0,32.1,14.6,0.524,"#d6d6d2"],[760.0,360.25,24.3,17.0,0.611,"#c8c8c3"],[759.18,385.57,24.2,16.8,2.231,"#bd857d"],[722.49,380.13,22.8,17.6,1.784,"#ca9585"],[694.0,355.0,30.2,12.7,-0.524,"#96b9aa"],[767.36,393.93,26.7,13.6,1.775,"#b48d7b"],[729.13,381.17,24.2,14.6,-3.002,"#bb988c"],[716.5,416.25,21.9,14.6,2.094,"#dcdcda"],[786.62,410.0,19.5,14.6,0.349,"#965a46"],[746.69,382.13,19.5,13.5,2.163,"#a8827b"],[778.75,403.75,20.4,12.2,-0.349,"#787a80"],[786.88,398.75,20.4,12.2,-0.349,"#6e7076"],[748.25,397.5,17.0,14.6,0.349,"#7d5546"],[775.0,400.0,19.5,12.2,1.745,"#78787d"],[755.11,391.2,19.7,10.9,2.317,"#759eb6"],[739.25,388.8,19.5,11.0,0.87,"#ba9489"],[736.88,416.88,17.0,12.2,0.0,"#e1e1e1"],[715.75,378.32,14.1,12.9,1.163,"#c88877"],[764.5,368.12,14.6,12.2,0.349,"#dededa"],[718.12,405.62,14.6,12.2,0.175,"#808082"],[767.0,401.88,14.6,12.2,1.745,"#505258"],[770.75,400.0,14.6,12.2,1.745,"#7d5546"],[736.25,377.5,12.7,12.7,0.262,"#6e7378"],[720.13,394.62,17.6,9.1,-2.802,"#a38177"],[772.5,390.25,21.9,7.3,2.793,"#e1e1e1"],
     [732.62,375.73,8.6,7,0.168,"#4a4d52"],[736.44,363.6,14.4,7.4,1.738,"#4a3a32"],
     [694.0,355.0,30.2,13.6,-0.51,"#96b9aa"],[704.15,330.88,26.8,15.0,0.575,"#c7d6cb"],[705.6,327.6,12,5.5,0.71,"#9a5a45"],[706.06,325.22,11.4,4.3,1.76,"#4f8fb5"],
-    [626.85,234.55,8.6,8.6,-0.48,"#7a7f86"],[685.96,145.96,6.5,5,1.47,"#9a5040"],[602.81,127.07,14.2,10,1.571,"#e8e8e4"],[617.75,123.0,6.5,4,0.0,"#6a3b33"],[610.4,122.35,12,5.8,0.0,"#8a8a86"]];
+    [626.85,234.55,8.6,8.6,-0.48,"#7a7f86"],[685.96,145.96,6.5,5,1.47,"#9a5040"],[602.81,127.07,14.2,10,1.571,"#e8e8e4"],[617.75,123.0,6.5,4,0.0,"#6a3b33"],[610.4,122.35,12,5.8,0.0,"#8a8a86"],
+    [739.5,377.6,12,9,1.82,"#4a4f55"],[756.0,382.0,12,8,1.69,"#b0473c"]];
   // 27・28：ふもとの 2かいだて・こげ茶の 骨組みの 家（ストリートビューの 写真から。フライングフォックスは エディターで 足した 建物を その 形に）
   //  29〜37（2026年12月の 写真から）：ホワイトピラミッド荘・山荘と うらの 小屋 2つ・フライングフォックスの 南の 電波の 鉄塔・スカイバレイの みどりの 休けい所の 横の 小屋・
   //  白い テントの 倉庫・小さな 物置・灰色の 小屋
+  //  38・39（2026年12月の 写真 2つめ）：受付の 東の 無料休憩所（灰色の 小屋）・ロッヂ…山荘の 前の 赤い 屋根の 小屋
   const TRI=(()=>{ const g=new THREE.BufferGeometry(), p=[]; for(const e of [-.5,.5]) p.push(e,0,-.5, e,0,.5, e,1,0);
     g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setIndex([0,1,2, 3,5,4]); g.computeVertexNormals(); return g; })();
   // ===== 写真（ストリートビュー）に 合わせた 建物：建物の まん中が この 点の 近くに あれば、その 形で 作る（エディターで 少し 動かしても そのまま）=====
   //  chalet＝シルバーホルン（2かいだて＋A字の 屋根）、lodge＝フライングフォックス（丸太の かべ・みどりの 屋根・デッキ）、
-  //  patrol＝パトロール（白い 平屋・赤い 十字）、office＝ふもとの 2かいだて（白い かべに 茶色の わく）、tudor＝白い かべに こげ茶の 骨組みの 家、
+  //  patrol＝パトロール（白い 平屋・赤い 十字）、office＝受付（白い かべに 赤茶の わくの 2かいだて・温度計）、tudor＝白い かべに こげ茶の 骨組みの 家、
   //  hchalet＝ホワイトピラミッド荘、sansou＝山荘、tower＝電波の 鉄塔、conchut＝コンクリートの 小屋、
   //  スカイバレイ：svcenter＝センターハウス（ピンク）、svrest＝レストハウス（水色・ガラス）、svgreen＝みどりの 休けい所、tent＝白い テントの 倉庫、hangar＝みどりの 車庫、
   //  svchalet＝山小屋ふう（こげ茶の 屋根に 黄色の ふち）、yellowlong＝黄色い 屋根の 平屋
-  const BLD_STY=[{x:719.4,y:347.9,r:2.2,s:"chalet"},{x:630.98,y:229.8,r:3,s:"lodge"},{x:735.8,y:377.5,r:1.6,s:"patrol"},{x:732.62,y:375.73,r:1.3,s:"office"},{x:736.44,y:363.6,r:2,s:"tudor"},
+  //  ふもとの 宿と 店（2026年12月の 写真 2つめ）：kyukei＝無料休憩所、redhut＝赤い 屋根の 小屋、snowland＝スノーランド、sansou3＝ロッヂ…山荘、
+  //  seiwa＝清和荘、hachi＝ロッヂ鉢、royal＝ロイヤルハイツ、chisato＝ちさと山荘
+  const BLD_STY=[{x:719.4,y:347.9,r:2.2,s:"chalet"},{x:630.98,y:229.8,r:3,s:"lodge"},{x:735.8,y:377.5,r:1.6,s:"office"},{x:732.62,y:375.73,r:1.3,s:"patrol"},{x:736.44,y:363.6,r:2,s:"tudor"},
     {x:694.0,y:355.0,r:2.5,s:"hchalet"},{x:704.15,y:330.88,r:2.5,s:"sansou"},{x:626.85,y:234.55,r:1.2,s:"tower"},
     {x:887.06,y:37.31,r:3,s:"svcenter"},{x:665.03,y:168.67,r:3,s:"svrest"},{x:680.92,y:148.17,r:2.5,s:"svgreen"},{x:685.96,y:145.96,r:1,s:"conchut"},
     {x:602.81,y:127.07,r:1.5,s:"tent"},{x:607.5,y:127.1,r:1.8,s:"hangar"},{x:613.21,y:124.65,r:1.8,s:"svchalet"},{x:623.45,y:124.75,r:3,s:"yellowlong"},
-    {x:617.75,y:123.0,r:1,s:"conchut"},{x:610.4,y:122.35,r:1,s:"conchut"}];
+    {x:617.75,y:123.0,r:1,s:"conchut"},{x:610.4,y:122.35,r:1,s:"conchut"},
+    {x:739.5,y:377.6,r:1.2,s:"kyukei"},{x:756.0,y:382.0,r:1.2,s:"redhut"},{x:746.69,y:382.13,r:2.5,s:"snowland"},{x:759.18,y:385.57,r:2.5,s:"sansou3"},
+    {x:755.11,y:391.2,r:2.5,s:"seiwa"},{x:739.25,y:388.8,r:2.5,s:"hachi"},{x:722.49,y:380.13,r:2.5,s:"royal"},{x:729.13,y:381.17,r:2.5,s:"chisato"}];
   const bldStyle=(x,y)=>{ let s=null, bd=1e9; for(const q of BLD_STY){ const d=Math.hypot(x-q.x,y-q.y); if(d<q.r&&d<bd){ bd=d; s=q.s; } } return s; };
   // 形を 作る 道具（その 建物の むき・大きさで）。高さは 世界の 高さ（g＝足もとの いちばん 高い 地面）
   function bldKit(F,L,W,gl,g,list,lc,rch){ const cc=new Map(), C=h=>{ if(Array.isArray(h)) return h; if(!cc.has(h)) cc.set(h,lc(h)); return cc.get(h); }, _v=new THREE.Vector3();
@@ -3166,6 +3172,13 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       // まど：わく（少し 大きい）と ガラス。dir＝外の 向き（±1）
       winZ:(x,y,z,dir,w,h,fc,gc)=>{ add(BX,[x,y,z+dir*.03],[w+.24,h+.24,.06],null,fc); add(BX,[x,y,z+dir*.07],[w,h,.06],null,gc); },
       winX:(x,y,z,dir,w,h,fc,gc)=>{ add(BX,[x+dir*.03,y,z],[.06,h+.24,w+.24],null,fc); add(BX,[x+dir*.07,y,z],[.06,h,w],null,gc); },
+      // 平らな 多角形（ローカルの 点 [x,y,z] の じゅん。とつの 形）：かたちの ちがう 妻（片流れ・腰折れの 屋根）など
+      poly:(pts,col)=>{ const p=[]; for(let i=1;i<pts.length-1;i++) p.push(...pts[0],...pts[i],...pts[i+1]); const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.computeVertexNormals(); add(g,[0,0,0],null,null,col); },
+      // かたむいた 板：x0〜x1 の はばで (zA,yA) から (zB,yB) へ（屋根の 面・ひさし・階段）。slabX は z0〜z1 の はばで (xA,yA) から (xB,yB) へ
+      slab:(x0,x1,zA,yA,zB,yB,t,col)=>{ const dz=zB-zA, dy=yB-yA; add(BX,[(x0+x1)/2,(yA+yB)/2,(zA+zB)/2],[Math.abs(x1-x0),t,Math.hypot(dz,dy)],[Math.atan2(-dy,dz),0,0],col); },
+      // 字（線の あつまり）：G＝字ごとの [u0,v0,u1,v1] の ならび（0〜1）、(x,y,z)＝1字めの 左下、d＝読む 向き [dx,dz]、s＝字の 大きさ、a＝字の 間、t＝線の ふとさ
+      glyph:(G,x,y,z,d,s,a,t,col)=>G.forEach((st,i)=>{ for(const [u0,v0,u1,v1] of st) k.bar([x+d[0]*(i*a+u0*s),y+v0*s,z+d[1]*(i*a+u0*s)],[x+d[0]*(i*a+u1*s),y+v1*s,z+d[1]*(i*a+u1*s)],t,col); }),
+      slabX:(z0,z1,xA,yA,xB,yB,t,col)=>{ const dx=xB-xA, dy=yB-yA; add(BX,[(xA+xB)/2,(yA+yB)/2,(z0+z1)/2],[Math.hypot(dx,dy),t,Math.abs(z1-z0)],[0,0,Math.atan2(dy,dx)],col); },
       // 切妻屋根：むねが x の 向き（妻は ±x）。pt＝屋根の かたむき、ov＝のきの 出、sn＝雪（0〜1）
       roofX:(x0,x1,z0,z1,yE,pt,rc,gc,ov,sn)=>{ const b=(z1-z0)/2, cz=(z0+z1)/2, cx=(x0+x1)/2, rh=b*Math.tan(pt), sl=b/Math.cos(pt)+ov, len=x1-x0+2*ov;
         add(TRI,[cx,yE,cz],[x1-x0,rh,z1-z0],null,gc);
@@ -3221,24 +3234,29 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       box(X(0),X(1),base,eave,Z(0),Z(1),wh); roofX(X(0),X(1),Z(0),Z(1),eave,.22,0x5f6e68,wh,.55,.75);
       const nw=Math.max(3,Math.round(L/2.6)), dk=Math.floor(nw*.62); for(let i=0;i<nw;i++){ const x=X((i+.5)/nw);
         if(i===dk){ box(x-.75,x+.75,fl,fl+2.25,f0-.08,f0-.02,alu); box(x-.62,x+.62,fl+.08,fl+2.12,f0-.11,f0-.06,k.GLASS); } else winZ(x,fl+1.55,f0,-1,1.5,1.1,alu,k.GLASS); }
-      const sy=eave-.55, sx=X(.5); box(sx-1.7,sx+1.7,sy-.42,sy+.42,f0-.1,f0-.04,0xf7f7f4); // 白い 看板
-      box(sx-1.45,sx-.75,sy-.12,sy+.12,f0-.14,f0-.1,0xd2232a); box(sx-1.22,sx-.98,sy-.35,sy+.35,f0-.14,f0-.1,0xd2232a); // 赤い 十字
-      box(sx-.45,sx+1.45,sy-.11,sy+.11,f0-.14,f0-.1,0x1c2c5a); // PATROL の 字の かわり
-      const bx=X(.8); box(bx-1.2,bx+1.2,sy-.36,sy+.36,f0-.1,f0-.04,0x173a7a); box(bx-1,bx+1,sy-.06,sy+.06,f0-.13,f0-.1,0xffffff); // 青い 看板
+      const sy=eave-.55, sx=X(.5), q=Math.min(1,L/11.3); box(sx-1.7*q,sx+1.7*q,sy-.42,sy+.42,f0-.1,f0-.04,0xf7f7f4); // 白い 看板（小さな 小屋では 看板も 小さく）
+      box(sx-1.45*q,sx-.75*q,sy-.12,sy+.12,f0-.14,f0-.1,0xd2232a); box(sx-1.22*q,sx-.98*q,sy-.35,sy+.35,f0-.14,f0-.1,0xd2232a); // 赤い 十字
+      box(sx-.45*q,sx+1.45*q,sy-.11,sy+.11,f0-.14,f0-.1,0x1c2c5a); // PATROL の 字の かわり
+      const bx=X(.8); box(bx-1.2*q,bx+1.2*q,sy-.36,sy+.36,f0-.1,f0-.04,0x173a7a); box(bx-1*q,bx+1*q,sy-.06,sy+.06,f0-.13,f0-.1,0xffffff); // 青い 看板
       const tx=X(.12); box(tx-.6,tx+.6,sy-.3,sy+.3,f0-.1,f0-.04,0xf7f7f4); box(tx-.42,tx+.42,sy-.07,sy+.07,f0-.13,f0-.1,0xd2232a); // トイレ
       for(let i=0;i<3;i++) winZ(X((i+.5)/3),fl+1.6,Z(1),1,1.2,.9,alu,k.GLASS);
       winX(X(0),fl+1.6,0,-1,1.1,.9,alu,k.GLASS); winX(X(1),fl+1.6,0,1,1.1,.9,alu,k.GLASS); },
-    // ふもとの 2かいだて：白い かべ・茶色の すみの 柱と 帯・茶色の わくの まど・グレーの 屋根（雪）・入り口・西の 妻に 温度計の 板
-    office(k){ const {X,Z,g,base,box,winX,winZ,roofX,L}=k, wh=0xf3f1ea, br=0x6b4630, H=g+6.0;
-      box(X(0),X(1),base,H,Z(0),Z(1),wh);
-      for(const xx of [X(0),X(1)]) for(const zz of [Z(0),Z(1)]) box(xx-.14,xx+.14,base,H,zz-.14,zz+.14,br);
-      box(X(0)-.08,X(1)+.08,g+2.85,g+3.15,Z(0)-.08,Z(1)+.08,br); box(X(0)-.08,X(1)+.08,H-.25,H,Z(0)-.08,Z(1)+.08,br);
-      roofX(X(0),X(1),Z(0),Z(1),H,.42,0x4a4d52,wh,.6,.7);
-      const dx=X(.4), nw=Math.max(2,Math.round(L/2.6));
-      for(const yy of [g+1.5,g+4.3]) for(let i=0;i<nw;i++){ const x=X((i+.5)/nw); if(!(yy<g+3&&Math.abs(x-dx)<1.2)) winZ(x,yy,Z(0),-1,1.3,1.1,br,k.GLASS); winZ(x,yy,Z(1),1,1.3,1.1,br,k.GLASS); }
-      for(const yy of [g+1.5,g+4.3]) for(const zz of [Z(.28),Z(.72)]){ winX(X(0),yy,zz,-1,1.1,1.1,br,k.GLASS); winX(X(1),yy,zz,1,1.1,1.1,br,k.GLASS); }
-      box(dx-.75,dx+.75,g,g+2.35,Z(0)-.1,Z(0)-.04,br); box(dx-.58,dx+.58,g+.05,g+2.2,Z(0)-.13,Z(0)-.08,k.GLASS); // 入り口
-      box(X(0)-.1,X(0)-.04,g+1.1,g+3.5,Z(.5)-.45,Z(.5)+.45,0xf7f7f4); box(X(0)-.13,X(0)-.1,g+1.4,g+3.2,Z(.5)-.06,Z(.5)+.06,0xd2232a); },
+    // 受付（ふもとの 2かいだて・2026年12月の 写真）：白い かべに 赤茶の 柱と はり、2かいは 大きな まどの ならび、ゆるい 灰色の 屋根。
+    //  正面（北 Z0）の 東に 温度計の 看板、西に 時計の ついた 切妻の 入り口と 窓口、東の 1かいに ひさしと 入り口
+    office(k){ const {X,Z,g,base,box,winX,winZ,roofX,roofZ,slab,L}=k, wh=0xf3f1ea, br=0x6e2f26, gr=0x45484d, H=g+5.9, y2=g+2.9, f0=Z(0), f1=Z(1), np=Math.max(3,Math.round(L/3)), px=X(.375);
+      box(X(0),X(1),base,H,f0,f1,wh); roofX(X(0),X(1),f0,f1,H,.3,gr,wh,.7,.75);
+      for(let i=0;i<=np;i++){ const x=X(i/np); for(const zz of [f0,f1]) box(x-.11,x+.11,base,H,zz-.1,zz+.1,br); } // 柱
+      for(const yy of [g+.2,y2,H-.12]) box(X(0)-.07,X(1)+.07,yy-.11,yy+.11,f0-.07,f1+.07,br); // はり
+      for(let i=0;i<np;i++){ const a=X(i/np), b=X((i+1)/np), x=(a+b)/2, w=b-a-.6; winZ(x,y2+1.5,f0,-1,w,1.25,0x3a3f45,k.GLASS); winZ(x,y2+1.5,f1,1,w,1.25,0x3a3f45,k.GLASS); winZ(x,g+1.55,f1,1,w*.7,1.0,0xb8bcc0,k.GLASS);
+        if(Math.abs(x-px)>1.8&&x<X(.66)) winZ(x,g+1.6,f0,-1,w,1.05,0xd8dbde,k.GLASS); }
+      for(const xx of [X(0),X(1)]) for(const yy of [g+1.55,y2+1.5]) for(const zz of [Z(.27),Z(.73)]) winX(xx,yy,zz,xx<0?-1:1,1.1,1.05,0x3a3f45,k.GLASS);
+      const tx=X(1)-1.4; box(tx-.45,tx+.45,y2+.25,y2+2.6,f0-.2,f0-.12,0xf7f7f4); box(tx-.06,tx+.06,y2+.6,y2+2.25,f0-.23,f0-.19,0xd2232a); box(tx-.15,tx+.15,y2+.38,y2+.66,f0-.24,f0-.19,0xd2232a); // 温度計
+      for(let i=0;i<6;i++) box(tx-.34,tx-.15,y2+.75+i*.27,y2+.78+i*.27,f0-.22,f0-.2,0x30343a); // めもり
+      roofZ(px-1.7,px+1.7,f0-1.7,f0+.3,g+2.6,.55,gr,wh,.25,.5); for(const s of [-1,1]) box(px+s*1.58-.08,px+s*1.58+.08,g,g+2.6,f0-1.66,f0-1.5,br); // 切妻の 入り口
+      winZ(px,g+1.35,f0,-1,2.5,.95,br,k.GLASS); box(px-1.3,px+1.3,g+.8,g+.88,f0-.4,f0,0xe8e4da); // 窓口と 台
+      box(px-.24,px+.24,g+2.03,g+2.5,f0-.1,f0-.05,0x2c2c30); box(px-.19,px+.19,g+2.08,g+2.45,f0-.12,f0-.09,0xf6f6f2); // 時計
+      const ex0=X(.66), ex1=X(1)+.2, dx=X(.84); slab(ex0,ex1,f0+.1,g+2.75,f0-1.5,g+2.35,.14,gr); slab(ex0+.2,ex1-.2,f0-.05,g+2.88,f0-1.3,g+2.52,.1,k.SNOW); // 東の ひさし
+      box(dx-.75,dx+.75,g,g+2.2,f0-.09,f0-.03,0xe4e6e8); box(dx-.62,dx+.62,g+.08,g+2.08,f0-.12,f0-.07,k.GLASS); },
     // 白い かべに こげ茶の 骨組み（すみ・ゆか・のき・たての 柱・2かいの すじかい）の 2かいだて。屋根は 雪
     tudor(k){ const {X,Z,g,base,box,winX,winZ,roofX,L}=k, wh=0xf2eee4, tb=0x3a2a20, H=g+6.0, y2=g+3.0, nb=Math.max(3,Math.round(L/2.3));
       box(X(0),X(1),base,H,Z(0),Z(1),wh);
@@ -3413,7 +3431,133 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       winZ(X(.12),g+1.9,z1,1,1.2,1.1,wf,k.GLASS); box(X(.22)-.5,X(.22)+.5,g+2.0,g+2.8,z1,z1+.05,0x3d6fb3); // 青い 看板
       const ex=X(.36); box(ex-.8,ex+.8,g,g+2.3,z1,z1+.06,0x6b7076); box(ex-1.5,ex+1.5,g+2.55,g+2.75,z1,z1+1.8,wf); for(const sd of [-1,1]) box(ex+sd*1.35-.08,ex+sd*1.35+.08,g,g+2.55,z1+1.6,z1+1.76,wf); // 入り口と ひさし
       for(let i=0;i<6;i++) winZ(X((i+.5)/6),g+1.9,Z(0),-1,1.1,1.1,wf,k.GLASS); winX(X(0),g+1.9,0,-1,1.1,1.0,wf,k.GLASS); winX(X(1),g+1.9,0,1,1.1,1.0,wf,k.GLASS);
-      const rh=k.W/2*Math.tan(.42), cx=X(.4), cz=Z(.35); box(cx-.4,cx+.4,H+rh*.4,H+rh+1.0,cz-.4,cz+.4,0x8a8d90); box(cx-.5,cx+.5,H+rh+1.0,H+rh+1.15,cz-.5,cz+.5,0x5f6266); } // えんとつ
+      const rh=k.W/2*Math.tan(.42), cx=X(.4), cz=Z(.35); box(cx-.4,cx+.4,H+rh*.4,H+rh+1.0,cz-.4,cz+.4,0x8a8d90); box(cx-.5,cx+.5,H+rh+1.0,H+rh+1.15,cz-.5,cz+.5,0x5f6266); }, // えんとつ
+    // 無料休憩所：うすい 灰色の なみ板の 小屋（こい 灰色の 切妻。むねは 南北 X）。北の 妻（−X）が 正面で 看板・まど・地図・青い 腰板と ベンチ、東（Z0）に 前の あいた 車庫の さしかけ
+    kyukei(k){ const {X,Z,g,base,box,winX,roofX,slab}=k, gw=0xc9ccce, gd=0x4a4f55, x0=X(0), x1=X(1), zL=Z(0), zm=Z(.34), z1=Z(1), H=g+3.1, hL=g+2.55, f=x0;
+      box(x0,x1,base,H,zm,z1,gw); roofX(x0,x1,zm,z1,H,.42,gd,gw,.45,.5);
+      for(let i=1;i<10;i++){ const z=zm+(z1-zm)*i/10; box(f-.04,f-.01,g+.75,H,z-.03,z+.03,0xb2b6b9); } // なみ板の すじ
+      box(x0,x1,base,hL,zL,zL+.16,gw); box(x0+.4,x1,base,hL-.1,zL+.16,zm,0x2a2c30); box(x0,x0+.4,g+2.1,hL,zL+.16,zm,0xf2f2ef); slab(x0-.3,x1+.3,zm+.1,H-.2,zL-.35,hL-.1,.16,gd); // 車庫
+      box(f-.08,f-.02,g+2.2,g+2.95,Z(.37),Z(.62),0x7a6a4e); box(f-.08,f-.02,g+2.2,g+2.95,Z(.63),Z(.8),0xf4f4f0); // 上の 看板
+      box(f-.08,f-.02,g+1.3,g+1.95,Z(.37),Z(.55),0xf6f6f2); box(f-.1,f-.07,g+1.47,g+1.75,Z(.39),Z(.53),0xc8302a); // 「無料休憩所」
+      winX(f,g+1.6,Z(.66),-1,.8,.65,0xb4b8bb,k.GLASS);
+      box(f-.08,f-.02,g+1.15,g+2.05,Z(.73),Z(.97),0xc8302a); box(f-.1,f-.07,g+1.22,g+1.98,Z(.74),Z(.94),0x5f86b8); box(f-.12,f-.09,g+1.35,g+1.85,Z(.77),Z(.9),0xe6e9ee); // 地図
+      box(f-.05,f-.01,g,g+.75,Z(.36),Z(.98),0x3f78a8); box(f-.6,f-.02,g+.42,g+.5,Z(.38),Z(.96),0x8a6a48); for(const zz of [Z(.4),Z(.94)]) box(f-.55,f-.45,g,g+.42,zz-.05,zz+.05,0x3f78a8); }, // 青い 腰板と ベンチ
+    // 赤い 屋根の 小屋：灰色の かべ（下は 明るい 灰色）、赤い 切妻（むねは 南北 X）。道の がわ（西 Z1）と 南の 妻に 木の とびら、みどりの 看板
+    redhut(k){ const {X,Z,g,base,box,winZ,roofX}=k, gw=0x7d848b, wd=0x8a6a48, H=g+2.9, f1=Z(1), e=X(1);
+      box(X(0),X(1),base,H,Z(0),f1,gw); box(X(0)-.02,X(1)+.02,base,g+.9,Z(0)-.02,f1+.02,0xa9aeb2); roofX(X(0),X(1),Z(0),f1,H,.52,0xb0473c,gw,.55,.25);
+      box(X(.5),X(.8),g,g+2.4,f1+.02,f1+.08,wd); box(X(.65)-.03,X(.65)+.03,g,g+2.4,f1+.08,f1+.1,0x5a4632); // とびら
+      box(X(.1),X(.45),g+2.0,g+2.45,f1+.02,f1+.08,0x3c8a4a); box(X(.13),X(.42),g+2.08,g+2.37,f1+.08,f1+.1,0xf2f2ee); winZ(X(.28),g+1.3,f1,1,1.2,.9,0xd8d8d4,k.GLASS); // 看板・まど
+      box(e+.02,e+.08,g,g+2.5,Z(.2),Z(.8),wd); box(e+.08,e+.1,g,g+2.5,Z(.5)-.03,Z(.5)+.03,0x5a4632); }, // 南の 妻の とびら
+    // スノーランド：道（南東 Z0）の がわは 1かいが 車庫の 3かいだて（2かいと 3かいの 間に 「スノーランド」の 字・ふかい のき・横に 赤い 鉄の 階段）。
+    //  山（北西 Z1）の がわは 地面が 高く、2かいに 入り口（切妻・まるい まど・木の 階段）と 屋根の 小さな 屋根まど 2つ。むねは 道に 近く、むねに 赤い 屋根の 明かりとり
+    snowland(k){ const {X,Z,base,box,bar,winZ,roofX,roofZ,slab,poly,gy,glyph}=k, wh=0xeef0ee, rc=0x7a3a32, wd=0x9a7350, x0=X(0), x1=X(1), z0=Z(0), z1=Z(1);
+      const y1=Math.max(gy(x0,z0),gy(x1,z0),gy(X(.5),z0))+.05, F2=y1+3.6, F3=F2+2.7, e0=F3+2.8, e1=F3+.45, zr=z0+4.6, p=(e0-e1)/((z1-zr)-(zr-z0)), yr=e0+(zr-z0)*p;
+      box(x0,x1,F2,e1,z0,z1,wh); box(x0,x1,e1-.01,e0,z0,z0+.3,wh); for(const x of [x0,x1]) poly([[x,e1,z0],[x,e1,z1],[x,yr,zr],[x,e0,z0]],wh); // 2・3かい と 妻
+      const zc=Z(.46); box(x0,x1,base,F2,zc,z1,wh); box(x0,x1,base,y1,z0,zc,0x9c9b96); box(x0+.1,x1-.1,y1,F2-.4,zc-.06,zc-.01,0x55524c); for(const x of [x0,x1-.2]) box(x,x+.2,y1,F2,z0+.4,zc,wh); // 1かいの 車庫
+      for(let i=0;i<=4;i++){ const x=X(.015+i*.2425); box(x-.22,x+.22,y1,F2,z0+.06,z0+.5,0x8f8d87); } box(x0-.05,x1+.05,F2-.55,F2+.05,z0-.05,z0+.45,0xa8a69e); // 柱と はり
+      for(const [u,w] of [[.88,1.5],[.63,2.7],[.37,2.7],[.11,2.7]]){ winZ(X(u),F2+1.35,z0,-1,w,1.25,0x5d5d58,0x3b434c); winZ(X(u),F3+1.5,z0,-1,w,1.05,0x5d5d58,0x3b434c); }
+      for(let i=0;i<6;i++){ const x=X(.55-i*.076); box(x-.52,x+.52,F2+2.2,F2+3.2,z0-.08,z0-.02,0xefe2d8); } // 「スノーランド」の 板と 字（外から 見て 左が +X）
+      glyph([[[.15,.85,.8,.85],[.8,.85,.2,.1],[.48,.42,.85,.1]],[[.75,.9,.2,.1]],[[.1,.5,.9,.5]],[[.25,.9,.75,.9],[.15,.62,.85,.62],[.85,.62,.4,.08]],[[.15,.8,.35,.65],[.2,.15,.85,.75]],[[.35,.95,.35,.05],[.35,.6,.7,.42],[.68,.95,.75,.8],[.85,.95,.92,.8]]],X(.55)+.4,F2+2.32,z0-.12,[-1,0],.8,.076*k.L,.11,0x1f2a44);
+      const ov=1.1; slab(x0-.6,x1+.6,zr,yr+.12,z0-ov,e0-ov*p+.12,.24,rc); slab(x0-.6,x1+.6,zr,yr+.12,z1+ov,e1-ov*p+.12,.24,rc); // 屋根
+      slab(x0-.3,x1+.3,zr-.2,yr+.3,z0-ov*.6,e0-ov*.6*p+.3,.12,k.SNOW); slab(x0-.3,x1+.3,zr+.2,yr+.3,z1+ov*.5,e1-ov*.5*p+.3,.12,k.SNOW); box(x0-.6,x1+.6,yr+.05,yr+.42,zr-.25,zr+.25,rc);
+      for(const [z,e,sd] of [[z0,e0,-1],[z1,e1,1]]){ const ye=e-ov*p; box(x0-.6,x1+.6,ye-.04,ye+.04,Math.min(z,z+sd*ov),Math.max(z,z+sd*ov),0xf4f4f0); box(x0-.6,x1+.6,ye-.06,ye+.36,z+sd*(ov+.06)-.04,z+sd*(ov+.06)+.04,0xf4f4f0); } // のきうらと 白い はなかくし
+      for(const u of [.08,.2,.32,.68,.8,.92]) winZ(X(u),F2+1.5,z1,1,1.25,1.15,0x8a8a84,k.GLASS); // 山の がわの まど
+      const px=X(.5), ze=z1+2.2, sg=gy(px,ze+1.5); box(px-2.5,px+2.5,Math.min(sg,F2)-.5,F2+2.9,z1,ze,wh); roofZ(px-2.5,px+2.5,z1-3.3,ze,F2+2.9,.62,rc,wh,.35,.6); // 入り口
+      box(px-.36,px+.36,F2+3.3,F2+3.98,ze+.02,ze+.06,0xf6f6f2); box(px-.27,px+.27,F2+3.38,F2+3.9,ze+.06,ze+.09,0x5b8fb0); // まるい まど
+      box(px-.95,px+.95,F2,F2+2.3,ze+.02,ze+.07,0x7a5236); for(const s of [-1,1]){ box(px+s*.45-.3,px+s*.45+.3,F2+.9,F2+2.1,ze+.07,ze+.1,k.GLASS); winZ(px+s*1.75,F2+1.5,ze,1,.7,1.2,0x7a5236,k.GLASS); }
+      if(F2>sg+.15){ const ns=Math.max(1,Math.round((F2-sg)/.2)), sh=(F2-sg)/ns, zt=ze+1+ns*.3; box(px-1.4,px+1.4,F2-.3,F2,ze,ze+1,wd); // 木の 階段と てすり
+        for(let i=0;i<ns;i++){ const z=ze+1+i*.3, y=F2-(i+1)*sh; box(px-1.3,px+1.3,y-.3,y,z,z+.3,wd); }
+        for(const s of [-1,1]){ const x=px+s*1.38; bar([x,F2+.9,ze],[x,F2+.9,ze+1],.08,wd); bar([x,F2+.9,ze+1],[x,sg+.9,zt],.08,wd); for(const [y,z] of [[F2,ze+1],[sg,zt]]) box(x-.05,x+.05,y-.2,y+.95,z-.05,z+.05,wd); } }
+      for(const u of [.25,.75]){ const x=X(u), zd=z1-3.4, yd=e1+(z1-zd)*p; box(x-.85,x+.85,yd-.6,yd+.95,zd-3.4,zd,wh); roofZ(x-.85,x+.85,zd-3.4,zd+.25,yd+.95,.75,rc,wh,.2,.7); box(x-.3,x+.3,yd+.05,yd+.7,zd+.01,zd+.05,0x5b8fb0); } // 屋根まど
+      { const lx0=X(.39), lx1=X(.61), lz0=zr-1.3, lz1=zr+1.3, ly=yr+1.1; box(lx0,lx1,yr-.6,ly,lz0,lz1,wh); roofX(lx0,lx1,lz0,lz1,ly,.4,0x9a3a30,wh,.35,.4); // むねの 明かりとり
+        for(let i=0;i<3;i++){ const x=lx0+(i+.5)*(lx1-lx0)/3; winZ(x,yr+.62,lz0,-1,.8,.45,0xd8d8d4,k.GLASS); winZ(x,yr+.62,lz1,1,.8,.45,0xd8d8d4,k.GLASS); } }
+      { const sx0=x1+.2, sx1=x1+1.3, za=Z(.06), zb=Z(.42), zl=Z(.52), st=0xc8562e; slab(sx0,sx1,za,y1+.1,zb,F2,.14,st); box(sx0,sx1,F2-.15,F2,zb,zl,st); // 赤い 鉄の 階段
+        for(const xx of [sx0,sx1]){ bar([xx,y1+1,za],[xx,F2+.95,zb],.06,st); box(xx-.04,xx+.04,y1,F2+.95,zl-.04,zl+.04,st); } box(sx1-.05,sx1+.05,y1,F2,zb-.05,zb+.05,st); } },
+    // ロッヂ…山荘：白い 3かいだて（正面は 道の がわ 北西 Z1）。まん中に 赤い たての 帯と 看板、ゆるい 赤い 屋根と のきの ななめの つっかい、
+    //  1かいに 茶色の 店（赤い ひさし）と ベージュの 入り口、東（−X）に 外の 鉄の 階段、西（+X）に 2かいだての 横の 建物。うらは 地面が ひくく 1かい 下まで 見える
+    sansou3(k){ const {X,Z,base,box,bar,winX,winZ,roofX,slab,gy}=k, wh=0xf2f0ea, red=0xb83a30, x0=X(0), xm=X(.74), x1=X(1), z0=Z(0), z1=Z(1), wf=0xb8bcc0, dk=0x2a2a2e;
+      const F1=Math.max(gy(X(.3),z1),gy(X(.6),z1))+.6, F2=F1+2.8, F3=F2+2.8, E=F3+2.8, xs0=x0+(xm-x0)*.36, xs1=x0+(xm-x0)*.6, xc=(xs0+xs1)/2;
+      box(x0,xm,base,E,z0,z1,wh); box(x0-.02,xm+.02,F1-.8,F1-.1,z0+3,z1+.02,0x9a9890); roofX(x0,xm,z0,z1,E,.26,red,wh,1.1,.35);
+      box(xs0,xs1,F1+2.6,E-.1,z1,z1+.02,0xc8695e); // 赤い たての 帯
+      for(let i=0;i<8;i++){ const x=x0+(xm-x0)*(i+.5)/8; for(const yy of [F2+1.45,F3+1.45]){ winZ(x,yy,z1,1,1.4,1.15,wf,k.GLASS); winZ(x,yy,z0,-1,1.4,1.15,wf,k.GLASS); } winZ(x,F1+1.45,z0,-1,1.4,1.15,wf,k.GLASS); if(gy(x,z0)<F1-2.6) winZ(x,F1-1.4,z0,-1,1.4,1.0,wf,k.GLASS); }
+      for(let i=0;i<3;i++) box(xs0-2.5+i*.72,xs0-2.5+i*.72+.52,E-.62,E-.14,z1+.02,z1+.06,dk); for(let i=0;i<2;i++) box(xs1+.5+i*1.05,xs1+.5+i*1.05+.75,E-.72,E-.12,z1+.02,z1+.06,dk); // 「ロッヂ」「山荘」
+      box(xc-.45,xc+.45,E-1.05,E-.15,z1+.02,z1+.06,0xf4f0ea); box(xc-.3,xc+.3,E-.9,E-.3,z1+.06,z1+.08,0xc0392b); // まるい しるし
+      for(let i=0;i<=6;i++){ const x=x0+.4+(xm-x0-.8)*i/6; bar([x,E-1.8,z1+.02],[x,E-.12,z1+.95],.12,0x6e2a24); bar([x,E-1.8,z0-.02],[x,E-.12,z0-.95],.12,0x6e2a24); } // のきの つっかい
+      for(const x of [x0+(xm-x0)*.2,xc+.2,x0+(xm-x0)*.8]) box(x-.4,x+.4,F2+.05,F2+.65,z1+.02,z1+.32,0xe6e6e2); // エアコン
+      const sx0=X(.3), sx1=X(.56); box(sx0,sx1,F1-.2,F1+2.6,z1,z1+.9,0x6a4a32); for(let i=0;i<4;i++) winZ(sx0+(i+.5)*(sx1-sx0)/4,F1+1.45,z1+.9,1,1.1,1.3,0x4a3424,k.GLASS); slab(sx0-.2,sx1+.2,z1+.85,F1+2.85,z1+1.9,F1+2.55,.12,red); // 店
+      const vx0=X(.56), vx1=X(.64); box(vx0,vx1,F1-.2,F1+2.7,z1,z1+1.5,0xe4d6bc); box(vx0+.35,vx1-.35,F1,F1+2.1,z1+1.5,z1+1.55,k.GLASS); slab(vx0-.3,vx1+.6,z1,F1+3.05,z1+2.4,F1+2.7,.12,red); // 入り口
+      { const sg=gy((vx0+vx1)/2,z1+2.6), ns=Math.max(1,Math.round((F1-sg)/.2)); for(let i=0;i<ns;i++){ const y=F1-(i+1)*(F1-sg)/ns; box(vx0+.2,vx1-.2,y-.3,y,z1+1.5+i*.3,z1+1.8+i*.3,0xa9aaa6); } }
+      { const st=0x8a9096, sx=x0-2.3, a=Z(.5), b=Z(.8); for(const [xx,zz] of [[sx,a],[sx,b],[x0-.1,a],[x0-.1,b]]) box(xx-.08,xx+.08,F1-.5,E-.2,zz-.08,zz+.08,st); // 東の 外の 鉄の 階段
+        for(const yy of [F2,F3]) box(sx,x0,yy-.12,yy,a,b,st); slab(sx+.15,x0-.15,a+.2,F1,b-.2,F2,.1,st); slab(sx+.15,x0-.15,b-.2,F2,a+.2,F3,.1,st);
+        for(const yy of [F2,F3,E-.3]) box(sx-.03,sx+.03,yy+.85,yy+.95,a,b,st); }
+      box(xm,x1,base,F3+.2,Z(.08),Z(.95),wh); box(xm-.05,x1+.05,F3+.2,F3+.55,Z(.08)-.05,Z(.95)+.05,0x8a8a86); // 西の 2かいだて
+      for(const yy of [F1+1.45,F2+1.45]){ for(const u of [.3,.7]){ const x=xm+(x1-xm)*u; winZ(x,yy,Z(.95),1,1.4,1.1,wf,k.GLASS); winZ(x,yy,Z(.08),-1,1.4,1.1,wf,k.GLASS); } for(const v of [.3,.7]) winX(x1,yy,Z(v),1,1.4,1.1,wf,k.GLASS); } },
+    // 清和荘：白い よこ板の 2かいだて、青い 屋根。正面（道の がわ 北西 Z1）の 両はしに 前へ 出た 切妻（2かい ぶんの 大きな こうしまど）、
+    //  まん中は 2かいに アーチの まど、入り口の 上に 黄色い アーチの 看板。うらは 地面が ひくい
+    seiwa(k){ const {X,Z,base,box,winX,winZ,roofX,roofZ,gy}=k, wh=0xf4f3ef, bl=0x2f62b8, ln=0xd6d9dc, x0=X(0), x1=X(1), z0=Z(0), zf=Z(.86), z1=Z(1), gs=X(.26), ge=X(.74);
+      const F1=Math.max(gy(x0,z1),gy(X(.5),z1),gy(x1,z1))+.1, F2=F1+3.0, E=F2+2.8;
+      box(x0,x1,base,E,z0,zf,wh); roofX(x0,x1,z0,zf,E,.55,bl,wh,.6,.2); box(x0-.03,x1+.03,base,F1-.05,z0-.03,z1+.03,0xa4a6a2); // 本体・土台
+      for(const [a,b] of [[x0,gs],[ge,x1]]){ const c=(a+b)/2, ww=(b-a)*.62, y0=F1+.35, y1=E-.25; box(a,b,base,E,Z(.45),z1,wh); roofZ(a,b,Z(.45),z1,E,.82,bl,wh,.45,.2); // 前の 切妻
+        for(let i=1;i<=12;i++) if(F1+i*.48<y0||F1+i*.48>y1) box(a,b,F1+i*.48,F1+i*.48+.04,z1,z1+.03,ln); else { box(a,c-ww/2-.15,F1+i*.48,F1+i*.48+.04,z1,z1+.03,ln); box(c+ww/2+.15,b,F1+i*.48,F1+i*.48+.04,z1,z1+.03,ln); } // よこ板の すじ
+        box(c-ww/2-.14,c+ww/2+.14,y0,y1,z1,z1+.06,0xe6dfcc); for(let i=0;i<3;i++) for(let j=0;j<4;j++){ const pw=ww/3, ph=(y1-y0)/4; box(c-ww/2+i*pw+.09,c-ww/2+(i+1)*pw-.09,y0+j*ph+.09,y0+(j+1)*ph-.09,z1+.06,z1+.09,j===0&&i===1?0x3a2c26:0x4a4e55); } // こうしまど
+        for(const yy of [F1+1.5,F2+1.5]) winX(a===x0?x0:x1,yy,Z(.72),a===x0?-1:1,1.2,1.1,0xe6dfcc,k.GLASS); }
+      for(let i=0;i<5;i++){ const x=gs+(ge-gs)*(i+.5)/5; box(x-.42,x+.42,F2+.6,F2+1.75,zf,zf+.05,0xe6dfcc); box(x-.3,x+.3,F2+.72,F2+1.65,zf+.05,zf+.08,0x4a4e55); box(x-.24,x+.24,F2+1.75,F2+1.95,zf,zf+.05,0xe6dfcc); box(x-.13,x+.13,F2+1.95,F2+2.05,zf,zf+.05,0xe6dfcc); } // アーチの まど
+      const xc=(gs+ge)/2; box(xc-1.3,xc+1.3,F1,F1+2.3,zf,zf+.05,0xc8ccd0); box(xc-1.15,xc+1.15,F1+.08,F1+2.2,zf+.05,zf+.08,k.GLASS); for(const s of [-1,1]) winZ(xc+s*2.6,F1+1.4,zf,1,1.5,1.3,0xe6dfcc,k.GLASS); // 入り口
+      for(let i=-3;i<=3;i++){ const x=xc+i*.55, y=F1+2.55+.42*Math.cos(i/3.2*1.25); box(x-.3,x+.3,y-.16,y+.16,zf+.05,zf+.12,0xe8c23a); } // 黄色い アーチの 看板
+      for(let i=0;i<6;i++){ const x=X((i+.5)/6); winZ(x,F2+1.5,z0,-1,1.3,1.1,0xd8d8d4,k.GLASS); winZ(x,F1+1.5,z0,-1,1.3,1.1,0xd8d8d4,k.GLASS); if(gy(x,z0)<F1-2.6) winZ(x,F1-1.4,z0,-1,1.3,1.0,0xd8d8d4,k.GLASS); } },
+    // ロッヂ鉢：白い 1かい（大きな ガラス・れんがの 入り口）の 上に こげ茶の 大きな 屋根（下は 急・上は ゆるい。屋根まど 5つずつ）と ふかい のき。
+    //  南（+X）の 妻に たての 看板、北（−X）に 1かいだての レンタルの 小屋。下は 石の 土台
+    hachi(k){ const {X,Z,base,box,winX,winZ,slab,poly,gy}=k, wh=0xf1efe9, rf=0x4a3f39, fas=0x5a4030, x0=X(.22), x1=X(1), z0=Z(0), z1=Z(1), zc=Z(.5), wfr=0x2e2a28;
+      const F1=Math.max(gy(X(.6),z0),gy(X(.6),zc))+.15, E=F1+3.0, bk=2.3, dy=5.2, yB=E+dy, yR=yB+1.1;
+      box(x0,x1,base,E,z0,z1,wh); box(x0-.02,x1+.02,base,F1-.1,z0-.02,z1+.02,0x7d766a); // 1かい・石の 土台
+      for(const [zs,sd] of [[z0,1],[z1,-1]]){ slab(x0-.5,x1+.5,zs,E,zs+sd*bk,yB,.26,rf); slab(x0-.5,x1+.5,zs+sd*bk,yB,zc,yR,.26,rf); slab(x0-.3,x1+.3,zs+sd*(bk+.3),yB+.25,zc,yR+.2,.1,k.SNOW); // 屋根
+        box(x0-.5,x1+.5,E-.5,E,Math.min(zs,zs-sd*1.1),Math.max(zs,zs-sd*1.1),fas); // ふかい のき
+        for(let i=0;i<5;i++){ const x=x0+(x1-x0)*(.12+i*.19), zd=zs+sd*1.0, yd=E+dy/bk; box(x-.95,x+.95,yd-.25,yd+1.35,Math.min(zd,zd+sd*1.3),Math.max(zd,zd+sd*1.3),rf); slab(x-1.05,x+1.05,zd-sd*.15,yd+1.38,zd+sd*1.3,yd+1.62,.1,rf); winZ(x,yd+.6,zd,-sd,1.4,.85,0xe8e6e0,k.GLASS); } } // 屋根まど
+      for(const x of [x0,x1]) poly([[x,E,z0],[x,yB,z0+bk],[x,yR,zc],[x,yB,z1-bk],[x,E,z1]],rf); // 妻（屋根と 同じ 色）
+      box(x1-.05,x1+.03,yB-2.7,yB-.5,Z(.36),Z(.64),wh); winX(x1+.03,yB-1.6,zc,1,1.6,1.0,0x5a4a40,k.GLASS); for(const v of [.3,.7]) winX(x1,F1+1.5,Z(v),1,1.5,1.1,wfr,k.GLASS);
+      for(const u of [.68,.87]){ const x=X(u); box(x-1.6,x+1.6,F1+.3,F1+2.5,z0-.06,z0,wfr); box(x-1.5,x+1.5,F1+.4,F1+2.4,z0-.09,z0-.05,0xbfc8cf); box(x-.04,x+.04,F1+.4,F1+2.4,z0-.11,z0-.08,wfr); box(x-1.5,x+1.5,F1+1.62,F1+1.68,z0-.11,z0-.08,wfr); } // 大きな ガラス
+      box(X(.5)-.45,X(.5)+.45,F1,F1+2.1,z0-.06,z0,0xd8d6d0); box(X(.3),X(.4),F1-.1,E-.5,z0-.25,z0,0x7a3e2c); box(X(.32),X(.38),F1,F1+2.3,z0-.3,z0-.24,k.GLASS); // とびら・れんがの 入り口
+      for(const u of [.32,.5,.68,.86]) winZ(X(u),F1+1.5,z1,1,1.6,1.1,wfr,k.GLASS);
+      { const sx=x1+.15, sz=Z(.16); box(sx,sx+.9,F1+3.2,F1+6.0,sz-.09,sz+.09,0xf6f5f0); box(sx,sx+.9,F1+3.2,F1+3.85,sz-.1,sz+.1,0xc8302a); for(let i=0;i<3;i++) box(sx+.25,sx+.65,F1+4.15+i*.6,F1+4.55+i*.6,sz-.11,sz+.11,0x26262a); box(sx-.15,sx,F1+3.4,F1+5.8,sz-.05,sz+.05,0x6a6e74); } // たての 看板
+      { const a0=X(0), az0=z0-.8, az1=Z(.75), H=F1+2.9; box(a0,x0+.3,base,H,az0,az1,wh); box(a0-.1,x0+.3,H,H+.25,az0-.1,az1+.1,0x6a5a4e); // レンタルの 小屋
+        box(a0+.6,x0-.6,F1+.1,F1+2.2,az0-.06,az0,0xdfe3e6); box(a0+.75,x0-.75,F1+.2,F1+2.1,az0-.09,az0-.05,k.GLASS); box(a0+.7,x0-.7,F1+2.3,F1+2.75,az0-.08,az0-.02,0xf6f6f2); box(a0+.9,x0-.9,F1+2.4,F1+2.62,az0-.1,az0-.07,0x2a4fa0);
+        winX(a0,F1+1.5,(az0+az1)/2,-1,1.4,1.0,0xd8d8d4,k.GLASS); } },
+    // ロイヤルハイツ：白い 3かいだて＋屋根うら（むねは 南北 X。下が 急で 上が ゆるい 屋根、赤茶の ふちと のきの つっかい）。白い 箱の ベランダ、
+    //  北（−X）の 妻と 東（Z0）の かどに 赤い ながい ひさし（入り口）、東に 小さな 赤い ひさし、石の 花だん、南の はしに えんとつ。西は 地面が 高い
+    royal(k){ const {X,Z,base,box,bar,winX,winZ,slab,slabX,poly,gy}=k, wh=0xf1eee6, rb=0x8a3428, rd=0xc0392b, x0=X(0), x1=X(1), z0=Z(0), z1=Z(1), zc=Z(.5), wf=0xd8d4cc;
+      const F1=Math.max(gy(x0,z0),gy(X(.3),z0))+.1, FH=2.9, E=F1+3*FH, bk=1.3, yB=E+3.0, yR=yB+2.4, L1=Math.hypot(bk,yB-E);
+      box(x0,x1,base,E,z0,z1,wh); box(x0-.02,x1+.02,base,F1-.05,z0-.02,z1+.02,0x8c8478);
+      for(const [zs,sd] of [[z0,1],[z1,-1]]){ const ez=zs-sd*.6*bk/L1, ey=E-.6*(yB-E)/L1; slab(x0-.7,x1+.7,ez,ey,zs+sd*bk,yB,.24,0xa0503e); slab(x0-.7,x1+.7,zs+sd*bk,yB,zc,yR,.24,0xa0503e); slab(x0-.4,x1+.4,zs+sd*(bk+.3),yB+.24,zc,yR+.2,.1,k.SNOW); // 屋根
+        box(x0-.7,x1+.7,ey-.3,ey+.05,ez-.2,ez+.2,rb); for(let i=0;i<=9;i++){ const x=x0+.6+(x1-x0-1.2)*i/9; bar([x,E-1.3,zs-sd*.02],[x,ey+.05,ez+sd*.05],.13,rb); } } // のきの ふちと つっかい
+      for(const x of [x0,x1]){ const xo=x+(x<0?-.12:.12); poly([[x,E,z0],[x,yB,z0+bk],[x,yR,zc],[x,yB,z1-bk],[x,E,z1]],wh); // 妻と 赤茶の ふち
+        bar([xo,E-.55,z0-.25],[xo,yB,z0+bk],.24,rb); bar([xo,yB,z0+bk],[xo,yR+.05,zc],.24,rb); bar([xo,yR+.05,zc],[xo,yB,z1-bk],.24,rb); bar([xo,yB,z1-bk],[xo,E-.55,z1+.25],.24,rb);
+        for(const v of [.4,.6]) winX(x,yB-.6,Z(v),x<0?-1:1,.9,1.0,wf,k.GLASS); }
+      const bc=0xdcd8cf, bu=0x8f8a80, balc=(x,z,sd,ax)=>{ for(const fl of [F1+FH,F1+2*FH]){ if(ax){ box(x-1.2,x+1.2,fl-.15,fl,Math.min(z,z-sd*1.0),Math.max(z,z-sd*1.0),bu); box(x-1.2,x+1.2,fl,fl+1.0,Math.min(z-sd*.85,z-sd*1.0),Math.max(z-sd*.85,z-sd*1.0),bc); for(const s of [-1,1]) box(x+s*1.12,x+s*1.2,fl,fl+1.0,Math.min(z,z-sd*1.0),Math.max(z,z-sd*1.0),bc); box(x-.75,x+.75,fl,fl+2.1,z-sd*.06,z-sd*.01,k.GLASS); }
+          else { box(Math.min(x,x-sd*1.0),Math.max(x,x-sd*1.0),fl-.15,fl,z-1.2,z+1.2,bu); box(Math.min(x-sd*.85,x-sd*1.0),Math.max(x-sd*.85,x-sd*1.0),fl,fl+1.0,z-1.2,z+1.2,bc); for(const s of [-1,1]) box(Math.min(x,x-sd*1.0),Math.max(x,x-sd*1.0),fl,fl+1.0,z+s*1.12-.04,z+s*1.12+.04,bc); box(x-sd*.06,x-sd*.01,fl,fl+2.1,z-.75,z+.75,k.GLASS); } } }; // 白い 箱の ベランダ
+      for(const u of [.32,.62]){ balc(X(u),z0,1,1); balc(X(u),z1,-1,1); } for(const v of [.3,.72]) balc(x0,Z(v),1,0); balc(x1,Z(.5),-1,0);
+      for(let f=0;f<3;f++){ const yy=F1+f*FH+1.5; for(const u of [.1,.2,.45,.77,.9]){ winZ(X(u),yy,z0,-1,1.2,1.15,wf,k.GLASS); winZ(X(u),yy,z1,1,1.2,1.15,wf,k.GLASS); } if(f) for(const v of [.12,.51,.9]) winX(x0,yy,Z(v),-1,1.0,1.1,wf,k.GLASS); for(const v of [.2,.8]) winX(x1,yy,Z(v),1,1.0,1.1,wf,k.GLASS); }
+      const cy=F1+2.75; slabX(z0-1.6,Z(.62),x0+.1,cy+.25,x0-1.75,cy-.1,.14,rd); slab(x0-1.6,X(.3),z0+.1,cy+.25,z0-1.75,cy-.1,.14,rd); // 赤い ながい ひさし（北と 東の かど）
+      for(const zz of [Z(.15),Z(.4),Z(.6)]) bar([x0-.02,cy-.95,zz],[x0-1.5,cy-.05,zz],.1,rb); for(const xx of [X(.1),X(.27)]) bar([xx,cy-.95,z0-.02],[xx,cy-.05,z0-1.5],.1,rb);
+      box(x0-.08,x0-.02,F1,F1+2.3,Z(.06),Z(.2),0x3a2c26); box(x0-.1,x0-.07,F1+.08,F1+2.2,Z(.07),Z(.19),k.GLASS); winX(x0,F1+1.4,Z(.36),-1,2.2,1.6,0x6a5040,k.GLASS); winX(x0,F1+1.4,Z(.6),-1,1.6,1.6,0x6a5040,k.GLASS); // 入り口・1かいの まど
+      box(x0-.7,x0,F1-.3,F1+.55,Z(.26),Z(.7),0x8a7a66); // 石の 花だん
+      { const ax=X(.8); slab(ax-1.0,ax+1.0,z0+.1,F1+2.7,z0-1.1,F1+2.3,.14,rd); box(ax-.6,ax+.6,F1,F1+2.2,z0-.07,z0-.01,0x6a5040); box(ax-1.3,ax+1.3,F1,F1+.7,z0-.12,z0,0x8a7a66); } // 東の 小さな ひさし
+      box(X(.93)-.35,X(.93)+.35,yB-1,yR+1.4,Z(.36)-.35,Z(.36)+.35,0x8a4a3a); }, // えんとつ
+    // ちさと山荘：白い 2かいだて＋屋根うら（ゆるい 切妻・むねは 東西 X）。東（−X）の 妻に 大きな 看板と 屋根うらの まど、北（Z1）の 東の はしに れんがの かべ、
+    //  北に 入り口の 茶色の ひさし。東の 南に 2かいだての 横の 建物（ゆるい 切妻・1かいは 赤い 柱の ポーチ）
+    chisato(k){ const {X,Z,base,box,winX,winZ,roofX,slab,gy,glyph}=k, wh=0xf2f0ea, rf=0x7a3a30, wf=0xe8e6e0, x0=X(.12), x1=X(1), z0=Z(0), z1=Z(1);
+      const F1=Math.max(gy(X(0),z0),gy(X(0),z1))+.1, F2=F1+2.8, E=F2+2.9;
+      box(x0,x1,base,E,z0,z1,wh); box(x0-.02,x1+.02,base,F1-.05,z0-.02,z1+.02,0x9a9890); roofX(x0,x1,z0,z1,E,.33,rf,wh,.9,.3);
+      box(x0-.1,x0-.03,F2+.22,F2+2.08,Z(.34),Z(.8),0x8a9096); box(x0-.14,x0-.1,F2+.34,F2+1.96,Z(.36),Z(.78),0xf8f6f0); // 看板「ちさと山荘」（銀の わくに 白い 板）
+      glyph([[[.15,.75,.8,.75],[.45,.95,.3,.4],[.3,.4,.7,.5],[.7,.5,.75,.25],[.75,.25,.35,.05]],[[.15,.72,.85,.78],[.45,.95,.72,.38],[.3,.25,.7,.05]],[[.35,.95,.45,.55],[.75,.75,.3,.35],[.3,.35,.4,.1],[.4,.1,.85,.1]],[[.5,.95,.5,.1],[.15,.7,.15,.1],[.85,.7,.85,.1],[.15,.1,.85,.1]],[[.1,.85,.9,.85],[.3,.95,.3,.72],[.7,.95,.7,.72],[.2,.6,.1,.35],[.25,.25,.1,.1],[.55,.6,.55,.1],[.35,.4,.8,.4],[.3,.1,.85,.1]]],x0-.2,F2+.5,Z(.38)+.1,[0,1],1.05,1.15,.13,0x7a2222);
+      for(const v of [.42,.58]) winX(x0,E+.8,Z(v),-1,.5,.7,wf,k.GLASS); winX(x0,F2+1.3,Z(.2),-1,1.2,1.1,wf,k.GLASS); // 屋根うら・2かいの まど
+      box(x0-.08,x0-.02,F1,F1+2.2,Z(.47),Z(.57),0xd8d6d0); box(x0-.1,x0-.07,F1+.08,F1+2.1,Z(.48),Z(.56),k.GLASS); winX(x0,F1+1.4,Z(.68),-1,1.0,1.0,wf,k.GLASS); box(x0-.18,x0-.02,F1+1.2,F1+1.9,Z(.86),Z(.92),0xc8302a); // とびら・赤い 箱
+      const bx0=x0+.2, bx1=x0+2.4, bc=(bx0+bx1)/2; box(bx0,bx1,base,E-.1,z1-.05,z1+.35,0x8a5a44); for(const yy of [F1+1.4,F2+1.5]){ box(bc-.6,bc+.6,yy-.55,yy+.55,z1+.35,z1+.6,wh); box(bc-.42,bc+.42,yy-.4,yy+.4,z1+.6,z1+.63,k.GLASS); } // れんがの かべ
+      for(let i=0;i<6;i++){ const x=X(.3+i*.13); for(const zz of [z1,z0]) winZ(x,F2+1.5,zz,zz>0?1:-1,1.2,1.1,wf,k.GLASS); if(i>1) winZ(x,F1+1.4,z1,1,1.2,1.1,wf,k.GLASS); winZ(x,F1+1.4,z0,-1,1.2,1.1,wf,k.GLASS); }
+      const cx0=X(.27), cx1=X(.45); slab(cx0,cx1,z1-.1,F1+2.75,z1+2.1,F1+2.45,.16,0x7a2e28); box(cx0,cx1,F1+2.32,F1+2.48,z1+2.0,z1+2.15,wh); for(const x of [cx0+.15,cx1-.15]) box(x-.08,x+.08,F1,F1+2.4,z1+1.9,z1+2.06,0xe0ded8); // 入り口の ひさし
+      box(X(.31),X(.41),F1,F1+2.3,z1+.01,z1+.06,0xd8d6d0); box(X(.315),X(.405),F1+.1,F1+2.2,z1+.06,z1+.09,k.GLASS);
+      for(const x of [x1]) for(const yy of [F1+1.4,F2+1.5]) for(const v of [.3,.7]) winX(x,yy,Z(v),1,1.2,1.1,wf,k.GLASS);
+      { const a0=X(0), a1=x0+.2, az1=Z(.42), H=F2+2.5, pc=a0+1.6; box(pc,a1,base,H,z0,az1,wh); box(a0,pc,F2-.1,H,z0,az1,wh); box(a0,pc,F2-.35,F2-.1,z0,az1,0xe0ddd5); roofX(a0,a1,z0,az1,H,.3,rf,wh,.5,.3); // 横の 建物
+        for(const z of [z0+.2,az1-.2]) box(a0+.08,a0+.28,F1,F2-.35,z-.1,z+.1,0xa83a30); winX(a0,F2+1.2,(z0+az1)/2,-1,1.8,1.0,wf,k.GLASS); winX(pc,F1+1.4,(z0+az1)/2,-1,1.6,1.2,wf,k.GLASS); box(pc-.06,pc,F1,F1+2.1,Z(.08),Z(.16),0xd8d6d0); } },
   };
   // 編集できる 建物と ジャンプ台：いま 出している 一覧（🛠 エディターで 変えている 間は その 下書き）
   let bldEdit=null, jmpEdit=null, bldCur=[], bldVer=0, frBld=[], bldMesh=null, afReady=false, objTT=0; const bldMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -4136,16 +4280,16 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // スノボの スケーティング（スケートボードの ように 後ろの 足で ける）：q 0＝前の 足の 横に 置く → .45 で うしろへ おしきる → 少し 浮かせて 前へ もどす。bdPk＝おした 量（0〜1）
   const bdPk=q=>q<.45?sst(0,.45,q):1-sst(.45,1,q), bdUp=q=>q<.45?0:.075*Math.sin(Math.PI*(q-.45)/.55), bdToe=q=>q<.45?.45*sst(.28,.45,q):.45*(1-sst(.45,.62,q));
   const SKP=.96; // ストックの 長さ（にぎりから 先まで）
-  // 腕の 形（くらべた 11案から のこした 6案。no＝その ときの 番号。💪 の ボタンで 押すたびに かわり、この 端末に 覚える）。bogen＝ハの字で すべる（板・体・速さも かわる）。[ゆっくり, 速い] の あいだを 速さで まぜる：
+  // 腕の 形（6つ。💪 の ボタンで 押すたびに かわり、この 端末に 覚える。ボタンの 番号は 1〜6 の じゅん。no＝くらべた ときの 案の 番号で、覚えた 形を さがす ためだけに のこす）。bogen＝ハの字で すべる（板・体・速さも かわる）。[ゆっくり, 速い] の あいだを 速さで まぜる：
   //  x＝手の 横（体の まん中から）、y＝腰からの 高さ、z＝前、el＝ひじを 向ける 向き、pd＝ストックの 向き（外, 上, 前）、
   //  ox・oy・oz＝ターンの 外の 手の ずらし、ix・iy・iz＝内の 手の ずらし、lv＝かたむきに 合わせて 内の 手を 上げる 量、rk＝手が 上体の 起こしに ついていく 量、yw＝上体の ひねりに ついていく 量、
   //  sa＝手を 肩から 決める（ターンで 内の 手が 開かない）
   const ARMS=[
-    {no:2,n:"前の形＋速いと横に広げる",x:[.32,.48],y:[.22,.1],z:[.44,.31],el:[[.7,-.3,-.5],[.55,-.35,-.75]],pd:[[.07,-.68,-.73],[.3,-.6,-.73]],ox:.02,oy:-.03,oz:.05,ix:-.03,iy:0,iz:.08,lv:0,rk:.62,yw:.85,sa:1},
+    {no:2,n:"スタンダード（速いと横に広げる）",x:[.32,.48],y:[.22,.1],z:[.44,.31],el:[[.7,-.3,-.5],[.55,-.35,-.75]],pd:[[.07,-.68,-.73],[.3,-.6,-.73]],ox:.02,oy:-.03,oz:.05,ix:-.03,iy:0,iz:.08,lv:0,rk:.62,yw:.85,sa:1},
     {no:3,n:"技術選（速いと大きく広げる）",x:[.38,.56],y:[.14,.06],z:[.38,.26],el:[[.65,-.4,-.55],[.5,-.4,-.75]],pd:[[.3,-.82,-.48],[.42,-.5,-.75]],ox:.02,oy:-.04,oz:.08,ix:-.03,iy:0,iz:.08,lv:0,rk:.62,yw:.7,sa:1},
     {no:4,n:"小回りデモ（腰の高さで横）",x:[.44,.48],y:[.06,.05],z:[.32,.3],el:[[.6,-.5,-.6],[.55,-.45,-.7]],pd:[[.28,-.82,-.5],[.32,-.62,-.72]],ox:.02,oy:-.03,oz:.05,ix:-.03,iy:0,iz:.08,lv:0,rk:.62,yw:.7,sa:1},
     {no:7,n:"レーサー（低く広く）",x:[.4,.56],y:[.08,-.02],z:[.36,.3],el:[[.5,-.45,-.7],[.45,-.4,-.8]],pd:[[.3,-.75,-.59],[.4,-.42,-.81]],ox:.02,oy:-.04,oz:.06,ix:-.03,iy:0,iz:.08,lv:0,rk:.62,yw:.7,sa:1},
-    {no:8,n:"力をぬいて下げる",x:[.34,.42],y:[.02,0],z:[.28,.26],el:[[.3,-.5,-.8],[.35,-.5,-.8]],pd:[[.25,-.88,-.4],[.3,-.7,-.65]],ox:.01,oy:-.02,oz:.04,ix:-.02,iy:0,iz:.06,lv:0,rk:.62,yw:.7,sa:1},
+    {no:8,n:"リラックス（力をぬいて下げる）",x:[.34,.42],y:[.02,0],z:[.28,.26],el:[[.3,-.5,-.8],[.35,-.5,-.8]],pd:[[.25,-.88,-.4],[.3,-.7,-.65]],ox:.01,oy:-.02,oz:.04,ix:-.02,iy:0,iz:.06,lv:0,rk:.62,yw:.7,sa:1},
     {no:11,n:"ボーゲン（ハの字ですべる）",bogen:1,x:[.3,.32],y:[.12,.12],z:[.38,.36],el:[[.55,-.55,-.5],[.55,-.55,-.5]],pd:[[.12,-.55,-.83],[.14,-.5,-.85]],ox:.02,oy:-.02,oz:.03,ix:-.02,iy:0,iz:.03,lv:0,rk:.62,yw:.5,sa:1}
   ]; let armIdx=0;
   // スノボの 滑り方（💪 の ボタンで 切りかえ、この 端末に 覚える）：
@@ -4515,7 +4659,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 斜面の 横の かたむき（cs：かかとがわ（+x）が 高いと ＋）。曲がると 斜面に そって 上り下りも するので、その 上下の 加速も 重さに 足す（gV：上りへ 曲がると 重く、下りへ 曲がると 軽い）。
     //  重心の かたむきは 雪の 面に 対して 決まり（ターンの 終わりで 内がわが 上りなら 雪が 近い）、板が 雪を つかめる 限界（thM）を こえる ぶんは 横すべり
     const lx=Math.cos(hd), lz=-Math.sin(hd), rpx=riderM.position.x, rpz=riderM.position.z; { const S=FR.on?rSurf:null, gx=S?S.gx:(hAt(rpx+1.2,rpz)-hAt(rpx-1.2,rpz))/2.4, gz=S?S.gz:(hAt(rpx,rpz+1.2)-hAt(rpx,rpz-1.2))/2.4; if(isFinite(gx)&&isFinite(gz)){ if(dt>0&&rGOK){ const a=1-Math.exp(-dt*8); rGx+=(gx-rGx)*a; rGz+=(gz-rGz)*a; } else { rGx=gx; rGz=gz; rGOK=true; } } } // 足もとの 雪の 坂（東西・南北）：地形の 細かい でこぼこで ガタガタ しない ように なめらかに（向きを かえても おくれない よう、地図の 向きの まま）
-    const sL=Math.max(-1.2,Math.min(1.2,rGx*Math.cos(hd+rSkid)-rGz*Math.sin(hd+rSkid))); // ブレーキで 板が 横を 向くと、板の 横の 坂（v721）
+    const sL=Math.max(-1.2,Math.min(1.2,rGx*Math.cos(hd+rSkid)-rGz*Math.sin(hd+rSkid))), sL0=Math.max(-1.2,Math.min(1.2,rGx*lx+rGz*lz)); // ブレーキで 板が 横を 向くと、板の 横の 坂（v721）。sL0＝進む 向きの 横の 坂（板の 前後の かたむきは これを 回して 出す）
     const brd=gear===1, bST=BDST[bdIdx]||BDST[0], bsl=brd&&bST.sl?1:0, cs=Math.atan(sL), gV=Math.max(4,9.8+acc0*sL)*Math.cos(pitch), thM=brd?(bST.th||(bsl?.86:.66)):.83, thR=Math.atan2(acc0,gV)+cs, thA=Math.abs(thR), thC=Math.sign(thR)*(thA<.75*thM?thA:thM-.25*thM*Math.exp(-(thA-.75*thM)/(.25*thM)));
     const dcT=!bog&&!crash&&!(FR.on&&FR.air)?(brd?sst(7,13,v):sst(9,16,v))*sst(5,11,brd?9.8*Math.tan(Math.abs(thC)):Math.abs(acc)):0; if(dt>0) rDC+=(dcT-rDC)*(1-Math.exp(-dt*4)); // スノボも 同じ（スラロームは もっと たおす）
     if(dt>0&&!brd){ const l0=.56*Math.tanh(.85*Math.atan2(acc,gV)/.56), l1=Math.sign(acc)*Math.min(.9,1.02*Math.atan2(Math.abs(acc),gV)), lnT=crash?0:(bog?.3:1)*(l0+(l1-l0)*rDC), K=8, m=Math.max(1,Math.ceil(dt/.02)), h=dt/m; for(let i=0;i<m;i++){ rLnV+=(K*K*(lnT-rLn)-2*K*rLnV)*h; rLn+=rLnV*h; } }
@@ -4539,8 +4683,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     rTk=spr("tk",tkT,4,dt); rBk=spr("bk",bkT,6,dt); rAir=spr("air",aiT,aiT?10:16,dt); // 2次の ばね（ボタンの オン・オフでも カクッと しない）
     const jb=FR.on&&FR.jib, skT=jb?-jb.st*(gear===1?1.571:1.45):rBk*rBS*(gear===1?1.25:(!bog?1.2:0)); rSkid=spr("skid",skT,jb?9:7,dt); // ジブ（v722）：◀▶ で 板を 横に（スライド。右へ たおすと 板の 先が 右） // 横すべりは 時速 16〜27km で なめらかに 消える（6m/秒で ぱっと 消えない） // 速いときの ブレーキは 横すべり（ホッケーストップ）。ボーゲンは ハの字を 広げて 止まる
     const gsk=Math.max(FR.on?(FR.skid||0):0,Math.max(0,Math.min(1,(thA-thM)/.3))), tsT=crash||rAir>.5||(anim&&anim.stop)?0:(acc0>0?1:acc0<0?-1:0)*Math.max(Math.max(0,Math.min(.38,ti*1.15-v/15)),.45*gsk)*(1-rBk); rTSk+=(tsT-rTSk)*(1-Math.exp(-dt*5)); // ゆっくり・きつい ターン：板の 先が 内がわを 向き、うしろが 横に すべる。速くて 食いつきを こえる ターンも 横すべり（スライド）
-    // 板が 進む 向きから 回って いる（横すべり・ホッケーストップ）ときは、板の 向きの 坂で 前後に、板の 横の 坂で 横に かたむける（先・後ろ・エッジが 雪に うまらない）
-    const lean=brd?rPh+rAn:ln*(1-.6*rBk)+(bog?0:rBS*Math.atan(.5*rBk*sst(.15,2.5,v))); const dB=rSkid+rTSk, cD=Math.cos(dB), sD=Math.sin(dB), sH=-Math.tan(pitch), csB=Math.atan(sL*cD-sH*sD); rE.set(Math.atan(-(sH*cD+sL*sD)),hd+dB,-lean,"YXZ"); riderM.quaternion.setFromEuler(rE); riderShadow(riderM.position.x,riderM.position.z,hd+rSkid);
+    // 板が 進む 向きから 回って いる（横すべり・ホッケーストップ）ときは、板の 向きの 坂で 前後に、板の 横の 坂で 横に かたむける（先・後ろ・エッジが 雪に うまらない）。進む 向きの 坂（sH・sL0）を 板の 回った 角度だけ 回す（v723：回した あとの 坂を もう一度 回して、ゆるい 坂の ブレーキで 先が 浮いていた）
+    const lean=brd?rPh+rAn:ln*(1-.6*rBk)+(bog?0:rBS*Math.atan(.5*rBk*sst(.15,2.5,v))); const dB=rSkid+rTSk, cD=Math.cos(dB), sD=Math.sin(dB), sH=-Math.tan(pitch), csB=Math.atan(sL0*cD-sH*sD); rE.set(Math.atan(-(sH*cD+sL0*sD)),hd+dB,-lean,"YXZ"); riderM.quaternion.setFromEuler(rE); riderShadow(riderM.position.x,riderM.position.z,hd+rSkid);
     rC+=((.22+.5*ti+.1*Math.max(0,Math.min(1,(v-8)/14)))-rC)*(1-Math.exp(-dt*5)); // ひざの 曲げ（ターンで しずみ、切りかえで のびる。速いほど 低く）
     // 上体の ひねり：板が すばやく 向きを かえると 上体は おくれて 下を 向いた まま（ターンが 続くほど 下りへ）。まっすぐ すべれば 板と 同じ 向き。スケーティングは 前を 向く
     let crT=Math.max(-.45,Math.min(.45,Math.atan2(Math.sin(rTH-hd),Math.cos(rTH-hd))))*.85;
@@ -5778,11 +5922,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(!(follow&&anim&&anim.kind==="ski")) return; e.preventDefault(); folZ=Math.max(.4,Math.min(2.6,folZ*m)); needDraw=true; },{passive:false}); // ホイールでも
   const gearBtn=$("#gearBtn"), gearLabel=()=>{ icoLab(gearBtn,gear?"🏂 スノボ":"🎿 スキー"); }; gearLabel();
   gearBtn.onclick=()=>{ gear=1-gear; store.set("povGear",gear); gearLabel(); rSh.material.map=meTex[gear]; rSh.material.needsUpdate=true; needDraw=true; };
-  // 💪 腕の 形・すべり方（6案を 押すたびに 次へ。番号（くらべた ときの 案の 番号）は ボタンの すみ、名前は 下に 出る）。前に 覚えた 番目（armStyle）が けした 案なら はじめの 案へ
+  // 💪 腕の 形・すべり方（6つを 押すたびに 次へ。スノボと 同じく 番号（1〜6 の じゅん）は ボタンの すみ、名前は 下に 出る）。前に 覚えた 番目（armStyle）が けした 案なら はじめの 形へ
   { const no=(store.get("armNo",0)|0)||((store.get("armStyle",-1)|0)+1), k=ARMS.findIndex(a=>a.no===no); armIdx=k<0?0:k; } { const id=store.get("boardSt",""), k=BDST.findIndex(b=>b.id===id); bdIdx=k>=0?k:(store.get("boardStyle",0)|0)===1?BDST.length-1:0; } // スノボの 滑り方（前の 版の「スラローム」は そのまま）
   const bdApply=()=>{ RIG.bdStyle(); needDraw=true; }; bdApply();
-  const armBtn=$("#armBtn"), armLabel=()=>{ if(gear===1){ icoLab(armBtn,"💪 滑り方 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 腕 案"+A.no); armBtn.dataset.n=A.no; armBtn.title="スキーの 腕の 形・すべり方：案"+A.no+"．"+A.n+"（押すたびに かわります。"+ARMS.length+"案）"; }; armLabel();
-  armBtn.onclick=()=>{ if(gear===1){ bdIdx=(bdIdx+1)%BDST.length; store.set("boardSt",BDST[bdIdx].id); bdApply(); armLabel(); toast("🏂 "+(bdIdx+1)+"／"+BDST.length+"："+BDST[bdIdx].n); return; } armIdx=(armIdx+1)%ARMS.length; store.set("armNo",ARMS[armIdx].no); armLabel(); toast("💪 案"+ARMS[armIdx].no+"："+ARMS[armIdx].n+"（"+(armIdx+1)+"／"+ARMS.length+"）"); needDraw=true; };
+  const armBtn=$("#armBtn"), armLabel=()=>{ if(gear===1){ icoLab(armBtn,"💪 滑り方 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 腕 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
+  armBtn.onclick=()=>{ if(gear===1){ bdIdx=(bdIdx+1)%BDST.length; store.set("boardSt",BDST[bdIdx].id); bdApply(); armLabel(); toast("🏂 "+(bdIdx+1)+"／"+BDST.length+"："+BDST[bdIdx].n); return; } armIdx=(armIdx+1)%ARMS.length; store.set("armNo",ARMS[armIdx].no); armLabel(); toast("🎿 "+(armIdx+1)+"／"+ARMS.length+"："+ARMS[armIdx].n); needDraw=true; };
   { const g0=gearBtn.onclick; gearBtn.onclick=()=>{ g0(); armLabel(); }; } // スキー／スノボを かえたら 💪 の 中身も
   // ボタンを たたむ（‹ ›）：下の 列・＋－の 列・上の 列（目線・フリーラン）・操作の えらびを かくす（方位・全画面・東鉢／スカイバレイ・✕・小さな 地図・円・🧭 正面は そのまま）。この 端末に 覚える
   const mapEl=box.parentElement, foldBs=[$("#foldBtn"),$("#foldBtn2")]; let uiFold=!!store.get("uiFold",false), foldT=0;
