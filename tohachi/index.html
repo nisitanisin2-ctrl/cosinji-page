@@ -727,7 +727,8 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .foldbtn svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s; }
 .map.uifold .foldbtn svg, .map.uiout .foldbtn svg{ transform:rotate(180deg); }
 .povbar .foldbtn{ display:none; } .map.free3d .povbar .foldbtn{ display:grid; } /* 上の 列の ‹ は フリーランだけ（ほかは 下の 列の ‹）*/
-.map.free3d .povbar{ flex-wrap:wrap; max-width:calc(100% - 154px); }
+.map.free3d .povbar{ flex-wrap:wrap; max-width:calc(100% - 230px); }
+@media (min-width:700px){ .map.free3d .povbar{ max-width:calc(100% - 258px); } }
 .map.uifold .m3d-ui button:not(.foldbtn), .map.uifold .map3d:not(.editing) .m3d-nav, .map.uifold .povbar .speedbtn:not(.foldbtn):not(#frontBtn), .map.uifold .fr-ctl button[data-c]{ display:none; }
 @keyframes uiIn{ from{ opacity:0; transform:translateX(-12px) scale(.6); } }
 @keyframes uiInR{ from{ opacity:0; transform:translateX(12px); } }
@@ -748,9 +749,10 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .speedbtn{ width:32px; height:32px; padding:0; display:grid; place-items:center; font-size:1rem; }
 .fr-x{ left:8px; top:8px; width:32px; height:32px; font-size:.9rem; }
 .fr-x.fr-pin{ left:46px; font-size:.85rem; }
+.fr-x.fr-rp{ left:84px; font-size:.85rem; }
 .map.full .fr-x{ top:calc(8px + env(safe-area-inset-top, 0px)); }
-.map.free3d .povbar{ left:46px; top:8px; }
-.map.full.free3d .povbar{ left:calc(46px + env(safe-area-inset-left, 0px)); top:calc(8px + env(safe-area-inset-top, 0px)); }
+.map.free3d .povbar{ left:122px; top:8px; }
+.map.full.free3d .povbar{ left:calc(122px + env(safe-area-inset-left, 0px)); top:calc(8px + env(safe-area-inset-top, 0px)); }
 .fr-mini{ right:8px; top:8px; width:92px; height:92px; border-radius:12px; }
 .map.full .fr-mini{ top:calc(8px + env(safe-area-inset-top, 0px)); right:calc(8px + env(safe-area-inset-right, 0px)); }
 @media (min-width:700px){ .fr-mini{ width:120px; height:120px; } }
@@ -770,6 +772,48 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .fr-ctl button{ width:32px; height:28px; padding:0; display:grid; place-items:center; font-size:.92rem; }
 .fr-ctl .fr-cal{ width:auto; padding:0 8px; }
 .fr-ctl .fr-cal .tx{ display:inline; font-size:.68rem; margin-left:3px; }
+/* ===== リプレイ：下の バー・録画中の 札・一覧（下から 出る シート）===== */
+.map.rp .fr-x, .map.rp .fr-stick, .map.rp .fr-ctl, .map.rp .fr-help, .map.rp .fr-skip, .map.rp #camBtn, .map.rp #gearBtn, .map.rp #armBtn{ display:none !important; }
+.map.free3d.rp .povbar{ left:8px; max-width:calc(100% - 116px); }
+.map.full.free3d.rp .povbar{ left:calc(8px + env(safe-area-inset-left, 0px)); }
+@media (min-width:700px){ .map.free3d.rp .povbar{ max-width:calc(100% - 144px); } }
+.rp-bar{ position:absolute; z-index:6; left:50%; bottom:10px; transform:translateX(-50%); width:min(calc(100% - 16px),560px); box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-radius:16px; background:rgba(12,24,40,.74); color:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.rp-bar[hidden]{ display:none; }
+.map.full .rp-bar{ bottom:calc(10px + env(safe-area-inset-bottom, 0px)); }
+.rp-row{ display:flex; align-items:center; gap:8px; }
+.rp-row2{ justify-content:space-between; gap:6px; }
+.rp-b{ flex:none; display:inline-flex; align-items:center; justify-content:center; gap:4px; height:34px; min-width:40px; padding:0 10px; border-radius:99px; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.1); color:#fff; font:inherit; font-size:.78rem; font-weight:800; cursor:pointer; white-space:nowrap; }
+.rp-b:disabled{ opacity:.6; cursor:default; }
+.rp-b .ic{ font-style:normal; font-size:.95rem; line-height:1; }
+.rp-play{ flex:none; width:40px; height:40px; padding:0; border:0; border-radius:50%; background:#e5484d; color:#fff; font-size:1rem; cursor:pointer; display:grid; place-items:center; }
+#rpSeek{ flex:1; min-width:0; height:28px; margin:0; accent-color:#e5484d; cursor:pointer; }
+.rp-time{ flex:none; font-family:var(--f-num); font-variant-numeric:tabular-nums; font-size:.78rem; font-weight:700; opacity:.92; white-space:nowrap; }
+.rp-b:focus-visible, .rp-play:focus-visible, #rpSeek:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.map.rp .fr-gauge{ bottom:118px; }
+.map.full.rp .fr-gauge{ bottom:calc(118px + env(safe-area-inset-bottom, 0px)); }
+.map.rpv .rp-bar, .map.rpv .povbar{ display:none !important; }
+.rp-rec{ position:absolute; z-index:7; left:50%; top:10px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; margin:0; padding:5px 6px 5px 12px; border-radius:99px; background:rgba(12,24,40,.82); color:#fff; font-size:.8rem; white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.map.full .rp-rec{ top:calc(10px + env(safe-area-inset-top, 0px)); }
+.rp-rec[hidden]{ display:none; }
+.rp-rec b{ color:#ff7a7e; }
+.rp-rec span{ font-family:var(--f-num); font-variant-numeric:tabular-nums; font-weight:700; }
+.rp-rec button{ border:0; border-radius:99px; padding:5px 12px; background:#fff; color:#0e1a2b; font:inherit; font-weight:800; cursor:pointer; }
+.rp-list{ display:flex; flex-direction:column; gap:6px; }
+.rp-item{ display:flex; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel2); }
+.rp-meta{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.rp-nm{ font-size:.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rp-sub{ font-size:.72rem; color:var(--sub); }
+.rp-item button{ flex:none; min-width:40px; height:38px; padding:0 8px; border-radius:10px; border:1px solid var(--line2); background:var(--panel); color:var(--text); font:inherit; font-weight:800; cursor:pointer; }
+.rp-item button.go{ border:0; background:#e5484d; color:#fff; }
+.rp-item button.warn{ border-color:#e5484d; color:#e5484d; font-size:.78rem; }
+.rp-item button:disabled{ opacity:.55; cursor:default; }
+.rp-in{ flex:1; min-width:0; height:36px; padding:0 8px; border-radius:8px; border:1px solid var(--line2); background:var(--panel); color:var(--text); font:inherit; font-size:.86rem; }
+.rp-note{ margin:8px 2px 0; font-size:.74rem; line-height:1.6; color:var(--sub); }
+.rp-vbtns{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.rp-b2{ min-height:44px; padding:6px 12px; border-radius:12px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-weight:800; font-size:.88rem; cursor:pointer; }
+.rp-ok{ margin:4px 2px 0; font-weight:800; font-size:.9rem; }
+.rp-done{ margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+@media (max-width:380px){ .rp-b .tx{ display:none; } .rp-b{ min-width:44px; } }
 /* 説明は 地図の 下（コースの ボタンの あと） */
 .map-about{ margin-top:18px; }
 .map-about h2{ font-size:1.15rem; margin:4px 0 6px; }
@@ -1661,7 +1705,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
       <div class="areasw" id="areaSw" role="group" aria-label="エリアの切りかえ"><button type="button" data-a="tohachi" aria-pressed="true">東鉢</button><button type="button" data-a="sv" aria-pressed="false">スカイバレイ</button></div>
       <div class="map3d" id="map3d" role="img" aria-label="ハイパーボウル東鉢の3D地形図。国土地理院の標高と航空写真に、コースとリフトを重ねています">
         <div class="m3d-labels" id="m3dLabels" aria-hidden="true"></div>
-        <div class="m3d-ui"><button type="button" class="foldbtn" id="foldBtn" aria-expanded="true" aria-label="ボタンを たたむ" title="ボタンを たたむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="エディター" type="button" id="drawBtn" title="コースの線・木・建物・ジャンプ台を 編集する"><i class="ic" aria-hidden="true">🛠</i><span class="tx">エディター</span></button><button type="button" id="snowBtn" aria-pressed="true" title="冬（雪）の見た目と、写真そのままを切りかえる" aria-label="冬"><i class="ic" aria-hidden="true">❄</i><span class="tx">冬</span></button><button type="button" id="routeBtn" aria-pressed="true" title="えらんだ コースの ルート（色の 帯・線・矢印・ゲート）を 出す／かくす" aria-label="ルート"><i class="ic" aria-hidden="true">🗺</i><span class="tx">ルート</span></button><button aria-label="目線" type="button" id="povBtn" title="滑る人・リフトに乗る人の目線で見る"><i class="ic" aria-hidden="true">🎿</i><span class="tx">目線</span></button><button aria-label="フリーラン" type="button" id="frBtn" title="右下の 円で 自由に すべる（木に 注意・リフトにも 乗れる）"><i class="ic" aria-hidden="true">⛷</i><span class="tx">フリーラン</span></button><button aria-label="全体" type="button" id="homeBtn3d" title="全体を見る"><i class="ic" aria-hidden="true">⟲</i><span class="tx">全体</span></button><button aria-label="使い方" type="button" id="helpBtn3d" title="3Dマップの 使い方" aria-haspopup="dialog"><i class="ic" aria-hidden="true">?</i><span class="tx">使い方</span></button></div>
+        <div class="m3d-ui"><button type="button" class="foldbtn" id="foldBtn" aria-expanded="true" aria-label="ボタンを たたむ" title="ボタンを たたむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="エディター" type="button" id="drawBtn" title="コースの線・木・建物・ジャンプ台を 編集する"><i class="ic" aria-hidden="true">🛠</i><span class="tx">エディター</span></button><button type="button" id="snowBtn" aria-pressed="true" title="冬（雪）の見た目と、写真そのままを切りかえる" aria-label="冬"><i class="ic" aria-hidden="true">❄</i><span class="tx">冬</span></button><button type="button" id="routeBtn" aria-pressed="true" title="えらんだ コースの ルート（色の 帯・線・矢印・ゲート）を 出す／かくす" aria-label="ルート"><i class="ic" aria-hidden="true">🗺</i><span class="tx">ルート</span></button><button aria-label="目線" type="button" id="povBtn" title="滑る人・リフトに乗る人の目線で見る"><i class="ic" aria-hidden="true">🎿</i><span class="tx">目線</span></button><button aria-label="フリーラン" type="button" id="frBtn" title="右下の 円で 自由に すべる（木に 注意・リフトにも 乗れる）"><i class="ic" aria-hidden="true">⛷</i><span class="tx">フリーラン</span></button><button aria-label="リプレイ" type="button" id="rpBtn3d" hidden title="フリーランの リプレイ（見る・保存・動画）"><i class="ic" aria-hidden="true">🎬</i><span class="tx">リプレイ</span></button><button aria-label="全体" type="button" id="homeBtn3d" title="全体を見る"><i class="ic" aria-hidden="true">⟲</i><span class="tx">全体</span></button><button aria-label="使い方" type="button" id="helpBtn3d" title="3Dマップの 使い方" aria-haspopup="dialog"><i class="ic" aria-hidden="true">?</i><span class="tx">使い方</span></button></div>
         <p class="m3d-hint" id="m3dHint"><span></span></p>
         <div class="povbar"><button type="button" class="speedbtn foldbtn" id="foldBtn2" aria-expanded="true" aria-label="ボタンを たたむ" title="ボタンを たたむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="speedbtn" id="frontBtn" hidden title="見る向きを正面にもどす" aria-label="正面"><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" title="スキーの 腕の 形・すべり方（6案。押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" title="すべる 音（押すと オン／オフ）">🔊 音</button></div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
@@ -1671,16 +1715,19 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
             <div class="frp-body" id="frPickBody"></div>
           </div>
         </div>
+        <div class="frpick" id="rpPick" hidden role="dialog" aria-labelledby="rpPickT"><div class="frp-card"><div class="frp-hd"><b id="rpPickT">🎬 リプレイ</b><button type="button" class="frp-x" id="rpPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="frp-body" id="rpPickBody"></div></div></div>
         <p class="frp-tap" id="frTapHint" hidden><span>👆 スタートする 所を タップ</span><button type="button" id="frTapX">やめる</button></p>
         <div class="fr-hud" id="frHud" hidden>
           <div class="fr-flash" id="frFlash"></div>
-          <button type="button" class="fr-x" id="frExit" aria-label="フリーランを 終わる" title="フリーランを 終わる（Esc）">✕</button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="スタート地点を かえる" title="スタート地点を かえる（P キー）">📍</button>
+          <button type="button" class="fr-x" id="frExit" aria-label="フリーランを 終わる" title="フリーランを 終わる（Esc）">✕</button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="スタート地点を かえる" title="スタート地点を かえる（P キー）">📍</button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを 見る" title="リプレイを 見る（R キー）">🎬</button>
           <p class="fr-help gone" id="frHelp"></p>
           <div class="fr-gauge"><div class="fr-spd" aria-label="速さ"><b id="frV">0</b><small>km/h</small></div><p class="fr-where" id="frWhere" hidden></p></div>
           <button type="button" class="fr-skip" id="frSkip" hidden>⏩ 上まで とばす</button>
           <div class="fr-ctl" id="frCtl" hidden role="group" aria-label="操作の しかた"><button type="button" data-c="stick" aria-pressed="true" aria-label="円で 操作" title="円で 操作"><i class="ic" aria-hidden="true">🕹</i><span class="tx">円</span></button><button type="button" data-c="tilt" aria-pressed="false" aria-label="傾けて 操作" title="傾けて 操作"><i class="ic" aria-hidden="true">📱</i><span class="tx">傾き</span></button><button type="button" class="fr-cal" id="frCal" hidden title="いまの 持ち方を まっすぐに する" aria-label="まっすぐ"><i class="ic" aria-hidden="true">⟲</i><span class="tx">まっすぐ</span></button></div>
           <button type="button" class="fr-mini" id="frMini" aria-pressed="false" aria-label="小さな 地図（押すと 近く／全体）" title="いる所（赤い 矢印）。押すと 近く／全体"><canvas></canvas></button>
         </div>
+        <div class="rp-bar" id="rpBar" hidden role="group" aria-label="リプレイの 操作"><div class="rp-row"><button type="button" class="rp-play" id="rpPlay" aria-label="止める" title="止める（スペース）">⏸</button><input type="range" id="rpSeek" min="0" max="1000" step="1" value="0" aria-label="見る 所"><span class="rp-time" id="rpTime">0:00 / 0:00</span></div><div class="rp-row rp-row2"><button type="button" class="rp-b" id="rpSpd" aria-label="速さ ×1" title="速さ（×1 → ×0.5 → ×0.25 → ×2）">×1</button><button type="button" class="rp-b" id="rpCam" aria-label="カメラ：追いかけ" title="カメラ（押すたびに かわります。C キー）"><i class="ic" aria-hidden="true">🎥</i><span class="tx">追いかけ</span></button><button type="button" class="rp-b" id="rpSave" aria-label="この 端末に 保存" title="この 端末に 保存"><i class="ic" aria-hidden="true">💾</i><span class="tx">保存</span></button><button type="button" class="rp-b" id="rpVid" aria-label="動画に する" title="動画に する（mp4）"><i class="ic" aria-hidden="true">🎞</i><span class="tx">動画</span></button><button type="button" class="rp-b" id="rpX" aria-label="リプレイを 閉じる" title="リプレイを 閉じる（Esc）"><i class="ic" aria-hidden="true">✕</i><span class="tx">閉じる</span></button></div></div>
+        <p class="rp-rec" id="rpRec" hidden role="status"><b>● 録画中</b> <span id="rpRecT">0:00</span> <button type="button" id="rpRecX">やめる</button></p>
         <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
         <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
@@ -2039,7 +2086,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 <!-- ============ 3Dマップの 使い方（地図の ? と、地図の 下の リンクから 開く。✕／Esc で 閉じる）============ -->
 <div class="howto" id="howto3d" role="dialog" aria-modal="true" aria-labelledby="htT" hidden>
   <div class="ht-hd"><h2 id="htT">3Dマップの 使い方</h2><button type="button" class="ht-x" id="htX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
-  <nav class="ht-toc" id="htToc" aria-label="もくじ"><button type="button" data-ht="move">🖐 動かす</button><button type="button" data-ht="pick">🎯 えらぶ</button><button type="button" data-ht="eye">👀 目線</button><button type="button" data-ht="free">⛷ フリーラン</button><button type="button" data-ht="btn">🔘 ボタン</button><button type="button" data-ht="edit">🛠 エディター</button><button type="button" data-ht="faq">❓ こまったら</button></nav>
+  <nav class="ht-toc" id="htToc" aria-label="もくじ"><button type="button" data-ht="move">🖐 動かす</button><button type="button" data-ht="pick">🎯 えらぶ</button><button type="button" data-ht="eye">👀 目線</button><button type="button" data-ht="free">⛷ フリーラン</button><button type="button" data-ht="replay">🎬 リプレイ</button><button type="button" data-ht="btn">🔘 ボタン</button><button type="button" data-ht="edit">🛠 エディター</button><button type="button" data-ht="faq">❓ こまったら</button></nav>
   <div class="ht-body" id="htBody"><div class="ht-in">
     <p class="ht-lead">本物の 地形（国土地理院の 標高と 航空写真）の 上に、コース・リフト・木・建物を のせた 地図です。コースを えらぶと 光って、すべる 人が 走ります。<b>目線</b>で いっしょに すべったり、<b>フリーラン</b>で 自由に すべったり できます。</p>
 
@@ -2123,15 +2170,16 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
         </ol>
       </div>
       <div class="ht-row">
-        <figure class="ht-fig ht-tall"><img src="img/howto/free.webp" width="560" height="995" loading="lazy" decoding="async" alt="フリーランの 画面。①終わる、②スタート地点、③見る 位置・道具・音、④小さな 地図、⑤速さ、⑥円、⑦円と 傾きの 切りかえ"></figure>
+        <figure class="ht-fig ht-tall"><img src="img/howto/free.webp" width="560" height="995" loading="lazy" decoding="async" alt="フリーランの 画面。①終わる、②スタート地点、③リプレイ、④たたむ・見る 位置・道具・音、⑤小さな 地図、⑥速さ、⑦円、⑧円と 傾きの 切りかえ"></figure>
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>✕</b> 終わる（<kbd>Esc</kbd>）</span></li>
           <li><span class="ht-n">2</span><span><b>📍</b> スタート地点を えらびなおす（<kbd>P</kbd>）</span></li>
-          <li><span class="ht-n">3</span><span><b>👀</b> 見る 位置・<b>🎿</b> 道具・<b>🔊</b> 音（<kbd>M</kbd>）。🎥 近く・🚁 遠く では <b>💪</b> すべり方 も</span></li>
-          <li><span class="ht-n">4</span><span><b>小さな 地図</b>：赤い 矢印が いる 所。押すと 近く／全体</span></li>
-          <li><span class="ht-n">5</span><span>速さ（km/h）</span></li>
-          <li><span class="ht-n">6</span><span><b>円</b>：ここで すべる（下の 表）</span></li>
-          <li><span class="ht-n">7</span><span><b>🕹 円</b>／<b>📱 傾き</b> の 切りかえ（スマホ）</span></li>
+          <li><span class="ht-n">3</span><span><b>🎬</b> リプレイ（<kbd>R</kbd>）：いま すべった ところを 見る（下の「🎬 リプレイ」）</span></li>
+          <li><span class="ht-n">4</span><span><b>‹</b> たたむ・<b>👀</b> 見る 位置・<b>🎿</b> 道具・<b>🔊</b> 音（<kbd>M</kbd>）。🎥 近く・🚁 遠く では <b>💪</b> すべり方 も</span></li>
+          <li><span class="ht-n">5</span><span><b>小さな 地図</b>：赤い 矢印が いる 所。押すと 近く／全体</span></li>
+          <li><span class="ht-n">6</span><span>速さ（km/h）</span></li>
+          <li><span class="ht-n">7</span><span><b>円</b>：ここで すべる（下の 表）</span></li>
+          <li><span class="ht-n">8</span><span><b>🕹 円</b>／<b>📱 傾き</b> の 切りかえ（スマホ）</span></li>
         </ol>
       </div>
       <div class="ht-tw"><table class="ht-tbl">
@@ -2153,6 +2201,41 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
       </ul>
     </section>
 
+    <section class="ht-sec" id="ht-replay" aria-labelledby="ht-replay-h">
+      <h3 id="ht-replay-h"><span aria-hidden="true">🎬</span>リプレイ（見なおす・保存・動画）</h3>
+      <div class="ht-row">
+        <figure class="ht-fig ht-tall"><img src="img/howto/replay.webp" width="560" height="995" loading="lazy" decoding="async" alt="リプレイの 画面。下の バーに 再生・見る 所・速さ・カメラ・保存・動画・閉じる"></figure>
+        <div>
+          <ol class="ht-steps">
+            <li>フリーランの 間に 左上の <span class="ht-b" aria-hidden="true">🎬</span>（<kbd>R</kbd>）で、いま すべった ところを 見られます。<b>✕ 閉じる</b> で その まま つづきから すべれます。</li>
+            <li>フリーランを 終わった あとは、地図の 下の <span class="ht-b" aria-hidden="true">🎬</span> <b>リプレイ</b> から。</li>
+          </ol>
+          <dl class="ht-dl">
+            <dt><span class="ht-b">⏸</span></dt><dd>止める・再生。バーを 動かすと 好きな 所へ</dd>
+            <dt><span class="ht-b">×1</span></dt><dd>速さ：×1 → ×0.5 → ×0.25（スロー）→ ×2</dd>
+            <dt><span class="ht-b">🎥</span></dt><dd>カメラ：🎥 追いかけ → 🚁 遠く → 👀 目線 → 🛰 上から → 📺 テレビ（横から ズーム）</dd>
+            <dt><span class="ht-b">💾</span></dt><dd>保存：この 端末に のこす。地図の 下の 🎬 の 一覧で ▶ 見る・✏ 名前・🗑 けす</dd>
+            <dt><span class="ht-b">🎞</span></dt><dd>動画：見て いる カメラの まま 動画（mp4）に して、💾 保存 や 📤 送る（LINE・写真 など）</dd>
+            <dt><span class="ht-b">✕</span></dt><dd>閉じる（<kbd>Esc</kbd>）</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="ht-tw"><table class="ht-tbl">
+        <thead><tr><th scope="col">⌨ パソコン</th><th scope="col"></th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><kbd>スペース</kbd></th><td>止める・再生</td></tr>
+          <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>5秒 もどる・すすむ</td></tr>
+          <tr><th scope="row"><kbd>C</kbd></th><td>カメラを かえる</td></tr>
+          <tr><th scope="row"><kbd>Esc</kbd></th><td>閉じる</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="ht-ul">
+        <li>記録は この ページを 開いて いる 間の 最新 10分です（止まって いる 間・リフトの 上は 記録しません）。ページを 閉じると 消えるので、のこす ときは <b>💾 保存</b> を。</li>
+        <li>保存した リプレイは この 端末（ブラウザ）の 中だけに あります。ほかの 人には 見えません。</li>
+        <li>動画は 再生と 同じ 時間が かかります（最長 3分。作って いる 間は その 画面の まま お待ち ください）。🔊 音が オンなら すべる 音も 入ります。</li>
+      </ul>
+    </section>
+
     <section class="ht-sec" id="ht-btn" aria-labelledby="ht-btn-h">
       <h3 id="ht-btn-h"><span aria-hidden="true">🔘</span>地図の 下の ボタン</h3>
       <dl class="ht-dl ht-dl2">
@@ -2162,6 +2245,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
         <dt><span class="ht-b">🗺</span></dt><dd><b>ルート</b>：えらんだ コースの 出し方（🗺 → 〰 → 🚫）</dd>
         <dt><span class="ht-b">🎿</span></dt><dd><b>目線</b>：すべる 人・リフトに 乗る 人の 目線で 見る</dd>
         <dt><span class="ht-b">⛷</span></dt><dd><b>フリーラン</b>：自由に すべる</dd>
+        <dt><span class="ht-b">🎬</span></dt><dd><b>リプレイ</b>：フリーランの すべりを 見る・保存・動画に する（すべった あとに 出ます）</dd>
         <dt><span class="ht-b">⟲</span></dt><dd><b>全体</b>：全体が 見える 位置に もどる</dd>
         <dt><span class="ht-b ht-q">?</span></dt><dd><b>使い方</b>：この ページ</dd>
       </dl>
@@ -4216,7 +4300,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     m.frustumCulled=false; m.visible=false; m.renderOrder=1; scene.add(m); return m; })();
   [rSh,rBlob].forEach(m=>shUnder(m.material));
   // 後ろから 見る 人と 板の 上にも 影を 描かない（はじめて 影を 出す ときに 人の 形に 印を つける）
-  function riderShadow(x,z,hd){ if(!riderM.userData.shm){ riderM.userData.shm=1; shMask(riderM); } const L=2.8*SHR, Wd=.95, a=rSh.geometry.attributes.position, fx=Math.sin(hd), fz=Math.cos(hd);
+  var rShH=0; // 影の 向き（リプレイに 記録）
+  function riderShadow(x,z,hd){ rShH=hd; if(!riderM.userData.shm){ riderM.userData.shm=1; shMask(riderM); } const L=2.8*SHR, Wd=.95, a=rSh.geometry.attributes.position, fx=Math.sin(hd), fz=Math.cos(hd);
     for(let j=0;j<7;j++){ const cx=x+SUN[0]*L*j/6, cz=z+SUN[1]*L*j/6; for(let k=0;k<2;k++){ const sd=k?1:-1, px=cx-SUN[1]*sd*Wd/2, pz=cz+SUN[0]*sd*Wd/2; a.setXYZ(j*2+k,px,hTop(px,pz)+.06,pz); } } a.needsUpdate=true;
     const b=rBlob.geometry.attributes.position; for(let j=0;j<3;j++) for(let i=0;i<3;i++){ const u=(i-1)*.42, v=(j-1)*1.0, px=x+fz*u+fx*v, pz=z-fx*u+fz*v; b.setXYZ(j*3+i,px,hTop(px,pz)+.05,pz); } b.needsUpdate=true;
     if(!rSh.visible) rSh.visible=rBlob.visible=true; }
@@ -5061,7 +5146,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if((FR.ramp||FR.jib)&&FR.tl){ frTrackBreak(); FR.tl=null; } // 台・ジブの 上には シュプールを つけない
     if(!FR.air&&!FR.crash&&!FR.ramp&&!FR.jib&&FR.v>.4){ const L=FR.tl; if(!L||Math.hypot(FR.x-L[0],FR.z-L[1])>.55){ frTrackAdd(FR.x,FR.z,FR.h); FR.tl=[FR.x,FR.z]; } }
     frSkS+=((FR.crash?0:frSkW())-frSkS)*(1-Math.exp(-dt*6));
-    frRider(dt); frCamera(dt); frHudUpd(dt); frMiniTick(dt); } // 人を 先に（目線の カメラは 人の 目に つく）
+    frRider(dt); frCamera(dt); frHudUpd(dt); frMiniTick(dt); rpRec(dt); } // 人を 先に（目線の カメラは 人の 目に つく）
   // カメラ：目線（目の高さ 3m・45m 先）／近く（8.5m 後ろ・3.3m 上）／遠く（36m 後ろ・15m 上）。ドラッグで まわりを 見る
   // 酔いにくい 見え方：カメラの 向きは 板の 向きを そのまま 追わず、ばねで なめらかに 追う（細かい ターンでは ほぼ 下りを 向いた まま 板だけが 左右に 振れる。
   //  上手な 人も 小回りでは 顔を 下りに 向けた まま）。大きく 向きを かえた ときは 約1.4秒で 追いつく
@@ -5074,7 +5159,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       frL.set(FR.x+fx*40,0,FR.z+fz*40); frL.y=Math.max(hAny(frL.x,frL.z)+EYE-40*EYE_P,frW.y-23)-6*k; 
       const body=riderM.visible; if(body){ fpCamPos(frW,dt,!baseOK); frL.y=fpLookY(frW,frL.x,frL.z)-6*k; } // v719：本物の 人の 目から（転ぶ・着地・スケーティングの 上下は 体の 動きの まま）
       if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { if(body) baseC.copy(frW); else baseC.lerp(frW,1-Math.exp(-dt*16)); baseT.lerp(frL,1-Math.exp(-dt*7)); }
-      if(k>0&&FR.crash.t<.5){ const j=.14*k*(1-FR.crash.t/.5); baseC.x+=(Math.random()-.5)*j; baseC.y+=(Math.random()-.5)*j; baseC.z+=(Math.random()-.5)*j; } // ドスン
+      if(k>0&&FR.crash.t<.5&&dt>0){ const j=.14*k*(1-FR.crash.t/.5); baseC.x+=(Math.random()-.5)*j; baseC.y+=(Math.random()-.5)*j; baseC.z+=(Math.random()-.5)*j; } // ドスン
       headTurn(baseC,baseT); bank(baseC,baseT,dt); if(TRK.on){ trkRot(trkQ); trkV.copy(controls.target).sub(camera.position).applyQuaternion(trkQ); controls.target.copy(camera.position).add(trkV); camera.up.applyQuaternion(trkQ); } if(k>0){ frD.copy(controls.target).sub(camera.position).normalize(); camera.up.applyAxisAngle(frD,FR.crash.side*k*.8); } }
     else { const nr=m==="near", back=nr?8.5:17, up=nr?3.3:6.5, ah=nr?16:30, P=FR.pipe; let bx=FR.x, bz=FR.z;
       let pv=0; if(P){ pv=(FR.x-P.x)*P.cx+(FR.z-P.z)*P.cz; bx-=P.cx*pv*.4; bz-=P.cz*pv*.4; } // ハーフパイプ：少し まん中から 見る
@@ -5170,11 +5255,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const kmh=String(Math.round(FR.v*3.6)); if(frVel.textContent!==kmh) frVel.textContent=kmh;
     const s=FR.crash?"😵 転んだ！ 起き上がり中…":frPlace(); if(s!==frWhereS){ frWhereS=s; frWhere.textContent=s; frWhere.hidden=!s; } }
   // ===== リフト：乗り場に 入ったら 乗る（いすの 目線）。上に 着いたら 降り場から すべる =====
-  function frBoard(o){ FR.lift=o; FR.v=0; FR.w=0; FR.air=false; FR.hist.length=0; frStickUp(); frStick.hidden=true; frMini.hidden=true; frCtlBox.hidden=true; frTrackBreak(); riderM.visible=false;
+  function frBoard(o){ rpCut(); FR.lift=o; FR.v=0; FR.w=0; FR.air=false; FR.hist.length=0; frStickUp(); frStick.hidden=true; frMini.hidden=true; frCtlBox.hidden=true; frTrackBreak(); riderM.visible=false;
     if(reduce){ frLiftDone(o); return; }
     startRide(o.Lf.id); if(!anim||!anim.fp){ anim=null; stopRide(); frLiftDone(o); return; }
     frSkip.hidden=false; frVel.textContent="0"; frWhereS="🚡 "+o.Lf.name+"で 上へ"; frWhere.textContent=frWhereS; frWhere.hidden=false; toast("🚡 "+o.Lf.name+"に 乗ります"); }
-  function frLiftDone(o){ const st=frTopOf(o); Object.assign(FR,{x:st.x,z:st.z,h:st.h,ch:st.h,chv:0,v:0,w:0,vy:0,air:false,ramp:null,jib:null,pa:null,pv:null,pipe:null,crash:null,lift:null,armed:false,land:0,hold:true}); FR.y=hTop(FR.x,FR.z); FR.hist.length=0;
+  function frLiftDone(o){ rpCut(); const st=frTopOf(o); Object.assign(FR,{x:st.x,z:st.z,h:st.h,ch:st.h,chv:0,v:0,w:0,vy:0,air:false,ramp:null,jib:null,pa:null,pv:null,pipe:null,crash:null,lift:null,armed:false,land:0,hold:true}); FR.y=hTop(FR.x,FR.z); FR.hist.length=0;
     baseOK=false; lookYaw=lookPitch=0; lookHome=false; rHd=null; rRate=0; rGOK=false; rLn=rLnV=rPh=rPhV=rAn=rFA=rAT=rPs=0; rVp=-1; skHd=null; skTurn=0; camera.near=1; camera.updateProjectionMatrix(); lab.classList.add("hide");
     frSkip.hidden=true; frStick.hidden=false; frMini.hidden=false; frCtlBox.hidden=!frTiltOK; TL.p0=null; TL.sx=TL.sy=0; miniT=0; frTrackBreak(); frPlT=0; toast("降り場から スタート！"); needDraw=true; }
   frSkip.onclick=()=>{ const o=FR.lift; if(!o) return; anim=null; stopRide(); o.set(selected===o.Lf.id); frLiftDone(o); };
@@ -5214,7 +5299,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.8*k,t+.006); g.gain.setTargetAtTime(0,t+.006,.06); chain(o,g,out); o.start(t); o.stop(t+.45);
       shot(WB,"lowpass",420,160,1,.55*k,.004,.24,at); } // ドスッ（ひくい 音 ＋ にぶい ノイズ）
     function hush(){ clearTimeout(wd); if(!ctx||!live) return; live=false; const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(0,t,.05);
-      clearTimeout(sd); sd=setTimeout(()=>{ if(!live&&ctx.state==="running") sp(); },600); }
+      clearTimeout(sd); sd=setTimeout(()=>{ if(!live&&ctx.state==="running"&&!RPV.on) sp(); },600); } // 動画を 作る 間は 止めない（止めると 動画の 音が とぎれる）
     // コースを すべる 間の 音の もと（フリーランの FR と 同じ 形）：速さ・曲がる 速さ（skTurn）。ゴールで 止まる ときは ブレーキ（板を 横に して ザザーッ）
     const CR={lift:null,crash:false,air:false,v:0,w:0,sy:0,skid:0,skPh:0,land:0}, crOn=()=>!FR.on&&follow&&!!anim&&anim.kind==="ski"&&!rideChair, isOn=()=>FR.on?on:onC; let crH=null, crW=0;
     function crSrc(dt){ const S=anim.stop, hd=Math.atan2(skFwd.x,skFwd.z); // 曲がる 速さは すべる 向き（skFwd）の かわりかたから（どの 視点でも）
@@ -5223,7 +5308,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     function wake(){ if(!isOn()||!make()) return; if(ctx.state!=="running") rs(); } // 指・キーで 押した 中で よぶ（iPhone は そこで しか 鳴らせない）
     function tick(dt){ if(!ctx) return; clearTimeout(wd);
       const fr=FR.on, crs=!fr&&crOn(); if(!crs){ crH=null; crW=0; }
-      if(!(fr?on:crs&&onC)||document.hidden||frPkOn){ hush(); return; }
+      if(!(fr?on:crs&&onC)||document.hidden||frPkOn||rpMuted()){ hush(); return; }
       const F=fr?FR:crSrc(dt); // フリーラン／コース
       wd=setTimeout(hush,2500); // 念のため：描くのが 止まったら 音も 止める（タブ・画面を はなれた ときは すぐ 止める。重い 端末の 一時的な もたつきでは 止めない）
       const t=ctx.currentTime;
@@ -5255,7 +5340,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const al=Math.sqrt(Math.max(0,d*d-4.45)); if(d<4) for(const w of [1.25,.42]) if((pv.tw-w)*(al-w)<0){ shot(GB,"bandpass",1500,1500,2.5,.1,.002,.06); shot(WB,"bandpass",420,420,1.5,.12,.003,.08); thump(.1); } // 目は 支柱から 約2.1m 横
         pv.tw=al; }
       pv.air=air; pv.crash=cr; pv.v=F.v; pv.trk=fr&&!!TRK.on; pv.rail=rail; }
-    return { dbg:()=>ctx&&{ctx,comp:ly.comp}, on:isOn, set(v){ if(FR.on){ on=!!v; store.set("frSound",on); } else { onC=!!v; store.set("crSound",onC); } if(v) wake(); else hush(); }, wake, tick, stop(){ hush(); pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false}; },
+    return { dbg:()=>ctx&&{ctx,comp:ly.comp}, cap(){ if(!ctx||!ly) return null; try{ if(!ly.md){ ly.md=ctx.createMediaStreamDestination(); ly.comp.connect(ly.md); } return ly.md.stream; }catch(e){ return null; } }, on:isOn, set(v){ if(FR.on){ on=!!v; store.set("frSound",on); } else { onC=!!v; store.set("crSound",onC); } if(v) wake(); else hush(); }, wake, tick, stop(){ hush(); pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false}; },
       meter(){ if(!ctx) return null; if(!ly.an){ ly.an=ctx.createAnalyser(); ly.an.fftSize=4096; ly.comp.connect(ly.an); } const a=new Float32Array(4096); ly.an.getFloatTimeDomainData(a); let q=0,p=0; for(const x of a){ q+=x*x; p=Math.max(p,Math.abs(x)); } const r2=x=>+x.toFixed(3); return {rms:Math.sqrt(q/a.length),peak:p,state:ctx.state,live,g:{gl:r2(ly.glG.gain.value),ru:r2(ly.ruG.gain.value),ca:r2(ly.caG.gain.value),sk:r2(ly.skG.gain.value),pu:r2(ly.puG.gain.value),wi:r2(ly.wiG.gain.value)}}; } }; })();
   const sndBtn=$("#sndBtn"), sndLabel=()=>{ const o=SND.on(); icoLab(sndBtn,o?"🔊 音":"🔇 音なし"); sndBtn.setAttribute("aria-pressed",String(o)); sndBtn.title=(FR.on?"":"コースの ")+(o?"すべる 音：オン（押すと 消す・M キー）":"すべる 音：オフ（押すと 出す・M キー）"); }; sndLabel();
   function sndToggle(){ SND.set(!SND.on()); sndLabel(); toast(SND.on()?"🔊 すべる 音：オン":"🔇 すべる 音：オフ"); }
@@ -5265,7 +5350,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if((e.key||"").toLowerCase()==="m"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat) sndToggle(); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) SND.stop(); }); // iPhone：電話や ほかの アプリの あとで 止まった 音を、さわった ときに もどす
   // ===== はじめる・終わる =====
-  function frStart(st0){ if(FR.on) return; if(ed.on) edEnd(); SND.wake();
+  function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake();
     anim=null; stopRide(); seq=null; replayFn=null; tw=null; controls.stop(); clearTimeout(rHide.t); spray.visible=false;
     let st=st0&&st0.x!=null?st0:null; if(!st){ if(selected&&courseObj[selected]) st=frCourseStart(selected); else if(selected&&liftObj[selected]) st=frTopOf(liftObj[selected]); else { const o=liftObj.lift2||lifts[0]; if(o) st=frTopOf(o); } }
     if(!st) return;
@@ -5277,15 +5362,15 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     frCtlBox.hidden=!frTiltOK; if(frTiltOK){ setCtl(frCtl); }
     camera.near=1; camera.updateProjectionMatrix(); frTrackReset();
     FR.wasFull=full3d; if(!full3d) setFull3d(true);
-    frHelpShow(); needDraw=true; }
-  function frStop(quiet){ if(!FR.on) return; FR.on=false; frStickUp(); frKeys.clear(); SND.stop(); frPkClose(); if(Number.isFinite(FR.x)&&Number.isFinite(FR.z)) store.set("frLast",[+FR.x.toFixed(1),+FR.z.toFixed(1),+(FR.h||0).toFixed(3)]);
+    if(!rb){ frHelpShow(); rpCut(); } needDraw=true; }
+  function frStop(quiet){ if(!FR.on) return; if(RPL.on){ const S=RPL.live&&RPL.snap; rpEnd(); if(S) frRestore(S); } /* 見て いる 間に 終わる：もとの すべりに もどして から */ FR.on=false; frStickUp(); frKeys.clear(); SND.stop(); frPkClose(); if(!RPL.boot&&Number.isFinite(FR.x)&&Number.isFinite(FR.z)) store.set("frLast",[+FR.x.toFixed(1),+FR.z.toFixed(1),+(FR.h||0).toFixed(3)]);
     if(anim&&anim.fp){ anim=null; stopRide(); } FR.lift=null; FR.crash=null; FR.air=false; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; FR.y=hTop(FR.x,FR.z);
     controls.enabled=true; endFollow(); frBox.classList.remove("free3d"); document.body.classList.remove("fr3d"); signG.visible=true; frHud.hidden=true; frStick.hidden=true; frSkip.hidden=true; clearTimeout(frHelp.tm); frHelp.classList.add("gone");
     camera.near=5; camera.updateProjectionMatrix(); camera.up.set(0,1,0);
     const fx=Math.sin(FR.h), fz=Math.cos(FR.h); frF.set(fx,0,fz); rHd=null; riderPose([FR.x/M+W2,FR.z/M+H2],frF,0,frF); riderM.position.y=FR.y; // 止まった 所に 人を のこす（しばらくして 消える）
     clearTimeout(rHide.t); rHide.t=setTimeout(()=>{ if(!FR.on&&(!anim||anim.kind!=="ski")){ riderM.visible=false; needDraw=true; } },8000);
     if(!FR.wasFull&&full3d) setFull3d(false);
-    if(!quiet) flyTo(new THREE.Vector3(FR.x,FR.y,FR.z),340,Math.atan2(-fz,-fx),1,1300);
+    if(!quiet) flyTo(new THREE.Vector3(FR.x,FR.y,FR.z),340,Math.atan2(-fz,-fx),1,1300); rpStopped();
     needDraw=true; }
   // ===== スタート地点を えらぶ：⛷ を 押すと 下から シート（えらんだ コース・リフト／前の えらび／第2リフトの 上 が いちばん 上の ▶）。
   //  リフトを 降りた 所・コースの スタート・前に 止まった 所・地図で タップ。えらぶと すぐ スタート（この 端末に 覚える）。すべって いる 間は 📍（P キー）で えらびなおす（その 間は 止まる）
@@ -5325,7 +5410,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     frPkBack=document.activeElement; frPk.hidden=false; frPkOn=true; frStickUp(); frKeys.clear(); frPkB.scrollTop=0; try{ frPkGo.focus({preventScroll:true}); }catch(e){} needDraw=true; }
   function frPkUnfull(){ if(frPkFull&&!FR.on&&!frTapOn&&full3d) setFull3d(false); frPkFull=false; }
   function frPkClose(cancel){ if(frPk.hidden) return; frPk.hidden=true; frPkOn=false; if(cancel) frPkUnfull(); const b=frPkBack; frPkBack=null; if(b&&b.isConnected&&b.focus) try{ b.focus({preventScroll:true}); }catch(e){} needDraw=true; }
-  function frWarp(st){ if(anim&&anim.fp){ const o=FR.lift; anim=null; stopRide(); if(o) o.set(selected===o.Lf.id); } TRK.on=0; frStickUp(); frKeys.clear(); // すべって いる 間に えらびなおす（リフトの 上でも）
+  function frWarp(st){ if(anim&&anim.fp){ const o=FR.lift; anim=null; stopRide(); if(o) o.set(selected===o.Lf.id); } TRK.on=0; frStickUp(); frKeys.clear(); rpCut(); // すべって いる 間に えらびなおす（リフトの 上でも）
     Object.assign(FR,{x:st.x,z:st.z,h:st.h,ch:st.h,chv:0,v:0,w:0,vy:0,air:false,ramp:null,jib:null,pa:null,pv:null,pipe:null,crash:null,lift:null,armed:false,land:0,sx:0,sy:0,hold:true}); FR.y=hTop(FR.x,FR.z); FR.hist.length=0;
     baseOK=false; lookYaw=lookPitch=0; lookHome=false; rHd=null; rRate=0; rGOK=false; rLn=rLnV=rPh=rPhV=rAn=rFA=rAT=rPs=0; rVp=-1; skHd=null; skTurn=0; camera.near=1; camera.updateProjectionMatrix(); lab.classList.add("hide");
     frSkip.hidden=true; frStick.hidden=false; frMini.hidden=false; frCtlBox.hidden=!frTiltOK; TL.p0=null; TL.sx=TL.sy=0; miniT=0; frTrackBreak(); frPlT=0; needDraw=true; }
@@ -5343,12 +5428,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   frPkGo.onclick=()=>frGo(frPkKey); $("#frPickX").onclick=()=>frPkClose(true); frPk.addEventListener("click",e=>{ if(e.target===frPk) frPkClose(true); });
   frPkB.addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; if(b.dataset.k==="tap") frTapStart(); else frGo(b.dataset.k); });
   addEventListener("keydown",e=>{ const k=(e.key||"").toLowerCase(); if(frPkOn&&k==="escape"){ e.preventDefault(); e.stopImmediatePropagation(); frPkClose(true); return; } if(frTapOn&&k==="escape"){ e.preventDefault(); e.stopImmediatePropagation(); frTapEnd(true); return; }
-    if(FR.on&&!frPkOn&&k==="p"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){ const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; e.preventDefault(); e.stopImmediatePropagation(); frPkOpen(); } },true);
+    if(FR.on&&!RPL.on&&!frPkOn&&k==="p"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){ const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; e.preventDefault(); e.stopImmediatePropagation(); frPkOpen(); } },true);
   $("#frBtn").onclick=()=>frPkOpen(); frPinBtn.onclick=()=>frPkOpen(); $("#frExit").onclick=()=>frStop();
   const frCoarse=matchMedia("(pointer: coarse)").matches;
-  function frHelpShow(){ frHelp.innerHTML=frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で もう一度 <b>タップ</b>で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
-      :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br><b>はなす</b>と ジャンプ、空中で 円に <b>ふれる</b>と トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図"
-      :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ（空中で もう一度 押すと トリック）・<b>M</b> 音・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
+  function frHelpShow(){ frHelp.innerHTML=frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で もう一度 <b>タップ</b>で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
+      :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br><b>はなす</b>と ジャンプ、空中で 円に <b>ふれる</b>と トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
+      :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ（空中で もう一度 押すと トリック）・<b>M</b> 音・<b>R</b> リプレイ・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
     frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),10000); }
   function frHelpGone(){ if(frHelp.classList.contains("gone")||frHelp.soon) return; frHelp.soon=true; clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>{ frHelp.classList.add("gone"); frHelp.soon=false; },2500); }
   // 右下の 円（指・マウス）
@@ -5397,13 +5482,309 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function frKeyAxis(){ if(frSid!==null) return; FR.sx=(frKeys.has("r")?1:0)-(frKeys.has("l")?1:0); FR.sy=(frKeys.has("u")?1:0)-(frKeys.has("d")?1:0); }
   addEventListener("keydown",e=>{ if(!FR.on) return; const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; const k=(e.key||"").toLowerCase();
     SND.wake(); if(k==="escape"){ frStop(); return; }
+    if(k==="r"&&!e.altKey&&!e.ctrlKey&&!e.metaKey){ if(!e.repeat) rpLive(); return; } // R＝リプレイ
     if(k==="m"&&!e.altKey&&!e.ctrlKey&&!e.metaKey){ if(!e.repeat){ sndToggle(); frHelpGone(); } return; } // M＝すべる 音の オン／オフ
     if(k===" "||k==="spacebar"){ e.preventDefault(); if(!e.repeat){ if(FR.air) frTrick(); else frJump(); } return; } // 空中で もう一度 スペース＝トリック
     const m=FRK[k]; if(!m||e.altKey||e.ctrlKey||e.metaKey) return; e.preventDefault(); frKeys.add(m); frKeyAxis(); frHelpGone(); });
   addEventListener("keyup",e=>{ const m=FRK[(e.key||"").toLowerCase()]; if(m&&frKeys.delete(m)&&FR.on) frKeyAxis(); });
   addEventListener("blur",()=>{ frKeys.clear(); if(FR.on) frKeyAxis(); });
+  // ===== リプレイ：フリーランの 動きを 1秒に 20回 記録して、あとで いろいろな カメラで 見る・この 端末に 保存・動画に する =====
+  //  記録は 人の 位置・向き・体の 形（RIG に わたす 数）・速さ・ジャンプや 転んだ ようす。止まって いる 間（2.5秒より 長い ぶん）と リフトの 上は 記録しない。この ページを 開いて いる 間の 最新 10分（こえたら 古い ほうから けす。スタートを かえた 所は 区切り）
+  const RF=["t","x","y","z","px","py","pz","qx","qy","qz","qw","h","v","w","sx","sy","ph","sk","land","shH","skid","c","cr","pk","lean","dc","ti","tk","bk","air","grab","sit","phi","ea","drag","tw","fa","cs","ps","tsk","crT","trT","trTT","va","fl","fl2","gear","arm","bd","pipe","jib"], RN=RF.length, RP_HZ=20, RP_MAX=RP_HZ*600;
+  // fl：1 空中・2 ジブ・4 転んだ・8 区切り（スタート・リフトを 降りた・地点を かえた）・16 トリック・32 転んだ 向き・64 トリックの 向き・128 台の 上。fl2：ストック（2bit）・ターンの 向き（2bit）・すわる 向き・スピン（2bit）・フリップ
+  const REC={a:new Float32Array(RN*1024),n:0,t:0,acc:0,idle:0,cut:true,at:Date.now(),id:null,savedN:0};
+  function rpCut(){ REC.cut=true; REC.idle=0; }
+  function rpRec(dt){ if(RPL.on||!(dt>0)||!FR.on||FR.lift||FR.hold||!riderM.visible) return;
+    const still=!FR.crash&&!FR.air&&!FR.jib&&!FR.pa&&!TRK.on&&FR.v<.3&&Math.abs(FR.sx)<.05&&Math.abs(FR.sy)<.05;
+    REC.idle=still?REC.idle+dt:0; if(REC.idle>2.5) return; // 止まって いる 間は 記録しない（再生では つめる）
+    REC.t+=dt; REC.acc+=dt; if(REC.acc<1/RP_HZ&&!REC.cut&&REC.n) return; REC.acc=Math.max(0,Math.min(REC.acc-1/RP_HZ,.9/RP_HZ)); rpPush(); }
+  function rpPush(){ if(REC.n>=RP_MAX){ const k=RP_HZ*60; REC.a.copyWithin(0,k*RN,REC.n*RN); REC.n-=k; REC.a[44]=(REC.a[44]|0)|8; REC.id=null; REC.savedN=0; } // 10分を こえたら はじめの 1分を けす
+    if(!REC.n) REC.at=Date.now();
+    if((REC.n+1)*RN>REC.a.length){ const b=new Float32Array(Math.min(RP_MAX,REC.a.length/RN*2)*RN); b.set(REC.a.subarray(0,REC.n*RN)); REC.a=b; }
+    const a=REC.a, o=REC.n*RN, p=riderM.position, q=riderM.quaternion, P=rP, C=FR.crash, J=FR.jib, pl=P.plant||rPlant, PP=FR.pipe;
+    a[o]=REC.t; a[o+1]=FR.x; a[o+2]=FR.y; a[o+3]=FR.z; a[o+4]=p.x; a[o+5]=p.y; a[o+6]=p.z; a[o+7]=q.x; a[o+8]=q.y; a[o+9]=q.z; a[o+10]=q.w;
+    a[o+11]=wrapA(FR.h); a[o+12]=FR.v; a[o+13]=FR.w; a[o+14]=FR.sx; a[o+15]=FR.sy; a[o+16]=FR.skPh||0; a[o+17]=frSkS; a[o+18]=FR.land||0; a[o+19]=wrapA(rShH); a[o+20]=FR.skid||0;
+    a[o+21]=P.c||0; a[o+22]=P.cr||0; a[o+23]=pl.k||0; a[o+24]=P.lean||0; a[o+25]=P.dc||0; a[o+26]=P.ti||0; a[o+27]=P.tk||0; a[o+28]=P.bk||0; a[o+29]=P.air||0; a[o+30]=P.grab||0; a[o+31]=+P.sit||0; a[o+32]=P.phi||0; a[o+33]=P.ea||0; a[o+34]=P.drag||0; a[o+35]=P.tw||0; a[o+36]=P.fa||0; a[o+37]=P.cs||0; a[o+38]=P.ps||0; a[o+39]=P.tsk||0;
+    a[o+40]=C?C.t:-1; a[o+41]=TRK.on?TRK.t:0; a[o+42]=TRK.on?TRK.T:1; a[o+43]=FR.pv?FR.pv.va:FR.pa&&PP?FR.pa.vx*PP.ax+FR.pa.vz*PP.az:0;
+    a[o+44]=(FR.air?1:0)|(J?2:0)|(C?4:0)|(REC.cut?8:0)|(TRK.on?16:0)|(C&&C.side>0?32:0)|(TRK.dir>0?64:0)|(FR.ramp?128:0);
+    a[o+45]=((pl.side|0)+1)|(((P.s|0)+1)<<2)|((P.sitSide||1)>0?16:0)|((TRK.spin&3)<<5)|(TRK.flip?128:0);
+    a[o+46]=gear; a[o+47]=armIdx; a[o+48]=bdIdx; a[o+49]=PP?pipeCur.indexOf(PP):-1; a[o+50]=J&&J.o?J.o.t:-1;
+    REC.cut=false; REC.n++; if(REC.n===RP_HZ*2) rpBtnUpd(); }
+  function rpStopped(){ if(!RPL.boot&&REC.n>=RP_HZ*2&&!store.get("rpTold",false)){ store.set("rpTold",true); setTimeout(()=>{ if(!FR.on) toast("🎬 いまの すべりは 地図の 下の 🎬 リプレイ で 見られます"); },1500); } RPL.boot=false; rpBtnUpd(); }
+  function rpMake(a,n,o){ const R=Object.assign({a,n,t0:a[0],dur:Math.max(.05,a[(n-1)*RN]-a[0]),vmax:0,seg:[]},o||{});
+    for(let i=0;i<n;i++){ const k=i*RN; if(a[k+12]>R.vmax) R.vmax=a[k+12]; if(!i||(a[k+44]&8)) R.seg.push(i); } return R; }
+  function rpFromRec(){ if(REC.n<RP_HZ*2) return null; const R=rpMake(REC.a.slice(0,REC.n*RN),REC.n,{live:true,at:REC.at}); if(REC.id&&REC.savedN===REC.n) R.id=REC.id; return R; }
+  // ===== 見る =====
+  const RPL={on:false,R:null,T:0,i:0,play:true,spd:1,cam:"near",live:false,boot:false,snap:null,view:null,g0:null,fov:0,drag:false,tl:null,pf:0,v0:0,tv:null,tvS:1,P:{},plant:{side:0,t:9,k:0},jib:{o:{t:0},u:0,off:0,st:0},crash:{t:0,T:2.1,side:1,h0:0,h1:0,kind:"rp"},pv:{va:0,wc:0}};
+  const RCAM=[["near","🎥","追いかけ"],["far","🚁","遠く"],["eye","👀","目線"],["top","🛰","上から"],["tv","📺","テレビ"]], RSPD=[1,.5,.25,2]; { const c=store.get("rpCam","near"); if(RCAM.some(r=>r[0]===c)) RPL.cam=c; }
+  const rpQ0=new THREE.Quaternion(), rpQ1=new THREE.Quaternion();
+  function rpMuted(){ return RPL.on&&(!RPL.play||RPL.spd<1); } // 止めて いる 間・スローは 音を 出さない
+  function rpFind(R,tt){ const a=R.a; let lo=0, hi=R.n-1; if(tt<=a[0]) return 0; if(tt>=a[hi*RN]) return hi; while(hi-lo>1){ const m=(lo+hi)>>1; if(a[m*RN]<=tt) lo=m; else hi=m; } return lo; }
+  function rpStartT(R){ const s=R.seg, a=R.a; for(let k=s.length-1;k>0;k--){ const T=a[s[k]*RN]-R.t0; if(R.dur-T>=6) return T; } return 0; } // さいごの すべり（6秒より 短ければ その 前）から
+  function rpStyle(g,a,b){ g=g===1?1:0; if(ARMS[a]&&a!==armIdx) armIdx=a; if(BDST[b]&&b!==bdIdx){ bdIdx=b; RIG.bdStyle(); } if(g!==gear){ gear=g; rSh.material.map=meTex[gear]; rSh.material.needsUpdate=true; needDraw=true; } }
+  function rpApply(d){ const R=RPL.R, a=R.a, tt=R.t0+RPL.T; let i=RPL.i;
+    if(i<0||i>=R.n||a[i*RN]>tt) i=rpFind(R,tt); else while(i<R.n-1&&a[(i+1)*RN]<=tt) i++;
+    let seg=false; if(i>RPL.i) for(let k=RPL.i+1;k<=i;k++) if(a[k*RN+44]&8){ seg=true; break; } RPL.i=i;
+    const j=Math.min(R.n-1,i+1), o=i*RN, o2=j*RN, cut=j===i||!!(a[o2+44]&8), dS=a[o2]-a[o], u=cut||!(dS>0)?0:Math.max(0,Math.min(1,(tt-a[o])/dS)), el=tt-a[o];
+    const L=k=>a[o+k]+(a[o2+k]-a[o+k])*u, A=k=>a[o+k]+wrapA(a[o2+k]-a[o+k])*u, N=k=>a[(u<.5?o:o2)+k];
+    const ev=(k,bit)=>{ const bi=a[o+44]&bit, bj=a[o2+44]&bit; if(bi&&bj&&!cut) return L(k); if(bi) return a[o+k]+el; return Math.max(0,a[o2+k]-(a[o2]-tt)); }; // 転んで からの 時間など：前後に ない ときは 時間で のばす
+    const fl=N(44), f2=N(45);
+    rpStyle(N(46),N(47),N(48)); // 板・スキーと すべり方（とちゅうで かえても その とおりに）
+    FR.x=L(1); FR.y=L(2); FR.z=L(3); FR.h=A(11); FR.v=Math.max(0,L(12)); FR.w=L(13); FR.sx=L(14); FR.sy=L(15);
+    { const p0=a[o+16]; let dp=a[o2+16]-p0; if(dp<-1) dp+=2; else if(dp>1) dp-=2; FR.skPh=((p0+dp*u)%2+2)%2; }
+    frSkS=L(17); FR.land=L(18); FR.skid=L(20); FR.air=!!(fl&1); FR.hold=false; FR.lift=null; FR.pa=null; FR.ramp=null;
+    FR.jib=fl&2?(RPL.jib.o.t=N(50),RPL.jib):null;
+    if(fl&4){ const C=RPL.crash; C.t=ev(40,4); C.side=fl&32?1:-1; C.h0=C.h1=FR.h; FR.crash=C; } else FR.crash=null;
+    TRK.on=fl&16?1:0; if(TRK.on){ TRK.t=ev(41,16); TRK.T=Math.max(.1,N(42)); TRK.spin=(f2>>5)&3; TRK.flip=f2&128?1:0; TRK.dir=fl&64?1:-1; }
+    { const pi=N(49); FR.pipe=pi>=0&&pipeCur[pi]||null; if(FR.pipe){ RPL.pv.va=L(43); FR.pv=RPL.pv; } else FR.pv=null; }
+    skFwd.set(Math.sin(FR.h),0,Math.cos(FR.h));
+    if(seg){ baseOK=false; FR.ch=FR.h; FR.chv=0; RPL.tv=null; frTrackBreak(); RPL.tl=null; SND.stop(); RPL.pf=fl; } // 区切り（リフトを 降りた 所など）：カメラは すぐ 合わせる
+    // 人：記録した 位置・向き・体の 形を そのまま
+    if(!riderM.visible){ riderM.visible=true; needDraw=true; } skier.visible=false;
+    riderM.position.set(L(4),L(5),L(6)); rpQ0.set(a[o+7],a[o+8],a[o+9],a[o+10]); rpQ1.set(a[o2+7],a[o2+8],a[o2+9],a[o2+10]); riderM.quaternion.slerpQuaternions(rpQ0,rpQ1,u);
+    fpHide(!!(follow&&CAMS[camIdx][0]==="eye"));
+    const P=RPL.P, pl=RPL.plant; P.c=L(21); P.cr=L(22); pl.k=L(23); pl.side=(f2&3)-1; P.plant=pl; P.lean=L(24); P.dc=L(25); P.ti=L(26); P.tk=L(27); P.bk=L(28); P.air=L(29); P.grab=L(30); P.sit=L(31); P.phi=L(32); P.ea=L(33); P.drag=L(34); P.tw=L(35); P.fa=L(36); P.cs=L(37); P.ps=L(38); P.tsk=L(39);
+    P.s=((f2>>2)&3)-1; P.sitSide=f2&16?1:-1; P.v=FR.v; P.sk=frSkS; P.ph=FR.skPh; RIG.update(d,P); riderM.updateMatrixWorld(true);
+    riderShadow(riderM.position.x,riderM.position.z,A(19)); // 影（向きは 記録した まま）
+    rpTracks(fl); if(d>0) rpFx(fl,d); RPL.pf=fl; RPL.v0=FR.v; }
+  // シュプール：すべった とおりに 少しずつ（とぶ・ジブ・台・転ぶ で 切る）
+  function rpTracks(fl){ if(fl&(1|2|4|128)){ if(RPL.tl){ frTrackBreak(); RPL.tl=null; } return; } if(FR.v<=.4) return;
+    const L=RPL.tl; if(!L||Math.hypot(FR.x-L[0],FR.z-L[1])>.55){ frTrackAdd(FR.x,FR.z,FR.h); RPL.tl=[FR.x,FR.z]; } }
+  function rpTrackBuild(i){ frTrackReset(); RPL.tl=null; const R=RPL.R, a=R.a, g0=gear; let j=i, dist=0, tl=null; // 見る 所へ とんだ ときは その 所までの あとを 書きなおす（いちばん 近い 800m）
+    for(;j>0;j--){ const o=j*RN; dist+=Math.hypot(a[o+1]-a[o-RN+1],a[o+3]-a[o-RN+3]); if(dist>800) break; }
+    for(let k=j;k<=i;k++){ const o=k*RN, fl=a[o+44]; if(fl&8){ frTrackBreak(); tl=null; } if(fl&(1|2|4|128)){ if(tl){ frTrackBreak(); tl=null; } continue; } if(a[o+12]<=.4) continue;
+      gear=a[o+46]===1?1:0; const x=a[o+1], z=a[o+3];
+      if(!tl||k===j){ frTrackAdd(x,z,a[o+11]); tl=[x,z]; continue; }
+      const p=o-RN, x0=a[p+1], z0=a[p+3], m=Math.max(1,Math.min(60,Math.ceil(Math.hypot(x-x0,z-z0)/.5)));
+      for(let s=1;s<=m;s++){ const f=s/m, qx=x0+(x-x0)*f, qz=z0+(z-z0)*f; if(Math.hypot(qx-tl[0],qz-tl[1])>.55){ frTrackAdd(qx,qz,a[p+11]+wrapA(a[o+11]-a[p+11])*f); tl=[qx,qz]; } } }
+    gear=g0; RPL.tl=tl; }
+  // 雪けむり（ターン・ブレーキ）と、とぶ・おりる・転ぶ ときの 雪
+  function rpFx(fl,d){ const pf=RPL.pf, P=RPL.P, v=FR.v, eye=CAMS[camIdx][0]==="eye", fx=Math.sin(FR.h), fz=Math.cos(FR.h);
+    if((fl&4)&&!(pf&4)){ frBurst(16+Math.min(22,Math.round(RPL.v0*1.4)),1.3); frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); }
+    else if((fl&1)&&!(pf&1)) frBurst(5,.5);
+    else if(!(fl&1)&&(pf&1)&&!(fl&4)) frBurst(6+Math.min(14,Math.round(Math.max(0,(FR.land-.35)/.09)*2)),.8);
+    if(fl&(1|4)) return;
+    if(P.ti>.25&&v>4&&P.air<.5){ const out=(gear===1?P.lean:P.s||P.lean)>0?-1:1, n=Math.min(7,Math.floor((P.ti-.2)*v*d*(5+18*Math.abs(P.tsk))+Math.random()));
+      if(n>0){ rTmp.set(out*.16,.03,gear===1?(out<0?.5:-.5):-.62); riderM.localToWorld(rTmp); const w=2+6*Math.abs(P.tsk); sprayEmit(n,rTmp,Math.cos(FR.h)*out*w+fx*v*.5,.85,-Math.sin(FR.h)*out*w+fz*v*.5,.16,.1); } }
+    if(FR.sy<-.3&&v>2.5&&!(fl&2)){ const n=Math.min(6,Math.floor(-FR.sy*v*d*7+Math.random())); if(n>0){ frE.set(FR.x+fx*.6,FR.y+.05,FR.z+fz*.6); sprayEmit(n,frE,fx*v*.55,.8,fz*v*.55,eye?.25:.4,eye?.05:.12); } } }
+  // カメラ：🎥 追いかけ・🚁 遠く・👀 目線 は フリーランと 同じ。🛰 上から（真上に 近い 所から 追う）・📺 テレビ（先の 横に すえて ズームで 追う）
+  function rpCamStep(d){ const c=RPL.cam; if(c==="top"||c==="tv"){ frCamH(d); rpCamera(c,d); } else { RPL.fov=0; frCamera(d); } }
+  function rpCamera(c,d){ const g=hCam(FR.x,FR.z); frP.set(FR.x,Math.max(FR.y,g),FR.z);
+    if(c==="top"){ const fx=Math.sin(FR.ch), fz=Math.cos(FR.ch); frW.set(FR.x-fx*11,frP.y+27,FR.z-fz*11); frL.set(FR.x+fx*5,frP.y,FR.z+fz*5);
+      if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { baseC.lerp(frW,1-Math.exp(-d*2.5)); baseT.lerp(frL,1-Math.exp(-d*4)); }
+      camera.position.copy(baseC).sub(frP).applyAxisAngle(UPV,lookYaw).add(frP); controls.target.copy(baseT).sub(frP).applyAxisAngle(UPV,lookYaw).add(frP);
+      const gc=hCam(camera.position.x,camera.position.z)+6; if(camera.position.y<gc) camera.position.y=gc; RPL.fov=50; return; }
+    let V=RPL.tv; const dx=V?FR.x-V.x:0, dz=V?FR.z-V.z:0, dist=Math.hypot(dx,dz), ahead=-(dx*Math.sin(FR.h)+dz*Math.cos(FR.h)); // ahead＜0：カメラを 通りすぎた
+    if(!V||!baseOK||dist>85||(ahead<0&&dist>28)){ V=RPL.tv=rpTvSpot(); baseOK=false; }
+    frL.set(FR.x,Math.max(FR.y,g)+.9,FR.z); if(!baseOK){ baseT.copy(frL); baseOK=true; } else baseT.lerp(frL,1-Math.exp(-d*9));
+    camera.position.set(V.x,V.y,V.z); controls.target.copy(baseT).sub(camera.position).applyAxisAngle(UPV,lookYaw).add(camera.position);
+    RPL.fov=Math.max(6,Math.min(55,2*Math.atan(5.2/Math.max(1,camera.position.distanceTo(baseT)))*180/Math.PI)); // 人が いつも 同じ くらいの 大きさに 見える ズーム
+    if(V.snap){ V.snap=false; camera.fov=RPL.fov; projUpd(); } }
+  function rpTvSpot(){ const R=RPL.R, a=R.a, end=R.t0+Math.min(R.dur,RPL.T+2.8); let k=RPL.i; while(k<R.n-1&&a[(k+1)*RN]<=end&&!(a[(k+1)*RN+44]&8)) k++; // 3秒 ほど 先（区切りの 手前まで）の 横
+    const o=k*RN, x=a[o+1], z=a[o+3], h=a[o+11], fx=Math.sin(h), fz=Math.cos(h), s0=-(RPL.tvS||1);
+    for(const sd of [s0,-s0]) for(const r of [16,22,12,28]){ const X=x+fz*sd*r+fx*6, Z=z-fx*sd*r+fz*6; if(frIn(X,Z)&&!frHit(X,Z)){ RPL.tvS=sd; return {x:X,y:hCam(X,Z)+3.2,z:Z,snap:true}; } }
+    RPL.tvS=s0; return {x:x+fz*s0*16,y:hCam(x+fz*s0*16,z-fx*s0*16)+3.2,z:z-fx*s0*16,snap:true}; }
+  function rpSetCam(c){ RPL.cam=c; store.set("rpCam",c); camIdx=c==="eye"?0:c==="near"?1:2; baseOK=false; RPL.tv=null; RPL.fov=0; lookYaw=lookPitch=0; lookHome=false; rpUi(); needDraw=true; }
+  function rpCamNext(){ const i=RCAM.findIndex(r=>r[0]===RPL.cam), c=RCAM[(i+1)%RCAM.length]; rpSetCam(c[0]); toast(c[1]+" "+c[2]); }
+  function rpStep(dt){ const R=RPL.R; if(!R) return; let d=RPL.play?dt*RPL.spd:0;
+    if(RPV.on) d=Math.max(0,Math.min(RPV.T1,RPV.T0+(performance.now()-RPV.w0)/1000*(RPV.ts||1))-RPL.T); // 動画の 間は 本当の 時間で（重い 端末でも 動画の 長さが くるわない）
+    if(d>0){ RPL.T+=d; const end=RPV.on?RPV.T1:R.dur; if(RPL.T>=end){ RPL.T=end; if(RPV.on){ rpApply(0); rpCamStep(0); rpvStop(); return; } RPL.play=false; rpUi(); } }
+    rpApply(d); rpCamStep(d); frHudUpd(dt); frMiniTick(dt); rpUiTick(); }
+  function rpSeekTo(T,full,keep){ const R=RPL.R; if(!R) return; RPL.T=Math.max(0,Math.min(R.dur,T)); RPL.i=rpFind(R,R.t0+RPL.T); const o=RPL.i*RN;
+    if(full) rpTrackBuild(RPL.i); else { frTrackReset(); RPL.tl=null; } RPL.pf=R.a[o+44]; RPL.v0=R.a[o+12];
+    rpApply(0); if(!keep){ FR.ch=FR.h; FR.chv=0; baseOK=false; RPL.tv=null; } SND.stop(); rpCamStep(0); rpUiTick(); needDraw=true; }
+  const rpSeekBy=s=>{ if(RPL.R&&!RPV.on) rpSeekTo(RPL.T+s,true); };
+  function rpToggle(){ const R=RPL.R; if(!R||RPV.on) return; if(!RPL.play&&RPL.T>=R.dur-.05) rpSeekTo(rpStartT(R),true); RPL.play=!RPL.play; rpUi(); }
+  // フリーランの 間に 見る ときは、いまの すべりを とっておいて、閉じたら その まま つづける
+  function frSnap(){ const c=o=>o&&typeof o==="object"?Object.assign({},o):o;
+    return {F:Object.assign({},FR,{crash:c(FR.crash),jib:c(FR.jib),pv:c(FR.pv),pa:c(FR.pa),ramp:c(FR.ramp),hist:FR.hist.map(p=>p.slice()),tl:FR.tl&&FR.tl.slice()}),K:Object.assign({},TRK),skS:frSkS,py:frPy,tp:frTP.slice(),th:frTHead,tpr:frTPrev&&frTPrev.map(r=>r.slice()),tv:frTMesh.visible,cpP:frCpP,cpd:frCpd}; }
+  function frRestore(S){ Object.assign(FR,S.F); FR.sx=FR.sy=0; Object.assign(TRK,S.K); frSkS=S.skS; frPy=S.py; frTP.set(S.tp); frTHead=S.th; frTPrev=S.tpr; frTA.clearUpdateRanges(); frTA.needsUpdate=true; frTAll=true; frTMesh.visible=S.tv; frCpP=S.cpP; frCpd=S.cpd;
+    baseOK=false; lookYaw=lookPitch=0; lookHome=false; frStick.hidden=false; frCtlBox.hidden=!frTiltOK; frMini.hidden=false; miniT=0; frPlT=0; frWhereS=""; needDraw=true; }
+  function rpOpen(R,o){ if(RPL.on||!R||R.n<2) return false; o=o||{}; if(FR.on&&(FR.lift||frPkOn)) return false; frTapEnd(true); if(ed.on) edEnd();
+    RPL.live=FR.on; RPL.g0={gear,arm:armIdx,bd:bdIdx,cam:camIdx}; RPL.snap=null; RPL.view=null;
+    if(RPL.live) RPL.snap=frSnap();
+    else { RPL.view={p:camera.position.clone(),t:controls.target.clone()}; RPL.boot=true; frStart({x:R.a[1],z:R.a[3],h:R.a[11]},true); if(!FR.on){ RPL.boot=false; RPL.g0=null; return false; } if(rpPkFull){ FR.wasFull=false; rpPkFull=false; } } // 一覧の ために 全画面に した ときは 閉じたら もどす
+    RPL.on=true; RPL.R=R; RPL.spd=1; RPL.play=true; RPL.i=0; RPL.tl=null; RPL.tv=null; frStickUp(); frKeys.clear(); SND.stop();
+    frBox.classList.add("rp"); rpBar.hidden=false; clearTimeout(frHelp.tm); frHelp.classList.add("gone");
+    rpSetCam(RPL.cam); rpSeekTo(o.t!=null?o.t:rpStartT(R),true,!RPL.live); rpUi(); needDraw=true; try{ rpPlayB.focus({preventScroll:true}); }catch(e){} return true; } // 地図から 見る ときは いまの 所から すっと 近づく
+  function rpEnd(){ if(!RPL.on) return; if(RPV.on) rpvCancel(true); RPL.on=false; RPL.R=null; RPL.fov=0; RPL.drag=false; rpPkClose(); frBox.classList.remove("rp","rpv"); rpBar.hidden=true; rpRecE.hidden=true; SND.stop();
+    const g=RPL.g0; if(g){ rpStyle(g.gear,g.arm,g.bd); camIdx=g.cam; camLabel(); gearLabel(); armLabel(); } RPL.g0=null; lookYaw=lookPitch=0; lookHome=false; baseOK=false; RPL.tv=null; }
+  function rpClose(){ if(!RPL.on) return; const live=RPL.live, S=RPL.snap, V=RPL.view; rpEnd();
+    if(live&&S) frRestore(S);
+    else { frStop(true); riderM.visible=false; clearTimeout(rHide.t); frTrackReset(); if(V){ const dv=V.p.clone().sub(V.t), L=dv.length()||1; flyTo(V.t,L,Math.atan2(dv.z,dv.x),Math.acos(Math.max(-1,Math.min(1,dv.y/L))),700); } }
+    RPL.boot=false; RPL.live=false; RPL.snap=null; RPL.view=null; rpBtnUpd(); needDraw=true; }
+  function rpLive(){ if(!FR.on||FR.lift||RPL.on||frPkOn) return; const R=rpFromRec(); if(!R){ toast("🎬 まだ 記録が ありません（少し すべってから 押して ください）"); return; } rpOpen(R); }
+  // ===== バー（下）=====
+  const rpBar=$("#rpBar"), rpPlayB=$("#rpPlay"), rpSeek=$("#rpSeek"), rpTimeE=$("#rpTime"), rpSpdB=$("#rpSpd"), rpCamB=$("#rpCam"), rpSaveB=$("#rpSave"), rpVidB=$("#rpVid"), rpPk=$("#rpPick"), rpPkB=$("#rpPickBody"), rpPkT=$("#rpPickT"), rpRecE=$("#rpRec"), rpRecT=$("#rpRecT"), frRpBtn=$("#frRpBtn"), rpBtn3d=$("#rpBtn3d");
+  const rpFmt=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+  const rpLab=(b,ic,tx)=>{ let i=b.querySelector(".ic"), s=b.querySelector(".tx"); if(!i||!s){ b.textContent=""; i=document.createElement("i"); i.className="ic"; i.setAttribute("aria-hidden","true"); s=document.createElement("span"); s.className="tx"; b.append(i,s); } if(i.textContent!==ic) i.textContent=ic; if(s.textContent!==tx) s.textContent=tx; };
+  function rpUi(){ const R=RPL.R; if(!R) return; const pl=RPL.play&&!RPV.on;
+    rpPlayB.textContent=pl?"⏸":"▶"; rpPlayB.setAttribute("aria-label",pl?"止める":"再生"); rpPlayB.title=(pl?"止める":"再生")+"（スペース）";
+    rpSpdB.textContent="×"+RPL.spd; rpSpdB.setAttribute("aria-label","速さ ×"+RPL.spd);
+    const c=RCAM.find(r=>r[0]===RPL.cam)||RCAM[0]; rpLab(rpCamB,c[1],c[2]); rpCamB.setAttribute("aria-label","カメラ："+c[2]);
+    const sv=!!R.id; rpLab(rpSaveB,sv?"✓":"💾",sv?"保存ずみ":"保存"); rpSaveB.disabled=sv; rpSaveB.setAttribute("aria-label",sv?"保存ずみ":"この 端末に 保存"); }
+  function rpUiTick(){ const R=RPL.R; if(!R) return; if(!RPL.drag){ const v=Math.round(RPL.T/R.dur*1000); if(+rpSeek.value!==v) rpSeek.value=v; }
+    const s=rpFmt(RPL.T)+" / "+rpFmt(R.dur); if(rpTimeE.textContent!==s){ rpTimeE.textContent=s; rpSeek.setAttribute("aria-valuetext",rpFmt(RPL.T)+"（ぜんぶで "+rpFmt(R.dur)+"）"); }
+    if(RPV.on){ const r=rpFmt(RPL.T-RPV.T0)+" / "+rpFmt(RPV.T1-RPV.T0); if(rpRecT.textContent!==r) rpRecT.textContent=r; }
+    if(rpPlayB.textContent!==(RPL.play&&!RPV.on?"⏸":"▶")) rpUi(); }
+  rpPlayB.onclick=()=>rpToggle(); rpCamB.onclick=()=>rpCamNext(); $("#rpX").onclick=()=>rpClose();
+  rpSpdB.onclick=()=>{ if(RPV.on) return; const i=RSPD.indexOf(RPL.spd); RPL.spd=RSPD[(i+1)%RSPD.length]; rpUi(); };
+  rpSeek.addEventListener("input",()=>{ const R=RPL.R; if(!R||RPV.on) return; RPL.drag=true; rpSeekTo(rpSeek.value/1000*R.dur,false); });
+  rpSeek.addEventListener("change",()=>{ const R=RPL.R; RPL.drag=false; if(R&&!RPV.on) rpSeekTo(rpSeek.value/1000*R.dur,true); });
+  rpSaveB.onclick=async()=>{ const R=RPL.R; if(!R||R.id) return; rpSaveB.disabled=true; await rpSaveR(R); rpUi(); };
+  rpVidB.onclick=()=>rpVidSheet(); frRpBtn.onclick=()=>{ rpLive(); frRpBtn.blur(); }; rpBtn3d.onclick=()=>rpPkOpen();
+  rpBar.addEventListener("click",e=>{ const b=e.composedPath().find(n=>n.tagName==="BUTTON"); if(b&&e.detail>0&&b!==rpPlayB) b.blur(); }); // 指・マウスで 押した あとは スペースで 止める・再生 に もどす
+  // キー：スペース＝止める・再生、← →＝5秒、C＝カメラ、Esc＝閉じる（M＝音 は フリーランの まま）。すべる 操作の キーは 止める（ほかの キー・ブラウザの キーは そのまま）
+  addEventListener("keydown",e=>{ if(!RPL.on&&rpPk.hidden) return; const t=e.target, k=(e.key||"").toLowerCase();
+    if(t&&((t.tagName==="INPUT"&&t.type!=="range")||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; if(e.altKey||e.ctrlKey||e.metaKey) return;
+    const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); }, pass=()=>e.stopImmediatePropagation(); // pass：ボタンの ふつうの 動きは のこし、すべる 操作には わたさない
+    if(!rpPk.hidden){ if(k==="escape"){ stop(); rpPkClose(); } else if(RPL.on) pass(); return; }
+    if(k==="escape"){ stop(); if(RPV.on) rpvCancel(); else rpClose(); return; }
+    if(k==="m") return;
+    const known=k===" "||k==="spacebar"||k==="k"||k==="j"||k==="l"||k==="c"||k==="p"||k==="r"||!!FRK[k];
+    if(RPV.on){ if(known) stop(); else pass(); return; } // 動画を 作って いる 間は さわらない
+    const btn=t&&t.tagName==="BUTTON"&&t!==rpPlayB;
+    if(k==="enter"||((k===" "||k==="spacebar")&&btn)){ pass(); return; }
+    if(k===" "||k==="spacebar"||k==="k"){ stop(); if(!e.repeat) rpToggle(); return; }
+    if(k==="arrowleft"||k==="j"){ stop(); rpSeekBy(-5); return; } if(k==="arrowright"||k==="l"){ stop(); rpSeekBy(5); return; }
+    if(k==="c"){ stop(); if(!e.repeat) rpCamNext(); return; }
+    if(known) stop(); else pass(); },true);
+  // ===== この 端末に 保存（ブラウザの 中：IndexedDB）=====
+  const RDB=(()=>{ let p=null;
+    const open=()=>p||(p=new Promise((res,rej)=>{ let q; try{ q=indexedDB.open("tohachi-replay",1); }catch(e){ rej(e); return; }
+        q.onupgradeneeded=()=>{ const d=q.result; if(!d.objectStoreNames.contains("meta")) d.createObjectStore("meta",{keyPath:"id"}); if(!d.objectStoreNames.contains("data")) d.createObjectStore("data",{keyPath:"id"}); };
+        q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); q.onblocked=()=>rej(new Error("blocked")); }).catch(e=>{ p=null; throw e; }));
+    const req=r=>new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+    const tx=(st,fn)=>open().then(d=>new Promise((res,rej)=>{ const t=d.transaction(st,"readwrite"); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error||new Error("abort")); fn(t); }));
+    return { list:()=>open().then(d=>req(d.transaction("meta").objectStore("meta").getAll())).then(a=>a.filter(m=>m&&m.id).sort((x,y)=>(y.at||0)-(x.at||0))),
+      get:id=>open().then(d=>req(d.transaction("data").objectStore("data").get(id))),
+      put:(m,b)=>tx(["meta","data"],t=>{ t.objectStore("meta").put(m); t.objectStore("data").put({id:m.id,b}); }),
+      ren:(id,name)=>tx("meta",t=>{ const s=t.objectStore("meta"), r=s.get(id); r.onsuccess=()=>{ const m=r.result; if(m){ m.name=name; s.put(m); } }; }),
+      del:id=>tx(["meta","data"],t=>{ t.objectStore("meta").delete(id); t.objectStore("data").delete(id); }) }; })();
+  let rpSavedN=0; function rpBtnUpd(){ const on=REC.n>=RP_HZ*2||rpSavedN>0; if(rpBtn3d.hidden===on) rpBtn3d.hidden=!on; }
+  setTimeout(()=>{ RDB.list().then(a=>{ rpSavedN=a.length; rpBtnUpd(); }).catch(()=>{}); },1500);
+  // 保存の 形："TRP1"・版・数 の あとに 1つの 値ずつ まとめて（同じような 値が ならぶので 小さく なる）。位置は 32bit、ほかは 16bit・8bit に まるめる。できれば gzip
+  const RQ=RF.map(k=>/^(t|x|y|z|px|py|pz)$/.test(k)?["f"]:/^(fl|fl2|gear|arm|bd)$/.test(k)?["u8"]:/^(pipe|jib)$/.test(k)?["i8"]:["i16",/^q[xyzw]$/.test(k)?32767:/^(h|shH)$/.test(k)?10000:k==="v"?500:k==="w"?8000:/^(sx|sy|sk|land|skid)$/.test(k)?32000:k==="ph"?16000:k==="ea"?500:/^(crT|trT|trTT|va)$/.test(k)?1000:10000]);
+  function rpEnc(R){ const n=R.n, a=R.a; let L=12; for(const q of RQ) L+=n*(q[0]==="f"?4:q[0]==="i16"?2:1);
+    const buf=new ArrayBuffer(L), dv=new DataView(buf); dv.setUint32(0,0x31505254,true); dv.setUint16(4,1,true); dv.setUint16(6,RN,true); dv.setUint32(8,n,true); let p=12;
+    RQ.forEach((q,f)=>{ const t=q[0], s=q[1]; for(let i=0;i<n;i++){ const v=a[i*RN+f];
+        if(t==="f"){ dv.setFloat32(p,v,true); p+=4; } else if(t==="i16"){ dv.setInt16(p,Math.max(-32767,Math.min(32767,Math.round(v*s)))||0,true); p+=2; } else if(t==="u8"){ dv.setUint8(p,Math.max(0,Math.min(255,v|0))); p++; } else { dv.setInt8(p,Math.max(-128,Math.min(127,v|0))); p++; } } });
+    return buf; }
+  function rpDec(buf){ const dv=new DataView(buf); if(buf.byteLength<12||dv.getUint32(0,true)!==0x31505254||dv.getUint16(6,true)!==RN) throw new Error("bad"); const n=dv.getUint32(8,true); if(n<2||n>RP_MAX+RP_HZ*60) throw new Error("bad");
+    const a=new Float32Array(n*RN); let p=12;
+    RQ.forEach((q,f)=>{ const t=q[0], s=q[1]; for(let i=0;i<n;i++){ let v; if(t==="f"){ v=dv.getFloat32(p,true); p+=4; } else if(t==="i16"){ v=dv.getInt16(p,true)/s; p+=2; } else if(t==="u8"){ v=dv.getUint8(p); p++; } else { v=dv.getInt8(p); p++; } a[i*RN+f]=Number.isFinite(v)?v:0; } });
+    for(let i=1;i<n;i++) if(!(a[i*RN]>=a[(i-1)*RN])) throw new Error("bad"); return {a,n}; }
+  async function rpZip(buf){ try{ if(typeof CompressionStream!=="function") return [buf,0]; const s=new Blob([buf]).stream().pipeThrough(new CompressionStream("gzip")); return [await new Response(s).arrayBuffer(),1]; }catch(e){ return [buf,0]; } }
+  async function rpUnzip(buf,z){ if(!z) return buf; const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")); return await new Response(s).arrayBuffer(); }
+  function rpPlaceAt(X,Z){ const px=X/M+W2, py=Z/M+H2; let best=null, b2=(40/M)**2;
+    for(const id in courseObj){ const sp=courseObj[id].sp; if(!sp) continue; for(let k=0;k<sp.length-1;k++){ const ax=sp[k][0], ay=sp[k][1], dx=sp[k+1][0]-ax, dy=sp[k+1][1]-ay, l2=dx*dx+dy*dy||1e-9, t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2)), ex=px-ax-t*dx, ey=py-ay-t*dy, e=ex*ex+ey*ey; if(e<b2){ b2=e; best=id; } } }
+    if(best){ const f=findItem(best), my=MY3D.find(c=>c.id===best); return f?f.item.name:my?my.name:""; }
+    return EXTon&&(px<0||py<0||px>G.w||py>G.h)?xArea(px,py)||"":""; }
+  const rpDate=t=>{ const d=new Date(t||Date.now()); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  async function rpSaveR(R){ if(!R||R.id) return null; try{ const [b,z]=await rpZip(rpEnc(R)), at=R.at||Date.now(), p=rpPlaceAt(R.a[1],R.a[3]);
+      const m={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:(rpDate(at)+(p?" "+p:"")).slice(0,40),at,dur:R.dur,vmax:R.vmax,n:R.n,gear:R.a[46]===1?1:0,ver:1,z,size:b.byteLength};
+      await RDB.put(m,b); R.id=m.id; if(R.live&&REC.at===R.at){ REC.id=m.id; REC.savedN=R.n; } rpSavedN++; rpBtnUpd(); toast("💾 保存しました：「"+m.name+"」（地図の 下の 🎬 から 見られます）"); return m; }
+    catch(e){ toast("保存できませんでした"+(e&&e.name==="QuotaExceededError"?"（この 端末の 空きが たりません）":"（この 画面では 保存が 使えない ことが あります）")); return null; } }
+  // ===== 一覧・動画の シート（下から）=====
+  let rpPkBack=null, rpPkFull=false; // rpPkFull：一覧の ために 全画面に した（見ないで 閉じたら もどす）
+  function rpSheet(t,fn){ rpPkT.textContent=t; rpPkB.textContent=""; fn(rpPkB); if(rpPk.hidden){ rpPkBack=document.activeElement; rpPk.hidden=false; } rpPkB.scrollTop=0; try{ $("#rpPickX").focus({preventScroll:true}); }catch(e){} needDraw=true; }
+  function rpPkClose(play){ if(rpPk.hidden) return; rpPk.hidden=true; if(!play) rpPkUnfull(); const b=rpPkBack; rpPkBack=null; if(b&&b.isConnected&&b.focus) try{ b.focus({preventScroll:true}); }catch(e){} }
+  function rpPkUnfull(){ if(rpPkFull&&!FR.on&&full3d) setFull3d(false); rpPkFull=false; }
+  $("#rpPickX").onclick=()=>rpPkClose(); rpPk.addEventListener("click",e=>{ if(e.target===rpPk) rpPkClose(); });
+  const rpEl=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+  function rpPkOpen(){ if(RPL.on||FR.on) return; if(frPkOn) frPkClose(true); frTapEnd(true); if(ed.on) edEnd(); if(!full3d){ rpPkFull=true; setFull3d(true); } rpSheet("🎬 リプレイ",rpListBuild); } // 広い 画面で えらぶ
+  async function rpListBuild(B){ const sec=t=>{ B.append(rpEl("p","frp-sec",t)); const l=rpEl("div","rp-list"); B.append(l); return l; };
+    if(REC.n>=RP_HZ*2){ let vm=0; for(let i=0;i<REC.n;i++) vm=Math.max(vm,REC.a[i*RN+12]); sec("⛷ さっきの すべり").append(rpRow({live:true,name:"さっきの すべり",dur:REC.a[(REC.n-1)*RN]-REC.a[0],vmax:vm,at:REC.at,gear:REC.a[46]===1?1:0})); }
+    const l2=sec("💾 保存した リプレイ（この 端末）"), wait=rpEl("p","rp-note","読みこみ中…"); l2.append(wait);
+    B.append(rpEl("p","rp-note","保存は この 端末（ブラウザ）の 中だけです。リプレイの 🎞 動画 で 動画に すると、スマホの 写真や LINE などに 送れます。"));
+    let list; try{ list=await RDB.list(); }catch(e){ wait.textContent="この 画面では 保存が 使えません（プライベート モードなどでは 使えない ことが あります）"; return; }
+    if(!B.isConnected||rpPk.hidden) return; rpSavedN=list.length; rpBtnUpd(); wait.remove();
+    if(!list.length) l2.append(rpEl("p","rp-note","まだ ありません。リプレイの 💾 保存 で ここに 入ります。")); list.forEach(m=>l2.append(rpRow(m))); }
+  function rpRow(m){ const r=rpEl("div","rp-item"), meta=rpEl("div","rp-meta"), nm=rpEl("b","rp-nm",m.name);
+    meta.append(nm,rpEl("span","rp-sub",(m.gear===1?"🏂 ":"🎿 ")+rpFmt(m.dur)+"・最高 "+Math.round((m.vmax||0)*3.6)+" km/h"+(m.live?"":"・"+rpDate(m.at)))); r.append(meta);
+    const btn=(t,cls,lab,fn)=>{ const b=rpEl("button",cls,t); b.type="button"; b.setAttribute("aria-label",lab); b.title=lab; b.onclick=fn; r.append(b); return b; };
+    btn("▶","go",(m.live?"さっきの すべり":"「"+m.name+"」")+"を 見る",()=>rpPlayItem(m));
+    if(m.live){ const sv=!!REC.id&&REC.savedN===REC.n, b=btn(sv?"✓":"💾","",sv?"保存ずみ":"保存する",async()=>{ b.disabled=true; const mm=await rpSaveR(rpFromRec()); if(mm){ b.textContent="✓"; b.title="保存ずみ"; rpSheet("🎬 リプレイ",rpListBuild); } else b.disabled=false; }); b.disabled=sv; }
+    else { btn("✏","","名前を かえる",()=>rpRename(r,m,nm)); const del=btn("🗑","","けす",()=>{
+        if(del.dataset.ok!=="1"){ del.dataset.ok="1"; del.textContent="けす？"; del.classList.add("warn"); clearTimeout(del.tm); del.tm=setTimeout(()=>{ del.dataset.ok=""; del.textContent="🗑"; del.classList.remove("warn"); },3000); return; }
+        RDB.del(m.id).then(()=>{ rpSavedN=Math.max(0,rpSavedN-1); if(REC.id===m.id){ REC.id=null; REC.savedN=0; } rpBtnUpd(); r.remove(); toast("🗑 けしました"); }).catch(()=>toast("けせませんでした")); }); }
+    return r; }
+  function rpRename(r,m,nm){ if(r.querySelector("input")) return; const inp=rpEl("input","rp-in"); inp.type="text"; inp.maxLength=40; inp.value=m.name; inp.setAttribute("aria-label","リプレイの 名前"); nm.replaceWith(inp); try{ inp.focus(); inp.select(); }catch(e){}
+    let fin=false; const done=ok=>{ if(fin||!inp.isConnected) return; fin=true; const v=inp.value.trim().slice(0,40); if(ok&&v&&v!==m.name){ m.name=v; RDB.ren(m.id,v).then(()=>toast("✏ 名前を かえました")).catch(()=>toast("かえられませんでした")); } nm.textContent=m.name; inp.replaceWith(nm); };
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); done(true); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } }); inp.addEventListener("blur",()=>done(true)); }
+  async function rpPlayItem(m){ const go=R=>{ rpPkClose(true); if(!rpOpen(R)) rpPkUnfull(); };
+    if(m.live){ const R=rpFromRec(); if(R) go(R); return; }
+    try{ const d=await RDB.get(m.id); if(!d||!d.b) throw 0; const {a,n}=rpDec(await rpUnzip(d.b,m.z)); go(rpMake(a,n,{id:m.id,at:m.at,name:m.name})); }
+    catch(e){ toast("この リプレイは 読みこめませんでした"); } }
+  // ===== 動画に する：見て いる 画面（3Dの 絵＋速さ）を その まま 録画（MediaRecorder）。mp4（できなければ webm）=====
+  const RPV={on:false,blob:null,skip:new Set()}; // skip：絵が 入らなかった 形式（この ページの 間は つかわない）
+  function rpvMime(au){ const MR=window.MediaRecorder; if(!MR||typeof MR.isTypeSupported!=="function"||!HTMLCanvasElement.prototype.captureStream) return null;
+    const L=au?[["video/mp4;codecs=avc1,mp4a.40.2","mp4"],["video/mp4;codecs=avc1.42E01F,mp4a.40.2","mp4"],["video/mp4;codecs=avc1,opus","mp4"],["video/mp4;codecs=avc1.42E01F,opus","mp4"],["video/mp4","mp4"],["video/webm;codecs=vp9,opus","webm"],["video/webm;codecs=vp8,opus","webm"],["video/webm","webm"]]:[["video/mp4;codecs=avc1","mp4"],["video/mp4;codecs=avc1.42E01F","mp4"],["video/mp4","mp4"],["video/webm;codecs=vp9","webm"],["video/webm;codecs=vp8","webm"],["video/webm","webm"]]; // H.264 を 先に（ただの video/mp4 は Chrome では VP9 に なる）
+    for(const m of L) try{ if(RPV.skip.has(rpvFam(m[0]))) continue; if(MR.isTypeSupported(m[0])) return m; }catch(e){} return null; }
+  const rpvFam=m=>/avc1/.test(m)?"avc1":m; // H.264 が だめなら H.264 は ぜんぶ さける
+  let rpDlP=null; const rpDl=()=>rpDlP||(rpDlP=(async()=>{ try{ const C=window.claude; if(!C||typeof C.use!=="function") return null; return await C.use("downloads"); }catch(e){ return null; } })());
+  function rpSegEnd(R,T){ const a=R.a; let k=rpFind(R,R.t0+T)+1; while(k<R.n&&!(a[k*RN+44]&8)) k++; return a[(k-1)*RN]-R.t0; }
+  function rpVidSheet(){ const R=RPL.R; if(!R||RPV.on) return; RPL.play=false; rpUi(); rpDl();
+    rpSheet("🎞 動画に する",B=>{ const mm=rpvMime(SND.on());
+      if(RPV.blob&&RPV.R===R) rpVidDone(B,RPV.blob);
+      if(!mm){ B.append(rpEl("p","rp-note","この ブラウザでは 動画を 作れません（Chrome・Safari の 新しい 版で ためして ください）。")); return; }
+      const c=RCAM.find(r=>r[0]===RPL.cam)||RCAM[0];
+      B.append(rpEl("p","rp-note","いまの カメラ（"+c[1]+" "+c[2]+"）の まま、見えて いる とおりに 動画に します。作る 間は 再生と 同じ 時間が かかります（最長 3分。この 画面の まま お待ち ください）。"+(SND.on()?"すべる 音も 入ります。":"音は 入りません（🔊 を オンに すると 入ります）。")));
+      const L=rpEl("div","rp-vbtns"); B.append(L);
+      const go=(t,T0,T1,main)=>{ T1=Math.min(T1,T0+180); if(T1-T0<1) return; const b=rpEl("button",main?"frp-go":"rp-b2",t+"（"+rpFmt(T1-T0)+"）"); b.type="button"; b.onclick=()=>{ rpPkClose(); rpvStart(T0,T1); }; L.append(b); };
+      if(R.seg.length>1){ const si=R.seg.filter(i=>R.a[i*RN]-R.t0<=RPL.T+.01).pop()||0, s0=R.a[si*RN]-R.t0; go("▶ この すべりを 動画に",s0,rpSegEnd(R,s0),true); }
+      else go("▶ はじめから 動画に",0,R.dur,true);
+      if(RPL.T>1&&R.dur-RPL.T>1) go("▶ いまの 所から",RPL.T,R.dur,false);
+      if(R.seg.length>1) go("▶ ぜんぶ（はじめから）",0,R.dur,false);
+      B.append(rpEl("p","rp-note",mm[1]==="mp4"?"できる 動画：mp4（iPhone・Android の 写真や LINE で 見られます）":"できる 動画：webm（パソコンの Chrome などで 見られます。iPhone では 見られない ことが あります）")); }); }
+  function rpVidDone(B,b){ const box=rpEl("div","rp-done"), mb=b.size/1048576, sz=mb>=10?Math.round(mb)+"MB":mb.toFixed(1)+"MB";
+    box.append(rpEl("p","rp-ok","✅ 動画が できました（"+(RPV.ext||"")+"・"+sz+"）")); const L=rpEl("div","rp-vbtns"); box.append(L);
+    const sv=rpEl("button","frp-go","💾 保存する"); sv.type="button"; sv.onclick=()=>rpvSave(b); L.append(sv);
+    let f=null; try{ f=new File([b],rpvName(),{type:b.type}); }catch(e){}
+    if(f&&navigator.canShare&&navigator.share){ let ok=false; try{ ok=navigator.canShare({files:[f]}); }catch(e){} if(ok){ const sh=rpEl("button","rp-b2","📤 送る（LINE・写真 など）"); sh.type="button"; sh.onclick=async()=>{ try{ await navigator.share({files:[f],title:"スキーの リプレイ"}); }catch(e){ if(!(e&&e.name==="AbortError")) toast("送れませんでした。💾 保存 から ためして ください"); } }; L.append(sh); } }
+    B.append(box); }
+  function rpvName(){ const d=new Date(), p=n=>String(n).padStart(2,"0"); return `tohachi-replay-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${RPV.ext||"mp4"}`; }
+  async function rpvSave(b){ const fn=rpvName(), dl=await rpDl();
+    if(dl){ try{ const r=await dl.save({filename:fn,data:b}); if(r&&r.status==="saved") toast("💾 動画を 保存しました"); return; }
+      catch(e){ const c=e&&e.code; if(c==="declined") return; if(c==="rate_limited"){ toast("少し 待って もう一度 押して ください"); return; }
+        if(c==="too_large"){ toast("動画が 大きすぎて 保存できません（短く して ください）"); return; } if(c==="host_unavailable"){ toast("この アプリでは 保存できません。ブラウザか パソコンで 開いて ください"); return; }
+        if(c==="rejected_extension"||c==="extension_not_enabled"){ toast("この 画面では "+(RPV.ext||"動画")+" を 保存できません"); return; } } }
+    try{ const u=URL.createObjectURL(b), a=document.createElement("a"); a.href=u; a.download=fn; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); toast("💾 ダウンロードを はじめました"); }catch(e){ toast("保存できませんでした"); } }
+  function rpvStart(T0,T1){ const R=RPL.R; if(!R||RPV.on) return; const src=renderer.domElement; let as=null; try{ if(SND.on()){ SND.wake(); as=SND.cap(); } }catch(e){ as=null; }
+    const mm=rpvMime(!!as); if(!mm){ toast("この ブラウザでは 動画を 作れません"); return; }
+    const k=Math.min(1,1280/Math.max(src.width,src.height)), w=Math.max(2,Math.round(src.width*k/2)*2), h=Math.max(2,Math.round(src.height*k/2)*2), cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    let rec; try{ const tr=[...cv.captureStream().getVideoTracks()]; if(as) tr.push(...as.getAudioTracks()); rec=new MediaRecorder(new MediaStream(tr),{mimeType:mm[0],videoBitsPerSecond:Math.round(Math.max(2e6,Math.min(5e6,w*h*3.5)))}); }
+    catch(e){ toast("動画を はじめられませんでした"); return; }
+    Object.assign(RPV,{on:true,rec,cv,cx:cv.getContext("2d"),chunks:[],mime:mm[0],ext:mm[1],T0,T1,cancel:false,blob:null,R});
+    rec.ondataavailable=e=>{ if(e.data&&e.data.size) RPV.chunks.push(e.data); }; rec.onstop=rpvDone; rec.onerror=()=>{ RPV.cancel=true; toast("動画の とちゅうで エラーに なりました"); rpvStop(); };
+    frBox.classList.add("rpv"); rpRecE.hidden=false; RPL.spd=1; rpSeekTo(T0,true); RPL.play=true; rpUi(); RPV.w0=RPV.nt=performance.now();
+    try{ rec.start(1000); }catch(e){ RPV.cancel=true; rpvStop(); toast("動画を はじめられませんでした"); } }
+  function rpvFrame(){ const cv=RPV.cv, x=RPV.cx; if(!cv||!x) return; const now=performance.now(); if(now<RPV.nt-4) return; RPV.nt=Math.max(RPV.nt+1000/30,now); try{ x.drawImage(renderer.domElement,0,0,cv.width,cv.height); }catch(e){ return; }
+    const s=Math.max(.55,Math.min(cv.width,cv.height)/400), kmh=String(Math.round(FR.v*3.6)), F="system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif", rr=(X,Y,W,H,r)=>{ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,W,H,r); else x.rect(X,Y,W,H); };
+    x.save(); x.textBaseline="alphabetic"; x.font=`800 ${Math.round(28*s)}px ${F}`; const w1=x.measureText(kmh).width; x.font=`700 ${Math.round(11*s)}px ${F}`; const w2=x.measureText("km/h").width;
+    const pad=10*s, bh=40*s, bx=12*s, by=cv.height-12*s-bh; x.fillStyle="rgba(12,24,40,.6)"; rr(bx,by,w1+w2+pad*2+4*s,bh,13*s); x.fill();
+    x.fillStyle="#fff"; x.font=`800 ${Math.round(28*s)}px ${F}`; x.fillText(kmh,bx+pad,by+bh-10*s); x.globalAlpha=.85; x.font=`700 ${Math.round(11*s)}px ${F}`; x.fillText("km/h",bx+pad+w1+4*s,by+bh-11*s); x.globalAlpha=1;
+    const wh=frWhereS; if(wh){ const ww=Math.min(cv.width-24*s,x.measureText(wh).width+18*s), wy=by-30*s; x.fillStyle="rgba(12,24,40,.6)"; rr(bx,wy,ww,22*s,11*s); x.fill(); x.fillStyle="#fff"; x.fillText(wh,bx+9*s,wy+15*s,ww-18*s); }
+    x.restore(); }
+  function rpvStop(){ if(!RPV.on) return; RPV.on=false; RPL.play=false; frBox.classList.remove("rpv"); rpRecE.hidden=true; const r=RPV.rec; try{ if(r&&r.state!=="inactive") r.stop(); else rpvDone(); }catch(e){ rpvDone(); } if(RPL.on) rpUi(); }
+  function rpvCancel(quiet){ if(!RPV.on) return; RPV.cancel=true; rpvStop(); if(!quiet) toast("🎞 動画を やめました"); }
+  function rpvDone(){ const ch=RPV.chunks||[], cx=RPV.cancel, mm=RPV.mime; RPV.chunks=[]; RPV.rec=null; RPV.cv=RPV.cx=null; RPV.cancel=false; if(cx) return; if(!ch.length){ rpvBad(mm); return; }
+    const b=new Blob(ch,{type:mm.split(";")[0]}); RPV.blob=b; if(RPL.on&&RPL.R===RPV.R) rpSheet("🎞 動画に する",B=>rpVidDone(B,b));
+    rpvCheck(b).then(ok=>{ if(ok||RPV.blob!==b) return; RPV.blob=null; rpvBad(mm); }); }
+  // できた 動画に 絵が あるか（音だけ に なる 端末が あった ときの ため）。わからない ときは よしと する
+  function rpvCheck(b){ return new Promise(res=>{ let u=null, v=null, tm=0, fin=false; const end=ok=>{ if(fin) return; fin=true; clearTimeout(tm); try{ v.removeAttribute("src"); v.load(); }catch(e){} if(u) URL.revokeObjectURL(u); res(ok); };
+    try{ v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="metadata"; u=URL.createObjectURL(b); v.onloadedmetadata=()=>end(v.videoWidth>0); v.onerror=()=>end(true); tm=setTimeout(()=>end(true),4000); v.src=u; }catch(e){ end(true); } }); }
+  function rpvBad(mm){ if(mm) RPV.skip.add(rpvFam(mm)); const nx=rpvMime(SND.on()); if(!(RPL.on&&RPL.R===RPV.R)){ toast("動画が うまく 作れませんでした"); return; }
+    rpSheet("🎞 動画に する",B=>{ B.append(rpEl("p","rp-note","⚠️ 動画が うまく 作れませんでした（絵が 入って いませんでした）。"));
+      if(!nx){ B.append(rpEl("p","rp-note","この ブラウザでは 動画を 作れないようです。")); return; }
+      const L=rpEl("div","rp-vbtns"), b=rpEl("button","frp-go","▶ 形式を かえて もう一度（"+nx[1]+"・"+rpFmt(RPV.T1-RPV.T0)+"）"); b.type="button"; b.onclick=()=>{ rpPkClose(); rpvStart(RPV.T0,RPV.T1); }; L.append(b); B.append(L); }); }
+  $("#rpRecX").onclick=()=>rpvCancel();
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden&&RPV.on){ rpvCancel(true); toast("画面を はなれたので 動画を やめました"); } });
+  if(/[?&]dbg3d/.test(location.search)) window.__rp={REC,RPL,RPV,RF,live:()=>rpLive(),open:R=>rpOpen(R),close:()=>rpClose(),seek:t=>rpSeekTo(t,true),cam:c=>rpSetCam(c),toggle:()=>rpToggle(),spd:s=>{ RPL.spd=s; rpUi(); },fromRec:()=>rpFromRec(),
+    enc:R=>rpEnc(R),dec:b=>rpDec(b),zip:b=>rpZip(b),unzip:(b,z)=>rpUnzip(b,z),save:R=>rpSaveR(R),list:()=>RDB.list(),del:id=>RDB.del(id),play:m=>rpPlayItem(m),pick:()=>rpPkOpen(),vid:(a,b)=>rpvStart(a,b),vstop:()=>rpvStop(),mime:a=>rpvMime(a),
+    st:()=>({on:RPL.on,T:+RPL.T.toFixed(3),dur:RPL.R&&+RPL.R.dur.toFixed(3),i:RPL.i,cam:RPL.cam,play:RPL.play,spd:RPL.spd,n:REC.n,live:RPL.live,boot:RPL.boot,fov:RPL.fov,camIdx,gear,FR:{x:FR.x,z:FR.z,v:FR.v,h:FR.h,air:FR.air,crash:!!FR.crash,on:FR.on,hold:FR.hold},vid:RPV.on,blob:RPV.blob&&RPV.blob.size,ext:RPV.ext})};
   if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,snd:SND,trick:()=>frTrick(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
-    tp:(x,z,h)=>{ FR.x=x; FR.z=z; FR.y=hTop(x,z); FR.ramp=null; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; },
+    tp:(x,z,h)=>{ FR.x=x; FR.z=z; FR.y=hTop(x,z); FR.ramp=null; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; rpCut(); },
     cs:id=>frCourseStart(id), from:k=>frFromSt(k), nm:k=>frNm(k), go:k=>frGo(k), place:()=>{ frPlT=0; return frPlace(); }, pkKeys:()=>{ frPkBuild(""); return [...frPkB.querySelectorAll("button[data-k]")].map(b=>b.dataset.k); }, tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, park:()=>pkCur.map(p=>({t:p.t,zs:p.zs,x:p.x,z:p.z,h:p.h,L:p.L,W:p.W})), jibs:()=>jibCur.map(o=>({t:o.t,x:o.x,z:o.z,sx:o.sx,sz:o.sz,h:o.h,Lj:o.q.Lj,Lr:o.q.Lr,tol:o.tol})), pipes:()=>pipeCur.map(o=>({x:o.x,z:o.z,h:o.h,L:o.L,H:o.H,lip:pipeLip(o,1)})), jib:()=>FR.jib&&{t:FR.jib.o.t,u:FR.jib.u,st:FR.jib.st,off:FR.jib.off}, pa:()=>FR.pa&&{t:FR.pa.t,T:FR.pa.T,sd:FR.pa.sd}, pipe:()=>!!FR.pipe, pv:()=>FR.pv&&{va:FR.pv.va,wc:FR.pv.wc}, htop:(x,z)=>hTop(x,z), pat:(x,z)=>{ const p=pipeAt(x,z); return p&&{u:p.u,v:p.v,d:p.d,w:p.w,y:p.y,gu:p.gu,gv:p.gv,lip:p.lip,out:p.out}; }, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
     tree:(X,Z,R)=>{ const px=X/M+W2, py=Z/M+H2, r=R/M; let b=null, bd=1e18; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-px)**2+(AF.y[i]-py)**2; if(d<bd&&d<r*r){ bd=d; b=[(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,frTreeR(AF.x[i],AF.y[i],AF.s[i])]; } } return b; }};
   function update(now,dt){ if(window.__frz) dt=0; // 確かめ用：止める
@@ -5423,7 +5804,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       else { camera.position.lerpVectors(tw.p0,tw.p1,e); controls.target.lerpVectors(tw.q0,tw.q1,e); }
       if(k>=1) tw=null; }
     if(window.__frz) dt=0;
-    if(FR.on&&!anim){ frStep(frPkOn?0:dt); return; }
+    if(FR.on&&!anim){ if(RPL.on) rpStep(frPkOn?0:dt); else frStep(frPkOn?0:dt); return; } // リプレイの 間は 記録を 再生
     if(anim&&anim.stop){ stopStep(dt); return; }
     if(anim&&!anim.fp){ if(anim.k==null) anim.k=0; anim.k=Math.min(1,anim.k+dt*1000/anim.dur*(follow&&anim.kind==="ski"?SPEEDS[spIdx][0]*CAMS[camIdx][2]:1)); let k=anim.k; if(reduce) k=1; const e=anim.kind==="ski"?k:ease(k);
       let pos3, fwd, fwdC=null;
@@ -5932,10 +6313,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     scene.fog.color.set(0xdfeaf5); skyU.uHor.value.set(0xdfeaf5); skyU.uTop.value.set(0x5d9ad9); skyU.uSun.value=1; skyU.uCloud.value=.75; skyU.uCC.value.set(0xf4f7fb); needDraw=true; }
   // 描く：カメラが動いたとき・動きがあるときだけ（止まっている間は描かない。近くで見ている間は、いすを動かすため少しずつ）
   let running=false, last=0, lastR=0, chairT=0, prevBusy=false, slowN=0, slowT=0, sndM=0; const pc=new THREE.Vector3(), pt=new THREE.Vector3();
-  function loop(now){ if(!running) return; if(curTab!=="map"){ running=false; SND.stop(); return; } requestAnimationFrame(loop);
-    const dt=Math.min(.1,(now-last)/1000||0); last=now; const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
+  function loop(now){ if(!running) return; if(curTab!=="map"){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); return; } requestAnimationFrame(loop);
+    const dt=Math.min(.1,(now-last)/1000||0); last=now; const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
     { const vv=frOn?FR.v:(anim&&anim.v||0), cm=CAMS[camIdx][0], eye=cm==="eye", fk=(spOn||frOn)&&!rideChair&&cm!=="far"&&!(frOn&&FR.crash)?sst(16.7,24,vv):0; // fk＝時速60kmを こえた ぐあい（85kmで 1）
-      fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; if(eye&&fovGoal>140) fovGoal=140; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
+      fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
     const offOn=follow&&Math.abs(lookYaw)+Math.abs(lookPitch)>.06; if(frontBtn.hidden===offOn) frontBtn.hidden=!offOn;
     const eyeOn=(spOn||frOn)&&CAMS[camIdx][0]==="eye"; if(!eyeOn&&camera.up.y<.99999) camera.up.set(0,1,0); if(eyeOn!==eyeWas){ eyeWas=eyeOn; $("#m3dHint").firstElementChild.textContent=hintTx(eyeOn&&!rideChair);
@@ -5959,7 +6340,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     moveChairs();
     setsUpdate(); sprayTick(dt); skiTurn(!!(follow&&anim&&anim.kind==="ski"&&!anim.fp&&CAMS[camIdx][0]==="eye"&&!rideChair)||(FR.on&&!anim&&!FR.crash&&!(TRK.on&&(TRK.flip||TRK.spin))&&CAMS[camIdx][0]==="eye"),dt);
     if(rSh.visible&&!riderM.visible) rSh.visible=rBlob.visible=false;
-    lastR=now; sky.position.copy(camera.position); if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); }
+    lastR=now; sky.position.copy(camera.position); if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); }
   const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
   function renderFP(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } // 人と 光だけ 2つめの 層にも
     riderM.visible=false; renderer.render(scene,camera); riderM.visible=true; if(FR.on&&FR.crash) return; // 転んで いる 間は 体を 描かない（雪に すわった 脚が 目の 前で 大きな かたまりに 見える）
@@ -6094,7 +6475,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   if(ENV3D.trees){ treeArr=ENV3D.trees.t.slice(); treesUpd(); eraseLoad(ENV3D.trees,afAll); }
   genForest(); if(ENV3D.snow) loadMask(ENV3D.snow.png);
   theme(); resize(); home(0); introPose();
-  return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); }, stop(){ running=false; SND.stop(); },
+  return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
     select, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course") };
 }
 
