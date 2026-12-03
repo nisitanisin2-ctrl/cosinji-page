@@ -2130,7 +2130,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
         <li><b>エリアと リフト</b>の ボタンでは、その 場所や リフトが 見やすく なります。</li>
         <li><b>じぶんの コース</b>は、<button type="button" class="ht-link" data-ht="edit">🛠 エディター</button> で 作った コースです。</li>
         <li>全画面の ときは、画面の 下の 帯に ボタンが ならびます（横に なぞると つづきが 出ます）。</li>
-        <li><b>🗺 ルート</b>の ボタンで、コースの 出し方が かわります：<b>🗺</b> 帯・線・矢印・ゲート → <b>〰</b> 細い 線だけ → <b>🚫</b> なし</li>
+        <li><b>🗺 ルート</b>の ボタンで、コースの 出し方が かわります：<b>🗺</b> 帯・線・矢印・ゲート → <b>〰</b> 細い 線だけ → <b>🚫</b> なし。すべって いる 間は、<b>🗺</b>・<b>〰</b> の とき 雪の 上に 細い ガイドの 線が 出ます</li>
       </ul>
     </section>
 
@@ -3061,7 +3061,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   }
   // コースの線：半透明の細い帯（下の斜面が見える）＋ どの距離でも同じ太さに見える中心の線
   const courseRoot=new THREE.Group(); scene.add(courseRoot);
-  // コースの ルートの 表示：0＝帯・線・矢印・ゲート、1＝細い線だけ、2＝なし（この端末に 覚える。前の ON/OFF は 0/2 に）。すべっている間と 🛠 エディター は べつ
+  // コースの ルートの 表示：0＝帯・線・矢印・ゲート、1＝細い線だけ、2＝なし（この端末に 覚える。前の ON/OFF は 0/2 に）。すべって いる 間は 0・1 とも 雪の 上の 細い ガイドの 線だけ。🛠 エディター は べつ
   const RMODES=[["🗺 ルート","ルート：帯・線・矢印・ゲート"],["〰 線だけ","ルート：細い線だけ"],["🚫 なし","ルート：なし"]];
   let routeMode=(()=>{ const m=store.get("routeMode",null); return m===0||m===1||m===2?m:(store.get("route3d",true)!==false?0:2); })(), routeFull=true, routeKey="";
   const courseObj={}, cW=c=>c.id==="centerB"?14:(c.route?5:7), CIDX={}; COURSES3D.forEach((c,i)=>{ CIDX[c.id]=i; });
@@ -3083,6 +3083,34 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function routeLine(sp,col,up,ref,ro){ const g=lineGeo(sp,up), grp=new THREE.Group();
     const cas=new THREE.Mesh(g,stencil(lineMat(0xffffff,2,.8),ref)), ln=new THREE.Mesh(g,lineMat(col,1.1,.95));
     cas.frustumCulled=ln.frustumCulled=false; cas.renderOrder=ro; ln.renderOrder=ro+1; grp.add(cas,ln); return {grp,cas,ln}; }
+  // ===== すべって いる 間の ガイド：雪の 上に 細い 線（ルートが 🗺・〰 の とき）=====
+  //  描いて いる 地形と 同じ 三角形（1マスを a,c,b と b,c,d に 分ける。ななめは b–c）の 高さに のせ、三角形の へりを こえる 所ごとに 点を 足す（雪に もぐらず、うかない）
+  const elevT=(x,y)=>{ const E=EG, gx=Math.max(0,Math.min(E.gw-1.001,(x-E.ox)/G.step)), gy=Math.max(0,Math.min(E.gh-1.001,(y-E.oy)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, w=E.gw, k=j*w+i, H=E.H;
+    return fx+fy<=1?H[k]+(H[k+1]-H[k])*fx+(H[k+w]-H[k])*fy:H[k+w+1]+(H[k+w]-H[k+w+1])*(1-fx)+(H[k+1]-H[k+w+1])*(1-fy); };
+  function guideDrape(sp){ const E=EG, s=G.step, P=[], T=[]; let pd=null;
+    for(let n=0;n<sp.length-1;n++){ const x0=sp[n][0], y0=sp[n][1], dx=sp[n+1][0]-x0, dy=sp[n+1][1]-y0, l=Math.hypot(dx,dy), gl=l/s; if(gl<1e-3) continue;
+      const tx=dx/l, ty=dy/l, gx=(x0-E.ox)/s, gy=(y0-E.oy)/s, ts=[];
+      const cut=(a,d)=>{ if(Math.abs(d)<1e-9) return; for(let v=Math.floor(Math.min(a,a+d))+1;v<Math.max(a,a+d);v++){ const t=(v-a)/d; if(t*gl>1e-3&&(1-t)*gl>1e-3) ts.push(t); } };
+      cut(gx,dx/s); cut(gy,dy/s); cut(gx+gy,(dx+dy)/s); ts.sort((a,b)=>a-b); // たて・よこ・ななめの へり
+      let T0=[tx,ty]; if(pd){ const bx=pd[0]+tx, by=pd[1]+ty, bl=Math.hypot(bx,by); if(bl>.2) T0=[bx/bl,by/bl]; } // 曲がり角は 前と 後の 向きの まんなか
+      P.push([x0,y0]); T.push(T0); let lt=0;
+      for(const t of ts){ if((t-lt)*gl<1e-3) continue; lt=t; P.push([x0+dx*t,y0+dy*t]); T.push([tx,ty]); } pd=[tx,ty]; }
+    const e=sp[sp.length-1]; P.push([e[0],e[1]]); T.push(pd||[1,0]); return {P,T}; }
+  function guideGeo(sp){ const {P,T}=guideDrape(sp), L=P.length, pos=new Float32Array(L*6), prp=new Float32Array(L*6), sd=new Float32Array(L*2), ix=[];
+    for(let i=0;i<L;i++){ const x=P[i][0], y=P[i][1], X=(x-W2)*M, Y=(elevT(x,y)-hmin)*EX, Z=(y-H2)*M;
+      for(let o=0;o<2;o++){ const k=i*2+o; pos[k*3]=X; pos[k*3+1]=Y; pos[k*3+2]=Z; prp[k*3]=-T[i][1]; prp[k*3+2]=T[i][0]; sd[k]=o?1:-1; }
+      if(i<L-1){ const q=i*2; ix.push(q,q+2,q+1, q+1,q+2,q+3); } }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("perp",new THREE.BufferAttribute(prp,3)); g.setAttribute("side",new THREE.BufferAttribute(sd,1)); g.setIndex(ix); return g; }
+  //  太さ：遠くは 画面で halfPx（どこでも 細い 線）、近くは 雪の 上で minW m（近くで 糸のように 細く ならない）。
+  //  遠い 所ほど 少し 上げる（画面で 約1.6px：斜面を 横切る 所や 遠くの 深さの あらさで 雪に うもれない）。足もと（2〜5m）は うすく
+  const guideMat=(color,halfPx,minW,op)=>new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:halfPx},uMinW:{value:minW},uK:LK},
+    vertexShader:"attribute float side;\nattribute vec3 perp;\nuniform float uHalf;\nuniform float uMinW;\nuniform float uK;\nvarying float vD;\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float d=max(.2,-(viewMatrix*wp).z); wp.xyz+=perp*side*max(uHalf*uK*d,uMinW); wp.y+=.05+1.6*uK*d; vD=d; gl_Position=projectionMatrix*viewMatrix*wp; }",
+    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nvarying float vD;\nvoid main(){ float a=uOp*smoothstep(2.0,5.0,vD); if(a<.01) discard; gl_FragColor=vec4(uColor,a);\n#include <colorspace_fragment>\n}",
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+  function guideLine(sp,col,ref,ro){ const g=guideGeo(sp), grp=new THREE.Group();
+    const cas=new THREE.Mesh(g,stencil(guideMat(0xffffff,1.6,.05,.55),ref)), ln=new THREE.Mesh(g,guideMat(col,.85,.025,.95));
+    cas.frustumCulled=ln.frustumCulled=false; cas.renderOrder=ro; ln.renderOrder=ro+1; grp.add(cas,ln); grp.visible=false; return {grp,cas,ln}; }
   // ===== ゲレンデ（コースの まわりの 開けた帯）：林の地図で、線の 左右 それぞれ 林が はじまる所まで（8m より 小さな 木の島は こえる）=====
   const forAt=(x,y)=>{ if(!FOR) return 0; const gx=Math.max(0,Math.min(FW-1.001,x-.5)), gy=Math.max(0,Math.min(FH-1.001,y-.5)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*FW+i;
     return ((FOR[k]*(1-fx)+FOR[k+1]*fx)*(1-fy)+(FOR[k+FW]*(1-fx)+FOR[k+FW+1]*fx)*fy)/255; };
@@ -3130,9 +3158,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(CIDX[c.id]==null) CIDX[c.id]=Math.min(124,Object.keys(CIDX).length);
     const sp=smooth(raw), col=new THREE.Color(C3D[c.lv]||"#2a8fd6"), grp=new THREE.Group(), ref=1+CIDX[c.id]*2;
     const pw=pisteOf(sp,c), band=pisteBand(sp,pw,col); stencil(band.material,ref); band.renderOrder=2;
-    const L=routeLine(sp,col,1.8,ref+1,3), flow=flowArrows(sp,col), gates=new THREE.Group(); gates.add(gate(sp,c,false),gate(sp,c,true));
-    grp.add(band,L.grp,flow,gates); grp.visible=old?old.grp.visible:false; courseRoot.add(grp);
-    const o={c,sp,pw,grp,band,flow,gates,L,op:old?old.op:1,set:(v)=>{ o.op=v; band.material.opacity=v; flow.material.uniforms.uOp.value=v; gates.visible=v>.6&&routeFull; L.cas.material.uniforms.uOp.value=.8*v; L.ln.material.uniforms.uOp.value=.95*v; }}; o.set(o.op); courseObj[c.id]=o; routeKey=""; }
+    const L=routeLine(sp,col,1.8,ref+1,3), Gd=guideLine(sp,col,ref+1,3), flow=flowArrows(sp,col), gates=new THREE.Group(); gates.add(gate(sp,c,false),gate(sp,c,true));
+    grp.add(band,L.grp,Gd.grp,flow,gates); grp.visible=old?old.grp.visible:false; courseRoot.add(grp);
+    const o={c,sp,pw,grp,band,flow,gates,L,Gd,op:old?old.op:1,set:(v)=>{ o.op=v; band.material.opacity=v; flow.material.uniforms.uOp.value=v; gates.visible=v>.6&&routeFull; L.cas.material.uniforms.uOp.value=.8*v; L.ln.material.uniforms.uOp.value=.95*v; Gd.cas.material.uniforms.uOp.value=.55*v; Gd.ln.material.uniforms.uOp.value=.95*v; }}; o.set(o.op); courseObj[c.id]=o; routeKey=""; }
   COURSES3D.forEach(buildCourse); MY3D.forEach(buildCourse);
   // ===== スタートの看板：コースの色の板に 名前と レベル（公式の コース）=====
   const signG=new THREE.Group(); scene.add(signG);
@@ -3156,8 +3184,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   routeBtnShow();
   routeBtn.onclick=()=>{ routeMode=(routeMode+1)%3; store.set("routeMode",routeMode); routeBtnShow(); toast(RMODES[routeMode][1]); needDraw=true; };
   // 表示の しかたが 変わったら、帯・矢印・ゲートを 出す／かくし、線の 太さを 切りかえる（毎フレーム よぶ。変わった ときだけ）
-  function routeLook(eye){ const full=routeMode===0||ed.on, key=(full?"f":"t")+(eye?"e":""); if(key===routeKey) return; routeKey=key; routeFull=full;
-    Object.values(courseObj).forEach(o=>{ o.band.visible=o.flow.visible=full&&!eye; o.gates.visible=full&&o.op>.6; o.L.cas.material.uniforms.uHalf.value=full?2:1.5; o.L.ln.material.uniforms.uHalf.value=full?1.1:.9; }); needDraw=true; }
+  //  sk＝すべって いる 間：雪の 上の 細い ガイドの 線だけ（帯・矢印・ゲート・うかせた 線は 出さない）
+  function routeLook(eye,sk){ const full=routeMode===0||ed.on, key=(sk?"s":full?"f":"t")+(eye?"e":""); if(key===routeKey) return; routeKey=key; routeFull=full&&!sk;
+    Object.values(courseObj).forEach(o=>{ o.band.visible=o.flow.visible=full&&!eye&&!sk; o.gates.visible=routeFull&&o.op>.6; o.L.grp.visible=!sk; o.Gd.grp.visible=!!sk; o.L.cas.material.uniforms.uHalf.value=full?2:1.5; o.L.ln.material.uniforms.uHalf.value=full?1.1:.9; }); needDraw=true; }
   function removeCourse(id){ const o=courseObj[id]; if(!o) return; courseRoot.remove(o.grp); dispose(o.grp); delete courseObj[id]; needDraw=true; afLater(); }
   // 長さ（斜面にそって）・平均と最大の斜度（約30mの区間ごと）。標高は本当の高さで
   function courseStats(pts){ const sp=smooth(pts), H=sp.map(p=>elev(p[0],p[1])), D=[0]; let len=0;
@@ -6460,7 +6489,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const moved=!camera.position.equals(pc)||!controls.target.equals(pt), busy=moved||!!tw||!!anim||FR.on, near=!reduce&&camera.position.distanceTo(controls.target)<2000;
     updateDetail(now);
     if(maskDirty){ maskTex.needsUpdate=true; maskDirty=false; needDraw=true; }
-    { const rv=ed.on||(routeMode!==2&&!FR.on&&!(follow&&anim&&anim.kind==="ski")); if(courseRoot.visible!==rv){ courseRoot.visible=rv; needDraw=true; } routeLook(eyeWas); } // すべっている間は コースに 色を つけない
+    { const sk=!ed.on&&(FR.on||!!(follow&&anim&&anim.kind==="ski")), rv=ed.on||routeMode!==2; if(courseRoot.visible!==rv){ courseRoot.visible=rv; needDraw=true; } routeLook(eyeWas,sk); } // すべって いる 間は 雪の 上に 細い ガイドの 線だけ（ルートが 🚫 なしの ときは 何も 出さない）
     if(!(busy||needDraw||(near&&now-lastR>50))){ prevBusy=false; return; }
     // 画面の 細かさ：動かしている間の 速さを 見て、重ければ 少し 下げ、軽く なったら もどす（読みこみ中の 一時的な 重さで 下がった ままに しない。上げて すぐ 重く なった 細かさには もどさない）
     if(busy&&prevBusy){ slowT+=Math.min(500,now-lastR); if(++slowN>=40){ const avg=slowT/slowN;
@@ -6497,7 +6526,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     scr:(x,y,up)=>{ const rc=renderer.domElement.getBoundingClientRect(), v=P3(x,y,up||0).project(camera); return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]; }, tsel:()=>tSel&&Object.assign({},tSel,{pos:tPos(tSel)}), fine:()=>edFine.hidden?[]:[...edFine.querySelectorAll("[data-f]")].filter(b=>!b.hidden).map(b=>b.dataset.f), afNear:(x,y)=>{ let b=-1, bd=1e9; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-x)**2+(AF.y[i]-y)**2; if(d<bd){ bd=d; b=i; } } return b<0?null:{i:b,x:AF.x[b],y:AF.y[b],s:AF.s[b]}; }, afGone:i=>AF.gone[i],
     ed:()=>({snow:snowU.value,look:look3d,edTrees,show3d:show3d(),plantVis:plantIM.visible,bldVis:!!(bldMesh&&bldMesh.visible),jumpVis:jumpG.visible,chunksVis:AF.chunks.filter(c=>c.im.visible).length,ext:EXTon,xc:XC.map(c=>c.s).join(""),xcDet:XC.filter(c=>c.det).length,xt:XT.n||0,xtB:XT.n?XT.ch.filter(t=>t.im).length:0,xtV:XT.n?XT.ch.filter(t=>t.im&&t.im.visible).length:0,nearN:SGS.reduce((s,S)=>s+S.ims.reduce((t,im)=>t+im.count,0),0),edSnow:$("#edSnow").textContent,a:JSON.parse(JSON.stringify((bldEdit||ENV3D.blds||{a:[]}).a||[])),j:JSON.parse(JSON.stringify(parkList())),park:pkCur.map(p=>[p.t,p.zs]),full:full3d,help:!$("#edHelp").classList.contains("fade"),afOb:AF.ob?AF.ob.reduce((s,v)=>s+v,0):0,gone:AF.gone?AF.gone.reduce((s,v)=>s+v,0):0,orig:!$("#edOrig").hidden&&$("#edOrig").textContent,on:ed.on,tool:ed.tool,blds:bldCur.length,added:(bldEdit||ENV3D.blds||{a:[]}).a.length,del:(bldEdit||ENV3D.blds||{d:[]}).d.length,jumps:jmpCur.length,jh:jmpCur.map(j=>+j.h.toFixed(2)),jL:jmpCur.map(j=>j.J.L),trees:treeArr.length/3,dirty:Object.keys(env.dirty).filter(k=>env.dirty[k]).join(","),sel:obj.sel,undo:!$("#edUndo").disabled,n:edObjN.textContent}),
     chairs:id=>{ const o=liftObj[id], out=[]; chairs.forEach(c=>{ if(c.o!==o) return; const s=sOf(c); if(s>3&&s<o.upLen-2&&c.riders.length){ const P=new THREE.Vector3(), T=new THREE.Vector3(); atS(o,s,P,T); out.push({p:P.toArray(),t:T.normalize().toArray(),kinds:c.riders.map(r=>r.kind)}); } }); return out; },
-    rt:id=>{ const o=courseObj[id]; return o&&{root:courseRoot.visible,grp:o.grp.visible,band:o.band.visible,flow:o.flow.visible,gates:o.gates.visible,half:o.L.ln.material.uniforms.uHalf.value}; },
+    rt:id=>{ const o=courseObj[id]; return o&&{root:courseRoot.visible,grp:o.grp.visible,band:o.band.visible,flow:o.flow.visible,gates:o.gates.visible,half:o.L.ln.material.uniforms.uHalf.value,line:o.L.grp.visible,guide:o.Gd.grp.visible,gn:o.Gd.ln.geometry.attributes.position.count/2,rm:routeMode,ed:ed.on,key:routeKey}; },
+    gd:(id,n)=>{ const o=courseObj[id]; if(!o) return null; const p=o.Gd.ln.geometry.attributes.position.array, L=p.length/6, rc=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), ms=chunks.map(c=>c.mesh); let mx=0, cnt=0, miss=0; // ガイドの 点と 描いて いる 地形の 高さの ちがい（m）
+      for(let i=0;i<L;i+=Math.max(1,Math.floor(L/(n||300)))){ rc.set(new THREE.Vector3(p[i*6],p[i*6+1]+60,p[i*6+2]),dn); const h=rc.intersectObjects(ms,false)[0]; if(!h){ miss++; continue; } mx=Math.max(mx,Math.abs(h.point.y-p[i*6+1])); cnt++; } return {L,cnt,miss,mx}; },
     step:(dt,n)=>{ const z=window.__frz, out=[]; window.__frz=false; for(let i=0;i<n;i++){ update(performance.now(),dt); if(anim&&anim.kind==="ski") out.push([anim.k,anim.sM,anim.v,bnkR,bankAcc(),camera.position.x,camera.position.z]); else if(anim&&anim.fp) out.push([camera.position.x,camera.position.y,camera.position.z]); } window.__frz=z; return out; },
     rhythm:(id,mult)=>{ const W=runPlan([id],mult); if(!W) return null; const A=along(courseObj[id].sp,2.5), lenM=A.len*M, D=Math.min(100000,Math.max(14000,lenM/24*1000))/1000/mult, ts=[]; let ph=0, last=0;
       for(let k=1;k<W.n;k++){ const p0=ph; ph+=2*Math.PI/W.lam[k]; if(Math.floor(ph/Math.PI)!==Math.floor(p0/Math.PI)){ const t=W.T[k]*D; ts.push(+(t-last).toFixed(2)); last=t; } } return {len:Math.round(lenM),dur:+D.toFixed(1),turns:ts}; },st:id=>{ const ab=G.lifts[id]; return ab&&[P3(...ab[0],0).toArray(),P3(...ab[1],0).toArray()]; },cam:(p,t)=>{ tw=null; endFollow(); camera.position.set(...p); if(!scene.children.some(o=>o.userData.v0!==undefined&&!o.visible)) camera.position.y=Math.max(camera.position.y,hAny(p[0],p[2])+1.2); controls.target.set(...t); camera.lookAt(controls.target); needDraw=true; },
