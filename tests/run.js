@@ -4382,6 +4382,58 @@ async function runPackaging(browser) {
   const tv = require('./tohachi-imgver');
   check('  東鉢ガイド：3D の 絵の しるしが 今の 絵と 合う',
     JSON.stringify(tv.pageVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.imgVer()));
+  check('  東鉢ガイド：あとから 読む ファイル（デザインの CSS・3D の プログラム）の しるしが 今の 中身と 合う',
+    JSON.stringify(tv.pageAssetVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.assetVer()));
+  {
+    // 東鉢ガイド：ホーム画面に 置ける（manifest）・電波が なくても 開ける（sw.js）（v726）
+    const td = pathmod.join(root, 'tohachi'), th = fs.readFileSync(pathmod.join(td, 'index.html'), 'utf8');
+    const tm = JSON.parse(fs.readFileSync(pathmod.join(td, 'manifest.webmanifest'), 'utf8'));
+    check('  東鉢ガイド：manifest の アイコンが そろう（丸く 切られる 用も）', tm.icons.every(i => fs.existsSync(pathmod.join(td, i.src))) && tm.icons.some(i => i.purpose === 'maskable') && tm.start_url === './' && tm.scope === './', true);
+    check('  東鉢ガイド：ページが manifest・apple-touch-icon・sw.js を 使う', /rel="manifest" href="manifest.webmanifest"/.test(th) && /rel="apple-touch-icon" href="apple-touch-icon.png"/.test(th) && /register\("sw.js"\)/.test(th) && fs.existsSync(pathmod.join(td, 'apple-touch-icon.png')), true);
+    const tsw = fs.readFileSync(pathmod.join(td, 'sw.js'), 'utf8');
+    check('  東鉢ガイド：sw.js は 自分の 控え（tohachi-）だけを 消す', /startsWith\('tohachi-'\)/.test(tsw) && !/excalc-/.test(tsw), true);
+    for (const f of ['icon-192.png', 'apple-touch-icon.png', 'icon-512.png', 'icon-maskable-512.png'])
+      check('  東鉢ガイド：' + f + 'は50KB未満', fs.statSync(pathmod.join(td, f)).size < 50 * 1024, true);
+    // はじめの 表示を 速く（v726）：3D の プログラムは map3d.js に 分けて、マップを 開いた ときだけ 読む
+    const tj = fs.readFileSync(pathmod.join(td, 'map3d.js'), 'utf8');
+    check('  東鉢ガイド：3D の プログラムは map3d.js に あり、ページには ない',
+      /^window\.tohachi3D=function\(PAGE\)\{$/m.test(tj) && /^function build3D\(/m.test(tj) && /^return build3D;$/m.test(tj) && !/function (build3D|mapControls3D)\(/.test(th), true);
+    check('  東鉢ガイド：map3d.js は はじめに 読まない（マップを 開いた ときに 読む）', !/<script[^>]*src="map3d\.js/.test(th) && /s\.src="map3d\.js\?v=[0-9a-f]{8}"/.test(th), true);
+    let tjOk = true; try { new Function(tj); } catch (e) { tjOk = e.message; }
+    check('  東鉢ガイド：map3d.js の 書き方に まちがいが ない', tjOk, true);
+    // ページが わたす 名前（ctx3D）と map3d.js が 受けとる 名前が 合う。かわる 値は get で いつも 今の 値
+    const ctxBody = (th.match(/function ctx3D\(\)\{ return \{(.*)\}; \}/) || [])[1] || '';
+    const ctxFixed = ctxBody.split(',get ')[0].split(',').filter(Boolean).sort();
+    const ctxLive = [...ctxBody.matchAll(/get (\w+)\(\)\{ return (\w+); \}/g)].filter(m => m[1] === m[2]).map(m => m[1]).sort();
+    const tjFixed = ((tj.match(/^const \{([^}]*)\}=PAGE;$/m) || [])[1] || '').split(',').filter(Boolean).sort();
+    const tjLive = [...new Set([...tj.matchAll(/\bPAGE\.(\w+)/g)].map(m => m[1]))].sort();
+    check('  東鉢ガイド：map3d.js が 受けとる 名前を ページが わたす', JSON.stringify(tjFixed), JSON.stringify(ctxFixed));
+    check('  東鉢ガイド：map3d.js が 今の 値を 読む 名前を ページが わたす（get）', JSON.stringify(tjLive), JSON.stringify(ctxLive));
+    check('  東鉢ガイド：受けとる 名前が ある（' + tjFixed.length + '・' + tjLive.length + '）', tjFixed.length > 20 && tjLive.length > 3, true);
+    // ホームの 写真は WebP（JPG の 約 半分）
+    const hero = (th.match(/<img class="scene" src="([^"]+)"/) || [])[1] || '';
+    check('  東鉢ガイド：ホームの 写真は WebP で 200KB未満', /^img\/[\w-]+\.webp$/.test(hero) && fs.existsSync(pathmod.join(td, hero)) && fs.statSync(pathmod.join(td, hero)).size < 200 * 1024, true);
+    // 料金・営業時間・シーズンは FACTS 1か所（v726）：ページの 文字（data-fact）は FACTS から 作る
+    const tf = require('./tohachi-facts'), tr = tf.sync(th);
+    check('  東鉢ガイド：料金・時間・シーズンの 文字が FACTS と 合う（ずれたら node tests/tohachi-facts.js --write）', JSON.stringify(tr.bad.map(b => b[0])), '[]');
+    check('  東鉢ガイド：FACTS から 作る 文字が 30か所 以上', tr.specs.length >= 30, true);
+    check('  東鉢ガイド：FACTS に 確かめた 日・リフト 4基・料金・シーズンが ある',
+      /^\d{4}-\d\d-\d\d$/.test(tr.F.checked) && Object.keys(tr.F.lifts).length === 4 && tr.F.ticket.day.adult.wd > 0 && /^\d\d-\d\d$/.test(tr.F.season.usualOpen) && /^\d\d-\d\d$/.test(tr.F.season.usualClose), true);
+    // FACTS の 外に 金額や リフトの 時間を 書かない（宿の 値段は 旅行の 目安なので のぞく）。スクリプトも FACTS から
+    const rest = th.replace(/^const FACTS=\{[\s\S]*?\n\};/m, '').replace(/<style[\s\S]*?<\/style>/g, '')
+      .replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-fact="[^"]+"[^>]*>)[\s\S]*?(<\/\2>)/g, '$1$3');
+    check('  東鉢ガイド：金額は FACTS から（ほかに 書いて いない）', JSON.stringify((rest.match(/[0-9][0-9,]*円/g) || []).filter(x => x !== '7,000円')), '[]');
+    check('  東鉢ガイド：リフトの 時間は FACTS から（ほかに 書いて いない。午後券の 12:00〜 は 券の 区切り）', JSON.stringify((rest.match(/[0-9]{1,2}:[0-9]{2}(〜）|まで|–[0-9])/g) || []).filter(x => x !== '12:00〜）')), '[]');
+    check('  東鉢ガイド：費用の 計算・リフトの 運行は FACTS の 値', /const PRICE=\{\.\.\.FACTS\.ticket,/.test(th) && (th.match(/hours:liftHours\("lift[1-4]"\)/g) || []).length === 4, true);
+    // 公開ページ（Netlify）の URL：共有カード（og:url・og:image・twitter:image）と canonical は スクリプトの SITE_URL と 同じ 絶対 URL
+    const site = (th.match(/^const SITE_URL="(https:\/\/[^"]+\/)";$/m) || [])[1] || '';
+    const headUrls = ['og:url', 'og:image', 'twitter:image'].map(k => (th.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]+)">')) || [])[1])
+      .concat([(th.match(/<link rel="canonical" href="([^"]+)">/) || [])[1]]);
+    check('  東鉢ガイド：共有カードと canonical は 公開ページの 絶対 URL（SITE_URL）', JSON.stringify(headUrls), JSON.stringify([site, site + 'img/og.jpg', site + 'img/og.jpg', site]));
+    check('  東鉢ガイド：共有カードの 絵が ある（1200×630・300KB未満）', fs.existsSync(pathmod.join(td, 'img', 'og.jpg')) && fs.statSync(pathmod.join(td, 'img', 'og.jpg')).size < 300 * 1024
+      && /og:image:width" content="1200"/.test(th) && /og:image:height" content="630"/.test(th), true);
+    check('  東鉢ガイド：送る リンクは 公開ページの URL（プレビューでも）', /const url=pageUrl\(\)\+"#"\+path/.test(th) && /const pageUrl=\(\)=>inPreview\?SITE_URL:location\.origin\+location\.pathname;/.test(th), true);
+  }
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
   check('  ショートカットに ?p= が付く', mf.shortcuts.every(s2 => /\?p=[a-z]+$/.test(s2.url)), true);
