@@ -540,6 +540,33 @@ body.fs3d .toast{ z-index:95; bottom:calc(env(safe-area-inset-bottom, 0px) + 124
 .m3d-nav button:active{ background:color-mix(in srgb, var(--acc) 18%, transparent); }
 .m3d-nav svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .map3d.editing .m3d-nav{ top:164px; }
+/* いまここ（GPS。v726〜）：右の 列の いちばん 下の 📍 と、地図の 下の カード */
+.m3d-nav button.gps .gc{ fill:none; }
+.m3d-nav button.gps.on{ color:#1a73e8; }
+.m3d-nav button.gps.on .gc{ fill:#1a73e8; }
+.m3d-nav button.gps.wait svg{ animation:gpsBlink 1s ease-in-out infinite; }
+@keyframes gpsBlink{ 50%{ opacity:.3; } }
+@media (prefers-reduced-motion:reduce){ .m3d-nav button.gps.wait svg{ animation:none; opacity:.6; } }
+.map3d.editing #gpsBtn{ display:none; }
+.gps-card{ position:absolute; z-index:4; left:8px; right:48px; bottom:50px; max-width:440px; box-sizing:border-box; padding:6px 6px 7px 11px; border-radius:12px; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:var(--shadow); color:var(--text); font-size:.8rem; line-height:1.4; }
+.gps-card[hidden], .map.free3d .gps-card{ display:none; }
+.gps-card p{ margin:0; display:flex; align-items:center; gap:8px; min-width:0; }
+.gps-w{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800; }
+button.gps-w{ border:0; background:none; padding:0; color:inherit; font:inherit; font-weight:800; cursor:pointer; text-align:left; text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:3px; position:relative; }
+button.gps-w::after{ content:""; position:absolute; inset:-9px -4px; }
+.gps-acc{ flex:none; margin-left:auto; color:var(--sub); font-family:var(--f-num); font-size:.75rem; white-space:nowrap; }
+.gps-acc.weak{ color:#c2410c; }
+.gps-x{ flex:none; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--sub); font-size:.9rem; cursor:pointer; position:relative; }
+.gps-x::after{ content:""; position:absolute; inset:-8px; }
+.gps-card .gps-l2{ margin-top:3px; color:var(--sub); font-size:.75rem; }
+.gps-l2.err{ white-space:normal; }
+.gps-lift{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gps-l2.err .gps-lift{ white-space:normal; }
+.gps-auto{ flex:none; margin-left:auto; height:26px; padding:0 9px; border-radius:99px; border:1px solid var(--line); background:transparent; color:var(--sub); font:inherit; font-size:.75rem; font-weight:700; cursor:pointer; white-space:nowrap; position:relative; }
+.gps-auto::after{ content:""; position:absolute; inset:-9px -3px; }
+.gps-auto[aria-pressed="true"]{ background:color-mix(in srgb, #1a73e8 13%, transparent); border-color:color-mix(in srgb, #1a73e8 45%, transparent); color:var(--text); }
+.gps-auto[hidden]{ display:none; }
+.map.gpson .m3d-hint{ display:none; }
 /* 編集するもの（コース・雪・木・リフト） */
 .ed-tools{ position:absolute; left:8px; right:8px; top:8px; display:flex; gap:3px; align-items:center; padding:5px; border-radius:14px; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 92%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:var(--shadow); }
 .ed-tools [data-tool]{ flex:1; min-width:0; height:34px; padding:0 3px; border:0; border-radius:10px; background:transparent; color:var(--sub); font-weight:700; font-size:.76rem; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-tap-highlight-color:transparent; }
@@ -1330,9 +1357,13 @@ small{ font-size:max(.75rem, .83em); }
         <p class="rp-rec" id="rpRec" hidden role="status"><b>● 録画中</b> <span id="rpRecT">0:00</span> <button type="button" id="rpRecX">やめる</button></p>
         <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
-        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" class="gps" id="gpsBtn" aria-pressed="false" aria-label="いまここ（いる 所を 地図に 出す）" title="いまここ（いる 所）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="gc" cx="12" cy="12" r="2.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
         <button type="button" class="fsbtn" id="fsBtn" aria-label="全画面で見る" title="全画面">⛶</button>
         <p class="m3d-msg" id="m3dMsg" hidden></p>
+        <div class="gps-card" id="gpsCard" hidden>
+          <p class="gps-l1"><span id="gpsWhere" role="status"></span><span class="gps-acc" id="gpsAcc" title="位置の ずれ（だいたい）"></span><button type="button" class="gps-x" id="gpsX" aria-label="いまここを 終わる" title="いまここを 終わる">✕</button></p>
+          <p class="gps-l2" id="gpsL2"><span class="gps-lift" id="gpsLift"></span><button type="button" class="gps-auto" id="gpsAuto" aria-pressed="true" aria-label="コース制覇の 自動記録" title="コース制覇の 自動記録：コースを 上から 下まで すべると、スタンプを 自動で 押します">🏁 自動 ON</button></p>
+        </div>
         <div class="m3d-edit" id="m3dEdit" hidden>
           <div class="ed-tools" role="group" aria-label="編集するもの">
             <button type="button" data-tool="course" aria-pressed="true">✏️ コース</button>
@@ -1703,7 +1734,7 @@ small{ font-size:max(.75rem, .83em); }
 <!-- ============ 3Dマップの 使い方（地図の ? と、地図の 下の リンクから 開く。✕／Esc で 閉じる）============ -->
 <div class="howto" id="howto3d" role="dialog" aria-modal="true" aria-labelledby="htT" hidden>
   <div class="ht-hd"><h2 id="htT">3Dマップの 使い方</h2><button type="button" class="ht-x" id="htX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
-  <nav class="ht-toc" id="htToc" aria-label="もくじ"><button type="button" data-ht="move">🖐 動かす</button><button type="button" data-ht="pick">🎯 えらぶ</button><button type="button" data-ht="eye">👀 目線</button><button type="button" data-ht="free">⛷ フリーラン</button><button type="button" data-ht="replay">🎬 リプレイ</button><button type="button" data-ht="btn">🔘 ボタン</button><button type="button" data-ht="edit">🛠 エディター</button><button type="button" data-ht="faq">❓ こまったら</button></nav>
+  <nav class="ht-toc" id="htToc" aria-label="もくじ"><button type="button" data-ht="move">🖐 動かす</button><button type="button" data-ht="pick">🎯 えらぶ</button><button type="button" data-ht="gps">📍 いまここ</button><button type="button" data-ht="eye">👀 目線</button><button type="button" data-ht="free">⛷ フリーラン</button><button type="button" data-ht="replay">🎬 リプレイ</button><button type="button" data-ht="btn">🔘 ボタン</button><button type="button" data-ht="edit">🛠 エディター</button><button type="button" data-ht="faq">❓ こまったら</button></nav>
   <div class="ht-body" id="htBody"><div class="ht-in">
     <p class="ht-lead">本物の 地形（国土地理院の 標高と 航空写真）の 上に、コース・リフト・木・建物を のせた 地図です。コースを えらぶと 光って、すべる 人が 走ります。<b>目線</b>で いっしょに すべったり、<b>フリーラン</b>で 自由に すべったり できます。</p>
 
@@ -1714,7 +1745,7 @@ small{ font-size:max(.75rem, .83em); }
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>東鉢／スカイバレイ</b>：見る エリアを 切りかえ</span></li>
           <li><span class="ht-n">2</span><span><b>⛶ 全画面</b>：画面 いっぱいに（✕ か Esc で もどる）</span></li>
-          <li><span class="ht-n">3</span><span><b>＋ −</b> で 拡大・縮小、<b>↺ ↻</b> で 左右に 回す</span></li>
+          <li><span class="ht-n">3</span><span><b>＋ −</b> で 拡大・縮小、<b>↺ ↻</b> で 左右に 回す。いちばん 下の <b>📍</b> は <button type="button" class="ht-link" data-ht="gps">📍 いまここ</button></span></li>
           <li><span class="ht-n">4</span><span><b>方位</b>：赤い 矢印が 北。押すと 北が 上に</span></li>
           <li><span class="ht-n">5</span><span><b>下の ボタン</b>（<button type="button" class="ht-link" data-ht="btn">🔘 ボタン</button> で 説明）</span></li>
           <li><span class="ht-n">6</span><span>えらんだ コースの 名前・長さ・いちばん 急な 角度。<b>もう一度</b> で 最初から</span></li>
@@ -1743,6 +1774,16 @@ small{ font-size:max(.75rem, .83em); }
       </ul>
     </section>
 
+    <section class="ht-sec" id="ht-gps" aria-labelledby="ht-gps-h">
+      <h3 id="ht-gps-h"><span aria-hidden="true">📍</span>いまここ（ゲレンデで 使う）</h3>
+      <ul class="ht-ul">
+        <li>右の 列の いちばん 下の <b>📍</b> を 押すと、いる 所に <b>青い 点</b> が 出ます（はじめは 位置情報の 許可を 聞かれます）。うすい 青の 輪は 位置の ずれ（だいたい）です。</li>
+        <li>地図の 下の カードに、<b>いる コース</b>（押すと くわしい 説明）と、<b>近い リフト乗り場</b>（下って 行ける 所を 先に）までの きょりが 出ます。リフトに 乗って いる ときは、上の 駅までの きょり。</li>
+        <li>もう一度 <b>📍</b> を 押すと、いる 所へ もどります。終わる ときは カードの <b>✕</b>。</li>
+        <li><b>🏁 自動</b>（コース制覇の 自動記録）が ON の ときは、コースを <b>上から 下まで</b> すべると（12に 分けた うち 9か所 以上を 通ると）、<b>コース制覇の スタンプ</b> を 自動で 押します。リフトで 上がる ときは 数えません。</li>
+        <li>位置は この スマホの 中だけで 使います（どこにも 送らず、残しません）。画面が ついて いる 間だけ 動きます。</li>
+      </ul>
+    </section>
     <section class="ht-sec" id="ht-eye" aria-labelledby="ht-eye-h">
       <h3 id="ht-eye-h"><span aria-hidden="true">👀</span>目線で すべる</h3>
       <p>コースか リフトを えらんでから、下の <span class="ht-b" aria-hidden="true">🎿</span> <b>目線</b> を 押すと、すべる 人（リフトなら 乗る 人）の 目線に なります。もう一度 押すと 地図に もどります。</p>
@@ -1923,6 +1964,7 @@ small{ font-size:max(.75rem, .83em); }
       <details class="acc"><summary>音が 出ない</summary><div class="accb"><b>🔊</b> を オンに して ください（はじめは オフ）。スマホの 音量や、消音（マナー）モードも 見て ください。</div></details>
       <details class="acc"><summary>📱 傾きで 動かない</summary><div class="accb">iPhone などでは、はじめに 出る「動きと 向き」の 許可で <b>許可</b> を 押します。だめな ときは <b>🕹 円</b> に もどして ください。</div></details>
       <details class="acc"><summary>作った コースが 消えた</summary><div class="accb">保存して いない 線は 下書きとして 残って います。<b>🛠 エディター</b> を 開くと つづけられます。</div></details>
+      <details class="acc"><summary>📍 いまここが 出ない</summary><div class="accb">ブラウザの 設定で、この サイトの <b>位置情報</b> を「許可」に して ください。空が 見える 所の 方が 早く わかります。プレビューの 枠の 中など、使えない 画面も あります（公開ページや ホーム画面の アプリで 開いて ください）。</div></details>
       <details class="acc"><summary>動きが 重い</summary><div class="accb">ほかの アプリや タブを 閉じると 軽く なります。</div></details>
       </div>
     </section>
@@ -3975,6 +4017,29 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const dot=(col)=>{ const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"); x.beginPath(); x.arc(32,32,24,0,6.283); x.fillStyle="#fff"; x.fill(); x.beginPath(); x.arc(32,32,17,0,6.283); x.fillStyle=col; x.fill();
     const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,sizeAttenuation:false})); pxSize(s,20); s.renderOrder=10; s.visible=false; scene.add(s); return s; };
   const skier=dot("#ff4d4f"), rider=dot("#2a7bd6");
+  // いまここ（GPS。v726〜）：青い 点（どの 距離でも 同じ 大きさ）と、位置の ずれの 輪（地面に そわせる）。山の 向こうでも 見える
+  const HERE={on:false,mx:0,my:0,acc:0,dot:null,disc:null,edge:null}, hereSp=[], HN=40;
+  function hereMk(){ if(HERE.dot) return;
+    const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d");
+    x.beginPath(); x.arc(32,32,30,0,6.283); x.fillStyle="rgba(8,30,70,.25)"; x.fill();
+    x.beginPath(); x.arc(32,32,27,0,6.283); x.fillStyle="#fff"; x.fill();
+    x.beginPath(); x.arc(32,32,19,0,6.283); x.fillStyle="#1a73e8"; x.fill();
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,sizeAttenuation:false})); pxSize(s,22); s.renderOrder=13; s.visible=false; scene.add(s); hereSp.push(s); HERE.dot=s;
+    const g=new THREE.BufferGeometry(), ix=[]; g.setAttribute("position",new THREE.BufferAttribute(new Float32Array((HN*2+1)*3),3));
+    for(let i=0;i<HN;i++){ const j=(i+1)%HN; ix.push(0,1+i,1+j, 1+i,1+HN+i,1+j, 1+j,1+HN+i,1+HN+j); } g.setIndex(ix);
+    HERE.disc=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1a73e8,transparent:true,opacity:.17,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
+    const e=new THREE.BufferGeometry(); e.setAttribute("position",new THREE.BufferAttribute(new Float32Array(HN*3),3));
+    HERE.edge=new THREE.LineLoop(e,new THREE.LineBasicMaterial({color:0x1a73e8,transparent:true,opacity:.6,depthTest:false,depthWrite:false}));
+    for(const m of [HERE.disc,HERE.edge]){ m.frustumCulled=false; m.renderOrder=12; m.visible=false; scene.add(m); } }
+  function hereVis(){ if(!HERE.dot) return; const v=HERE.on&&!follow&&!FR.on&&!RPL.on; if(HERE.dot.visible!==v) needDraw=true; HERE.dot.visible=v; HERE.disc.visible=HERE.edge.visible=v&&HERE.acc>0; }
+  function here(mx,my,acc){ hereMk(); Object.assign(HERE,{on:true,mx,my,acc:acc||0});
+    const p=P3(mx,my,0), r=Math.max(4,Math.min(250,acc||0))/M, A=HERE.disc.geometry.attributes.position, E=HERE.edge.geometry.attributes.position; // r：地図の px
+    HERE.dot.position.set(p.x,p.y+3,p.z); A.setXYZ(0,p.x,p.y+1,p.z);
+    for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2, cx=Math.cos(a)*r, cy=Math.sin(a)*r, q1=P3(mx+cx*.5,my+cy*.5,1), q2=P3(mx+cx,my+cy,1); A.setXYZ(1+i,q1.x,q1.y,q1.z); A.setXYZ(1+HN+i,q2.x,q2.y,q2.z); E.setXYZ(i,q2.x,q2.y,q2.z); }
+    A.needsUpdate=E.needsUpdate=true; hereVis(); needDraw=true; }
+  function hereOff(){ HERE.on=false; hereVis(); needDraw=true; }
+  function hereFocus(id,ms){ if(!HERE.on||FR.on) return; if(follow) endFollow(); flyTo(P3(HERE.mx,HERE.my,0),640,id?azOf(id):AZ,.95,ms); }
   // ===== スキー板・スノーボード・ブーツ・ビンディング（目線の 足もと と、後ろから見る人で 共通）=====
   const GK=(()=>{
     const std=(h,r,m,map)=>new THREE.MeshStandardMaterial({color:new THREE.Color(h),roughness:r,metalness:m||0,map:map||null});
@@ -6190,7 +6255,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function refreshCourse(id){ const c=course3d(id); if(!c) return; buildCourse(c); if(COURSE_IDS.has(id)) buildSigns(); needDraw=true; afLater();
     if(ed.on){ if(courseObj[id]){ courseObj[id].grp.visible=ed.id!==id; courseObj[id].set(.35); } if(ed.id===id&&!ed.dirty) edOpen(id,true); edOptions(); } }
   // 大きさ
-  function resize(){ const w=box.clientWidth, h=box.clientHeight; if(!w||!h) return; LABELS.concat([{d:selLab}]).forEach(L=>{ L.d._w=0; }); vw=w; vh=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/h; RES.value.set(w,h); [skier,rider,...ed.markers].forEach(sp=>pxSize(sp,sp.userData.px||16)); needDraw=true; }
+  function resize(){ const w=box.clientWidth, h=box.clientHeight; if(!w||!h) return; LABELS.concat([{d:selLab}]).forEach(L=>{ L.d._w=0; }); vw=w; vh=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/h; RES.value.set(w,h); [skier,rider,...ed.markers,...hereSp].forEach(sp=>pxSize(sp,sp.userData.px||16)); needDraw=true; }
   new ResizeObserver(resize).observe(box);
   function theme(){ // 3Dマップは いつも 昼の 光（ページが 夜の 紺でも、地形と 雪は 本物の 昼の 見え方で）
     hemi.intensity=2.4; hemi.color.set(0xc9dcf2); hemi.groundColor.set(0x626a72); sun.intensity=3.3; sun.color.set(0xffeedd); sideMat.color.set(0x8b98a8);
@@ -6225,6 +6290,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     moveChairs();
     setsUpdate(); sprayTick(dt); skiTurn(!!(follow&&anim&&anim.kind==="ski"&&!anim.fp&&CAMS[camIdx][0]==="eye"&&!rideChair)||(FR.on&&!anim&&!FR.crash&&!(TRK.on&&(TRK.flip||TRK.spin))&&CAMS[camIdx][0]==="eye"),dt);
     if(rSh.visible&&!riderM.visible) rSh.visible=rBlob.visible=false;
+    hereVis();
     lastR=now; sky.position.copy(camera.position); if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); }
   const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
   function renderFP(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } // 人と 光だけ 2つめの 層にも
@@ -6324,7 +6390,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const fpZoomBy=m=>{ fpSetWide(fpWide*m); fpSave(); };
   function fpReset(){ fpTilt=0; fpWide=1; fpSave(); lookHome=true; toast("👀 目線の 上下と 見える はばを もとに もどしました"); needDraw=true; }
   const fpBody=()=>riderM.visible&&!rideChair, eyeFov=()=>camera.aspect>=1?(fpBody()?70:60):wideFov(30,fpBody()?90:84), camFov=m=>m==="eye"?eyeFov():(m==="near"?wideFov(20,60):FOV0);
-  function projUpd(){ camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/(vh||1); [skier,rider,...ed.markers].forEach(sp=>pxSize(sp,sp.userData.px||16)); }
+  function projUpd(){ camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/(vh||1); [skier,rider,...ed.markers,...hereSp].forEach(sp=>pxSize(sp,sp.userData.px||16)); }
   const SPEEDS=[[.5,"🐢 ゆっくり"],[1,"⛷ ふつう"],[1.45,"🐇 はやい"]]; // v718：はやいを 1.6→1.45（少しだけ おそく）
   let spIdx=Math.max(0,Math.min(2,store.get("skiSpeed",1)|0));
   const spBtn=$("#speedBtn"), spLabel=()=>{ icoLab(spBtn,SPEEDS[spIdx][1]); }; spLabel();
@@ -6381,7 +6447,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   genForest(); if(ENV3D.snow) loadMask(ENV3D.snow.png);
   theme(); resize(); home(0); introPose();
   return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
-    select, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course") };
+    select, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y) };
 }
 
 /* ---------- 描いたコースの線（3D）：共有のデータ（このアプリ）か、この端末に保存 ---------- */
@@ -6695,11 +6761,12 @@ function renderStamps(){
   $$("#stampGrid .stamp").forEach(b=>b.onclick=()=>revealMap(()=>select(b.dataset.id,false)));
   $("#badges").innerHTML=BADGES.map(b=>`<span class="badge2${b.ok()?" on":""}" title="${esc(b.n)}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${b.e}</svg></i>${esc(b.n)}</span>`).join("");
 }
+function stampDraw(b){ const on=stamps.includes(b.dataset.id); b.classList.toggle("on",on); b.innerHTML=on?"✓ スタンプ済み":"滑った！スタンプ"; }
 function stampUI(box,c){
   if(c.tag==="おすすめライン"||c.custom) return;
   let row=box.querySelector(".btnrow"); if(!row){ row=document.createElement("div"); row.className="btnrow"; box.querySelector(".fade").appendChild(row); }
-  const b=document.createElement("button"); b.type="button"; b.className="btn stampbtn"; row.prepend(b);
-  const draw=()=>{ const on=stamps.includes(c.id); b.classList.toggle("on",on); b.innerHTML=on?"✓ スタンプ済み":"滑った！スタンプ"; };
+  const b=document.createElement("button"); b.type="button"; b.className="btn stampbtn"; b.dataset.id=c.id; row.prepend(b);
+  const draw=()=>stampDraw(b);
   b.onclick=()=>{ const on=stamps.includes(c.id), before=BADGES.filter(x=>x.ok()).map(x=>x.id);
     stamps=on?stamps.filter(x=>x!==c.id):stamps.concat(c.id); store.set("stamps",stamps); draw(); renderStamps();
     if(!on){ burst(b); try{ navigator.vibrate&&navigator.vibrate([12,40,12]); }catch(e){}
@@ -7163,6 +7230,96 @@ renderHome();
     document.addEventListener("visibilitychange",()=>{ if(seen&&document.visibilityState==="visible") load(); });
     addEventListener("online",()=>{ if(seen) load(); }); }
 }
+
+/* ---------- v726：いまここ（GPS）。3Dマップに 青い 点・いる コース・近い リフト乗り場。コースを 上から 下まで すべると、コース制覇の スタンプを 自動で ----------
+   位置は この 端末の 中だけで 使う（どこにも 送らない・残さない）。画面が ついて いる 間だけ 動く */
+{ const btn=$("#gpsBtn"), card=$("#gpsCard"), mapEl=$(".stage-map .map");
+  if(btn&&card&&mapEl){
+  // 緯度・経度 ⇔ 地図の px（地図の 左上＝ズーム15の 世界の px（7329196, 3311328）。1px＝約3.9m）
+  const Z15=256*2**15, X0=7329196, Y0=3311328, MPP=GEO3D.mpp, R2D=180/Math.PI;
+  const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
+  const px2ll=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(y+Y0)/Z15)))*R2D,(x+X0)/Z15*360-180];
+  const kmTo=(a1,o1,a2,o2)=>{ const r=v=>v/R2D, h=Math.sin(r(a2-a1)/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(r(o2-o1)/2)**2; return 12742*Math.asin(Math.min(1,Math.sqrt(h))); };
+  const inMap=q=>q[0]>=0&&q[1]>=0&&q[0]<=GEO3D.w&&q[1]<=GEO3D.h;
+  // 点 q から 折れ線 P（地図の px）まで：d＝きょり（m）、s＝線の 上の 位置（はじめから m）、L＝線の 長さ（m）
+  function onLine(P,q){ let best=1e18, at=0, acc=0;
+    for(let i=1;i<P.length;i++){ const ax=P[i-1][0], ay=P[i-1][1], dx=P[i][0]-ax, dy=P[i][1]-ay, l2=dx*dx+dy*dy, l=Math.sqrt(l2); let t=l2?((q[0]-ax)*dx+(q[1]-ay)*dy)/l2:0; t=Math.max(0,Math.min(1,t));
+      const d=Math.hypot(ax+dx*t-q[0],ay+dy*t-q[1]); if(d<best){ best=d; at=acc+t*l; } acc+=l; }
+    return {d:best*MPP,s:at*MPP,L:acc*MPP}; }
+  const elevAt=q=>{ try{ return T3D&&T3D.elevAt?T3D.elevAt(q[0],q[1]):null; }catch(e){ return null; } };
+  const mR=m=>m<950?`約 ${Math.max(10,Math.round(m/10)*10)}m`:`約 ${(m/1000).toFixed(m<9500?1:0)}km`;
+  const liftNm=L=>L.n?`${L.n}号リフト`:String(L.name).replace(/（[^）]*）/g,"").replace(/(ペア|トリプル|クワッド|パラレル)+リフト$/,"リフト"); // カードに 入る 短い 名前（ベアトリプルリフト → ベアリフト）
+  // 自動記録：コースを 12に 分けて、通った 区間を 数える（9つ 以上・いちばん 上と 下の あたりを 通ったら 記録）。上へ 60m もどったら（リフト・のぼり）・6分 来なければ 数えなおし
+  const NB=12, NEED=9, TOL=35, TIE=8, GAP=6*60e3, BACK=60;
+  let watch=null, fix=null, first=true, auto=store.get("gpsAuto",true)!==false, liftRide=null, errMsg=null;
+  const runs={};
+  function track(all,t){ const ids=new Set(STAMP_COURSES().map(c=>c.id)); let best=1e9; all.forEach(o=>{ if(o.r.d<best) best=o.r.d; });
+    all.forEach(({c,r})=>{ if(r.d>TOL||r.d>best+TIE||!ids.has(c.id)||!r.L) return;
+      const bin=Math.min(NB-1,Math.floor(r.s/r.L*NB)); let R=runs[c.id];
+      if(R&&(t-R.t>GAP||r.s<R.hi-BACK)){ delete runs[c.id]; R=null; }
+      if(!R){ if(bin>2) return; R=runs[c.id]={bins:new Set(),hi:r.s,t}; } // 数えはじめは コースの 上の 方（12の うち 上から 3つ）だけ
+      R.hi=Math.max(R.hi,r.s); R.t=t; R.bins.add(bin);
+      const b=[...R.bins]; if(b.length>=NEED&&b.some(i=>i<=2)&&b.some(i=>i>=NB-3)){ delete runs[c.id]; done(c); } }); }
+  function done(c){ try{ navigator.vibrate&&navigator.vibrate([20,60,20]); }catch(e){}
+    if(stamps.includes(c.id)){ toast(`🏁 ${c.name}を すべりました（スタンプ済み）`); return; }
+    const before=BADGES.filter(x=>x.ok()).map(x=>x.id); stamps=stamps.concat(c.id); store.set("stamps",stamps); renderStamps(); $$(".stampbtn[data-id]").forEach(stampDraw);
+    const got=BADGES.filter(x=>x.ok()&&!before.includes(x.id)), list=STAMP_COURSES(), n=list.filter(x=>stamps.includes(x.id)).length;
+    burst(card.hidden?btn:card); toast(`🏁 ${c.name}を 記録しました！ `+(got.length?`バッジ獲得！ ${got[0].n}`:`スタンプ ${n} / ${list.length}`)); }
+  // いる 所の ようす
+  function where(q,all){ const w={in:inMap(q)};
+    if(!w.in){ const b=GEO3D.marks.base, ll=px2ll(b[0],b[1]); w.km=kmTo(fix.lat,fix.lon,ll[0],ll[1]); liftRide=null; return w; }
+    all.forEach(o=>{ if(!w.course||o.r.d<w.course.r.d) w.course=o; });
+    let lift=null; LIFTS3D.forEach(L=>{ const ab=GEO3D.lifts[L.id]; if(!ab) return; const r=onLine(ab,q); if(r.d<=18&&r.s>r.L*.03&&r.s<r.L*.97&&(!lift||r.d<lift.r.d)) lift={L,r}; });
+    if(lift){ if(!liftRide||liftRide.id!==lift.L.id||lift.r.s<liftRide.s-10) liftRide={id:lift.L.id,s0:lift.r.s,s:lift.r.s}; else liftRide.s=Math.max(liftRide.s,lift.r.s);
+      if(liftRide.s-liftRide.s0>=15) w.ride=lift; } else liftRide=null;
+    // 近い リフト乗り場：上り坂は 歩くのが 大変なので、15m より 上の 乗り場は 1m 上る ごとに 25m 遠い あつかい
+    const h=elevAt(q); LIFTS3D.forEach(L=>{ const ab=GEO3D.lifts[L.id]; if(!ab) return; const A=ab[0], d=Math.hypot(A[0]-q[0],A[1]-q[1])*MPP, hA=h==null?null:elevAt(A), up=hA==null?0:hA-h, cost=d+Math.max(0,up-15)*25;
+      if(!w.st||cost<w.st.cost) w.st={L,d,cost}; });
+    return w; }
+  const setH=(el,h)=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } };
+  function draw(){ let wH, sub="", accT="", weak=false; const L2=$("#gpsL2");
+    if(errMsg){ wH=`<span class="gps-w">${esc(errMsg[0])}</span>`; sub=esc(errMsg[1]); }
+    else if(!fix){ wH=`<span class="gps-w">📍 いる 所を さがして います…</span>`; sub="空が 見える 所だと 早く わかります"; }
+    else { const w=fix.w; accT="±"+Math.round(fix.acc)+"m"; weak=fix.acc>50;
+      if(!w.in){ wH=`<span class="gps-w">📍 スキー場の 外です</span>`; sub=`ふもとまで ${mR(w.km*1000)}`; }
+      else if(w.ride){ wH=`<span class="gps-w">🚡 ${esc(liftNm(w.ride.L))}に 乗って います</span>`; sub=`上の 駅まで ${mR(w.ride.r.L-w.ride.r.s)}`; }
+      else { const b=w.course, on=b&&b.r.d<=30;
+        wH=b&&b.r.d<=150?`<button type="button" class="gps-w" data-id="${esc(b.c.id)}" title="${esc(b.c.name)}の くわしい 説明">📍 ${esc(b.c.name)}の ${on?"上":"近く（"+mR(b.r.d)+"）"} ›</button>`
+          :`<span class="gps-w">📍 コースの 外${b?`（${esc(b.c.name)}まで ${mR(b.r.d)}）`:""}</span>`;
+        if(w.st) sub=`🚡 ${esc(liftNm(w.st.L))} 乗り場 ${mR(w.st.d)}`; } }
+    setH($("#gpsWhere"),wH); setH($("#gpsLift"),sub); const a=$("#gpsAcc"); a.textContent=accT; a.classList.toggle("weak",weak); L2.classList.toggle("err",!!errMsg);
+    const ab=$("#gpsAuto"); ab.hidden=!!errMsg; ab.setAttribute("aria-pressed",String(auto));
+    let lab=auto?"🏁 自動 ON":"🏁 自動 OFF"; const cur=fix&&fix.w&&fix.w.course, R=auto&&cur&&runs[cur.c.id];
+    if(R&&R.bins.size>=2&&!fix.w.ride) lab=`🏁 記録中 ${Math.min(99,Math.round(R.bins.size/NEED*100))}%`; if(ab.textContent!==lab) ab.textContent=lab; }
+  function place(q,acc,focus){ const go=T=>{ T.here(q[0],q[1],acc); if(focus&&curTab==="map"){ const b=fix.w.course, id=b?b.c.id:null, f=id&&findItem(id); setArea(f&&f.map==="sv"?"sv":"tohachi"); T.hereFocus(id); } };
+    if(T3D) go(T3D); else if(curTab==="map") load3D().then(go).catch(()=>{}); }
+  function onPos(p){ const c=p.coords; if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)) return; errMsg=null;
+    fix={lat:c.latitude,lon:c.longitude,acc:Math.max(0,c.accuracy||0),t:p.timestamp||Date.now()}; btn.classList.remove("wait");
+    const q=ll2px(fix.lat,fix.lon), all=inMap(q)?COURSES3D.map(c=>({c,r:onLine(GEO3D.courses[c.id]||[],q)})).filter(o=>o.r.L>0):[]; fix.q=q; fix.w=where(q,all);
+    if(fix.w.in){ if(auto&&fix.acc<=40&&!fix.w.ride) track(all,fix.t); place(q,fix.acc,first); }
+    else { if(T3D) T3D.hereOff(); if(first) toast(`📍 スキー場の 外です（ふもとまで ${mR(fix.w.km*1000)}）`); }
+    first=false; draw(); }
+  function onErr(e){ const c=e&&e.code;
+    if(c===1){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(x){} } watch=null; btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false");
+      errMsg=["📍 位置情報が 使えません", window.top!==window?"この 画面（枠の 中）では 使えない ことが あります。公開ページや ホーム画面の アプリで 開いて ください":"ブラウザの 設定で、この サイトの 位置情報を「許可」に して ください"]; draw(); return; }
+    if(!fix){ errMsg=null; draw(); setH($("#gpsWhere"),`<span class="gps-w">📍 いる 所が まだ わかりません</span>`); } }
+  function start(){ errMsg=null;
+    if(!("geolocation" in navigator)||!window.isSecureContext){ errMsg=["📍 位置情報が 使えません","この ブラウザ（または http の ページ）では 位置情報が 使えません"]; card.hidden=false; mapEl.classList.add("gpson"); draw(); return; }
+    first=true; fix=null; card.hidden=false; mapEl.classList.add("gpson"); btn.classList.add("on","wait"); btn.setAttribute("aria-pressed","true"); draw();
+    try{ watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000}); }catch(e){ onErr({code:2}); } }
+  function stop(){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(e){} } watch=null; fix=null; errMsg=null; liftRide=null; for(const k in runs) delete runs[k];
+    card.hidden=true; mapEl.classList.remove("gpson"); btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false"); if(T3D) T3D.hereOff(); }
+  btn.onclick=()=>{ if(watch==null){ start(); return; }
+    if(!fix){ toast("📍 いる 所を さがして います…"); return; }
+    if(!fix.w.in){ toast(`📍 スキー場の 外です（ふもとまで ${mR(fix.w.km*1000)}）`); return; }
+    place(fix.q,fix.acc,true); };
+  $("#gpsX").onclick=()=>{ stop(); btn.focus({preventScroll:true}); };
+  $("#gpsAuto").onclick=()=>{ auto=!auto; store.set("gpsAuto",auto); if(!auto) for(const k in runs) delete runs[k]; draw();
+    toast(auto?"🏁 コースを 上から 下まで すべると、スタンプを 自動で 押します":"🏁 自動記録を 止めました（スタンプは 手で 押せます）"); };
+  card.addEventListener("click",e=>{ const b=e.target.closest("button.gps-w[data-id]"); if(b) select(b.dataset.id,false); });
+  if(/[?&]dbg3d/.test(location.search)) window.__gps={pos:(lat,lon,acc,t)=>onPos({coords:{latitude:lat,longitude:lon,accuracy:acc==null?8:acc},timestamp:t||Date.now()}),px2ll,ll2px,onLine,
+    st:()=>({watch:watch!=null,fix:fix&&{lat:fix.lat,lon:fix.lon,acc:fix.acc,q:fix.q,in:fix.w.in,course:fix.w.course&&[fix.w.course.c.id,Math.round(fix.w.course.r.d)],ride:fix.w.ride&&fix.w.ride.L.id,st:fix.w.st&&[fix.w.st.L.id,Math.round(fix.w.st.d)]},auto,err:errMsg,runs:Object.fromEntries(Object.entries(runs).map(([k,v])=>[k,[...v.bins].sort((a,b)=>a-b)]))})};
+  } }
 
 /* ---------- v726：電波が なくても 開ける（sw.js が 控えを 持つ）・ホーム画面に 置ける（manifest） ----------
    公開した ページ（https）だけ。プレビューの 枠（iframe）や ファイルで 開いた ときは 登録しない */
