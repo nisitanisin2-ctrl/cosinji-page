@@ -1,0 +1,479 @@
+/* 東鉢ガイド：デザイン A 上質エディトリアル・C スイス・サイン・D アウトドア・ブランド（v726〜 別ファイル）。
+   ふだんの B リゾートアプリは index.html の 中だけで できている。A・C・D を えらんで いる ときだけ この ファイルを 読みこむ
+   （<head> の 小さな スクリプトが <link id="skinCss"> を 足す。情報 > このアプリ で えらぶと その場で 読みこむ）。
+   どの 決まりも :root[data-design="a|c|d"] の 下なので、読みこんでも B には ひびかない。
+   中身を かえたら node tests/tohachi-imgver.js --write で index.html の「skins.css?v=しるし」を 書きなおす */
+
+/* --- A 上質エディトリアル：生成りの 白・墨の 紺・くすんだ 青。明朝体の 見出し、細い 線、角は 直角 --- */
+:root[data-design="a"][data-theme="light"]{
+  --bg:#FAFAF8; --panel:#FFFFFF; --panel2:#F0EEE8; --text:#1A2230; --sub:#5A6270; --sub2:#3E4655; --faint:#6A7080;
+  --line:#E2E0DA; --line2:#CFCCC4; --acc:#2C5F8A; --acc2:#1F4566; --on-acc:#FFFFFF; --gold:#8A5A12;
+  --lv1:#1F7A45; --lv2:#2672B8; --lv3:#C43B3B; --lv0:#A55F00;
+  --seg-on:transparent; --seg-on-fg:#1A2230; --seg-off:#5A6270; --seg-sh:none; --tab-bg:#FAFAF8; --tab-line:#E2E0DA; --tab-on:transparent; --scrim:rgba(250,250,248,.9);
+  --ink:#1A2230; --on-ink:#FFFFFF; --shadow:none; }
+:root[data-design="a"][data-theme="dark"]{
+  --bg:#13161C; --panel:#1A1E25; --panel2:#232831; --text:#ECE7DE; --sub:#A8A397; --sub2:#CFC9BE; --faint:#8E897F;
+  --line:#2C313A; --line2:#3B414C; --acc:#9EC0DE; --acc2:#C3DAEE; --on-acc:#13161C; --gold:#E2B36A;
+  --lv1:#5FC68C; --lv2:#74B3F0; --lv3:#F07A7A; --lv0:#F0A33C;
+  --seg-on:transparent; --seg-on-fg:#ECE7DE; --seg-off:#A8A397; --seg-sh:none; --tab-bg:#13161C; --tab-line:#2C313A; --tab-on:transparent; --scrim:rgba(19,22,28,.86);
+  --ink:#ECE7DE; --on-ink:#13161C; --shadow:none; }
+/* --- C スイス・サイン：白と 黒、赤は 1色だけ（番号・いちばん 急な 数字・ロゴ）。太い 線と 表、角は 直角 --- */
+:root[data-design="c"][data-theme="light"]{
+  --bg:#FDFDFC; --panel:#FFFFFF; --panel2:#F0F0EE; --text:#111111; --sub:#5C5C5C; --sub2:#333333; --faint:#666666;
+  --line:#DCDCDC; --line2:#BDBDBD; --acc:#D81E2A; --acc2:#B0141F; --on-acc:#FFFFFF; --gold:#9A5B00;
+  --lv1:#1E8A4A; --lv2:#1F66C2; --lv3:#C8202B; --lv0:#C24E00;
+  --seg-on:#111111; --seg-on-fg:#FFFFFF; --seg-off:#111111; --seg-sh:none; --tab-bg:#FDFDFC; --tab-line:#111111; --tab-on:transparent; --scrim:rgba(253,253,252,.92);
+  --ink:#111111; --on-ink:#FFFFFF; --shadow:none; }
+:root[data-design="c"][data-theme="dark"]{
+  --bg:#0D0D0D; --panel:#151515; --panel2:#1F1F1F; --text:#F4F4F4; --sub:#A6A6A6; --sub2:#D0D0D0; --faint:#8C8C8C;
+  --line:#2E2E2E; --line2:#474747; --acc:#FF4D4D; --acc2:#FF7A7A; --on-acc:#0D0D0D; --gold:#F2B33D;
+  --lv1:#3FCF7A; --lv2:#5AA8FF; --lv3:#FF5A5F; --lv0:#FF9F43;
+  --seg-on:#F4F4F4; --seg-on-fg:#0D0D0D; --seg-off:#F4F4F4; --seg-sh:none; --tab-bg:#0D0D0D; --tab-line:#F4F4F4; --tab-on:transparent; --scrim:rgba(13,13,13,.9);
+  --ink:#F4F4F4; --on-ink:#0D0D0D; --shadow:none; }
+/* --- D アウトドア・ブランド：チャコールの 帯・雪の 白・シグナルオレンジ。英字と 数字は 細長い 太字、ななめの 札、角は 直角 --- */
+:root[data-design="d"]{ --f-num:"Barlow Condensed","Roboto Condensed","Arial Narrow","Avenir Next Condensed","Hiragino Sans","Noto Sans JP",system-ui,sans-serif; }
+:root[data-design="d"][data-theme="light"]{
+  --bg:#F4F4F2; --panel:#FFFFFF; --panel2:#E9E9E6; --text:#15171A; --sub:#53575E; --sub2:#3A3F46; --faint:#62666D;
+  --line:#E1E1DD; --line2:#C9CCD1; --acc:#C2410C; --acc2:#9A3412; --on-acc:#FFFFFF; --gold:#A16207;
+  --lv1:#1E8A4A; --lv2:#1F66C2; --lv3:#D23B3B; --lv0:#C25E00;
+  --seg-on:#15171A; --seg-on-fg:#FFFFFF; --seg-off:#3A3F46; --seg-sh:none; --tab-bg:#15171A; --tab-line:#15171A; --tab-on:transparent; --scrim:rgba(21,23,26,.82);
+  --ink:#15171A; --ink2:#1E2125; --on-ink:#FFFFFF; --ink-sub:#B9BEC6; --ink-line:#3A3F46; --fill:#F15A22; --on-fill:#15171A; --btn:#15171A; --btn-fg:#FFFFFF; --shadow:none; }
+:root[data-design="d"][data-theme="dark"]{
+  --bg:#0E1012; --panel:#17191C; --panel2:#202327; --text:#F2F3F5; --sub:#B3B8C0; --sub2:#D3D7DD; --faint:#8D939B;
+  --line:#2B2E33; --line2:#3A3F46; --acc:#FF8A50; --acc2:#FFA577; --on-acc:#0E1012; --gold:#F2B33D;
+  --lv1:#47C97C; --lv2:#62B8FF; --lv3:#FF6B6B; --lv0:#FFAD3B;
+  --seg-on:#F2F3F5; --seg-on-fg:#0E1012; --seg-off:#B3B8C0; --seg-sh:none; --tab-bg:#08090A; --tab-line:#08090A; --tab-on:transparent; --scrim:rgba(14,16,18,.82);
+  --ink:#08090A; --ink2:#17191C; --on-ink:#F2F3F5; --ink-sub:#A9AFB8; --ink-line:#30343A; --fill:#F2662C; --on-fill:#0E1012; --btn:#F2662C; --btn-fg:#0E1012; --shadow:none; }
+
+/* ===== A 上質エディトリアル ===== */
+:root[data-design="a"] body{ line-height:1.8; }
+:root[data-design="a"] h2, :root[data-design="a"] h3, :root[data-design="a"] .screen section h2, :root[data-design="a"] .sechead h2, :root[data-design="a"] .apptitle, :root[data-design="a"] .stamphead h2{ font-family:var(--f-min); }
+:root[data-design="a"] h2, :root[data-design="a"] .screen section h2, :root[data-design="a"] .sechead h2{ font-size:1.5rem; font-weight:700; letter-spacing:.05em; line-height:1.45; }
+:root[data-design="a"] h3{ font-weight:700; letter-spacing:.03em; }
+:root[data-design="a"] .subh{ font-size:1.12rem; }
+:root[data-design="a"] .screen section{ padding-block:46px 6px; }
+:root[data-design="a"] .subnav + section{ padding-top:24px; }
+/* 見出しの 上に 番号（01・02…）と 細い 線 */
+:root[data-design="a"] .screen{ counter-reset:sec; }
+:root[data-design="a"] .screen section > h2::before, :root[data-design="a"] .screen section > .sechead h2::before{ counter-increment:sec; content:counter(sec, decimal-leading-zero); content:counter(sec, decimal-leading-zero) / "";
+  display:block; margin:0 0 12px; font-family:var(--f-min); font-size:.78rem; font-weight:400; letter-spacing:.2em; line-height:1.2; color:var(--acc);
+  background:linear-gradient(var(--line), var(--line)) no-repeat right 55% / calc(100% - 3.4em) 1px; }
+:root[data-design="a"] .sechead{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:14px; }
+:root[data-design="a"] .sechead > span{ padding-bottom:7px; }
+/* ヘッダー：明朝の「東鉢ガイド」と 小さな 英字。下に 細い 線 */
+:root[data-design="a"] header.top{ border-bottom:1px solid var(--line); }
+:root[data-design="a"] .brand{ align-items:baseline; gap:10px; }
+:root[data-design="a"] .brand .logo{ display:none; }
+:root[data-design="a"] .brand b{ font-family:var(--f-min); font-size:1.18rem; font-weight:700; letter-spacing:.08em; }
+:root[data-design="a"] .brand-en{ display:inline; font-size:.75rem; font-weight:500; letter-spacing:.24em; color:var(--sub); white-space:nowrap; }
+@media (max-width:379px){ :root[data-design="a"] .brand-en{ display:none; } }
+:root[data-design="a"] .apptitle{ font-size:1.3rem; font-weight:700; letter-spacing:.08em; }
+:root[data-design="a"] header.top .iconbtn{ border-radius:0; color:var(--text); }
+:root[data-design="a"] header.top .iconbtn svg{ stroke-width:1.5; }
+/* 写真：画面の はしまで。右に 紺の 帯と たて書きの 名前。下に 明朝の ひとこと */
+:root[data-design="a"] #scr-home .hero{ display:block; position:relative; margin:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:4/3.3; border-radius:0; }
+:root[data-design="a"] .hero-tag{ display:none; }
+:root[data-design="a"] .hero-band{ display:block; padding:28px 0 0; background:transparent; color:var(--text); }
+:root[data-design="a"] .hero-band h1{ position:absolute; z-index:4; top:0; right:22px; margin:0; padding:22px 13px 20px; writing-mode:vertical-rl; background:var(--ink); color:var(--on-ink);
+  font-family:var(--f-min); font-size:clamp(1.3rem, 6.4vw, 2.1rem); font-weight:800; line-height:1.32; letter-spacing:.14em; }
+:root[data-design="a"] .hero-band h1 span{ display:block; }
+:root[data-design="a"] .hero-loc{ margin:0 0 10px; font-size:.75rem; letter-spacing:.14em; color:var(--sub); }
+:root[data-design="a"] .hero-band .tagline{ margin:0; font-family:var(--f-min); font-size:1.42rem; font-weight:700; line-height:1.6; letter-spacing:.03em; color:var(--text); }
+@media (max-width:719px){
+  :root[data-design="a"] #scr-home .hero{ margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+  :root[data-design="a"] .hero-band{ padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+}
+@media (min-width:720px){ :root[data-design="a"] #scr-home .hero{ margin-top:16px; } :root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:16/9; } :root[data-design="a"] .hero-band h1{ right:40px; padding:30px 18px 26px; } :root[data-design="a"] .hero-band .tagline{ font-size:1.8rem; } }
+@media (min-width:1100px){ :root[data-design="a"] #scr-home .hero-pic{ aspect-ratio:2/1; } }
+/* 数字：細い 線の 表、明朝の 数字 */
+:root[data-design="a"] .spec{ margin:28px 0 0; padding:0; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; grid-template-columns:repeat(2,minmax(0,1fr)); }
+:root[data-design="a"] .spec > div{ align-items:flex-start; text-align:left; padding:14px 0; border-right:0; border-bottom:1px solid var(--line); }
+:root[data-design="a"] .spec dd{ font-family:var(--f-min); font-size:2rem; font-weight:700; line-height:1.15; letter-spacing:0; }
+:root[data-design="a"] .spec dd small{ margin-left:3px; font-size:max(.75rem, .5em); font-weight:700; color:var(--text); }
+:root[data-design="a"] .spec dt{ margin-top:4px; font-size:.75rem; color:var(--sub); }
+@media (max-width:719px){ :root[data-design="a"] .spec > div:nth-child(odd){ padding-right:14px; border-right:1px solid var(--line); } :root[data-design="a"] .spec > div:nth-child(even){ padding-left:18px; } }
+@media (min-width:720px){ :root[data-design="a"] .spec{ grid-template-columns:repeat(4,minmax(0,1fr)); } :root[data-design="a"] .spec > div{ padding:16px 18px; border-right:1px solid var(--line); } :root[data-design="a"] .spec > div:first-child{ padding-left:0; } :root[data-design="a"] .spec > div:last-child{ border-right:0; } :root[data-design="a"] .spec dd{ font-size:2.3rem; } :root[data-design="a"] .spec dt{ font-size:.76rem; } }
+/* よく 使う 4つ：線で 区切った 行と 矢じるし */
+:root[data-design="a"] .quick4{ grid-template-columns:1fr; gap:0; margin:30px 0 0; border-top:1px solid var(--line); }
+:root[data-design="a"] .qa, :root[data-design="a"] .qa-main{ flex-direction:row; align-items:center; justify-content:flex-start; gap:14px; min-height:58px; padding:0 4px 0 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--text); }
+:root[data-design="a"] .qa .qic, :root[data-design="a"] .qa-main .qic{ width:22px; height:22px; stroke:var(--acc); stroke-width:1.5; }
+:root[data-design="a"] .qa .qt{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px; }
+:root[data-design="a"] .qa b{ font-size:.98rem; font-weight:500; }
+:root[data-design="a"] .qa small, :root[data-design="a"] .qa-main small{ font-size:.75rem; color:var(--sub); opacity:1; }
+:root[data-design="a"] .qa::after{ content:""; flex:none; width:7px; height:7px; margin-right:8px; border-right:1.5px solid var(--sub); border-bottom:1.5px solid var(--sub); transform:rotate(-45deg); }
+:root[data-design="a"] .qa:active{ transform:none; background:var(--panel2); }
+@media (min-width:720px){ :root[data-design="a"] .quick4{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:36px; } }
+/* レベル：下線の 切りかえ */
+:root[data-design="a"] #scr-home .levels{ gap:0; padding:0; border-radius:0; background:transparent; border-bottom:1px solid var(--line); }
+:root[data-design="a"] #scr-home .levels .lv{ min-height:46px; border-radius:0; color:var(--sub); }
+:root[data-design="a"] #scr-home .levels .lv[aria-pressed="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+/* おすすめ：写真と 明朝の 名前（板なし） */
+:root[data-design="a"] #recCards{ margin-top:18px; }
+:root[data-design="a"] .reccard{ border:0; border-radius:0; background:transparent; }
+:root[data-design="a"] .reccard .rph, :root[data-design="a"] .reccard.hasph .rph{ height:140px; }
+:root[data-design="a"] .reccard .rband{ align-items:flex-end; padding:10px 0 2px; }
+:root[data-design="a"] .reccard .rk{ font-weight:500; }
+:root[data-design="a"] .reccard .rtx b{ font-family:var(--f-min); font-size:1.08rem; }
+:root[data-design="a"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-size:.75rem; color:var(--sub); text-decoration:underline; text-underline-offset:3px; }
+/* 板（カード）の かわりに 上の 線で 区切る */
+:root[data-design="a"] .card{ --cardpad:0px; padding:18px 0 16px; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; box-shadow:none; }
+:root[data-design="a"] .lvpanel h3{ font-size:1.05rem; }
+/* 体験する：正方形の 写真と 明朝の 名前 */
+:root[data-design="a"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+@media (min-width:720px){ :root[data-design="a"] .tiles{ max-width:640px; gap:20px; } }
+:root[data-design="a"] .tile{ flex-direction:column; align-items:stretch; gap:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="a"] .tile:hover{ background:transparent; }
+:root[data-design="a"] .tile .tph{ width:100%; height:auto; aspect-ratio:1; margin:0 0 10px; border-radius:0; }
+:root[data-design="a"] .tile .ttx b{ font-family:var(--f-min); font-size:.9rem; }
+:root[data-design="a"] .tile .ttx span{ font-size:.75rem; }
+:root[data-design="a"] .tile .chev{ display:none; }
+/* コース制覇 */
+:root[data-design="a"] .stampcount b{ font-family:var(--f-min); }
+:root[data-design="a"] .stampbar{ height:4px; border-radius:0; }
+:root[data-design="a"] .stampbar i{ border-radius:0; }
+:root[data-design="a"] .badge2{ border-radius:0; }
+/* コース：細い 線の 表。最大斜度は 明朝の 数字（棒は なし） */
+:root[data-design="a"] .clist{ padding:0; border:0; border-top:1px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="a"] .crow{ grid-template-columns:14px minmax(0,1fr) auto; min-height:58px; }
+:root[data-design="a"] .crow .cbar{ display:none; }
+:root[data-design="a"] .crow .cn b{ font-size:.96rem; font-weight:500; }
+:root[data-design="a"] .crow .cmax{ font-family:var(--f-min); font-size:1.08rem; font-weight:700; }
+/* 目次：下線の 切りかえ */
+:root[data-design="a"] .subnav{ gap:0; padding:0; border-radius:0; background:var(--bg); border-bottom:1px solid var(--line); }
+:root[data-design="a"] .subnav button{ min-height:46px; border-radius:0; color:var(--sub); }
+:root[data-design="a"] .subnav button[aria-current="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+/* 情報：数字 3つは 線の 表、基本情報は 左に 見出しの 2列 */
+:root[data-design="a"] .keyfacts{ gap:0; margin:4px 0 22px; border-top:1px solid var(--text); border-bottom:1px solid var(--line); }
+:root[data-design="a"] .keyfacts > div{ padding:12px 10px 14px 0; border:0; border-radius:0; background:transparent; }
+:root[data-design="a"] .keyfacts > div + div{ padding-left:12px; border-left:1px solid var(--line); }
+:root[data-design="a"] .keyfacts svg{ display:none; }
+:root[data-design="a"] .keyfacts b{ margin-top:0; font-family:var(--f-min); font-size:1.18rem; font-weight:700; line-height:1.25; }
+:root[data-design="a"] .keyfacts b small{ color:var(--text); }
+:root[data-design="a"] .card.infolist{ padding:0; }
+:root[data-design="a"] dl.info > div{ grid-template-columns:6.4em minmax(0,1fr); column-gap:14px; padding:14px 0; }
+:root[data-design="a"] dl.info > div::before{ display:none; }
+:root[data-design="a"] dl.info dt{ grid-column:1; grid-row:1; padding-top:3px; font-size:.75rem; }
+:root[data-design="a"] dl.info dd{ grid-column:2; grid-row:1; }
+:root[data-design="a"] .callbtn{ height:38px; border:1px solid var(--text); border-radius:0; background:transparent; color:var(--text); font-weight:500; }
+:root[data-design="a"] .liftgrid{ gap:0; border-top:1px solid var(--text); }
+:root[data-design="a"] .liftgrid > div{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:12px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .liftgrid b{ font-size:.75rem; }
+:root[data-design="a"] .liftgrid span{ margin-top:0; font-family:var(--f-min); font-size:1.06rem; font-weight:700; }
+@media (max-width:719px){ :root[data-design="a"] .liftgrid > div:nth-child(odd){ padding-right:12px; border-right:1px solid var(--line); } :root[data-design="a"] .liftgrid > div:nth-child(even){ padding-left:12px; } }
+@media (min-width:720px){ :root[data-design="a"] .liftgrid > div{ padding:12px 14px; border-right:1px solid var(--line); } :root[data-design="a"] .liftgrid > div:first-child{ padding-left:0; } :root[data-design="a"] .liftgrid > div:last-child{ border-right:0; } }
+/* 折りたたみ：線で 区切った 行 */
+:root[data-design="a"] .accs{ gap:0; border-top:1px solid var(--text); }
+:root[data-design="a"] .accs > details.acc{ padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .accs > details.acc > summary{ font-weight:500; }
+@media (min-width:720px){ :root[data-design="a"] .accs{ column-gap:36px; } }
+/* ボタン・切りかえ */
+:root[data-design="a"] .btn{ border-radius:0; border-color:var(--text); background:var(--text); color:var(--bg); font-weight:500; letter-spacing:.06em; }
+:root[data-design="a"] .btn:hover{ border-color:var(--sub2); background:var(--sub2); }
+:root[data-design="a"] .btn.ghost{ border-color:var(--text); background:transparent; color:var(--text); }
+:root[data-design="a"] .btn.ghost:hover{ border-color:var(--text); background:var(--panel2); }
+:root[data-design="a"] .btn.wide{ border-radius:0; }
+:root[data-design="a"] .seg{ gap:0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="a"] .seg button{ border-radius:0; color:var(--sub); }
+:root[data-design="a"] .seg button[aria-pressed="true"]{ background:transparent; color:var(--text); font-weight:700; box-shadow:inset 0 -2px 0 var(--text); }
+:root[data-design="a"] .quiz .opt, :root[data-design="a"] .stepbtn, :root[data-design="a"] .stepno, :root[data-design="a"] .tl .it, :root[data-design="a"] .ref, :root[data-design="a"] .tech img.ph, :root[data-design="a"] .tech video.ph, :root[data-design="a"] .slopesvg, :root[data-design="a"] .sunbar, :root[data-design="a"] .stepper button, :root[data-design="a"] .toast, :root[data-design="a"] .dsgmenu, :root[data-design="a"] .dsg-list button, :root[data-design="a"] .progress, :root[data-design="a"] .progress i{ border-radius:0; }
+:root[data-design="a"] .warn{ border-radius:0; background:transparent; border-left:2px solid var(--gold); padding:4px 0 4px 14px; }
+:root[data-design="a"] table.price tr:first-child th{ border-bottom-color:var(--text); }
+@media (min-width:1000px){ :root[data-design="a"] .tabbar{ border-top:0; } }
+
+/* ===== C スイス・サイン ===== */
+:root[data-design="c"] body{ line-height:1.7; }
+:root[data-design="c"] h2, :root[data-design="c"] .screen section h2, :root[data-design="c"] .sechead h2{ font-size:1.38rem; font-weight:900; letter-spacing:0; }
+:root[data-design="c"] h3{ font-weight:800; }
+:root[data-design="c"] .screen section{ padding-block:38px 4px; }
+/* 見出しの 前に 赤い 番号（01・02…） */
+:root[data-design="c"] .screen{ counter-reset:sec; }
+:root[data-design="c"] .screen section > h2::before, :root[data-design="c"] .screen section > .sechead h2::before{ counter-increment:sec; content:counter(sec, decimal-leading-zero); content:counter(sec, decimal-leading-zero) / "";
+  margin-right:10px; font-family:var(--f-num); font-size:.8rem; font-weight:800; vertical-align:.18em; color:var(--acc); }
+:root[data-design="c"] .sechead > span{ font-weight:700; color:var(--text); }
+:root[data-design="c"] .lead{ color:var(--sub2); }
+/* ヘッダー：赤い 四角の ロゴ、下に 太い 黒の 線 */
+:root[data-design="c"] header.top{ border-bottom:2px solid var(--text); }
+:root[data-design="c"] .brand .logo{ width:28px; height:28px; border-radius:0; background:var(--acc); }
+:root[data-design="c"] .brand .logo svg{ stroke:#FFFFFF; }
+:root[data-design="c"] .brand b{ font-size:1.02rem; font-weight:900; letter-spacing:.02em; }
+:root[data-design="c"] .apptitle{ font-size:1.4rem; font-weight:900; letter-spacing:0; }
+:root[data-design="c"] header.top .iconbtn{ border-radius:0; color:var(--text); }
+:root[data-design="c"] header.top .iconbtn:hover{ background:var(--panel2); }
+/* 写真：名前を 写真の 上に 大きく、写真は 画面の はしまで */
+:root[data-design="c"] #scr-home .hero{ display:flex; flex-direction:column; margin:0; padding:0; border:0; border-radius:0; background:transparent; overflow:visible; }
+:root[data-design="c"] .hero-band{ order:1; padding:24px 0 20px; background:transparent; color:var(--text); }
+:root[data-design="c"] #scr-home .hero-pic{ order:2; aspect-ratio:16/10; border-radius:0; }
+:root[data-design="c"] .hero-loc{ font-size:.75rem; font-weight:800; letter-spacing:.02em; color:var(--text); }
+:root[data-design="c"] .hero-band h1{ margin:10px 0 0; font-size:clamp(2.3rem, 11.4vw, 3.8rem); font-weight:900; line-height:1.1; letter-spacing:-.02em; }
+:root[data-design="c"] .hero-band h1 span{ display:inline-block; }
+:root[data-design="c"] .hero-band .tagline{ margin-top:12px; font-size:.95rem; color:var(--sub2); }
+:root[data-design="c"] .hero-tag{ border-radius:0; background:var(--text); color:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; }
+:root[data-design="c"] .hero-tag svg{ stroke:var(--bg); }
+@media (max-width:719px){ :root[data-design="c"] #scr-home .hero-pic{ margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
+@media (min-width:900px){ :root[data-design="c"] #scr-home .hero{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); column-gap:36px; align-items:end; margin-top:8px; }
+  :root[data-design="c"] .hero-band{ grid-column:1; grid-row:1; padding:0 0 6px; } :root[data-design="c"] #scr-home .hero-pic{ grid-column:2; grid-row:1; } :root[data-design="c"] .hero-band h1{ font-size:3.4rem; } }
+/* 数字：太い 線の 表に とても 大きな 数字（最大斜度は 赤） */
+:root[data-design="c"] .spec{ margin:0; padding:0; border:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); border-radius:0; background:transparent; grid-template-columns:repeat(2,minmax(0,1fr)); }
+:root[data-design="c"] .spec > div{ align-items:flex-start; text-align:left; padding:14px 0 16px; border-right:0; border-bottom:1px solid var(--line); }
+:root[data-design="c"] .spec dd{ font-size:2.5rem; font-weight:800; line-height:1; letter-spacing:-.045em; }
+:root[data-design="c"] .spec dd small{ margin-left:2px; font-size:max(.75rem, .4em); font-weight:800; color:var(--text); letter-spacing:0; }
+:root[data-design="c"] .spec > div:nth-child(2) dd{ color:var(--acc); }
+:root[data-design="c"] .spec dt{ margin-top:7px; font-size:.75rem; font-weight:800; color:var(--text); }
+@media (max-width:719px){ :root[data-design="c"] .spec > div:nth-child(odd){ padding-right:12px; border-right:1px solid var(--line); } :root[data-design="c"] .spec > div:nth-child(even){ padding-left:16px; } :root[data-design="c"] .spec > div:nth-child(n+3){ border-bottom:0; } }
+@media (min-width:720px){ :root[data-design="c"] .spec{ grid-template-columns:repeat(4,minmax(0,1fr)); } :root[data-design="c"] .spec > div{ padding:18px; border-bottom:0; border-right:1px solid var(--line); } :root[data-design="c"] .spec > div:first-child{ padding-left:0; } :root[data-design="c"] .spec > div:last-child{ border-right:0; } :root[data-design="c"] .spec dd{ font-size:3rem; } }
+/* よく 使う 4つ：黒い 線の 四角い 絵（3Dマップは 黒地）と 名前 */
+:root[data-design="c"] .quick4{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:22px 0 0; }
+:root[data-design="c"] .qa, :root[data-design="c"] .qa-main{ align-items:stretch; justify-content:flex-start; gap:8px; min-height:0; padding:0; border:0; border-radius:0; background:transparent; color:var(--text); text-align:center; }
+:root[data-design="c"] .qa .qic, :root[data-design="c"] .qa-main .qic{ display:block; box-sizing:border-box; width:100%; height:auto; aspect-ratio:1; padding:28%; border:2px solid var(--text); background:transparent; stroke:var(--text); stroke-width:1.8; }
+:root[data-design="c"] .qa-main .qic{ background:var(--text); stroke:var(--bg); }
+:root[data-design="c"] .qa .qt{ display:block; }
+:root[data-design="c"] .qa b{ font-size:.76rem; font-weight:800; line-height:1.3; }
+:root[data-design="c"] .qa small{ display:none; }
+:root[data-design="c"] .qa:active{ transform:none; }
+:root[data-design="c"] .qa:active .qic{ background:var(--panel2); }
+@media (min-width:720px){ :root[data-design="c"] .quick4{ max-width:560px; gap:16px; } :root[data-design="c"] .qa b{ font-size:.86rem; } }
+/* レベル：黒い 線の 箱、えらんだ ものは 黒地 */
+:root[data-design="c"] #scr-home .levels{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] #scr-home .levels .lv{ min-height:44px; border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] #scr-home .levels .lv + .lv{ border-left:1px solid var(--text); }
+:root[data-design="c"] #scr-home .levels .lv[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* おすすめ */
+:root[data-design="c"] .reccard{ border:0; border-top:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .reccard .rph, :root[data-design="c"] .reccard.hasph .rph{ height:124px; }
+:root[data-design="c"] .reccard .rband{ padding:10px 0 4px; }
+:root[data-design="c"] .reccard .rk{ font-weight:800; }
+:root[data-design="c"] .reccard .rtx b{ font-weight:900; }
+:root[data-design="c"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-weight:800; color:var(--text); }
+/* 板（カード）の かわりに 上の 太い 線 */
+:root[data-design="c"] .card{ --cardpad:0px; padding:16px 0 14px; border:0; border-top:2px solid var(--text); border-radius:0; background:transparent; box-shadow:none; }
+/* コース：黒い 見出しの 表（いちばん 急な 数字は 赤） */
+:root[data-design="c"] .chead{ display:grid; grid-template-columns:14px minmax(0,1fr) auto; gap:10px; align-items:center; min-height:34px; padding:0 10px; background:var(--text); color:var(--bg); font-size:.75rem; font-weight:800; }
+:root[data-design="c"] .chead span:first-child{ grid-column:2; }
+:root[data-design="c"] .clist{ display:block; padding:0 10px; border:0; border-bottom:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .crow{ grid-template-columns:14px minmax(0,1fr) auto; min-height:54px; }
+:root[data-design="c"] .crow .cbar{ display:none; }
+:root[data-design="c"] .crow .cn b{ font-weight:800; }
+:root[data-design="c"] .crow .cmax{ font-size:1.1rem; font-weight:800; }
+:root[data-design="c"] .crow.top .cmax{ color:var(--acc); }
+@media (min-width:720px){ :root[data-design="c"] .crow:nth-last-child(2):nth-child(odd){ border-bottom:1px solid var(--line); } }
+/* 体験する：写真なしの 表の 行と 矢じるし */
+:root[data-design="c"] .tiles{ grid-template-columns:1fr; gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .tile{ min-height:64px; padding:10px 2px; gap:12px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .tile:last-child{ border-bottom:0; }
+:root[data-design="c"] .tile:hover{ background:var(--panel2); }
+:root[data-design="c"] .tile .tph{ display:none; }
+:root[data-design="c"] .tile .ttx b{ font-size:1rem; font-weight:900; }
+:root[data-design="c"] .tile .chev{ width:22px; height:22px; stroke:var(--text); stroke-width:2.2; }
+@media (min-width:720px){ :root[data-design="c"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:28px; } :root[data-design="c"] .tile{ border-bottom:0; } }
+/* コース制覇 */
+:root[data-design="c"] .stampbar{ height:6px; border-radius:0; background:var(--line); }
+:root[data-design="c"] .stampbar i{ border-radius:0; background:var(--text); }
+:root[data-design="c"] .stampcount b{ letter-spacing:-.03em; }
+:root[data-design="c"] .badge2{ border-radius:0; }
+/* 目次：黒い 線の 箱 */
+:root[data-design="c"] .subnav{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:var(--bg); }
+:root[data-design="c"] .subnav button{ min-height:42px; border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] .subnav button + button{ border-left:1px solid var(--text); }
+:root[data-design="c"] .subnav button[aria-current="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* 情報 */
+:root[data-design="c"] .keyfacts{ gap:12px; }
+:root[data-design="c"] .keyfacts > div{ padding:8px 0 0; border:0; border-top:5px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .keyfacts > div:first-child{ border-top-color:var(--acc); }
+:root[data-design="c"] .keyfacts svg{ display:none; }
+:root[data-design="c"] .keyfacts b{ margin-top:0; font-size:1.45rem; font-weight:800; line-height:1.08; letter-spacing:-.035em; }
+:root[data-design="c"] .keyfacts b small{ color:var(--text); }
+:root[data-design="c"] .keyfacts span{ margin-top:6px; font-size:.75rem; font-weight:700; color:var(--text); }
+:root[data-design="c"] .card.infolist{ padding:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] dl.info > div{ grid-template-columns:6.4em minmax(0,1fr); column-gap:14px; padding:13px 0; }
+:root[data-design="c"] dl.info > div::before{ display:none; }
+:root[data-design="c"] dl.info dt{ grid-column:1; grid-row:1; padding-top:2px; font-size:.75rem; font-weight:800; color:var(--text); }
+:root[data-design="c"] dl.info dd{ grid-column:2; grid-row:1; }
+:root[data-design="c"] dl.info .telrow .num{ font-weight:800; }
+:root[data-design="c"] .callbtn{ height:38px; border-radius:0; background:var(--text); color:var(--bg); }
+:root[data-design="c"] .liftgrid{ grid-template-columns:1fr; gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .liftgrid > div{ display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .liftgrid > div:last-child{ border-bottom:0; }
+:root[data-design="c"] .liftgrid b{ font-size:.86rem; font-weight:800; color:var(--text); }
+:root[data-design="c"] .liftgrid span{ margin-top:0; font-size:1.32rem; font-weight:800; letter-spacing:-.03em; }
+@media (min-width:720px){ :root[data-design="c"] .liftgrid{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; } :root[data-design="c"] .liftgrid > div:nth-last-child(2){ border-bottom:0; } }
+/* 折りたたみ：太い 線の 表、＋／− */
+:root[data-design="c"] .accs{ gap:0; border-top:2px solid var(--text); border-bottom:2px solid var(--text); }
+:root[data-design="c"] .accs > details.acc{ padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+:root[data-design="c"] .accs > details.acc:last-child{ border-bottom:0; }
+:root[data-design="c"] .accs > details.acc > summary{ font-weight:800; }
+:root[data-design="c"] details.acc > summary::after{ width:auto; height:auto; margin:0 2px 0 0; border:0; transform:none; content:"+"; content:"+" / ""; font-family:var(--f-num); font-size:1.35rem; font-weight:700; line-height:1; color:var(--text); }
+:root[data-design="c"] details.acc[open] > summary::after{ transform:none; content:"−"; content:"−" / ""; }
+@media (min-width:720px){ :root[data-design="c"] .accs{ column-gap:32px; } }
+:root[data-design="c"] table.price tr:first-child th{ background:var(--text); color:var(--bg); font-weight:800; }
+:root[data-design="c"] table.price td.n{ font-weight:800; }
+/* ボタン・切りかえ：黒、角は 直角 */
+:root[data-design="c"] .btn{ border-radius:0; border-color:var(--text); background:var(--text); color:var(--bg); font-weight:800; }
+:root[data-design="c"] .btn:hover{ border-color:var(--acc); background:var(--acc); color:#FFFFFF; }
+:root[data-design="c"] .btn.ghost{ border:2px solid var(--text); background:transparent; color:var(--text); }
+:root[data-design="c"] .btn.ghost:hover{ border-color:var(--text); background:var(--text); color:var(--bg); }
+:root[data-design="c"] .btn.wide{ border-radius:0; }
+:root[data-design="c"] .seg{ gap:0; padding:0; border:2px solid var(--text); border-radius:0; background:transparent; }
+:root[data-design="c"] .seg button{ border-radius:0; color:var(--text); font-weight:700; }
+:root[data-design="c"] .seg button + button{ border-left:1px solid var(--text); }
+:root[data-design="c"] .seg button[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+:root[data-design="c"] .quiz .opt, :root[data-design="c"] .stepbtn, :root[data-design="c"] .stepno, :root[data-design="c"] .tl .it, :root[data-design="c"] .ref, :root[data-design="c"] .tech img.ph, :root[data-design="c"] .tech video.ph, :root[data-design="c"] .slopesvg, :root[data-design="c"] .sunbar, :root[data-design="c"] .stepper button, :root[data-design="c"] .toast, :root[data-design="c"] .dsgmenu, :root[data-design="c"] .dsg-list button, :root[data-design="c"] .progress, :root[data-design="c"] .progress i{ border-radius:0; }
+:root[data-design="c"] .quiz .opt:hover, :root[data-design="c"] .stepbtn:hover{ border-color:var(--text); }
+:root[data-design="c"] .warn{ border-radius:0; background:transparent; border:2px solid var(--text); }
+:root[data-design="c"] .dsg-list button[aria-pressed="true"]{ border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text); }
+:root[data-design="c"] .dsg-list .ok{ stroke:var(--text); }
+/* 下の タブ：上に 太い 黒の 線、えらんだ ものは 黒 */
+:root[data-design="c"] .tabbar{ border-top-width:2px; }
+:root[data-design="c"] .tabbar button[aria-current="page"]{ color:var(--text); font-weight:800; }
+@media (min-width:1000px){ :root[data-design="c"] .tabbar{ border-top:0; border-right-width:2px; } }
+
+/* ===== D アウトドア・ブランド ===== */
+:root[data-design="d"] body{ line-height:1.7; }
+:root[data-design="d"] .eyebrow{ display:block; margin:0 0 2px; font-family:var(--f-num); font-size:.9rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--acc); }
+:root[data-design="d"] .eyebrow::after{ display:none; }
+:root[data-design="d"] h2, :root[data-design="d"] .screen section h2, :root[data-design="d"] .sechead h2{ font-size:1.6rem; font-weight:900; letter-spacing:.01em; line-height:1.3; }
+:root[data-design="d"] h3{ font-weight:800; }
+:root[data-design="d"] .sechead{ align-items:flex-end; }
+:root[data-design="d"] .sechead > span{ padding-bottom:4px; }
+/* ヘッダー：チャコールの 帯に オレンジの 山と「TOHACHI GUIDE」 */
+:root[data-design="d"] body::before{ background:var(--ink); }
+:root[data-design="d"] header.top{ border-bottom:0; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .brand{ gap:8px; }
+:root[data-design="d"] .brand .logo{ width:28px; height:22px; border-radius:0; background:transparent; }
+:root[data-design="d"] .brand .logo svg{ width:28px; height:22px; fill:var(--fill); stroke:none; }
+:root[data-design="d"] .brand b{ display:none; }
+:root[data-design="d"] .brand-en{ display:inline; font-family:var(--f-num); font-size:1.42rem; font-weight:800; line-height:1; letter-spacing:.03em; color:var(--on-ink); white-space:nowrap; }
+:root[data-design="d"] .brand-en .en-a{ display:none; }
+:root[data-design="d"] .brand-en .en-d{ display:inline; }
+:root[data-design="d"] .apptitle{ color:var(--on-ink); font-weight:900; }
+:root[data-design="d"] header.top .iconbtn{ border-radius:0; color:var(--on-ink); }
+:root[data-design="d"] header.top .iconbtn:hover{ background:rgba(255,255,255,.12); color:var(--on-ink); }
+:root[data-design="d"] header.top .backhyo{ border-color:var(--ink-line); color:var(--on-ink); }
+/* 写真と、チャコールの 帯に 大きな「HYPER BOWL」 */
+:root[data-design="d"] #scr-home .hero{ margin:6px 0 0; border:0; border-radius:0; background:var(--ink); }
+:root[data-design="d"] #scr-home .hero-pic{ aspect-ratio:16/10; }
+:root[data-design="d"] .hero-tag{ top:14px; left:14px; height:26px; padding:0 10px; border-radius:0; background:var(--fill); color:var(--on-fill); font-weight:700; backdrop-filter:none; -webkit-backdrop-filter:none; }
+:root[data-design="d"] .hero-tag svg{ stroke:var(--on-fill); }
+:root[data-design="d"] .hero-band{ display:flex; flex-direction:column; padding:16px 18px 20px; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .hero-en{ display:block; margin:0 0 8px; font-family:var(--f-num); font-size:clamp(3rem, 15vw, 4.4rem); font-style:italic; font-weight:800; line-height:.84; letter-spacing:-.005em; text-transform:uppercase; color:var(--on-ink); }
+:root[data-design="d"] .hero-band h1{ margin:0; font-size:1.5rem; font-weight:900; color:var(--on-ink); }
+:root[data-design="d"] .hero-band .tagline{ color:var(--ink-sub); }
+:root[data-design="d"] .hero-loc{ order:5; margin:8px 0 0; color:var(--ink-sub); }
+@media (min-width:900px){ :root[data-design="d"] .hero-band{ padding:28px; justify-content:flex-end; } :root[data-design="d"] .hero-en{ font-size:4.6rem; } }
+/* 数字の 帯：細長い 太い 数字（最大斜度は オレンジ） */
+:root[data-design="d"] .spec{ margin:0; padding:14px 4px; border:0; border-radius:0; background:var(--ink2); color:var(--on-ink); grid-template-columns:repeat(4,auto); justify-content:space-between; }
+:root[data-design="d"] .spec > div{ align-items:flex-start; text-align:left; padding:0 10px; border-right:1px solid var(--ink-line); }
+:root[data-design="d"] .spec > div:last-child{ border-right:0; }
+:root[data-design="d"] .spec dd{ font-size:clamp(1.35rem, 6.4vw, 1.75rem); font-weight:800; letter-spacing:0; }
+:root[data-design="d"] .spec dd small{ font-size:max(.75rem, .55em); font-weight:800; color:var(--on-ink); text-transform:uppercase; }
+:root[data-design="d"] .spec > div:nth-child(2) dd{ color:var(--fill); }
+:root[data-design="d"] .spec dt{ font-size:.75rem; color:var(--ink-sub); }
+@media (min-width:720px){ :root[data-design="d"] .spec{ padding:18px 8px; } :root[data-design="d"] .spec dd{ font-size:2.4rem; } }
+/* よく 使う 4つ：英字の 札・矢じるし・太い 名前の 四角（フリーランは オレンジ） */
+:root[data-design="d"] .quick4{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 0; }
+@media (min-width:720px){ :root[data-design="d"] .quick4{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+:root[data-design="d"] .qa, :root[data-design="d"] .qa-main{ position:relative; justify-content:space-between; gap:18px; min-height:104px; padding:12px 14px 14px; border:2px solid var(--text); border-radius:0; background:transparent; color:var(--text); }
+:root[data-design="d"] .qa .qic{ display:none; }
+:root[data-design="d"] .qen{ display:block; font-family:var(--f-num); font-size:.88rem; font-weight:800; line-height:1; letter-spacing:.1em; color:var(--acc); }
+:root[data-design="d"] .qa::after{ content:""; position:absolute; top:10px; right:10px; width:16px; height:16px; background:currentColor; -webkit-mask:var(--arr) center / contain no-repeat; mask:var(--arr) center / contain no-repeat; }
+:root[data-design="d"] .qa .qt{ display:block; }
+:root[data-design="d"] .qa b{ font-size:1.08rem; font-weight:900; }
+:root[data-design="d"] .qa small{ display:none; }
+:root[data-design="d"] .qa-main{ border-color:var(--panel); background:var(--panel); color:var(--text); }
+:root[data-design="d"] .qa-main .qen{ color:var(--text); }
+:root[data-design="d"] #qaFree{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); }
+:root[data-design="d"] #qaFree .qen{ color:var(--on-fill); }
+:root[data-design="d"] .qa:active{ transform:translateY(1px); }
+/* レベル：ななめの 札 */
+:root[data-design="d"] #scr-home .levels{ display:flex; flex-wrap:wrap; gap:8px; padding:2px 0 2px 6px; border-radius:0; background:transparent; }
+:root[data-design="d"] #scr-home .levels .lv{ width:auto; min-height:40px; padding:0 14px; border:2px solid var(--text); border-radius:0; background:transparent; color:var(--text); font-weight:800; font-style:italic; transform:skewX(-12deg); }
+:root[data-design="d"] #scr-home .levels .lv[aria-pressed="true"]{ background:var(--text); color:var(--bg); box-shadow:none; }
+/* おすすめ：写真の 下に チャコールの 帯 */
+:root[data-design="d"] .reccard{ border:0; border-radius:0; background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .reccard .rph, :root[data-design="d"] .reccard.hasph .rph{ height:150px; }
+:root[data-design="d"] .reccard .rband{ padding:10px 12px 12px; }
+:root[data-design="d"] .reccard .rk{ align-self:flex-start; padding:1px 7px; background:var(--c); color:#FFFFFF; font-weight:800; }
+:root[data-design="d"][data-theme="dark"] .reccard .rk{ color:#0E1012; }
+:root[data-design="d"] .reccard .rk .lvdot{ display:none; }
+:root[data-design="d"] .reccard .rtx b{ color:var(--on-ink); font-weight:900; }
+:root[data-design="d"] .reccard .rgo{ height:auto; padding:0; border:0; border-radius:0; font-family:var(--f-num); font-size:.8rem; font-weight:800; letter-spacing:.06em; color:var(--fill); }
+/* 板（カード）は 白い 四角 */
+:root[data-design="d"] .card{ border:0; border-radius:0; background:var(--panel); box-shadow:none; }
+/* コース：白い 行に 色の 棒と 大きな ななめの 数字。いちばん 急な コースは 黒 */
+:root[data-design="d"] .clist{ display:grid; gap:6px; padding:0; border:0; border-radius:0; background:transparent; }
+@media (min-width:720px){ :root[data-design="d"] .clist{ grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:10px; } }
+:root[data-design="d"] .crow{ grid-template-columns:4px minmax(0,1fr) auto; gap:12px; min-height:64px; padding:0 14px; border:0; background:var(--panel); }
+:root[data-design="d"] .crow .lvdot{ width:4px; height:38px; border-radius:0; transform:none; }
+:root[data-design="d"] .crow .cbar{ display:none; }
+:root[data-design="d"] .crow .cn b{ font-weight:900; }
+:root[data-design="d"] .crow .cmax{ font-family:var(--f-num); font-size:2.05rem; font-style:italic; font-weight:800; line-height:1; }
+:root[data-design="d"] .crow.top{ background:var(--ink); color:var(--on-ink); }
+:root[data-design="d"] .crow.top .cn small{ color:var(--ink-sub); }
+:root[data-design="d"] .crow.top .cmax{ color:var(--fill); }
+:root[data-design="d"] .crow:active{ background:var(--panel2); }
+/* 体験する：写真に 黒い 名札 */
+:root[data-design="d"] .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+@media (min-width:720px){ :root[data-design="d"] .tiles{ max-width:620px; } }
+:root[data-design="d"] .tile{ position:relative; display:block; min-height:0; padding:0; border:0; border-radius:0; background:var(--ink); aspect-ratio:1; overflow:hidden; }
+:root[data-design="d"] .tile:hover{ background:var(--ink); }
+:root[data-design="d"] .tile .tph{ width:100%; height:100%; margin:0; border-radius:0; }
+:root[data-design="d"] .tile .ttx{ position:absolute; left:0; bottom:0; display:block; max-width:100%; padding:5px 8px; background:var(--ink); }
+:root[data-design="d"] .tile .ttx b{ display:block; font-size:.8rem; font-weight:900; line-height:1.3; color:var(--on-ink); }
+:root[data-design="d"] .tile .ttx span{ display:none; }
+:root[data-design="d"] .tile .chev{ display:none; }
+/* コース制覇 */
+:root[data-design="d"] .stampbar{ height:10px; border-radius:0; background:var(--panel2); }
+:root[data-design="d"] .stampbar i{ border-radius:0; background:var(--fill); }
+:root[data-design="d"] .stampcount b{ font-size:1.8rem; }
+:root[data-design="d"] .badge2{ border-radius:0; }
+/* 目次：ななめの 札（いま 読んで いる 節は オレンジ） */
+:root[data-design="d"] .subnav{ display:flex; gap:8px; padding:8px 6px 8px 10px; border-radius:0; background:var(--bg); overflow-x:auto; }
+:root[data-design="d"] .subnav button{ flex:none; min-height:38px; padding:0 16px; border:2px solid var(--text); border-radius:0; color:var(--text); font-weight:800; font-style:italic; transform:skewX(-10deg); }
+:root[data-design="d"] .subnav button:hover{ border:2px solid var(--text); }
+:root[data-design="d"] .subnav button[aria-current="true"]{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); box-shadow:none; }
+/* 情報：チャコールの 帯に 数字 3つ、白い 四角の 基本情報、黒い 四角の リフトの 時間 */
+:root[data-design="d"] .keyfacts{ gap:0; padding:14px 6px; background:var(--ink2); }
+:root[data-design="d"] .keyfacts > div{ padding:0 10px; border:0; border-right:1px solid var(--ink-line); border-radius:0; background:transparent; color:var(--on-ink); }
+:root[data-design="d"] .keyfacts > div:last-child{ border-right:0; }
+:root[data-design="d"] .keyfacts svg{ display:none; }
+:root[data-design="d"] .keyfacts b{ margin-top:0; font-size:1.6rem; font-weight:800; line-height:1.02; }
+:root[data-design="d"] .keyfacts > div:nth-child(2) b{ color:var(--fill); }
+:root[data-design="d"] .keyfacts b small{ color:var(--on-ink); }
+:root[data-design="d"] .keyfacts span{ color:var(--ink-sub); }
+:root[data-design="d"] .card.infolist{ padding:0; background:transparent; }
+:root[data-design="d"] dl.info{ display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+:root[data-design="d"] dl.info > div{ grid-template-columns:minmax(0,1fr); padding:12px 14px; border-bottom:0; background:var(--panel); }
+:root[data-design="d"] dl.info > div::before{ display:none; }
+:root[data-design="d"] dl.info dt{ grid-column:1; }
+:root[data-design="d"] dl.info dd{ grid-column:1; font-weight:700; }
+:root[data-design="d"] dl.info .telrow .num{ font-family:var(--f-num); font-size:1.5rem; font-weight:800; }
+:root[data-design="d"] .callbtn{ border-radius:0; background:var(--btn); color:var(--btn-fg); }
+:root[data-design="d"] .liftgrid > div{ padding:10px 14px 12px; border:0; border-radius:0; background:var(--ink); }
+:root[data-design="d"] .liftgrid b{ font-weight:900; color:var(--fill); }
+:root[data-design="d"] .liftgrid span{ font-size:1.7rem; color:var(--on-ink); }
+:root[data-design="d"] .accs{ gap:6px; }
+:root[data-design="d"] .accs > details.acc{ border:0; border-radius:0; background:var(--panel); }
+:root[data-design="d"] .accs > details.acc > summary{ font-weight:900; }
+:root[data-design="d"] table.price tr:first-child th{ background:var(--ink); color:var(--on-ink); font-weight:800; }
+:root[data-design="d"] table.price td.n{ font-size:1.12rem; }
+/* ボタン・切りかえ */
+:root[data-design="d"] .btn{ border-radius:0; border-color:var(--btn); background:var(--btn); color:var(--btn-fg); font-weight:900; }
+:root[data-design="d"] .btn:hover{ border-color:var(--fill); background:var(--fill); color:var(--on-fill); }
+:root[data-design="d"] .btn.ghost{ border:2px solid var(--text); background:transparent; color:var(--text); }
+:root[data-design="d"] .btn.ghost:hover{ border-color:var(--text); background:var(--text); color:var(--bg); }
+:root[data-design="d"] .btn.wide{ border-radius:0; }
+:root[data-design="d"] .seg{ gap:3px; padding:3px; border:0; border-radius:0; background:var(--panel2); }
+:root[data-design="d"] .seg button{ border-radius:0; color:var(--seg-off); font-weight:700; }
+:root[data-design="d"] .seg button[aria-pressed="true"]{ background:var(--seg-on); color:var(--seg-on-fg); box-shadow:none; }
+:root[data-design="d"] .quiz .opt, :root[data-design="d"] .stepbtn, :root[data-design="d"] .tl .it, :root[data-design="d"] .ref, :root[data-design="d"] .tech img.ph, :root[data-design="d"] .tech video.ph, :root[data-design="d"] .slopesvg, :root[data-design="d"] .sunbar, :root[data-design="d"] .stepper button, :root[data-design="d"] .toast, :root[data-design="d"] .dsgmenu, :root[data-design="d"] .dsg-list button, :root[data-design="d"] .progress, :root[data-design="d"] .progress i{ border-radius:0; }
+:root[data-design="d"] .stepno{ border-radius:0; transform:skewX(-10deg); }
+:root[data-design="d"] .warn{ border-radius:0; background:var(--panel); border-left:4px solid var(--fill); }
+:root[data-design="d"] .progress i{ background:var(--fill); }
+:root[data-design="d"] .dsg-list button[aria-pressed="true"]{ border-color:var(--fill); box-shadow:inset 0 0 0 1px var(--fill); }
+:root[data-design="d"] .dsg-list .ok{ stroke:var(--fill); }
+/* 下の タブ：チャコール、えらんだ ものは オレンジの 線 */
+:root[data-design="d"] .tabbar{ border-top:0; }
+:root[data-design="d"] .tabbar button{ color:var(--ink-sub); }
+:root[data-design="d"] .tabbar button[aria-current="page"]{ color:var(--fill); }
+:root[data-design="d"] .tabbar button[aria-current="page"]::before{ inset:0 26% auto; width:auto; height:3px; border-radius:0; background:var(--fill); }
+@media (min-width:1000px){ :root[data-design="d"] .tabbar{ border-right:0; } :root[data-design="d"] .tabbar button[aria-current="page"]::before{ inset:22% auto 22% 0; width:3px; height:auto; } }

@@ -44,14 +44,25 @@ function imgVer() {
 const line = o => 'const IMGV=' + JSON.stringify(o) + ';';
 function pageVer(html) { const m = html.match(RE); return m ? JSON.parse(m[0].slice('const IMGV='.length, -1)) : null; }
 
-module.exports = { imgVer, pageVer, imgSize, FILES, DIRS };
+// 絵の ほかに、あとから 読む ファイル（えらんだ ときだけ 読む デザインの CSS など）も「ファイル名?v=しるし」で 読む。
+//   中身を かえたら しるしも かわるので、古い 控えの ファイルが 新しい ページと まざらない
+const ASSETS = ['skins.css'];
+const h8 = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 8);
+function assetVer() { const o = {}; for (const f of ASSETS) o[f] = h8(fs.readFileSync(path.join(DIR, f))); return o; }
+const esc = f => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// ページの 中の「ファイル名?v=しるし」を ぜんぶ 集める（同じ ファイルに ちがう しるしが あれば 両方 出る）
+function pageAssetVer(html) { const o = {}; for (const f of ASSETS) { const s = new Set(); for (const m of html.matchAll(new RegExp(esc(f) + '\\?v=([0-9a-f]{8})', 'g'))) s.add(m[1]); o[f] = [...s].join(',') || null; } return o; }
+
+module.exports = { imgVer, pageVer, imgSize, FILES, DIRS, ASSETS, assetVer, pageAssetVer };
 
 if (require.main === module) {
   const o = imgVer();
   if (process.argv.includes('--write')) {
     const f = path.join(DIR, 'index.html'), html = fs.readFileSync(f, 'utf8');
     if (!RE.test(html)) { console.error('index.html に const IMGV={…}; が ありません'); process.exit(1); }
-    fs.writeFileSync(f, html.replace(RE, () => line(o)));
-    console.log('書きかえました:', line(o));
-  } else console.log(line(o));
+    const a = assetVer(); let out = html.replace(RE, () => line(o));
+    for (const [k, v] of Object.entries(a)) out = out.replace(new RegExp(esc(k) + '\\?v=[0-9a-f]{8}', 'g'), k + '?v=' + v);
+    fs.writeFileSync(f, out);
+    console.log('書きかえました:', line(o), JSON.stringify(a));
+  } else console.log(line(o), JSON.stringify(assetVer()));
 }

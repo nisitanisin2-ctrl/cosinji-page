@@ -4382,6 +4382,8 @@ async function runPackaging(browser) {
   const tv = require('./tohachi-imgver');
   check('  東鉢ガイド：3D の 絵の しるしが 今の 絵と 合う',
     JSON.stringify(tv.pageVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.imgVer()));
+  check('  東鉢ガイド：あとから 読む ファイル（デザインの CSS）の しるしが 今の 中身と 合う',
+    JSON.stringify(tv.pageAssetVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.assetVer()));
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
   check('  ショートカットに ?p= が付く', mf.shortcuts.every(s2 => /\?p=[a-z]+$/.test(s2.url)), true);
