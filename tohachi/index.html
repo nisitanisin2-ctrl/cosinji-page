@@ -2574,22 +2574,34 @@ const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a
 const RUN3D={openbahn:[],kids:[]}; // コースは、選んだコースだけを滑る（ほかのコースへは つなげない）
 const SHOW3D={skyvalley:["sv_dia","sv_fox","sv_eagle","sv_thunder"]}; // 3Dで、エリアを選んだときに出すコース
 var T3D=null, t3dLoading=null;
+// 3D で 読む 絵の しるし（中身の sha256 の 先 8文字）と 大きさ：["しるし", 横, 縦]。d18/・ext/d17/ は フォルダの 中 ぜんぶで しるし 1つ。
+//  URL に「?v=しるし」を つける：絵を 新しくすると URL も かわるので、スマホに のこった 古い 控え（キャッシュ）の 絵を 新しい プログラムで 読まない
+//  （古い 近くの 山の 絵が まざると、山が 西へ 約500m・北へ 約1km ずれ、足りない 所が 0m に なって 壁と 緑の 平らな 所が できた）
+//  表は node tests/tohachi-imgver.js --write で 作りなおす（テストが 合っているか 見る）
+const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["64a8b661",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4"};
+function imgV(p){ const k=p.replace(/^img\//,""), e=IMGV[k], v=Array.isArray(e)?e[0]:IMGV[k.replace(/[^/]*$/,"")]; return v?p+"?v="+v:p; }
+// 3D の 絵を 読む：しるしつきの URL で。読めなければ しるしなしで もう1回。大きさも たしかめ（w・h を わたさなければ 表の 大きさ）、
+//  ちがえば 控えを 使わずに 読みなおす（それでも ちがえば null＝その 絵は 使わない。まちがった 高さ・写真で 地形を 作らない）
+function img3D(src,w,h){ const e=IMGV[src.replace(/^img\//,"")]; if(!w&&Array.isArray(e)){ w=e[1]; h=e[2]; }
+  const ok=im=>!w||(im.naturalWidth===w&&im.naturalHeight===h), u=imgV(src);
+  const one=s=>new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=s; });
+  return one(u).then(im=>im||(u!==src?one(src):null)).then(im=>{ if(!im||ok(im)) return im; console.warn("3D: 絵の 大きさが ちがう",src,im.naturalWidth,im.naturalHeight);
+    return one(u+(u.includes("?")?"&":"?")+"r="+Date.now()).then(j=>j&&ok(j)?j:null); }); }
 function load3D(){
   if(t3dLoading) return t3dLoading;
   const msg=$("#m3dMsg"); msg.hidden=false; msg.textContent="3Dの地形を読みこみ中…";
   t3dLoading=(async()=>{
     const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-    const litP=new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src="img/terrain_l.png"; });
-    const forP=new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src="img/forest.png"; });
-    const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("terrain")); im.src="img/terrain.png"; });
-    const treP=new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src="img/trees.png"; });
+    const G=GEO3D, litP=img3D("img/terrain_l.png",G.gw,G.gh), forP=img3D("img/forest.png",G.w,G.h);
+    const img=await img3D("img/terrain.png",G.gw,G.gh).then(im=>{ if(!im) throw new Error("terrain"); return im; });
+    const treP=img3D("img/trees.png",G.w,G.h);
     T3D=build3D(THREE,img,await litP,await forP,await treP);
     await Promise.race([T3D.ready,new Promise(r=>setTimeout(r,6000))]); // まわりの山がそろうまで（遅いときは先に出す）
     msg.hidden=true; return T3D;
   })();
   t3dLoading.catch(e=>{ console.error("3D:",e); t3dLoading=null; msg.hidden=false; msg.classList.add("fb"); msg.textContent="この端末・ブラウザでは3Dを表示できませんでした。下はゲレンデマップの絵です。";
     $(".stage-map .map").classList.add("nogl");
-    if(!$("#mapFallback")){ const im=new Image(); im.id="mapFallback"; im.className="mapfb"; im.alt="ゲレンデマップ（東鉢・スカイバレイ）"; im.src="img/map.jpg"; $("#map3d").prepend(im); } });
+    if(!$("#mapFallback")){ const im=new Image(); im.id="mapFallback"; im.className="mapfb"; im.alt="ゲレンデマップ（東鉢・スカイバレイ）"; im.src=imgV("img/map.jpg"); $("#map3d").prepend(im); } });
   return t3dLoading;
 }
 // 3Dの図で見られるか（コース・リフト、いくつかのエリア）
@@ -2759,7 +2771,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
   for(let j=0;j<gh-1;j++) for(let i=0;i<gw-1;i++){ const a=j*gw+i,b=a+1,c=a+gw,d=c+1; idx[n++]=a; idx[n++]=c; idx[n++]=b; idx[n++]=b; idx[n++]=c; idx[n++]=d; }
   const tg=new THREE.BufferGeometry(); tg.setAttribute("position",new THREE.BufferAttribute(pos,3)); tg.setAttribute("uv",new THREE.BufferAttribute(uv,2)); tg.setIndex(new THREE.BufferAttribute(idx,1)); tg.computeVertexNormals();
   const nor=tg.attributes.normal.array, ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const tex=new THREE.TextureLoader().load("img/sat3d.jpg",()=>{ needDraw=true; }); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=ANISO;
+  // 写真（テクスチャ）も img3D で 読む（しるしつきの URL・大きさの たしかめ。古い 控えの 写真だと 山と 写真が ずれる）
+  const texL=(src,onLoad,onErr)=>{ const t=new THREE.Texture(); img3D(src).then(im=>{ if(!im){ if(onErr) onErr(); return; } t.image=im; t.needsUpdate=true; if(onLoad) onLoad(t); }); return t; };
+  const tex=texL("img/sat3d.jpg",()=>{ needDraw=true; }); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=ANISO;
   // 地図の 見た目：snow ❄ 雪 → photo ☀ 写真（航空写真 そのまま）→ photoT 🌲 写真＋木（航空写真に 3D の 木・ジブ・ジャンプ台・建物）。この 端末に 覚える（前の "snow3d" も 読む）
   let look3d=(()=>{ const v=store.get("look3d",""); return v==="snow"||v==="photo"||v==="photoT"?v:store.get("snow3d",true)?"snow":"photo"; })();
   const snowU={value:look3d==="snow"?1:0}; let edTrees=false; // エディターの 間は、地面が 写真でも 林の 木を 立てる
@@ -2831,8 +2845,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const DCAP=matchMedia("(pointer: coarse)").matches?8:16, TFD=DCAP===8?1250:2050, TFX=TFD+950, tThin=d=>Math.max(.22,Math.min(1,1-(d-500)/(TFD-550)*.78)), frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
   function dropDetail(c){ c.mesh.material=c.base; c.det.tex.dispose(); c.det.mat.dispose(); c.det=null; needDraw=true; }
   function loadDetail(c){ c.loading=true; detBusy++;
-    new THREE.TextureLoader().load(c.url,t=>{ detBusy--; c.loading=false; t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO;
-      const m=winterMat(t,c.U); c.det={tex:t,mat:m}; c.mesh.material=m; needDraw=true; },undefined,()=>{ detBusy--; c.loading=false; c.failed=true; }); }
+    texL(c.url,t=>{ detBusy--; c.loading=false; t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO;
+      const m=winterMat(t,c.U); c.det={tex:t,mat:m}; c.mesh.material=m; needDraw=true; },()=>{ detBusy--; c.loading=false; c.failed=true; }); }
   function updateDetail(now){ if(now-detT<180) return; detT=now;
     const hDev=renderer.domElement.height||800, LOAD=1.13*hDev, DROP=LOAD*1.7;
     camera.updateMatrixWorld(); mPVD.multiplyMatrices(camera.projectionMatrix,mInvD.copy(camera.matrixWorld).invert()); frusD.setFromProjectionMatrix(mPVD);
@@ -2861,7 +2875,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
 
   // ===== まわりの山：近く（±4km、写真 約4m）・中くらい（±8km、約8m）・遠く（±30km、日本海まで）。境めは すき間なく つなぐ =====
   const OUT={near:{nx:289,ny:289,cell:8*M,px:2304,py:2304,sc:M},mid:{nx:257,ny:225,cell:16*M,px:2048,py:1792,sc:2*M},far:{nx:241,ny:241,cell:64*M,px:1920,py:1920,sc:8*M}};
-  const imgP=src=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error(src)); im.src=src; });
+  const imgP=(src,w,h)=>img3D(src,w,h).then(im=>{ if(!im) throw new Error(src); return im; }); // 大きさが ちがう 絵（古い 控えなど）は 使わない
   function readH(im,nx,ny){ const c=document.createElement("canvas"); c.width=nx; c.height=ny; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0);
     const d=x.getImageData(0,0,nx,ny).data, H=new Float32Array(nx*ny); for(let i=0;i<H.length;i++) H[i]=(d[i*4]*256+d[i*4+1])/10; return H; }
   function outLevel(key,H,LT){ const o=OUT[key]; return {H,LT,nx:o.nx,ny:o.ny,cell:o.cell,x0:-(o.px/2)*o.sc,z0:-(o.py/2)*o.sc,w:(o.nx-1)*o.cell,h:(o.ny-1)*o.cell}; }
@@ -2943,7 +2957,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       let lo=1e9, hi=-1e9; for(let j=c.j0;j<=c.j1;j++) for(let i=c.i0;i<=c.i1;i++){ const v=EG.H[j*BXo.w+i]; if(v<lo) lo=v; if(v>hi) hi=v; }
       c.box=new THREE.Box3(new THREE.Vector3((x0-W2)*M,(lo-hmin)*EX,(y0-H2)*M),new THREE.Vector3((x1-W2)*M,(hi-hmin)*EX,(y1-H2)*M));
       c.mesh=new THREE.Mesh(new THREE.BufferGeometry(),extBase); scene.add(c.mesh); xcSet(c,8); XC.push(c); }
-    imgQ("img/ext/ext_f.png").then(im=>{ if(!im) return; const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
+    imgQ("img/ext/ext_f.png",BXo.w*2-2,BXo.h*2-2).then(im=>{ if(!im) return; const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
       XF=new Uint8Array(W*H); for(let i=0;i<W*H;i++) XF[i]=d[i*4];
       const t=new THREE.DataTexture(XF,W,H,THREE.RedFormat); t.unpackAlignment=1; t.minFilter=t.magFilter=THREE.LinearFilter; t.needsUpdate=true; U.uLand.value=t; U.uLandOn.value=1; miniBgX=null; needDraw=true; }); // 林と 雪の 色わけ
     [["ハチ北",300,-230],["ハチ高原",-120,250],["氷ノ山国際",-150,1000]].forEach(([t,x,y])=>LABELS.push({d:mk(t,"area"),p:P3(x,y,45)}));
@@ -2952,7 +2966,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const xForestAt=(x,y)=>{ if(!XF) return 0; const W=BXo.w*2-2, H=BXo.h*2-2, i=Math.floor(x-BXo.x), j=Math.floor(y-BXo.y); return i<0||j<0||i>=W||j>=H?0:XF[j*W+i]/255; };
   // 木：地図 1px に 1本まで（R＝大きさ、G・B＝マスの 中の 位置）。16px の マスごとに ならべる。8×8 マスごとの かたまりは 近づいたら 作る
   let xtReq=false; // 広げた所の 木の データは、東鉢の はしに 近づいた ときに はじめて 読みこむ（東鉢だけなら 読まない）
-  function xtLoad(){ if(xtReq||XT.n||!EXTon) return; xtReq=true; imgQ("img/ext/ext_t.png").then(im=>{ if(im) xtInit(im); else setTimeout(()=>{ xtReq=false; },30000); }); }
+  function xtLoad(){ if(xtReq||XT.n||!EXTon) return; xtReq=true; imgQ("img/ext/ext_t.png",BXo.w*2-2,BXo.h*2-2).then(im=>{ if(im) xtInit(im); else setTimeout(()=>{ xtReq=false; },30000); }); }
   function xtInit(im){ const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
     const NCX=Math.ceil(W/16), NCY=Math.ceil(H/16), cs=new Uint32Array(NCX*NCY+1); let n=0;
     for(let j=0;j<H;j++) for(let i=0;i<W;i++) if(d[(j*W+i)*4]){ cs[(j>>4)*NCX+(i>>4)+1]++; n++; }
@@ -2979,13 +2993,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
       const dx=Math.max(Math.abs(cp.x-t.box.min.x),Math.abs(cp.x-t.box.max.x)), dy=Math.max(Math.abs(cp.y-t.box.min.y),Math.abs(cp.y-t.box.max.y)), dz=Math.max(Math.abs(cp.z-t.box.min.z),Math.abs(cp.z-t.box.max.z)), dM=Math.sqrt(dx*dx+dy*dy+dz*dz);
       const v2=v&&dM>SG.mid*.84; if(t.im.visible!==v2){ t.im.visible=v2; needDraw=true; }
       if(v){ const k=Math.max(1,Math.round(t.n*tThin(d))); if(t.im.count!==k){ t.im.count=k; needDraw=true; } } } }
-  const imgQ=src=>imgP(src).catch(()=>null); // 影の絵（なくてもよい）
+  const imgQ=(src,w,h)=>img3D(src,w,h); // なくてもよい 絵（影・まわりの スキー場）。読めない・大きさが ちがう ときは null
   let outerDone; const outerReady=new Promise(r=>{ outerDone=r; });
-  Promise.all([imgP("img/near3d_h.png"),imgP("img/mid3d_h.png"),imgP("img/far3d_h.png"),imgQ("img/near3d_l.png"),imgQ("img/mid3d_l.png"),imgQ("img/far3d_l.png"),imgQ("img/ext/ext_h.png"),imgQ("img/ext/ext_l.png")]).then(([ni,mi,fi,nl,ml,fl,xh,xl])=>{
+  const oS=k=>[OUT[k].nx,OUT[k].ny]; // 高さ・光の 絵は 網の 点の 数と 同じ 大きさ（ちがえば 古い 控え。使わない）
+  Promise.all([imgP("img/near3d_h.png",...oS("near")),imgP("img/mid3d_h.png",...oS("mid")),imgP("img/far3d_h.png",...oS("far")),imgQ("img/near3d_l.png",...oS("near")),imgQ("img/mid3d_l.png",...oS("mid")),imgQ("img/far3d_l.png",...oS("far")),imgQ("img/ext/ext_h.png",BXo.w,BXo.h),imgQ("img/ext/ext_l.png",BXo.w,BXo.h)]).then(([ni,mi,fi,nl,ml,fl,xh,xl])=>{
     const ext=!!(xh&&xl)&&extInit(xh,xl); // まわりの スキー場まで 広げる（読めなければ 前と 同じ）
     const LN=outLevel("near",readH(ni,289,289),readLit(nl,289,289)), LM=outLevel("mid",readH(mi,257,225),readLit(ml,257,225)), LF=outLevel("far",readH(fi,241,241),readLit(fl,241,241));
     let texN=0; const texDone=()=>{ if(++texN>=3) outerDone(); };
-    const ldTex=(src,fn)=>{ const t=new THREE.TextureLoader().load(src,()=>{ fn(); needDraw=true; texDone(); },undefined,texDone); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; return t; };
+    const ldTex=(src,fn)=>{ const t=texL(src,()=>{ fn(); needDraw=true; texDone(); },texDone); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; return t; };
     const nearTex=ldTex("img/near3d.jpg",()=>{ innerU.uParOn.value=1; nearMat.visible=true; sideMesh.visible=false; if(extBase){ extBase.visible=true; detT=0; } }), midTex=ldTex("img/mid3d.jpg",()=>{ nearU.uParOn.value=1; midMat.visible=true; }), farTex=ldTex("img/far3d.jpg",()=>{ midU.uParOn.value=1; farMat.visible=true; });
     innerU.uParTex.value=nearTex; innerU.uPar.value.set(LN.x0,LN.z0,LN.w,LN.h);
     const nearU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uFad:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uBlend:{value:900},uPar:{value:new THREE.Vector4(LM.x0,LM.z0,LM.w,LM.h)},uParTex:{value:midTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
