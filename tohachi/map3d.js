@@ -5,7 +5,7 @@
    中身を かえたら node tests/tohachi-imgver.js --write で しるしを 書きなおす */
 window.tohachi3D=function(PAGE){
 "use strict";
-const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,MAPS,MAXPARK,MAXTREE,ORIGN,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast}=PAGE;
+const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast}=PAGE;
 // 地図のように動かす：
 //  1本指・左ドラッグ＝移動（地面をつかんで動かす。はなすと少しすべる）
 //  2本指＝ピンチで拡大・縮小、ひねって回転（どちらも指の間を中心に）、2本指をそろえて上下＝傾き
@@ -459,7 +459,6 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // コースの線：半透明の細い帯（下の斜面が見える）＋ どの距離でも同じ太さに見える中心の線
   const courseRoot=new THREE.Group(); scene.add(courseRoot);
   // コースの ルートの 表示：0＝帯・線・矢印・ゲート、1＝細い線だけ、2＝なし（この端末に 覚える。前の ON/OFF は 0/2 に）。すべって いる 間は 0・1 とも 雪の 上の 細い ガイドの 線だけ。🛠 エディター は べつ
-  const RMODES=[["🗺 ルート","ルート：帯・線・矢印・ゲート"],["〰 線だけ","ルート：細い線だけ"],["🚫 なし","ルート：なし"]];
   let routeMode=(()=>{ const m=store.get("routeMode",null); return m===0||m===1||m===2?m:(store.get("route3d",true)!==false?0:2); })(), routeFull=true, routeKey="";
   const courseObj={}, cW=c=>c.id==="centerB"?14:(c.route?5:7), CIDX={}; COURSES3D.forEach((c,i)=>{ CIDX[c.id]=i; });
   const dispose=g=>g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
@@ -575,11 +574,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       for(const sx of [-.7,.7]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,6),postM); p.position.set(sx,1.1,-.03); s.add(p); }
       signG.add(s); }); needDraw=true; }
   buildSigns();
-  // ルートの ボタン：押すたびに 帯・線・矢印 → 細い線だけ → なし
-  const routeBtn=$("#routeBtn");
-  function routeBtnShow(){ const R=RMODES[routeMode]; icoLab(routeBtn,R[0]); routeBtn.setAttribute("aria-pressed",String(routeMode!==2)); routeBtn.dataset.mode=routeMode; routeBtn.title=R[1]+"（押すたびに 帯・線・矢印 → 細い線だけ → なし）"; }
+  // ルートの 出し方（メニューの 3つの ボタン）：帯と 矢印／細い 線／出さない
+  const rtBs=$$("#mmRoute [data-v]");
+  function routeBtnShow(){ rtBs.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===routeMode))); }
   routeBtnShow();
-  routeBtn.onclick=()=>{ routeMode=(routeMode+1)%3; store.set("routeMode",routeMode); routeBtnShow(); toast(RMODES[routeMode][1]); needDraw=true; };
+  rtBs.forEach(b=>b.onclick=()=>{ const m=+b.dataset.v; if(m===routeMode) return; routeMode=m; store.set("routeMode",routeMode); routeBtnShow(); needDraw=true; });
   // 表示の しかたが 変わったら、帯・矢印・ゲートを 出す／かくし、線の 太さを 切りかえる（毎フレーム よぶ。変わった ときだけ）
   //  sk＝すべって いる 間：雪の 上の 細い ガイドの 線だけ（帯・矢印・ゲート・うかせた 線は 出さない）
   function routeLook(eye,sk){ const full=routeMode===0||ed.on, key=(sk?"s":full?"f":"t")+(eye?"e":""); if(key===routeKey) return; routeKey=key; routeFull=full&&!sk;
@@ -1788,7 +1787,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2, cx=Math.cos(a)*r, cy=Math.sin(a)*r, q1=P3(mx+cx*.5,my+cy*.5,1), q2=P3(mx+cx,my+cy,1); A.setXYZ(1+i,q1.x,q1.y,q1.z); A.setXYZ(1+HN+i,q2.x,q2.y,q2.z); E.setXYZ(i,q2.x,q2.y,q2.z); }
     A.needsUpdate=E.needsUpdate=true; hereVis(); needDraw=true; }
   function hereOff(){ HERE.on=false; hereVis(); needDraw=true; }
-  function hereFocus(id,ms){ if(!HERE.on||FR.on) return; if(follow) endFollow(); flyTo(P3(HERE.mx,HERE.my,0),640,id?azOf(id):AZ,.95,ms); }
+  function hereFocus(id,ms){ if(!HERE.on||FR.on) return; if(follow) endFollow(); const A=id?azOf(id):AZ; flyTo(aimAt(P3(HERE.mx,HERE.my,0),640,A,.95),640,A,.95,ms); }
   // ===== スキー板・スノーボード・ブーツ・ビンディング（目線の 足もと と、後ろから見る人で 共通）=====
   const GK=(()=>{
     const std=(h,r,m,map)=>new THREE.MeshStandardMaterial({color:new THREE.Color(h),roughness:r,metalness:m||0,map:map||null});
@@ -1972,19 +1971,25 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function introPose(){ if(reduce) return; const s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target));
     s.radius=Math.min(7800,s.radius*1.9); s.phi=1.24; s.theta+=.85; camera.position.copy(controls.target).add(v3.setFromSpherical(s)); controls.clamp(); controls.update(); intro=true; needDraw=true; }
   // いまの中心のまわりで、なめらかに 近づく・回す・傾ける
-  function orbitTo(mulR,dth,phi,ms=450){ controls.stop(); follow=false; $("#povBtn").classList.toggle("on",false);
+  function orbitTo(mulR,dth,phi,ms=450){ controls.stop(); follow=false; 
     const s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target));
     const s1={r:Math.max(60,Math.min(6000,s.radius*mulR)),th:s.theta+dth,phi:phi==null?s.phi:Math.max(.04,Math.min(1.4,phi))};
     if(reduce){ camera.position.copy(controls.target).add(v3.setFromSphericalCoords(s1.r,s1.phi,s1.th)); controls.clamp(); controls.update(); needDraw=true; return; }
     tw={sph:true,t0:performance.now(),ms,s0:{r:s.radius,th:s.theta,phi:s.phi},s1,q:controls.target.clone()}; }
   const AZ=Math.atan2(549+66,1071+86); // ふもと（南東）から山頂を見上げる向き
   // 画面の縦横の比も考えて、全体が入るきょりにする
-  function fitDist(ext){ const tv=Math.tan(FOV0*Math.PI/360), t=Math.min(tv,tv*camera.aspect); return ext*.52/t+180; }
+  //  fr：下の パネルに かくれない 高さの わりあい（パネルが ない ときは 1）
+  function fitDist(ext,fr){ const tv=Math.tan(FOV0*Math.PI/360), t=Math.min(tv*(fr||1),tv*camera.aspect); return ext*.52/t+180; }
+  // v727：スマホでは 下の パネルが 地図に かさなる。かくれない 上の 部分の まん中に 映す（見る 点を カメラの 方へ ずらす）
+  function insetPx(){ const vh=box.clientHeight||1, sh=$("#mSheet"), b=sh&&sh.offsetParent?Math.max(0,Math.min(vh*.6,+(PAGE.viewInset||{}).b||0)):0; return [b,vh]; }
+  function aimAt(target,dist,az,pol){ const [b,vh]=insetPx(); if(!b) return target; const tf=Math.tan(FOV0*Math.PI/360), dn=vh*Math.cos(pol)-b*tf*Math.sin(pol); if(dn<=vh*.05) return target;
+    const d=b*tf*dist/dn; return target.clone().add(new THREE.Vector3(Math.cos(az)*d,0,Math.sin(az)*d)); }
   // スカイバレイ側を えらんだ ときは、スカイバレイの ふもと（北東）から 山頂を 見上げる 向き（スカイバレイの リフトの 上の駅 → 下の駅の 向きの 平均）
   function azSV(){ let x=0, z=0; ["svl_sanchou","svl_bear","svl_rabbit","svl_touko"].forEach(id=>{ const ab=G.lifts[id]; if(!ab) return; const A=P3(...ab[0],0), B=P3(...ab[1],0), dx=A.x-B.x, dz=A.z-B.z, l=Math.hypot(dx,dz)||1; x+=dx/l; z+=dz/l; }); return x||z?Math.atan2(z,x):-.5; }
   const azOf=id=>{ const f=findItem(id); return id==="skyvalley"||(f&&f.map==="sv")?azSV():AZ; };
   function frameXY(list,ms,minD,az){ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9; list.forEach(([x,y])=>{ x1=Math.min(x1,x); y1=Math.min(y1,y); x2=Math.max(x2,x); y2=Math.max(y2,y); });
-    const cx=(x1+x2)/2, cy=(y1+y2)/2, ext=Math.max(x2-x1,y2-y1)*M; flyTo(P3(cx,cy,0),Math.min(5800,Math.max(minD||420,fitDist(ext))),az==null?AZ:az,.98,ms); }
+    const cx=(x1+x2)/2, cy=(y1+y2)/2, ext=Math.max(x2-x1,y2-y1)*M, [b,vh]=insetPx(), A=az==null?AZ:az, D=Math.min(5800,Math.max(minD||420,fitDist(ext,1-b/vh)));
+    flyTo(aimAt(P3(cx,cy,0),D,A,.98),D,A,.98,ms); }
   function home(ms){ follow=false; frameXY([[415,170],[800,380]],ms,1600); }
 
   // 動き：コースを滑る／リフトに乗る
@@ -2558,7 +2563,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 後ろから追うとき：滑る人のまわりを回る（下へドラッグ＝低く）
   function chaseTurn(piv,cam,tgt,D){ camera.position.copy(cam).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv); controls.target.copy(tgt).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv);
     if(lookPitch) camera.position.y-=lookPitch*D*.9; const g=hAny(camera.position.x,camera.position.z)+5; if(camera.position.y<g) camera.position.y=g; }
-  function endFollow(){ lookDrag=null; camera.up.set(0,1,0); fpHide(false); if(!follow) return; follow=false; baseOK=false; lookYaw=lookPitch=0; lookHome=false; $("#povBtn").classList.toggle("on",false); lab.classList.remove("hide"); }
+  function endFollow(){ lookDrag=null; camera.up.set(0,1,0); fpHide(false); if(!follow) return; follow=false; baseOK=false; lookYaw=lookPitch=0; lookHome=false; lab.classList.remove("hide"); }
   // ===== フリーラン：右下の 円で 自由に すべる =====
   //  円に 指を置いて 右＝右ターン、左＝左ターン、上（前）＝加速、下（後ろ）＝減速。指を はなすと 軽く ジャンプ（キーボード：← → ↑ ↓、スペース）。
   //  木・建物・リフトの 支柱に ぶつかると 転んで 止まる。リフトの 乗り場に 入ると いすに 乗り、降り場から また すべる。
@@ -2994,7 +2999,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       pv.air=air; pv.crash=cr; pv.v=F.v; pv.trk=fr&&!!TRK.on; pv.rail=rail; }
     return { dbg:()=>ctx&&{ctx,comp:ly.comp}, cap(){ if(!ctx||!ly) return null; try{ if(!ly.md){ ly.md=ctx.createMediaStreamDestination(); ly.comp.connect(ly.md); } return ly.md.stream; }catch(e){ return null; } }, on:isOn, set(v){ if(FR.on){ on=!!v; store.set("frSound",on); } else { onC=!!v; store.set("crSound",onC); } if(v) wake(); else hush(); }, wake, tick, stop(){ hush(); pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false}; },
       meter(){ if(!ctx) return null; if(!ly.an){ ly.an=ctx.createAnalyser(); ly.an.fftSize=4096; ly.comp.connect(ly.an); } const a=new Float32Array(4096); ly.an.getFloatTimeDomainData(a); let q=0,p=0; for(const x of a){ q+=x*x; p=Math.max(p,Math.abs(x)); } const r2=x=>+x.toFixed(3); return {rms:Math.sqrt(q/a.length),peak:p,state:ctx.state,live,g:{gl:r2(ly.glG.gain.value),ru:r2(ly.ruG.gain.value),ca:r2(ly.caG.gain.value),sk:r2(ly.skG.gain.value),pu:r2(ly.puG.gain.value),wi:r2(ly.wiG.gain.value)}}; } }; })();
-  const sndBtn=$("#sndBtn"), sndLabel=()=>{ const o=SND.on(); icoLab(sndBtn,o?"🔊 音":"🔇 音なし"); sndBtn.setAttribute("aria-pressed",String(o)); sndBtn.title=(FR.on?"":"コースの ")+(o?"すべる 音：オン（押すと 消す・M キー）":"すべる 音：オフ（押すと 出す・M キー）"); }; sndLabel();
+  const sndBtn=$("#sndBtn"), sndLabel=()=>{ const o=SND.on(); icoLab(sndBtn,o?"🔊 オン":"🔇 オフ"); sndBtn.setAttribute("aria-pressed",String(o)); sndBtn.title=(FR.on?"":"コースの ")+(o?"すべる 音：オン（押すと 消す・M キー）":"すべる 音：オフ（押すと 出す・M キー）"); }; sndLabel();
   function sndToggle(){ SND.set(!SND.on()); sndLabel(); toast(SND.on()?"🔊 すべる 音：オン":"🔇 すべる 音：オフ"); }
   sndBtn.onclick=()=>{ sndToggle(); sndBtn.blur(); };
   box.parentElement.addEventListener("pointerdown",()=>SND.wake(),true); // フリーラン・コース（音が オンの とき）
@@ -3009,7 +3014,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     frPlantGrid(); Object.assign(FR,{x:st.x,z:st.z,h:st.h,ch:st.h,chv:0,v:0,w:0,vy:0,air:false,ramp:null,jib:null,pa:null,pv:null,pipe:null,crash:null,lift:null,sk:null,armed:false,land:0,sx:0,sy:0,hist:[],hold:true}); FR.y=hTop(FR.x,FR.z);
     FR.on=true; follow=true; controls.enabled=false; lookYaw=lookPitch=0; lookHome=false; lookDrag=null; rHd=null; rRate=0; rGOK=false; rLn=rLnV=rPh=rPhV=rAn=rFA=rAT=rPs=0; rVp=-1; skHd=null; skTurn=0;
     baseC.copy(camera.position); baseT.copy(controls.target); baseOK=true; // いまの 所から すっと 近づく
-    $("#povBtn").classList.toggle("on",false); skier.visible=rider.visible=false; lab.classList.add("hide");
+    skier.visible=rider.visible=false; lab.classList.add("hide");
     frBox.classList.add("free3d"); document.body.classList.add("fr3d"); signG.visible=false; frHud.hidden=false; frStick.hidden=false; frSkip.hidden=true; frMini.hidden=false; miniT=0; miniAll=null; frWhereS=""; frPlT=0;
     frCtlBox.hidden=!frTiltOK; if(frTiltOK){ setCtl(frCtl); }
     camera.near=1; camera.updateProjectionMatrix(); frTrackReset();
@@ -3614,7 +3619,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     Object.entries(courseObj).forEach(([cid,o])=>{ o.grp.visible=showSet.has(cid); o.set(cid===id||!run.includes(cid)?1:.6); });
     Object.entries(liftObj).forEach(([lid,o])=>o.set(lid===id));
     LABELS.forEach(L=>{ if(L.lift) L.d.classList.toggle("on",L.lift===id); });
-    anim=null; stopRide(); follow=false; $("#povBtn").classList.toggle("on",false); skier.visible=rider.visible=false; selP=null; seq=null; replayFn=null;
+    anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null; replayFn=null;
     if(f.kind==="course"&&courseObj[id]){ const o=courseObj[id], allSp=[].concat(...run.map(c=>courseObj[c]?courseObj[c].sp:[]));
       frameXY(allSp.length?allSp:o.sp, quiet?0:1100, 0, azOf(id)); const mi=Math.floor(o.sp.length/2), mid=o.sp[mi], mid2=o.sp[Math.min(o.sp.length-1,mi+4)]; selP=P3(mid[0],mid[1],4); selP2=P3(mid2[0],mid2[1],4); selLab.textContent=f.item.name; selLab._w=0;
       lastMove=()=>startSki(run.filter(c=>courseObj[c])); if(!quiet) setTimeout(()=>{ if(lastMove) lastMove(); },reduce?0:Math.max(1150,flyEnd-performance.now()+50)); }
@@ -3704,7 +3709,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function edStart(id,tool){ if(FR.on) frStop(true);
     if(!COURSE_IDS.has(id)&&!isMy(id)) id=COURSES[0].id; edBuild();
     ed.on=true; if(!PAGE.full3d&&innerWidth<760){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; controls.tapZoom=false;
-    anim=null; stopRide(); follow=false; $("#povBtn").classList.toggle("on",false); skier.visible=rider.visible=false; selP=null; seq=null;
+    anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null;
     Object.values(liftObj).forEach(o=>o.set(false));
     Object.values(courseObj).forEach(o=>{ o.grp.visible=true; o.set(.35); }); edGroup.visible=true; edOpen(id); edTool("course"); // 雪・木・リフトの道具は やめた（保存した 雪・木・リフトは そのまま 出る）
   }
@@ -4017,14 +4022,14 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       const cA=frOn&&!eye?chCur():null; fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):cA?wFov(camFov(cm),cA.w):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
     const offOn=follow&&(Math.abs(lookYaw)+Math.abs(lookPitch)>.06||rpAdjOff()); if(frontBtn.hidden===offOn) frontBtn.hidden=!offOn;
-    const eyeOn=(spOn||frOn)&&CAMS[camIdx][0]==="eye"; if(!eyeOn&&camera.up.y<.99999) camera.up.set(0,1,0); if(eyeOn!==eyeWas){ eyeWas=eyeOn; $("#m3dHint").firstElementChild.textContent=hintTx(eyeOn&&!rideChair);
+    const eyeOn=(spOn||frOn)&&CAMS[camIdx][0]==="eye"; if(!eyeOn&&camera.up.y<.99999) camera.up.set(0,1,0); if(eyeOn!==eyeWas){ eyeWas=eyeOn; $("#m3dHint").firstElementChild.textContent=hintTx(eyeOn&&!rideChair); if(eyeOn&&!rideChair) hintShow(5000);
       if(eyeOn&&!rideChair&&!store.get("eyeTold",false)){ store.set("eyeTold",true); toast("👀 たてに なぞると 目線が 上・下へ、2本指で 見える はば（2回 タップで もとに）"); } if(!rideChair){ camera.near=eyeOn||FR.on?1:5; camera.updateProjectionMatrix(); } if(anim&&anim.kind==="ski") skier.visible=!eyeOn; routeKey=""; }
     { const c=frOn&&!RPL.on&&CAMS[camIdx][0]!=="eye"; if(c!==chWas){ chWas=c; const n=store.get("chTip",0)|0; if(c&&n<2){ store.set("chTip",n+1); toast("🎥 たてに なぞる：角度・2本指で ひらく／とじる：きょり・2本指で 上下に なぞる：見える はば（2回 タップで もとに）"); } } } // 追いかけ カメラの 指の 使い方（はじめの 2回）
     if(eyeOn) for(const id in courseObj){ const o=courseObj[id]; if(o.band.visible) o.band.visible=o.flow.visible=false; }
     if(eyeOn&&!rideChair){ let nr=1; if(fpMode()){ const b=camera.fov*Math.PI/360; nr=Math.max(.25,Math.min(1,Math.cos(b)/Math.sin(Math.min(1.5708,Math.max(0,FP_A-fpTilt)+.12+b)))); } if(Math.abs(camera.near-nr)>.02){ camera.near=nr; projUpd(); needDraw=true; } } // 体の 目線：画面の 下の はしの 雪（目の 高さ 約1.45m・かがむと 低く）が near より 手前に こない ように。広く・下向きほど 近く（1m→0.25m）
     windSnow(eyeOn&&!rideChair&&!reduce,dt);
     flowT.value=now/1000;
-    if(Math.abs(camera.fov-fovGoal)>.05){ camera.fov+=(fovGoal-camera.fov)*(1-Math.exp(-dt*7)); if(Math.abs(camera.fov-fovGoal)<.08) camera.fov=fovGoal; projUpd(); needDraw=true; } const hideL=!!(follow&&(anim||FR.on)); if(lab.classList.contains("hide")!==hideL) lab.classList.toggle("hide",hideL); /* 札は、目線のあいだだけ かくす */ update(now,dt); SND.tick(dt); hintTick(dt); { const so=FR.on||spOn, sm=FR.on?1:spOn?2:0; if(sndBtn.hidden===so) sndBtn.hidden=!so; if(sm!==sndM){ sndM=sm; if(sm) sndLabel(); } } controls.update(dt);
+    if(Math.abs(camera.fov-fovGoal)>.05){ camera.fov+=(fovGoal-camera.fov)*(1-Math.exp(-dt*7)); if(Math.abs(camera.fov-fovGoal)<.08) camera.fov=fovGoal; projUpd(); needDraw=true; } const hideL=!!(follow&&(anim||FR.on)); if(lab.classList.contains("hide")!==hideL) lab.classList.toggle("hide",hideL); /* 札は、目線のあいだだけ かくす */ update(now,dt); SND.tick(dt); runBarTick(now); { const so=FR.on||spOn, sm=FR.on?1:spOn?2:0; if(sndBtn.hidden===so) sndBtn.hidden=!so; if(sm!==sndM){ sndM=sm; if(sm) sndLabel(); } } controls.update(dt);
     const moved=!camera.position.equals(pc)||!controls.target.equals(pt), busy=moved||!!tw||!!anim||FR.on, near=!reduce&&camera.position.distanceTo(controls.target)<2000;
     updateDetail(now);
     if(maskDirty){ maskTex.needsUpdate=true; maskDirty=false; needDraw=true; }
@@ -4155,20 +4160,13 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 💪 腕の 形・すべり方（6つを 押すたびに 次へ。スノボと 同じく 番号（1〜6 の じゅん）は ボタンの すみ、名前は 下に 出る）。前に 覚えた 番目（armStyle）が けした 案なら はじめの 形へ
   { const no=(store.get("armNo",0)|0)||((store.get("armStyle",-1)|0)+1), k=ARMS.findIndex(a=>a.no===no); armIdx=k<0?0:k; } { const id=store.get("boardSt",""), k=BDST.findIndex(b=>b.id===id); bdIdx=k>=0?k:(store.get("boardStyle",0)|0)===1?BDST.length-1:0; } // スノボの 滑り方（前の 版の「スラローム」は そのまま）
   const bdApply=()=>{ RIG.bdStyle(); needDraw=true; }; bdApply();
-  const armBtn=$("#armBtn"), armLabel=()=>{ if(gear===1){ icoLab(armBtn,"💪 滑り方 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 腕 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
+  const armBtn=$("#armBtn"), armLabel=()=>{ armBtn.dataset.cap=gear===1?"滑り方":"腕の 形"; if(gear===1){ icoLab(armBtn,"💪 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
   armBtn.onclick=()=>{ if(gear===1){ bdIdx=(bdIdx+1)%BDST.length; store.set("boardSt",BDST[bdIdx].id); bdApply(); armLabel(); toast("🏂 "+(bdIdx+1)+"／"+BDST.length+"："+BDST[bdIdx].n); return; } armIdx=(armIdx+1)%ARMS.length; store.set("armNo",ARMS[armIdx].no); armLabel(); toast("🎿 "+(armIdx+1)+"／"+ARMS.length+"："+ARMS[armIdx].n); needDraw=true; };
   { const g0=gearBtn.onclick; gearBtn.onclick=()=>{ g0(); armLabel(); }; } // スキー／スノボを かえたら 💪 の 中身も
-  // ボタンを たたむ（‹ ›）：下の 列・＋－の 列・上の 列（目線・フリーラン）・操作の えらびを かくす（方位・全画面・東鉢／スカイバレイ・✕・小さな 地図・円・🧭 正面は そのまま）。この 端末に 覚える
-  const mapEl=box.parentElement, foldBs=[$("#foldBtn"),$("#foldBtn2")]; let uiFold=!!store.get("uiFold",false), foldT=0;
-  function foldAria(){ const t=uiFold?"ボタンを ひらく":"ボタンを たたむ"; foldBs.forEach(b=>{ b.setAttribute("aria-expanded",String(!uiFold)); b.setAttribute("aria-label",t); b.title=t; }); }
-  const hintEl=$("#m3dHint"); let hintLeft=5; // たたんで いる ときの 1本指・2本指の 説明：地図が 出てから 5秒だけ
-  function hintTick(dt){ if(!uiFold||hintLeft<=0) return; hintLeft-=dt; if(hintLeft<=0) hintEl.classList.add("gone"); }
-  function setFold(f,anim){ uiFold=f; foldAria(); clearTimeout(foldT); mapEl.classList.remove("uianim","uiout"); if(f&&anim){ hintEl.classList.add("gone"); hintLeft=0; } // たたむと 説明も 消す
-    if(!anim||reduce){ mapEl.classList.toggle("uifold",f); return; }
-    if(f){ mapEl.classList.add("uiout"); foldT=setTimeout(()=>{ mapEl.classList.remove("uiout"); mapEl.classList.add("uifold"); },150); } // しまう 動きの あとで かくす
-    else { mapEl.classList.remove("uifold"); void mapEl.offsetWidth; mapEl.classList.add("uianim"); foldT=setTimeout(()=>mapEl.classList.remove("uianim"),480); } } // 1つずつ 出てくる
-  foldBs.forEach(b=>b.onclick=()=>{ setFold(!uiFold,true); store.set("uiFold",uiFold); if(uiFold&&!store.get("uiFoldTold",false)){ store.set("uiFoldTold",true); toast("ボタンを たたみました（› を 押すと ひらきます）"); } b.blur(); });
-  setFold(uiFold,false);
+  // 1本指・2本指の 説明：地図を 開いた はじめの 3回と、目線に なった ときに 少しの 間だけ
+  const hintEl=$("#m3dHint"); let hintT=0;
+  function hintShow(ms){ clearTimeout(hintT); hintEl.classList.remove("gone"); hintT=setTimeout(()=>hintEl.classList.add("gone"),ms||6000); }
+  hintEl.classList.add("gone");
   $("#homeBtn3d").onclick=()=>home();
   // ＋－・回す・傾き・方位のボタン
   const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -4183,20 +4181,42 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const hintTx=e=>matchMedia("(pointer: coarse)").matches?(e?"1本指：見回す（たて：上下）　2本指：見える はば":"1本指：移動　2本指：拡大・回転・傾き"):(e?"ドラッグ：見回す（たて：上下）　ホイール：見える はば":"ドラッグ：移動　右ドラッグ：回転・傾き　ホイール：拡大");
   $("#m3dHint").firstElementChild.textContent=hintTx(false);
   const LOOKS=[["snow","❄ 雪","雪の 冬の 見た目"],["photo","☀ 写真","航空写真 そのまま（木・ジブ なし）"],["photoT","🌲 写真＋木","航空写真に 木・ジブ・ジャンプ台・建物"]];
-  const snowLabel=()=>{ const b=$("#snowBtn"), i=Math.max(0,LOOKS.findIndex(r=>r[0]===look3d)), L=LOOKS[i], N=LOOKS[(i+1)%LOOKS.length]; icoLab(b,L[1]); b.dataset.look=L[0];
-    b.setAttribute("aria-label","地図の 見た目："+L[2]+"（押すと "+N[1]+"）"); b.title="地図の 見た目："+LOOKS.map(r=>r[1]).join(" → ")+"（いまは "+L[1]+"）"; };
-  $("#snowBtn").onclick=()=>{ const i=LOOKS.findIndex(r=>r[0]===look3d), L=LOOKS[(i+1)%LOOKS.length], v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
-    if(ed.on) snowKeep=v; else snowU.value=v; snowLabel(); vis3d(); toast(L[1]+"："+L[2]); }; // エディターの 間は 地面は エディターの まま（終わると この 見た目）
+  const lkBs=$$("#mmLook [data-v]");
+  const snowLabel=()=>{ const cur=LOOKS.some(r=>r[0]===look3d)?look3d:"snow"; lkBs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cur))); };
+  lkBs.forEach(b=>b.onclick=()=>{ const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
+    if(ed.on) snowKeep=v; else snowU.value=v; snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
   snowLabel();
-  $("#povBtn").onclick=()=>{ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
+  // 目線で すべる（カードの ボタン）。もう 目線なら 終わる
+  function povGo(){ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
     if(!lastMove){ toast("コースかリフトを選ぶと、その目線で見られます"); return; }
-    follow=true; lookYaw=lookPitch=0; lookHome=false; baseOK=false; $("#povBtn").classList.toggle("on",true); lastMove();
-    const n=store.get("lookTip",0)|0; if(n<2){ store.set("lookTip",n+1); setTimeout(()=>{ if(follow) toast(CAMS[camIdx][0]==="eye"?"1本指で 見回す・たてに なぞると 目線が 上・下へ、2本指で 見える はば（「🎿 目線」を もう一度 押すと 終わります）":"1本指でドラッグすると、動きながら まわりを見回せます（「🎿 目線」をもう一度押すと終わります）"); },900); } };
+    follow=true; lookYaw=lookPitch=0; lookHome=false; baseOK=false; lastMove();
+    const n=store.get("lookTip",0)|0; if(n<2){ store.set("lookTip",n+1); setTimeout(()=>{ if(follow) toast(CAMS[camIdx][0]==="eye"?"1本指で 見回す・たてに なぞると 目線が 上・下へ、2本指で 見える はば（上の「終わる」で もどります）":"1本指でドラッグすると、動きながら まわりを見回せます（上の「終わる」で もどります）"); },900); } }
+  // v727：目線の 間の 上の 帯（名前・すすみぐあい・終わる）
+  const runBar=$("#runBar"), runName=$("#runName"), runDot=$("#runDot"), runProg=$("#runProg"), runFill=runProg.firstElementChild; let runId=0, runPct=-1;
+  function runBarTick(now){ const on=!!(follow&&!FR.on&&!RPL.on); if(runBar.hidden===on) runBar.hidden=!on; if(!on){ runId=0; runPct=-1; return; }
+    const id=PAGE.selected||""; if(id!==runId){ runId=id; const f=id&&findItem(id), it=f&&f.item, c=f&&f.kind==="course"?it:null; runName.textContent=it?it.name:"目線";
+      runDot.className="lvdot "+(c?(LVSH[c.lv]||"c"):"s"); runDot.style.setProperty("--c",c?(LVC[c.lv]||"var(--acc)"):"var(--acc)"); }
+    const k=anim?Math.max(0,Math.min(1,anim.fp?(now-anim.t0)/anim.dur:(anim.k||0))):1; runFill.style.transform=`scaleX(${k.toFixed(3)})`;
+    const q=Math.round(k*10)*10; if(q!==runPct){ runPct=q; runProg.setAttribute("aria-valuenow",String(q)); } }
+  // すべって いる 人・乗って いる 人を 止めて、目線も 終わる
+  function stopRun(){ anim=null; stopRide(); seq=null; endFollow(); box.parentElement.classList.remove("pov3d"); skier.visible=rider.visible=false; riderM.visible=false; clearTimeout(rHide.t); spray.visible=false; needDraw=true; } // 目線の 印は すぐ 外す（パネルが もどった 高さで 映す）
+  // えらんで いる コース（リフト）が ぜんぶ 入る 所へ
+  function selFrame(ms){ const id=PAGE.selected, f=id&&findItem(id);
+    if(f&&f.kind==="course"&&courseObj[id]){ const all=[].concat(...(RUN3D[id]||[id]).filter(c=>courseObj[c]).map(c=>courseObj[c].sp)); frameXY(all.length?all:courseObj[id].sp,ms,0,azOf(id)); }
+    else if(f&&f.kind==="lift"&&liftObj[id]){ const o=liftObj[id]; frameXY([o.a,o.b],ms,0,azOf(id)); }
+    else home(ms); }
+  $("#runEnd").onclick=()=>{ stopRun(); selFrame(900); };
+  // カードを 閉じた：光る 線・動く 人を 消す（地図は その まま）
+  function unselect(){ if(ed.on||FR.on||RPL.on) return; Object.values(courseObj).forEach(o=>{ o.set(1); o.grp.visible=false; }); Object.values(liftObj).forEach(o=>o.set(false));
+    LABELS.forEach(L=>{ if(L.lift) L.d.classList.remove("on"); }); stopRun(); selP=null; lastMove=null; replayFn=null; needDraw=true; }
+  // 東鉢／スカイバレイの 全体へ
+  function areaView(a,ms){ if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
+      if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),ms==null?1100:ms,0,azSV()); return; } } home(ms); }
   if(PAGE.ENV3D.trees){ treeArr=PAGE.ENV3D.trees.t.slice(); treesUpd(); eraseLoad(PAGE.ENV3D.trees,afAll); }
   genForest(); if(PAGE.ENV3D.snow) loadMask(PAGE.ENV3D.snow.png);
   theme(); resize(); home(0); introPose();
-  return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
-    select, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y) };
+  return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } } }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
+    select, unselect, areaView, pov:povGo, freeRun(k){ if(k) frGo(k); else frPkOpen(); }, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y) };
 }
 return build3D;
 };
