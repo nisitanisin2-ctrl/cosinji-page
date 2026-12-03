@@ -10,6 +10,16 @@
      口コミや旅行サイトの情報は、そうとわかるように書いている。 -->
 <title>ハイパーボウル東鉢ガイド</title>
 <meta name="description" content="兵庫県養父市のスキー場「ハイパーボウル東鉢」を、はじめての人から上級者まで、本物の地形の3Dマップで楽しみ方を説明する非公式ガイド。3Dのコースマップ・斜度の体感・コース診断・1日のプラン・費用の目安・アクセス。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="東鉢ガイド">
+<meta property="og:title" content="ハイパーボウル東鉢ガイド">
+<meta property="og:description" content="兵庫県養父市のスキー場「ハイパーボウル東鉢」を、はじめての人から上級者まで、本物の地形の3Dマップで楽しみ方を説明する非公式ガイド。3Dのコースマップ・斜度の体感・コース診断・1日のプラン・費用の目安・アクセス。">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ハイパーボウル東鉢の 3Dマップと「東鉢ガイド」の 文字">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F6F8">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
@@ -7024,7 +7034,17 @@ function select(id,fromMap,extra,quiet){
       ${btns?`<div class="btnrow">${btns}</div>`:""}</div>`;
     if(a.goMap) $("#mapBtn").onclick=()=>select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false);
   }
+  shareRow(box,id,c||L||a,c?"コース":L?"リフト":"エリア");
+  if(curTab==="map") setHash("map/"+encodeURIComponent(id));
 }
+// v726：リンクで その コースを 開く・送る（#map/コースの id）
+function setHash(h){ try{ history.replaceState(history.state,"","#"+h); }catch(e){} }
+function shareRow(box,id,item,kind){ const fd=box.querySelector(".fade"); if(!fd||!item) return; let row=fd.querySelector(".btnrow"); if(!row){ row=document.createElement("div"); row.className="btnrow"; fd.appendChild(row); }
+  const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.id="shareSel"; b.textContent="🔗 この"+kind+"を 送る"; b.onclick=()=>shareLink(item.name,"map/"+encodeURIComponent(id)); row.appendChild(b); }
+async function shareLink(name,path){ const url=location.href.split("#")[0]+"#"+path, title=name+"｜東鉢ガイド";
+  if(navigator.share){ try{ await navigator.share({title,url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(url); toast("🔗 リンクを コピーしました"); return; }catch(e){}
+  try{ window.prompt("この リンクを コピーして ください",url); }catch(e){ toast(url); } }
 // マップが画面に見えていなければ、マップまでスクロールしてから動かす
 function revealMap(cb){
   if(curTab!=="map"){ showTab("map"); setTimeout(cb, reduce?0:380); return; } // ほかの画面からはマップの画面へ
@@ -7053,7 +7073,7 @@ function showTab(t,keep){
   $$("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
   const scr=$("#scr-"+t); $("#appTitle").textContent=scr.dataset.title;
   curTab=t; document.body.dataset.tab=t; document.documentElement.style.scrollBehavior="auto"; scrollTo(0,keep?(tabScroll[t]||0):0); document.documentElement.style.scrollBehavior="";
-  try{ history.replaceState(null,"","#"+t); }catch(e){}
+  try{ history.replaceState(null,"","#"+(t==="map"&&selected?"map/"+encodeURIComponent(selected):t)); }catch(e){}
   if(t==="home") requestAnimationFrame(()=>{ paintScene(); if(reduce) heroFrame(3500); });
   if(t==="map") requestAnimationFrame(open3D);
   spySub();
@@ -7515,6 +7535,7 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
   const b=$("#backHyo"); b.hidden=!fromHyo; b.onclick=()=>{ location.href="../"+(location.protocol==="file:"?"index.html":""); }; }
 { const h=(location.hash||"").slice(1); if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
 renderHome();
+{ const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
 })();
 </script>
 </body>
