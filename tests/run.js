@@ -4425,6 +4425,14 @@ async function runPackaging(browser) {
     check('  東鉢ガイド：金額は FACTS から（ほかに 書いて いない）', JSON.stringify((rest.match(/[0-9][0-9,]*円/g) || []).filter(x => x !== '7,000円')), '[]');
     check('  東鉢ガイド：リフトの 時間は FACTS から（ほかに 書いて いない。午後券の 12:00〜 は 券の 区切り）', JSON.stringify((rest.match(/[0-9]{1,2}:[0-9]{2}(〜）|まで|–[0-9])/g) || []).filter(x => x !== '12:00〜）')), '[]');
     check('  東鉢ガイド：費用の 計算・リフトの 運行は FACTS の 値', /const PRICE=\{\.\.\.FACTS\.ticket,/.test(th) && (th.match(/hours:liftHours\("lift[1-4]"\)/g) || []).length === 4, true);
+    // 公開ページ（Netlify）の URL：共有カード（og:url・og:image・twitter:image）と canonical は スクリプトの SITE_URL と 同じ 絶対 URL
+    const site = (th.match(/^const SITE_URL="(https:\/\/[^"]+\/)";$/m) || [])[1] || '';
+    const headUrls = ['og:url', 'og:image', 'twitter:image'].map(k => (th.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]+)">')) || [])[1])
+      .concat([(th.match(/<link rel="canonical" href="([^"]+)">/) || [])[1]]);
+    check('  東鉢ガイド：共有カードと canonical は 公開ページの 絶対 URL（SITE_URL）', JSON.stringify(headUrls), JSON.stringify([site, site + 'img/og.jpg', site + 'img/og.jpg', site]));
+    check('  東鉢ガイド：共有カードの 絵が ある（1200×630・300KB未満）', fs.existsSync(pathmod.join(td, 'img', 'og.jpg')) && fs.statSync(pathmod.join(td, 'img', 'og.jpg')).size < 300 * 1024
+      && /og:image:width" content="1200"/.test(th) && /og:image:height" content="630"/.test(th), true);
+    check('  東鉢ガイド：送る リンクは 公開ページの URL（プレビューでも）', /const url=pageUrl\(\)\+"#"\+path/.test(th) && /const pageUrl=\(\)=>inPreview\?SITE_URL:location\.origin\+location\.pathname;/.test(th), true);
   }
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);

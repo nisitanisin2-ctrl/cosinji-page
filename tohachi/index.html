@@ -14,17 +14,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="東鉢ガイド">
 <meta property="og:title" content="ハイパーボウル東鉢ガイド">
+<meta property="og:url" content="https://animated-bavarois-307791.netlify.app/">
 <meta property="og:description" content="兵庫県養父市のスキー場「ハイパーボウル東鉢」を、はじめての人から上級者まで、本物の地形の3Dマップで楽しみ方を説明する非公式ガイド。3Dのコースマップ・斜度の体感・コース診断・1日のプラン・費用の目安・アクセス。">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://animated-bavarois-307791.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ハイパーボウル東鉢の 3Dマップと「東鉢ガイド」の 文字">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://animated-bavarois-307791.netlify.app/img/og.jpg">
 <meta name="theme-color" content="#F4F6F8">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2367D1F5'/%3E%3Cpath d='M6 50 26 18l8 12 6-8 18 28z' fill='%230B1320'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://animated-bavarois-307791.netlify.app/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1240,6 +1243,8 @@ html.skwait body{ visibility:hidden; } /* A・C・D の CSS が 来るまで（B
 .nowbar .pill button::after{ content:""; position:absolute; inset:-10px -4px; }
 .stepper button{ width:36px; height:36px; } .stepper button::after{ content:""; position:absolute; inset:-4px; }
 a.golink{ display:inline-flex; align-items:center; min-height:44px; }
+a.pub-go{ position:relative; color:var(--acc); font-weight:700; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
+a.pub-go::after{ content:""; position:absolute; inset:-12px -6px; }
 ol.refs li{ line-height:2.1; }
 .check label{ min-height:44px; } .check input{ width:22px; height:22px; }
 input[type=range]{ min-height:32px; }
@@ -2034,6 +2039,12 @@ dsgList.addEventListener("click",e=>{ const b=e.target.closest("[data-design]");
 dsgMark();
 if(root.dataset.design!=="b"&&window.tohachiSkin) window.tohachiSkin(()=>dsgMark()); // 読めずに B に もどった ときも 印を 合わせる
 
+/* ---------- 公開ページ（Netlify）の 場所（v726〜）。head の og:url・og:image・twitter:image・canonical も 同じ URL（かえる ときは いっしょに。テストが 見る）。
+   プレビューの 枠（iframe）や ファイルで 開いた ときは、送る リンクや「公開ページで 開く」に これを 使う */
+const SITE_URL="https://animated-bavarois-307791.netlify.app/";
+const inPreview=(()=>{ try{ return window.top!==window.self; }catch(e){ return true; } })()||!/^https?:$/.test(location.protocol);
+const pageUrl=()=>inPreview?SITE_URL:location.origin+location.pathname;
+
 /* ---------- 料金・営業時間・シーズン（v726〜。ここ 1か所に まとめた） ----------
    公式サイトで 確かめたら ここを なおして checked を その日に し、node tests/tohachi-facts.js --write で
    ページの 文字（data-fact="形:場所" の ところ）を 書きなおす（ずれて いると テストが 知らせる）。
@@ -2542,7 +2553,7 @@ function select(id,fromMap,extra,quiet){
 function setHash(h){ try{ history.replaceState(history.state,"","#"+h); }catch(e){} }
 function shareRow(box,id,item,kind){ const fd=box.querySelector(".fade"); if(!fd||!item) return; let row=fd.querySelector(".btnrow"); if(!row){ row=document.createElement("div"); row.className="btnrow"; fd.appendChild(row); }
   const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.id="shareSel"; b.textContent="🔗 この"+kind+"を 送る"; b.onclick=()=>shareLink(item.name,"map/"+encodeURIComponent(id)); row.appendChild(b); }
-async function shareLink(name,path){ const url=location.href.split("#")[0]+"#"+path, title=name+"｜東鉢ガイド";
+async function shareLink(name,path){ const url=pageUrl()+"#"+path, title=name+"｜東鉢ガイド";
   if(navigator.share){ try{ await navigator.share({title,url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
   try{ await navigator.clipboard.writeText(url); toast("🔗 リンクを コピーしました"); return; }catch(e){}
   try{ window.prompt("この リンクを コピーして ください",url); }catch(e){ toast(url); } }
@@ -3124,7 +3135,7 @@ renderHome();
       +`<p class="wx-src">予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>。山の 天気は 外れる ことも あります。${note||""}</p>`;
     card.removeAttribute("aria-busy"); at.textContent=hhmm(o.t)+" の 予報"; }
   function fail(){ card.removeAttribute("aria-busy"); at.textContent="予報";
-    card.innerHTML=`<p class="wx-msg">天気を 読みこめませんでした（電波が 弱い・プレビューの 画面では 読めない ことが あります）。</p><div class="wx-links"><a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`; }
+    card.innerHTML=`<p class="wx-msg">天気を 読みこめませんでした（電波が 弱い・プレビューの 画面では 読めない ことが あります）。</p><div class="wx-links">${inPreview?`<a class="golink" href="${SITE_URL}" target="_blank" rel="noopener">公開ページで 見る</a>`:""}<a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`; }
   let busy=false;
   async function load(force){ const old=store.get("wx",null); let have=!!(old&&old.t&&old.d);
     if(have){ try{ render(old,Date.now()-old.t>FRESH?`（${hhmm(old.t)}に とった 予報）`:""); }catch(e){ have=false; } } // 古すぎる（今日より 前だけ）予報は 出さない
@@ -3187,7 +3198,7 @@ renderHome();
     return w; }
   const setH=(el,h)=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } };
   function draw(){ let wH, sub="", accT="", weak=false; const L2=$("#gpsL2");
-    if(errMsg){ wH=`<span class="gps-w">${esc(errMsg[0])}</span>`; sub=esc(errMsg[1]); }
+    if(errMsg){ wH=`<span class="gps-w">${esc(errMsg[0])}</span>`; sub=esc(errMsg[1])+(errMsg[2]?` <a class="pub-go" href="${esc(errMsg[2])}" target="_blank" rel="noopener">公開ページで 開く ›</a>`:""); }
     else if(!fix){ wH=`<span class="gps-w">📍 いる 所を さがして います…</span>`; sub="空が 見える 所だと 早く わかります"; }
     else { const w=fix.w; accT="±"+Math.round(fix.acc)+"m"; weak=fix.acc>50;
       if(!w.in){ wH=`<span class="gps-w">📍 スキー場の 外です</span>`; sub=`ふもとまで ${mR(w.km*1000)}`; }
@@ -3210,7 +3221,7 @@ renderHome();
     first=false; draw(); }
   function onErr(e){ const c=e&&e.code;
     if(c===1){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(x){} } watch=null; btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false");
-      errMsg=["📍 位置情報が 使えません", window.top!==window?"この 画面（枠の 中）では 使えない ことが あります。公開ページや ホーム画面の アプリで 開いて ください":"ブラウザの 設定で、この サイトの 位置情報を「許可」に して ください"]; draw(); return; }
+      errMsg=inPreview?["📍 位置情報が 使えません","この 画面（枠の 中）では 使えない ことが あります。公開ページや ホーム画面の アプリで 開いて ください",SITE_URL+"#map"]:["📍 位置情報が 使えません","ブラウザの 設定で、この サイトの 位置情報を「許可」に して ください"]; draw(); return; }
     if(!fix){ errMsg=null; draw(); setH($("#gpsWhere"),`<span class="gps-w">📍 いる 所が まだ わかりません</span>`); } }
   function start(){ errMsg=null;
     if(!("geolocation" in navigator)||!window.isSecureContext){ errMsg=["📍 位置情報が 使えません","この ブラウザ（または http の ページ）では 位置情報が 使えません"]; card.hidden=false; mapEl.classList.add("gpson"); draw(); return; }
@@ -3244,7 +3255,9 @@ renderHome();
     document.querySelectorAll('[style*="url("]').forEach(el=>{ const m=(el.getAttribute("style")||"").match(/url\(["']?(img\/[^"')]+)/); if(m) add(m[1]); });
     return [...set]; };
   async function state(){ if(!st) return;
-    if(!can){ st.textContent=inFrame?"この プレビューの 画面では 使えません。公開した ページ（https）で 開くと、ホーム画面に 置けて、電波が なくても 見られます。":"この ブラウザでは 保存が できません（電波が ある ところで 見て ください）。"; return; }
+    if(!can){ if(inFrame){ const a=document.createElement("a"); a.className="pub-go"; a.href=SITE_URL; a.target="_blank"; a.rel="noopener"; a.textContent="公開ページを 開く ›";
+        st.replaceChildren("この プレビューの 画面では 使えません。公開ページで 開くと、ホーム画面に 置けて、電波が なくても 見られます。 ",a); }
+      else st.textContent="この ブラウザでは 保存が できません（電波が ある ところで 見て ください）。"; return; }
     let page=false, pics=0, map=false;
     try{ const ks=await (await caches.open("tohachi-static-v1")).keys(); pics=ks.filter(k=>/\/img\/(real|howto)\//.test(k.url)||/\/img\/hero\.webp/.test(k.url)).length; map=ks.some(k=>/\/img\/terrain\.png\?v=/.test(k.url))&&ks.some(k=>/\/map3d\.js\?v=/.test(k.url)); }catch(e){}
     try{ page=!!(await (await caches.open("tohachi-pages-v1")).match(new URL("./",location.href).href)); }catch(e){}
