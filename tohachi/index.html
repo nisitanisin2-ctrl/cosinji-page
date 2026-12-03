@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- 🏂 ハイパーボウル東鉢（兵庫県養父市のスキー場）の 非公式 たのしみ方ガイド。
      このファイルと img/ フォルダで動く（3Dの図のときだけ three.js を jsDelivr から読みこむ）。Netlify などの静的ホスティングにそのまま置ける。
-     コース・リフト・料金・施設は 公式サイト tohachi.jp（2026年11月17日に確認）と、公式ゲレンデマップ（SEASON2027）から。
+     コース・リフト・料金・施設は 公式サイト tohachi.jp と、公式ゲレンデマップ（SEASON2027）から。
+     料金・営業時間・シーズンと、公式で 確かめた 日は、スクリプトの FACTS 1か所に まとめて ある（ページの 文字は node tests/tohachi-facts.js --write で そろえる）。
      コース図は 公式マップの位置関係をもとに 自分で描いた略図（公式の絵は使っていない）。
      口コミや旅行サイトの情報は、そうとわかるように書いている。 -->
 <title>ハイパーボウル東鉢ガイド</title>
@@ -965,6 +966,23 @@ header.top .backhyo{ border-color:var(--line2); border-radius:99px; }
 #scr-home .hero-pic img.scene{ object-position:50% 50%; filter:none; }
 .hero-tag{ position:absolute; z-index:3; top:12px; left:12px; margin:0; height:28px; padding:0 12px; border-radius:99px; background:var(--scrim); color:var(--text); display:flex; align-items:center; gap:6px; font-size:.75rem; font-weight:500; line-height:1; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
 .hero-tag svg{ width:13px; height:13px; flex:none; fill:none; stroke:var(--acc); stroke-width:2; stroke-linecap:round; }
+/* いまの 営業（v726〜。FACTS から 自動）：営業中は 雪の 印を 緑に、シーズン終了は 灰色に */
+.hero-tag .st{ font-weight:800; }
+.hero-tag[data-state="open"] svg{ stroke:#16a34a; }
+:root[data-theme="dark"] .hero-tag[data-state="open"] svg{ stroke:#4ade80; }
+.hero-tag[data-state="post"] svg, .hero-tag[data-state="closed"] svg{ stroke:var(--sub); }
+.snow-now{ display:block; margin-bottom:4px; }
+.snow-now[hidden]{ display:none; }
+/* 料金・時間を 公式で 確かめた 日（v726〜）：ふだんは 小さく 1行。古く なったら 目立つ 帯と ボタン */
+.fresh{ margin:4px 0 12px; font-size:.8rem; line-height:1.5; color:var(--sub); display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; }
+.fresh[hidden]{ display:none; }
+.fresh .fresh-go{ position:relative; color:var(--acc); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.fresh .fresh-go::after{ content:""; position:absolute; inset:-12px -6px; }
+.fresh.old{ padding:12px 14px; border-radius:14px; background:#fff4e5; border:1.5px solid #f59e0b; color:#7c2d12; font-size:.88rem; gap:8px 12px; }
+:root[data-theme="dark"] .fresh.old{ background:#3a2810; border-color:#d97706; color:#fde7c7; }
+.fresh.old b{ font-weight:700; }
+.fresh.old .fresh-go{ display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:99px; background:#c2410c; color:#fff; text-decoration:none; }
+.fresh.old .fresh-go::after{ display:none; }
 .hero-band{ padding:14px 18px 18px; background:var(--panel); color:var(--text); }
 .hero-loc{ margin:0; font-size:.75rem; letter-spacing:.08em; color:var(--sub); }
 .hero-band h1{ margin:4px 0 0; font-size:1.62rem; font-weight:900; letter-spacing:.02em; line-height:1.3; }
@@ -1256,7 +1274,7 @@ small{ font-size:max(.75rem, .83em); }
   <figure class="hero-pic">
     <img class="scene" src="img/hero.webp" alt="ハイパーボウル東鉢の山頂から見下ろしたゲレンデの全景。リフトと、ふもとの村、雪の山なみ" decoding="async" fetchpriority="high">
     <canvas id="snow" aria-hidden="true"></canvas>
-    <p class="hero-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>シーズン 12月下旬〜3月上旬ごろ</p>
+    <p class="hero-tag" id="heroTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span id="seasonNow">シーズン <span data-fact="text:season.usual">12月下旬〜3月上旬ごろ</span></span></p>
   </figure>
   <div class="hero-band">
     <p class="hero-en" aria-hidden="true">Hyper<br>Bowl</p>
@@ -1545,7 +1563,8 @@ small{ font-size:max(.75rem, .83em); }
 <section id="cost" class="reveal">
   <p class="eyebrow" aria-hidden="true">Lift tickets</p>
   <h2>料金と1日の費用</h2>
-  <p class="lead">人数とレンタルを入れると、だいたいの合計を出します。リフト券と駐車場は公式サイトの料金（2026年11月確認）です。</p>
+  <p class="lead">人数とレンタルを入れると、だいたいの合計を出します。リフト券と駐車場は公式サイトの料金です。</p>
+  <p class="fresh" data-fresh="price" hidden></p>
   <div class="grid g2">
     <div class="card calc" id="calc">
       <div class="row">日にち <span class="seg" id="dayType"><button aria-pressed="true" data-v="wd">平日</button><button aria-pressed="false" data-v="hd">土日祝・1/1〜3</button></span></div>
@@ -1562,20 +1581,20 @@ small{ font-size:max(.75rem, .83em); }
       <div class="note">合計の目安</div>
       <div class="total" id="total">¥0</div>
       <div class="breakdown" id="breakdown"></div>
-      <p class="warn" style="margin-top:12px">食事券付きは大人だけの券です（シニア・小学生は1日券で計算）。小学生未満はリフト無料。<b>毎週金曜はレディースデイ</b>で、女性の1日券が1,000円引き（この計算には入れていません）。レンタル料金は店ごとにちがうので、ここでは旅行サイトの目安（一式3,500円・ウェア2,000円）で計算しています。</p>
+      <p class="warn" style="margin-top:12px">食事券付きは大人だけの券です（シニア・小学生は1日券で計算）。小学生未満はリフト無料。<b>毎週金曜はレディースデイ</b>で、女性の1日券が<span data-fact="yen:ladies">1,000円</span>引き（この計算には入れていません）。レンタル料金は店ごとにちがうので、ここでは旅行サイトの目安（一式<span data-fact="yen:guess.rent">3,500円</span>・ウェア<span data-fact="yen:guess.wear">2,000円</span>）で計算しています。</p>
     </div>
   </div>
   <div class="card tablewrap" style="margin-top:14px">
     <h3>リフト料金（スカイバレイと共通）</h3>
     <table class="price">
       <tr><th>券の種類</th><th>大人</th><th>シニア（60歳以上）</th><th>小学生</th></tr>
-      <tr><th>1日券</th><td class="n">4,000円<br><small>特定日 4,500円</small></td><td class="n">3,000円<br><small>特定日 3,500円</small></td><td class="n">2,000円</td></tr>
-      <tr><th>1日券＋食事券</th><td class="n">4,500円<br><small>特定日 5,000円</small></td><td class="n">—</td><td class="n">—</td></tr>
-      <tr><th>午前券（〜12:00）・午後券（12:00〜）</th><td class="n">3,000円<br><small>特定日 3,500円</small></td><td class="n">2,000円<br><small>特定日 2,500円</small></td><td class="n">1,500円</td></tr>
-      <tr><th>1回券</th><td class="n">500円</td><td class="n">500円</td><td class="n">500円</td></tr>
+      <tr><th>1日券</th><td class="n" data-fact="wdhd:ticket.day.adult">4,000円<br><small>特定日 4,500円</small></td><td class="n" data-fact="wdhd:ticket.day.senior">3,000円<br><small>特定日 3,500円</small></td><td class="n" data-fact="wdhd:ticket.day.child">2,000円</td></tr>
+      <tr><th>1日券＋食事券</th><td class="n" data-fact="wdhd:ticket.pack.adult">4,500円<br><small>特定日 5,000円</small></td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><th>午前券（〜12:00）・午後券（12:00〜）</th><td class="n" data-fact="wdhd:ticket.half.adult">3,000円<br><small>特定日 3,500円</small></td><td class="n" data-fact="wdhd:ticket.half.senior">2,000円<br><small>特定日 2,500円</small></td><td class="n" data-fact="wdhd:ticket.half.child">1,500円</td></tr>
+      <tr><th>1回券</th><td class="n" data-fact="yen:ticket.single">500円</td><td class="n" data-fact="yen:ticket.single">500円</td><td class="n" data-fact="yen:ticket.single">500円</td></tr>
     </table>
-    <p class="note">特定日＝土・日・祝・1月1日〜3日。小学生未満は無料。チビッコパーク1日券（2歳以上）600円（リフト1日券・半日券でも利用可）。障害者割引 1,000円（大人1日券のみ・同伴者2名まで、手帳を提示）。支払いはクレジットカード・PayPayも可。</p>
-    <p class="note">シーズン券（スカイバレイ共通）大人 40,000円・小学生 20,000円。<b>早割シーズン券 大人 37,000円は11月末まで</b>。月間券もあります。駐車場は平日 1,000円・土日祝 1,500円。<span class="src">（公式・2026年11月17日確認）</span></p>
+    <p class="note">特定日＝土・日・祝・1月1日〜3日。小学生未満は無料。チビッコパーク1日券（2歳以上）<span data-fact="yen:kids">600円</span>（リフト1日券・半日券でも利用可）。障害者割引 <span data-fact="yen:disabled">1,000円</span>（大人1日券のみ・同伴者2名まで、手帳を提示）。支払いはクレジットカード・PayPayも可。</p>
+    <p class="note">シーズン券（スカイバレイ共通）<span data-fact="pass:pass">大人 40,000円・小学生 20,000円</span>。<b>早割シーズン券 <span data-fact="early:pass">大人 37,000円は11月末まで</span></b><span class="early-end" id="earlyEnd"></span>。月間券もあります。駐車場は<span data-fact="parking:parking">平日 1,000円／土日祝 1,500円</span>。<span class="src">（公式・<span data-fact="date:checked">2026年12月3日</span>確認）</span></p>
   </div>
 </section>
 </div>
@@ -1587,24 +1606,25 @@ small{ font-size:max(.75rem, .83em); }
 <section id="infobasic" class="reveal">
   <p class="eyebrow" aria-hidden="true">Basics</p>
   <h2>基本情報</h2>
+  <p class="fresh" data-fresh="info" hidden></p>
   <div class="keyfacts">
-    <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>8:30–<br>16:40</b><span>1号リフト</span></div>
-    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14 8.5v10"/></svg><b>¥4,000</b><span>1日券・大人<br>特定日 ¥4,500</span></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b data-fact="hoursbr:lifts.lift1">8:30–<br>16:40</b><span>1号リフト</span></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14 8.5v10"/></svg><b data-fact="yenmark:ticket.day.adult.wd">¥4,000</b><span>1日券・大人<br><span data-fact="hdmark:ticket.day.adult">特定日 ¥4,500</span></span></div>
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16.5h14M4 16.5V12l2.5-5h11L20 12v4.5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg><b>約120<small>分</small></b><span>大阪・神戸から<span style="white-space:nowrap">車で</span></span></div>
   </div>
   <div class="card infolist"><dl class="info">
         <div class="i-pin"><dt>住所</dt><dd>〒667-1128 兵庫県養父市別宮（べっくう）</dd></div>
         <div class="i-tel"><dt>電話（リフト事務所）</dt><dd class="telrow"><span class="num">079-667-8201</span><a class="callbtn" href="tel:0796678201">電話する</a></dd></div>
-        <div class="i-snow"><dt>シーズン</dt><dd>12月下旬〜3月上旬ごろ（2025-26シーズンは3月8日に終了）。オープンは公式トップの「滑走状況」で発表されます。</dd></div>
-        <div class="i-park"><dt>駐車場</dt><dd>平日 1,000円／土日祝 1,500円。ゲレンデのすぐ近く。<span class="note">鍵をゲレンデで落とすと見つけるのはほぼ不可能。スペアキーを持って行きましょう。（公式）</span></dd></div>
+        <div class="i-snow"><dt>シーズン</dt><dd><b class="snow-now" id="seasonState" hidden></b><span data-fact="text:season.usual">12月下旬〜3月上旬ごろ</span>（<span data-fact="text:season.last">2025-26シーズンは3月8日に終了</span>）。オープンは公式トップの「滑走状況」で発表されます。</dd></div>
+        <div class="i-park"><dt>駐車場</dt><dd><span data-fact="parking:parking">平日 1,000円／土日祝 1,500円</span>。ゲレンデのすぐ近く。<span class="note">鍵をゲレンデで落とすと見つけるのはほぼ不可能。スペアキーを持って行きましょう。（公式）</span></dd></div>
         <div class="i-bus"><dt>電車・バス</dt><dd>JR山陰本線「八鹿駅」から全但バス。出合で乗りかえて別宮方面へ（旅行サイトの案内）。本数が少ないので、全但バス村岡出張所（0796-98-1001）に確認を。</dd></div>
       </dl></div>
   <h3 class="subh">リフトの営業時間</h3>
   <div class="liftgrid">
-    <div><b>1号リフト</b><span>8:30–16:40</span></div>
-    <div><b>2号リフト</b><span>9:00–16:20</span></div>
-    <div><b>3号リフト</b><span>8:40–16:20</span></div>
-    <div><b>4号リフト</b><span>8:30–16:30</span></div>
+    <div><b>1号リフト</b><span data-fact="hours:lifts.lift1">8:30–16:40</span></div>
+    <div><b>2号リフト</b><span data-fact="hours:lifts.lift2">9:00–16:20</span></div>
+    <div><b>3号リフト</b><span data-fact="hours:lifts.lift3">8:40–16:20</span></div>
+    <div><b>4号リフト</b><span data-fact="hours:lifts.lift4">8:30–16:30</span></div>
   </div>
   <p class="note">スカイバレイとは営業時間がちがいます。料金は「プラン」の料金表と計算で。</p>
   <div class="btnrow"><button type="button" class="btn ghost wide gobtn" data-go="cost">料金表と、人数を入れた1日の費用<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -1675,8 +1695,8 @@ small{ font-size:max(.75rem, .83em); }
   <p class="eyebrow" aria-hidden="true">Good to know</p>
   <h2>知っておくと得すること</h2>
   <div class="accs">
-    <details class="acc" open><summary>ランチ</summary><div class="accb"><p>「<b>シルバーホルン</b>」は1号リフト乗り場の少し上。テーブルサービスのお店で、営業は9:00〜17:00。ハンバーグランチ・ビーフシチューランチ・カレー・パスタ・ショコラケーキ、生クリームたっぷりのココアも人気。<b>ランチは朝イチから閉店まで</b>注文OK。中腹にはカフェテリア「フライングフォックス」も。<span class="src">（公式）</span></p></div></details>
-    <details class="acc"><summary>金曜はレディースデイ</summary><div class="accb"><p>毎週金曜は、女性の<b>1日リフト券が1,000円引き</b>。平日に行けるならねらい目です。<span class="src">（公式）</span></p></div></details>
+    <details class="acc" open><summary>ランチ</summary><div class="accb"><p>「<b>シルバーホルン</b>」は1号リフト乗り場の少し上。テーブルサービスのお店で、営業は<span data-fact="tilde:silverhorn">9:00〜17:00</span>。ハンバーグランチ・ビーフシチューランチ・カレー・パスタ・ショコラケーキ、生クリームたっぷりのココアも人気。<b>ランチは朝イチから閉店まで</b>注文OK。中腹にはカフェテリア「フライングフォックス」も。<span class="src">（公式）</span></p></div></details>
+    <details class="acc"><summary>金曜はレディースデイ</summary><div class="accb"><p>毎週金曜は、女性の<b>1日リフト券が<span data-fact="yen:ladies">1,000円</span>引き</b>。平日に行けるならねらい目です。<span class="src">（公式）</span></p></div></details>
     <details class="acc"><summary>共通券で、尾根の向こうへ</summary><div class="accb"><p>東鉢の山頂から尾根の向こうはスカイバレイ側。山頂ペアリフトまわりの<b>ディア</b>（眺め最高）・<b>フォックス</b>（入口に80mのハーフパイプ）・<b>イーグル</b>（最大32°）・<b>サンダー</b>も、同じリフト券で滑れます。帰りは<b>ディアコースの途中を右に下ると東鉢</b>へ。<span class="src">（スカイバレイ公式）</span></p></div></details>
     <details class="acc"><summary>ニューギアに挑戦</summary><div class="accb"><p>スキーとスノボだけじゃない。<b>スノーモト・スノーレーサー・スノースクート</b>などのレンタルもあります（ロイヤルハジメ・レンタルちさと など）。<span class="src">（公式）</span></p></div></details>
     <details class="acc"><summary>泊まるなら</summary><div class="accb"><p>ゲレンデから歩いて5分以内に、ロッジ・ペンション・民宿が並びます。1泊2食 7,000円から（ロッヂ鉢・清和荘）、「ゲレンデまで0分」の翠山荘など。<span class="src">（公式の施設案内）</span></p></div></details>
@@ -1700,7 +1720,7 @@ small{ font-size:max(.75rem, .83em); }
   </div>
 </section>
 <footer id="about-app">
-  <p><b>このページについて</b>：ハイパーボウル東鉢の公式サイトではありません。コース・リフト・料金・施設は<a href="https://tohachi.jp/" rel="noopener" target="_blank">公式サイト（tohachi.jp）</a>と公式ゲレンデマップ（SEASON2027）で2026年11月17日に確認した内容を、口コミや旅行サイトの情報はそうとわかるように書いています。3Dマップのコースの線は、公式マップと航空写真をもとにした おおよその位置です。料金や営業時間は変わることがあるので、お出かけ前に公式サイトで確認してください。</p>
+  <p><b>このページについて</b>：ハイパーボウル東鉢の公式サイトではありません。コース・リフト・料金・施設は<a href="https://tohachi.jp/" rel="noopener" target="_blank">公式サイト（tohachi.jp）</a>と公式ゲレンデマップ（SEASON2027）で<span data-fact="date:checked">2026年12月3日</span>に確認した内容を、口コミや旅行サイトの情報はそうとわかるように書いています。3Dマップのコースの線は、公式マップと航空写真をもとにした おおよその位置です。料金や営業時間は変わることがあるので、お出かけ前に公式サイトで確認してください。</p>
   <section class="dsgset" aria-labelledby="dsgH">
     <p class="dsg-h" id="dsgH"><b>見た目（デザイン）</b>：中身は 同じで、見た目だけ かわります。この 端末に 覚えます。</p>
     <div class="dsg-list" id="designList" role="group" aria-labelledby="dsgH">
@@ -2014,6 +2034,33 @@ dsgList.addEventListener("click",e=>{ const b=e.target.closest("[data-design]");
 dsgMark();
 if(root.dataset.design!=="b"&&window.tohachiSkin) window.tohachiSkin(()=>dsgMark()); // 読めずに B に もどった ときも 印を 合わせる
 
+/* ---------- 料金・営業時間・シーズン（v726〜。ここ 1か所に まとめた） ----------
+   公式サイトで 確かめたら ここを なおして checked を その日に し、node tests/tohachi-facts.js --write で
+   ページの 文字（data-fact="形:場所" の ところ）を 書きなおす（ずれて いると テストが 知らせる）。
+   スクリプトも ここの 値を 使う（費用の 計算・リフトの 運行・1日の プラン・いまの 営業・確かめた 日の 古さ） */
+const FACTS={
+  checked:"2026-12-03",                       // 公式サイトで 確かめた 日（料金・リフトの 時間・駐車場・シーズン・お店）
+  url:"https://tohachi.jp/", priceUrl:"https://tohachi.jp/lift",
+  season:{
+    usual:"12月下旬〜3月上旬ごろ", usualOpen:"12-20", usualClose:"03-08",   // 例年（日が きまって いない ときは これで 見る）
+    open:"", close:"",                        // 今シーズンの オープン日・最終日。公式で 発表されたら "2026-12-19" の ように 入れる
+    last:"2025-26シーズンは3月8日に終了"
+  },
+  lifts:{lift1:["8:30","16:40"], lift2:["9:00","16:20"], lift3:["8:40","16:20"], lift4:["8:30","16:30"]},
+  ticket:{                                    // リフト券（スカイバレイと 共通）。wd=平日・hd=特定日（土日祝・1月1日〜3日）
+    day:{adult:{wd:4000,hd:4500}, senior:{wd:3000,hd:3500}, child:{wd:2000,hd:2000}},
+    half:{adult:{wd:3000,hd:3500}, senior:{wd:2000,hd:2500}, child:{wd:1500,hd:1500}},
+    pack:{adult:{wd:4500,hd:5000}},
+    single:500
+  },
+  kids:600, disabled:1000, ladies:1000,       // チビッコパーク1日券・障害者割引・金曜の レディースデイ（1日券から 引く）
+  pass:{adult:40000, child:20000, early:37000, earlyUntil:"11-30"},   // シーズン券・早割（earlyUntil：しめきり）
+  parking:{wd:1000, hd:1500},
+  guess:{rent:3500, wear:2000},               // レンタルは 店ごとに ちがう（旅行サイトの 目安。公式では ない）
+  silverhorn:["9:00","17:00"]                 // レストラン シルバーホルン
+};
+const yenJ=n=>n.toLocaleString("ja-JP")+"円", liftOpen=id=>FACTS.lifts[id][0], liftClose=id=>FACTS.lifts[id][1], liftHours=id=>FACTS.lifts[id].join("〜");
+
 /* ---------- データ（公式サイト・公式マップより） ---------- */
 // コース図の線（公式マップの位置関係をもとにした略図の座標）
 const SEG={
@@ -2061,18 +2108,18 @@ const COURSES=[
 ];
 const AREAS={
   openbahn:{name:"山頂オープンバーン", lv:"中〜上級", show:["centerA","higashioneshita","higashione"], txt:"山頂は「一度味わうとやみつきになる」と評判の超ワイドなオープンバーン。自由自在な滑りは痛快そのもの。センターA・東尾根下・東尾根は、ここからスタートします。", tip:"コースの外（林の中など）には入らないこと。山頂へ行く2号リフトは9:00から。", stats:[["行き方","2号リフト"],["2号の時間","9:00〜16:20"],["広さ","超ワイド"]], src:"公式"},
-  kids:{name:"チビッコパーク", lv:"キッズ", show:["chibikko"], txt:"駐車場のすぐ近くにある3,000㎡の子ども用エリア。サンキッド（スノーエスカレーター）があるので、歩いて登らなくても大丈夫。マップでは、チャンピオンコースの途中から⑧「チビッコゲレンデ」が ふもとへ下りています。ふもとの林のそばにサンキッドがあり、フリーランで乗ると上まで運んでくれます（場所は写真から合わせたおおよそ）。", tip:"2歳以上は1日600円（リフト1日券・半日券でも使える）。小学生未満は保護者といっしょに。", stats:[["広さ","3,000㎡"],["2歳以上","600円/日"],["場所","駐車場の近く"]], src:"公式"},
+  kids:{name:"チビッコパーク", lv:"キッズ", show:["chibikko"], txt:"駐車場のすぐ近くにある3,000㎡の子ども用エリア。サンキッド（スノーエスカレーター）があるので、歩いて登らなくても大丈夫。マップでは、チャンピオンコースの途中から⑧「チビッコゲレンデ」が ふもとへ下りています。ふもとの林のそばにサンキッドがあり、フリーランで乗ると上まで運んでくれます（場所は写真から合わせたおおよそ）。", tip:`2歳以上は1日${yenJ(FACTS.kids)}（リフト1日券・半日券でも使える）。小学生未満は保護者といっしょに。`, stats:[["広さ","3,000㎡"],["2歳以上",`${yenJ(FACTS.kids)}/日`],["場所","駐車場の近く"]], src:"公式"},
   skyvalley:{name:"スカイバレイ側（共通券）", lv:"共通券", goMap:"sv_signHub", goLabel:"スカイバレイ側を見る", txt:"東鉢のリフト券で、尾根（赤い点線）の向こうのスカイバレイ側のコースも滑れます。東鉢の山頂から近いのは、山頂ペアリフトまわりの4コース。", tip:"営業時間は東鉢とちがいます。帰りは山頂ペアリフトで上がり、ディアコースの途中を右に下ると東鉢へ戻れます。", stats:[["山頂から近い","4コース"],["リフト券","共通"],["東鉢へ","ディア→右へ"]], src:"スカイバレイ公式",
    list:[["ディアコース","中級","710m","眺めは最高。山頂から尾根づたい。途中を右に下ると東鉢へ。"],["フォックスコース","中級","580m","入口に80mのハーフパイプ。ゆるめで幅広の片斜面。"],["イーグルコース","上級","620m","最大32°。手ごわいコブと急斜面。滑り出してすぐ右に迂回コースあり。"],["サンダーコース","上級","560m","ギャップの連続で始まり、後半はなだらか。ゴールド検定バーン。"]]},
 };
 const LIFTS=[
-  {id:"lift1", n:1, name:"かつら1号ペアリフト", len:879, vert:210, hours:"8:30〜16:40", pts:[[188.5, 345.0], [172.5, 280.0], [161.0, 227.5], [150.0, 185.0], [145.0, 150.0], [136.5, 115.0]], badge:[180.0, 354.0], serves:["centerB"],
+  {id:"lift1", n:1, name:"かつら1号ペアリフト", len:879, vert:210, hours:liftHours("lift1"), pts:[[188.5, 345.0], [172.5, 280.0], [161.0, 227.5], [150.0, 185.0], [145.0, 150.0], [136.5, 115.0]], badge:[180.0, 354.0], serves:["centerB"],
    txt:"ふもと（駐車場の近く）から中腹へ上がる、いちばん長いリフト。降りた先にセンターBのスタートと2号リフト乗り場があります。乗り場の横のリフト事務所1階がスクールの受付です。"},
-  {id:"lift2", n:2, name:"かつら2号ペアリフト", len:530, vert:144, hours:"9:00〜16:20", pts:[[146.5, 119.0], [134.0, 102.5], [125.0, 93.5], [116.0, 87.0], [108.0, 80.0], [101.5, 70.0], [95.0, 57.5], [89.0, 40.0], [84.0, 23.5]], badge:[76.0, 24.0], serves:["centerA","higashioneshita","higashione"],
+  {id:"lift2", n:2, name:"かつら2号ペアリフト", len:530, vert:144, hours:liftHours("lift2"), pts:[[146.5, 119.0], [134.0, 102.5], [125.0, 93.5], [116.0, 87.0], [108.0, 80.0], [101.5, 70.0], [95.0, 57.5], [89.0, 40.0], [84.0, 23.5]], badge:[76.0, 24.0], serves:["centerA","higashioneshita","higashione"],
    txt:"中腹から山頂へ。センターA・東尾根下・東尾根は、ここを降りた山頂からスタートします。朝は9:00からなので、ほかより少しおそめ。"},
-  {id:"lift3", n:3, name:"かつら3号ペアリフト", len:523, vert:94, hours:"8:40〜16:20", pts:[[267.5, 156.0], [255.0, 145.0], [235.0, 132.5], [200.0, 116.5], [165.0, 101.5], [131.5, 87.5]], badge:[278.0, 150.0], serves:["beginner"],
+  {id:"lift3", n:3, name:"かつら3号ペアリフト", len:523, vert:94, hours:liftHours("lift3"), pts:[[267.5, 156.0], [255.0, 145.0], [235.0, 132.5], [200.0, 116.5], [165.0, 101.5], [131.5, 87.5]], badge:[278.0, 150.0], serves:["beginner"],
    txt:"カフェテリア（フライングフォックス）の近くから上へ。降りたら左側から初心者コースを滑って、裏側から乗り場へ戻る。足ならしのループにいちばんのリフトです。"},
-  {id:"lift4", n:4, name:"かつら4号ペアリフト", len:818, vert:170, hours:"8:30〜16:30", pts:[[266.0, 356.0], [250.0, 300.0], [242.5, 260.0], [235.0, 215.0], [222.5, 174.0]], badge:[274.0, 358.0], serves:["champion","centerC"],
+  {id:"lift4", n:4, name:"かつら4号ペアリフト", len:818, vert:170, hours:liftHours("lift4"), pts:[[266.0, 356.0], [250.0, 300.0], [242.5, 260.0], [235.0, 215.0], [222.5, 174.0]], badge:[274.0, 358.0], serves:["champion","centerC"],
    txt:"ふもと（無料更衣室の近く）からカフェテリアへ。チャンピオンコースのスタートや3号リフトに乗りつげます。近くにレンタルちさとがあります。"},
 ];
 /* ---------- スカイバレイ側（スカイバレイの公式マップの位置関係をもとにした略図の座標） ---------- */
@@ -2132,11 +2179,11 @@ const LEVELS=[
    steps:["駐車場は早めに。チビッコパークは駐車場のすぐ近くです。","子どもはチビッコパークで雪遊び。サンキッド（スノーエスカレーター）で登れます。","大人は交代で、1号リフト→センターBをゆっくり1本ずつ。","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに。","子どもが疲れる前に早めに帰る。帰りの雪道は明るいうちに。"]},
 ];
 const PLANS={
-  first:[["8:00","🚗","到着。駐車場（平日1,000円・土日祝1,500円）に止めて、レンタルを借りて着がえ"],["9:30","🎓","スノボは土日祝のスクール受付（1号リフト横の事務所1階）。スキーや平日のレッスンは公式サイトで確認"],["10:30","🏂","レッスン（10:30〜12:00）。立つ・止まる・リフトの乗り方"],["12:00","🍛","ランチ。シルバーホルンのハンバーグランチやビーフシチューランチ"],["13:00","🔁","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["14:30","🌲","帰りは3号の乗り場から1号の方へ。次の急な所は大きく回り込んでよけ、最後の急な所は大回りでゆっくり"],["15:30","🏁","早めに終了。疲れた時がいちばん危ない"]],
-  beg:[["8:30","🚡","4号リフト（8:30〜）でカフェテリアへ。3号リフト（8:40〜）へ"],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトでセンターBへ。幅200mの緩斜面でターンを大きく"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら、平均10°の林間チャンピオンコースで ふもとまで"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
-  mid:[["8:30","🚡","1号リフトで中腹へ。広いセンターBで足ならし"],["9:00","🏔","2号リフト（9:00〜）で山頂へ。超ワイドなオープンバーン"],["9:30","➡️","東尾根コース1,800m。スカイバレイとの境、眺めがいちばん"],["10:30","🌲","東尾根の下からチャンピオンコースへ。林間を ふもとまでロングラン"],["12:00","🍛","ランチ"],["13:00","🗺","共通券で、尾根の向こうのディアコースへ。途中を右に下って東鉢へ戻る"],["15:30","🏁","チャンピオンコースの林間を流して終了（2号・3号は16:20まで）"]],
-  adv:[["8:30","🚡","1号リフト（8:30〜）で中腹へ"],["9:00","❄","2号リフト（9:00〜）で山頂へ。降雪の次の朝はオープンバーンの新雪を"],["9:30","🔴","東尾根下コース（最大43°）。トップ付近から急斜面"],["10:30","➡️","東尾根コース1,800m。ロングでカービング"],["11:15","🔴","センターAコース（平均30°）。整備がよく、スピードを出しても滑りやすい"],["12:00","🍛","ランチ"],["13:00","🦅","共通券で、尾根の向こうのイーグル（最大32°・コブ）やサンダーも。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る"],["15:30","🏁","東尾根のロングでカービングして〆（2号は16:20まで）"]],
-  family:[["8:00","🚗","早めに到着。チビッコパークは駐車場のすぐ近く"],["9:00","⛄","チビッコパークで雪遊び。2歳以上は1日600円（小学生未満はリフト無料）"],["10:30","🎿","大人は交代で、1号リフト→センターBを1本ずつ"],["11:30","🍛","混む前にランチ"],["12:30","🚻","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに"],["14:30","🏁","早めに帰る。雪道は明るいうちに"]],
+  first:[["8:00","🚗",`到着。駐車場（平日${yenJ(FACTS.parking.wd)}・土日祝${yenJ(FACTS.parking.hd)}）に止めて、レンタルを借りて着がえ`],["9:30","🎓","スノボは土日祝のスクール受付（1号リフト横の事務所1階）。スキーや平日のレッスンは公式サイトで確認"],["10:30","🏂","レッスン（10:30〜12:00）。立つ・止まる・リフトの乗り方"],["12:00","🍛","ランチ。シルバーホルンのハンバーグランチやビーフシチューランチ"],["13:00","🔁","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["14:30","🌲","帰りは3号の乗り場から1号の方へ。次の急な所は大きく回り込んでよけ、最後の急な所は大回りでゆっくり"],["15:30","🏁","早めに終了。疲れた時がいちばん危ない"]],
+  beg:[["8:30","🚡",`4号リフト（${liftOpen("lift4")}〜）でカフェテリアへ。3号リフト（${liftOpen("lift3")}〜）へ`],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトでセンターBへ。幅200mの緩斜面でターンを大きく"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら、平均10°の林間チャンピオンコースで ふもとまで"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
+  mid:[["8:30","🚡","1号リフトで中腹へ。広いセンターBで足ならし"],["9:00","🏔",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。超ワイドなオープンバーン`],["9:30","➡️","東尾根コース1,800m。スカイバレイとの境、眺めがいちばん"],["10:30","🌲","東尾根の下からチャンピオンコースへ。林間を ふもとまでロングラン"],["12:00","🍛","ランチ"],["13:00","🗺","共通券で、尾根の向こうのディアコースへ。途中を右に下って東鉢へ戻る"],["15:30","🏁",`チャンピオンコースの林間を流して終了（${liftClose("lift2")===liftClose("lift3")?`2号・3号は${liftClose("lift2")}`:`2号は${liftClose("lift2")}・3号は${liftClose("lift3")}`}まで）`]],
+  adv:[["8:30","🚡",`1号リフト（${liftOpen("lift1")}〜）で中腹へ`],["9:00","❄",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。降雪の次の朝はオープンバーンの新雪を`],["9:30","🔴","東尾根下コース（最大43°）。トップ付近から急斜面"],["10:30","➡️","東尾根コース1,800m。ロングでカービング"],["11:15","🔴","センターAコース（平均30°）。整備がよく、スピードを出しても滑りやすい"],["12:00","🍛","ランチ"],["13:00","🦅","共通券で、尾根の向こうのイーグル（最大32°・コブ）やサンダーも。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る"],["15:30","🏁",`東尾根のロングでカービングして〆（2号は${liftClose("lift2")}まで）`]],
+  family:[["8:00","🚗","早めに到着。チビッコパークは駐車場のすぐ近く"],["9:00","⛄",`チビッコパークで雪遊び。2歳以上は1日${yenJ(FACTS.kids)}（小学生未満はリフト無料）`],["10:30","🎿","大人は交代で、1号リフト→センターBを1本ずつ"],["11:30","🍛","混む前にランチ"],["12:30","🚻","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに"],["14:30","🏁","早めに帰る。雪道は明るいうちに"]],
 };
 const REFS=[[2,"ふつうの道の坂（約3%）"],[6,"車道のきつい坂（約10%）"],[12,"センターB（平均）"],[15,"センターB（最大）"],[22,"センターD（最大）"],[25,"東尾根（最大）"],[30,"センターA（平均）"],[33,"ふつうの階段（約30〜35°）"],[35,"センターA（最大）"],[43,"東尾根下（最大）"]];
 const itemName=id=>{ const f=findItem(id); return f?f.item.name:id; };
@@ -2926,12 +2973,7 @@ function renderPlan(){
 }
 
 /* ---------- 費用 ---------- */
-const PRICE={
-  day:{adult:{wd:4000,hd:4500}, senior:{wd:3000,hd:3500}, child:{wd:2000,hd:2000}},
-  half:{adult:{wd:3000,hd:3500}, senior:{wd:2000,hd:2500}, child:{wd:1500,hd:1500}},
-  pack:{adult:{wd:4500,hd:5000}},
-  kids:600, rent:3500, wear:2000, park:{wd:1000,hd:1500}
-};
+const PRICE={...FACTS.ticket, kids:FACTS.kids, rent:FACTS.guess.rent, wear:FACTS.guess.wear, park:FACTS.parking};   // 値は FACTS（v726〜）
 const cnt=Object.assign({adult:2,senior:0,child:0,kids:0,rent:0,wear:0,car:1},store.get("cnt2",{}));
 let day="wd", ticket="day";
 $$(".stepper").forEach(sp=>{ const k=sp.dataset.k;
@@ -2964,6 +3006,59 @@ function calc(){
   requestAnimationFrame(tick);
 }
 calc();
+
+/* ---------- いまの 営業（オープン前／営業中／シーズン終了）と、確かめた 日の 古さ（v726〜。FACTS から 自動で） ----------
+   日にちと 時刻は 日本時間で 見る（端末の 時間帯が ちがっても 同じ）。8月からは 次の シーズン。
+   ・公式で きまった オープン日（FACTS.season.open）が あれば、シーズン中は「営業中／営業前／きょうは 終了」。
+     なければ 例年の 日で「オープン前／シーズン中（例年）／シーズン終了」（雪しだいなので「営業中」とは 言わない）
+   ・確かめた 日が 前の シーズンか、60日より 前なら「最新は 公式で」を 大きく 出す（ふだんは 小さく 1行） */
+const WD="日月火水木金土";
+function jstNow(){ const d=new Date(Date.now()+9*3600e3); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), min:d.getUTCHours()*60+d.getUTCMinutes()}; }
+const ymdN=(y,m,d)=>y*1e4+m*100+d, seasonOf=(y,m)=>m>=8?y:y-1, hm2min=s=>{ const [h,m]=s.split(":").map(Number); return h*60+m; };
+const dayOf=(y,m,d)=>{ const t=new Date(Date.UTC(y,m-1,d)); return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), w:WD[t.getUTCDay()], n:ymdN(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())}; };
+const daysTo=(a,b)=>Math.round((Date.UTC(b.y,b.m-1,b.d)-Date.UTC(a.y,a.m-1,a.d))/864e5);
+function seasonNow(){
+  const t=jstNow(), sy=seasonOf(t.y,t.m), today=ymdN(t.y,t.m,t.d), S=FACTS.season;
+  const fixed=s=>{ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||""); if(!m) return null; const [y,mo,d]=m.slice(1).map(Number); return seasonOf(y,mo)===sy?dayOf(y,mo,d):null; };
+  const usual=(md,y)=>{ const [mo,d]=md.split("-").map(Number); return dayOf(y,mo,d); };
+  const o=fixed(S.open), c=fixed(S.close), open=o||usual(S.usualOpen,sy), close=c||usual(S.usualClose,sy+1);
+  const from=S.usual.split("〜")[0], hs=Object.values(FACTS.lifts);
+  const first=hs.map(h=>h[0]).sort((a,b)=>hm2min(a)-hm2min(b))[0], last=hs.map(h=>h[1]).sort((a,b)=>hm2min(b)-hm2min(a))[0];
+  if(today<open.n) return o
+    ? {st:"pre", word:"オープン前", more:`${o.m}/${o.d}（${o.w}）から`, line:`いまは オープン前。${o.m}月${o.d}日（${o.w}）オープン予定です（あと ${daysTo(t,o)}日）`}
+    : {st:"pre", word:"オープン前", more:`例年 ${from}から`, line:`いまは オープン前（例年 ${from}ごろ オープン。オープンは 公式の「滑走状況」で 発表）`};
+  if(today>close.n) return {st:"post", word:"シーズン終了", more:`次は 例年 ${from}から`, line:`今シーズンの 営業は 終わりました${c?`（${c.m}月${c.d}日まで）`:""}。次の シーズンは 例年 ${from}ごろから`};
+  const lastDay=!!c&&today===c.n;
+  if(!o){ const more=t.min<hm2min(first)?`きょうは ${first}から`:t.min<hm2min(last)?`リフト ${last}まで`:"きょうは 終了";
+    return {st:"in", word:"シーズン中", more, line:`いまは 例年の シーズン中です（リフト ${first}〜${last}）。その日の 営業と 雪の 状況は 公式の「滑走状況」で`}; }
+  if(t.min<hm2min(first)) return {st:"before", word:"営業前", more:`${first}から`, line:`きょうは ${first}から 営業（${lastDay?"きょうが 最終日":`${close.m}月${close.d}日まで`}）`};
+  if(t.min<hm2min(last)) return {st:"open", word:"営業中", more:`${last}まで`, line:`いまは 営業中（リフトは ${last}まで${lastDay?"。きょうが 最終日":""}）。コースの 状況は 公式の「滑走状況」で`};
+  return lastDay ? {st:"closed", word:"きょうで 終了", more:`次は 例年 ${from}から`, line:"今シーズンの 営業は きょうで 終わりです"}
+                 : {st:"closed", word:"きょうの 営業は 終了", more:`あす ${first}から`, line:`きょうの リフトは 終わりました（あすは ${first}から）`};
+}
+function freshNow(){
+  const t=jstNow(), [y,m,d]=FACTS.checked.split("-").map(Number), days=daysTo({y,m,d},t), prev=seasonOf(y,m)<seasonOf(t.y,t.m);
+  return {days, prev, old:prev||days>60, date:`${y}年${m}月${d}日`};
+}
+function paintNow(){
+  const s=seasonNow(), tag=$("#heroTag"), sn=$("#seasonNow"), ss=$("#seasonState");
+  if(tag&&sn){ tag.dataset.state=s.st; tag.title=s.line; const b=document.createElement("b"); b.className="st"; b.textContent=s.word; sn.replaceChildren(b," · "+s.more); }
+  if(ss){ ss.textContent=s.line; ss.dataset.state=s.st; ss.hidden=false; }
+  // 早割シーズン券の しめきり（今シーズンの 分）
+  const t=jstNow(), [em,ed]=FACTS.pass.earlyUntil.split("-").map(Number), ee=$("#earlyEnd");
+  if(ee) ee.textContent=ymdN(t.y,t.m,t.d)>ymdN(seasonOf(t.y,t.m),em,ed)?"（今シーズンの 受付は 終わりました）":"";
+  // 公式で 確かめた 日
+  const f=freshNow();
+  $$("[data-fresh]").forEach(p=>{ const a=document.createElement("a"), msg=document.createElement(f.old?"b":"span");
+    a.href=p.dataset.fresh==="price"?FACTS.priceUrl:FACTS.url; a.target="_blank"; a.rel="noopener"; a.className="fresh-go";
+    a.textContent=f.old?"最新は 公式サイトで ›":"最新は 公式で ›";
+    msg.textContent=!f.old?`✓ 公式サイトで ${f.date}に 確認`
+      :f.prev?`⚠ この 料金・時間は 前の シーズン（${f.date}に 確認）の ものです。今シーズンは 変わって いる ことが あります`
+      :`⚠ 料金・時間は ${f.date}に 確かめた 内容です（${Math.floor(f.days/30)}か月 前）。変わって いる ことが あります`;
+    p.classList.toggle("old",f.old); p.replaceChildren(msg,a); p.hidden=false; });
+}
+paintNow(); setInterval(paintNow,60e3); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) paintNow(); });
+if(/[?&]dbg3d/.test(location.search)) window.__now={seasonNow,freshNow,paintNow};
 
 /* ---------- アクセス：ICからのルートを走る車と、いまの番号 ---------- */
 const routeP=$("#routePath"), car=$("#car"), rl=routeP.getTotalLength();

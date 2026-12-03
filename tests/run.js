@@ -4413,6 +4413,18 @@ async function runPackaging(browser) {
     // ホームの 写真は WebP（JPG の 約 半分）
     const hero = (th.match(/<img class="scene" src="([^"]+)"/) || [])[1] || '';
     check('  東鉢ガイド：ホームの 写真は WebP で 200KB未満', /^img\/[\w-]+\.webp$/.test(hero) && fs.existsSync(pathmod.join(td, hero)) && fs.statSync(pathmod.join(td, hero)).size < 200 * 1024, true);
+    // 料金・営業時間・シーズンは FACTS 1か所（v726）：ページの 文字（data-fact）は FACTS から 作る
+    const tf = require('./tohachi-facts'), tr = tf.sync(th);
+    check('  東鉢ガイド：料金・時間・シーズンの 文字が FACTS と 合う（ずれたら node tests/tohachi-facts.js --write）', JSON.stringify(tr.bad.map(b => b[0])), '[]');
+    check('  東鉢ガイド：FACTS から 作る 文字が 30か所 以上', tr.specs.length >= 30, true);
+    check('  東鉢ガイド：FACTS に 確かめた 日・リフト 4基・料金・シーズンが ある',
+      /^\d{4}-\d\d-\d\d$/.test(tr.F.checked) && Object.keys(tr.F.lifts).length === 4 && tr.F.ticket.day.adult.wd > 0 && /^\d\d-\d\d$/.test(tr.F.season.usualOpen) && /^\d\d-\d\d$/.test(tr.F.season.usualClose), true);
+    // FACTS の 外に 金額や リフトの 時間を 書かない（宿の 値段は 旅行の 目安なので のぞく）。スクリプトも FACTS から
+    const rest = th.replace(/^const FACTS=\{[\s\S]*?\n\};/m, '').replace(/<style[\s\S]*?<\/style>/g, '')
+      .replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-fact="[^"]+"[^>]*>)[\s\S]*?(<\/\2>)/g, '$1$3');
+    check('  東鉢ガイド：金額は FACTS から（ほかに 書いて いない）', JSON.stringify((rest.match(/[0-9][0-9,]*円/g) || []).filter(x => x !== '7,000円')), '[]');
+    check('  東鉢ガイド：リフトの 時間は FACTS から（ほかに 書いて いない。午後券の 12:00〜 は 券の 区切り）', JSON.stringify((rest.match(/[0-9]{1,2}:[0-9]{2}(〜）|まで|–[0-9])/g) || []).filter(x => x !== '12:00〜）')), '[]');
+    check('  東鉢ガイド：費用の 計算・リフトの 運行は FACTS の 値', /const PRICE=\{\.\.\.FACTS\.ticket,/.test(th) && (th.match(/hours:liftHours\("lift[1-4]"\)/g) || []).length === 4, true);
   }
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
