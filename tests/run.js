@@ -4382,7 +4382,7 @@ async function runPackaging(browser) {
   const tv = require('./tohachi-imgver');
   check('  東鉢ガイド：3D の 絵の しるしが 今の 絵と 合う',
     JSON.stringify(tv.pageVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.imgVer()));
-  check('  東鉢ガイド：あとから 読む ファイル（デザインの CSS）の しるしが 今の 中身と 合う',
+  check('  東鉢ガイド：あとから 読む ファイル（デザインの CSS・3D の プログラム）の しるしが 今の 中身と 合う',
     JSON.stringify(tv.pageAssetVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.assetVer()));
   {
     // 東鉢ガイド：ホーム画面に 置ける（manifest）・電波が なくても 開ける（sw.js）（v726）
@@ -4394,6 +4394,25 @@ async function runPackaging(browser) {
     check('  東鉢ガイド：sw.js は 自分の 控え（tohachi-）だけを 消す', /startsWith\('tohachi-'\)/.test(tsw) && !/excalc-/.test(tsw), true);
     for (const f of ['icon-192.png', 'apple-touch-icon.png', 'icon-512.png', 'icon-maskable-512.png'])
       check('  東鉢ガイド：' + f + 'は50KB未満', fs.statSync(pathmod.join(td, f)).size < 50 * 1024, true);
+    // はじめの 表示を 速く（v726）：3D の プログラムは map3d.js に 分けて、マップを 開いた ときだけ 読む
+    const tj = fs.readFileSync(pathmod.join(td, 'map3d.js'), 'utf8');
+    check('  東鉢ガイド：3D の プログラムは map3d.js に あり、ページには ない',
+      /^window\.tohachi3D=function\(PAGE\)\{$/m.test(tj) && /^function build3D\(/m.test(tj) && /^return build3D;$/m.test(tj) && !/function (build3D|mapControls3D)\(/.test(th), true);
+    check('  東鉢ガイド：map3d.js は はじめに 読まない（マップを 開いた ときに 読む）', !/<script[^>]*src="map3d\.js/.test(th) && /s\.src="map3d\.js\?v=[0-9a-f]{8}"/.test(th), true);
+    let tjOk = true; try { new Function(tj); } catch (e) { tjOk = e.message; }
+    check('  東鉢ガイド：map3d.js の 書き方に まちがいが ない', tjOk, true);
+    // ページが わたす 名前（ctx3D）と map3d.js が 受けとる 名前が 合う。かわる 値は get で いつも 今の 値
+    const ctxBody = (th.match(/function ctx3D\(\)\{ return \{(.*)\}; \}/) || [])[1] || '';
+    const ctxFixed = ctxBody.split(',get ')[0].split(',').filter(Boolean).sort();
+    const ctxLive = [...ctxBody.matchAll(/get (\w+)\(\)\{ return (\w+); \}/g)].filter(m => m[1] === m[2]).map(m => m[1]).sort();
+    const tjFixed = ((tj.match(/^const \{([^}]*)\}=PAGE;$/m) || [])[1] || '').split(',').filter(Boolean).sort();
+    const tjLive = [...new Set([...tj.matchAll(/\bPAGE\.(\w+)/g)].map(m => m[1]))].sort();
+    check('  東鉢ガイド：map3d.js が 受けとる 名前を ページが わたす', JSON.stringify(tjFixed), JSON.stringify(ctxFixed));
+    check('  東鉢ガイド：map3d.js が 今の 値を 読む 名前を ページが わたす（get）', JSON.stringify(tjLive), JSON.stringify(ctxLive));
+    check('  東鉢ガイド：受けとる 名前が ある（' + tjFixed.length + '・' + tjLive.length + '）', tjFixed.length > 20 && tjLive.length > 3, true);
+    // ホームの 写真は WebP（JPG の 約 半分）
+    const hero = (th.match(/<img class="scene" src="([^"]+)"/) || [])[1] || '';
+    check('  東鉢ガイド：ホームの 写真は WebP で 200KB未満', /^img\/[\w-]+\.webp$/.test(hero) && fs.existsSync(pathmod.join(td, hero)) && fs.statSync(pathmod.join(td, hero)).size < 200 * 1024, true);
   }
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
