@@ -5031,7 +5031,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   let frPlant=null; // 植えた木の 早見（16マスごと）
   function frPlantGrid(){ frPlant=new Map(); const n=Math.min(MAXTREE,Math.floor(treeArr.length/3));
     for(let i=0;i<n;i++){ const x=treeArr[i*3], y=treeArr[i*3+1]; if(plantOff(x,y)) continue; const k=Math.floor(x/16)+","+Math.floor(y/16); let a=frPlant.get(k); if(!a) frPlant.set(k,a=[]); a.push(i); } }
-  const frTreeR=(x,y,s)=>.9*(.5+.75*s*(.85+.3*sgH2(x,y))); // 木に ぶつかる 半径（幹と 下の 枝）。少し ゆるく（1割 小さく）
+  const frTreeR=(x,y,s)=>.45*(.5+.75*s*(.85+.3*sgH2(x,y))); // 木に ぶつかる 半径（幹と 下の 枝）。横の 幅は 前の 半分（木の すぐ 横を ぬけられる）
   function frHit(X,Z){ const px=X/M+W2, py=Z/M+H2, rr=2/M;
     for(let a=Math.floor((px-rr)/16);a<=Math.floor((px+rr)/16);a++) for(let b=Math.floor((py-rr)/16);b<=Math.floor((py+rr)/16);b++){ const key=a+","+b;
       const L=AF.n?AF.grid.get(key):null; if(L) for(const i of L){ if(AF.gone[i]) continue; const dx=(AF.x[i]-px)*M, dz=(AF.y[i]-py)*M, r=frTreeR(AF.x[i],AF.y[i],AF.s[i]); if(dx*dx+dz*dz<r*r) return ["tree",(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,r]; }
