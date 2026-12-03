@@ -1127,6 +1127,29 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .dsg-list button[aria-busy="true"] .ok{ visibility:visible; animation:dsgBusy .7s ease-in-out infinite alternate; }
 @keyframes dsgBusy{ from{ opacity:.15; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .dsg-list button[aria-busy="true"] .ok{ animation:none; opacity:.5; } }
+/* ホームの 天気と 雪（v726〜）：山頂・ふもとを 2列、今日・あすを 2行 */
+#scr-home .wxsec{ padding-top:22px; }
+#wxCard.wxcard{ padding:14px 14px 12px; } /* A・C の 形でも 内側の すきまを 残す */
+.wx-msg{ margin:4px 2px; color:var(--sub); font-size:.88rem; }
+.wx-warn{ display:flex; gap:8px; align-items:flex-start; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #E8A100 16%, transparent); color:var(--text); font-size:.88rem; font-weight:700; line-height:1.5; }
+.wx-t{ width:100%; border-collapse:collapse; table-layout:fixed; }
+.wx-t th, .wx-t td{ padding:8px 4px; text-align:left; vertical-align:top; border-top:1px solid var(--line); }
+.wx-t thead th{ border-top:0; padding-top:0; font-size:.78rem; color:var(--sub); font-weight:700; }
+.wx-t thead th small{ display:block; font-weight:500; font-size:.75rem; }
+.wx-t tbody th{ width:4.6em; font-size:.88rem; font-weight:800; }
+.wx-t tbody th small{ display:block; font-weight:500; color:var(--sub); font-size:.75rem; }
+.wx-ic{ font-size:1.25rem; line-height:1; margin-right:4px; vertical-align:-2px; }
+.wx-hi{ font-family:var(--f-num); font-weight:800; font-size:1.15rem; }
+.wx-lo{ font-family:var(--f-num); color:var(--sub); font-size:.88rem; }
+.wx-sub{ display:block; margin-top:3px; font-size:.75rem; color:var(--sub); line-height:1.45; }
+.wx-sub b{ color:var(--text); font-weight:700; }
+.wx-nw{ white-space:nowrap; }
+.wx-sub .wx-strong{ color:#B42318; }
+:root[data-theme="dark"] .wx-sub .wx-strong{ color:#FF8A80; }
+.wx-now{ margin:8px 2px 0; font-size:.82rem; color:var(--sub); }
+.wx-links{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px; }
+.wx-src{ margin:4px 2px 0; font-size:.75rem; color:var(--sub); line-height:1.5; }
+.wx-src a{ color:inherit; }
 /* 情報 > このアプリ の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
 .pwaset{ margin:0 0 26px; }
 .pwaset .btn[hidden]{ display:none; }
@@ -1227,6 +1250,11 @@ small{ font-size:max(.75rem, .83em); }
   <button type="button" class="qa" data-go="plan"><span class="qen" aria-hidden="true">PLAN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="qt"><b>1日のプラン</b><small>朝から夕方まで</small></span></button>
   <button type="button" class="qa" data-go="cost"><span class="qen" aria-hidden="true">COST</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 6 7.5L18 4M12 11.5V20M7.5 13h9M7.5 16.5h9"/></svg><span class="qt"><b>料金を計算</b><small>リフト券・レンタル</small></span></button>
 </nav>
+<!-- ============ WEATHER（山頂と ふもとの 天気・雪の 予報。Open-Meteo。v726〜）============ -->
+<section id="wx" class="wxsec" aria-labelledby="wxH">
+  <div class="sechead"><h2 id="wxH">天気と 雪</h2><span id="wxAt">予報</span></div>
+  <div class="card wxcard" id="wxCard" aria-live="polite" aria-busy="true"><p class="wx-msg">天気を 読みこんで います…</p></div>
+</section>
 <!-- ============ LEVEL（レベルと おすすめ）============ -->
 <section id="level" class="reveal">
   <p class="eyebrow" aria-hidden="true">Find your line</p>
@@ -1663,6 +1691,7 @@ small{ font-size:max(.75rem, .83em); }
     <li>ハイパーボウル東鉢 公式：<a href="https://tohachi.jp/area" target="_blank" rel="noopener">ゲレンデ案内・ゲレンデマップ</a>／<a href="https://tohachi.jp/lift" target="_blank" rel="noopener">リフト料金</a>／<a href="https://tohachi.jp/facility" target="_blank" rel="noopener">施設</a>／<a href="https://tohachi.jp/rental" target="_blank" rel="noopener">レンタル</a>／<a href="https://tohachi.jp/school" target="_blank" rel="noopener">スクール</a>／<a href="https://tohachi.jp/access" target="_blank" rel="noopener">アクセス</a>／<a href="https://tohachi.jp/parking" target="_blank" rel="noopener">駐車場</a>／<a href="https://tohachi.jp/safety" target="_blank" rel="noopener">安全対策</a></li>
     <li><a href="https://skyvalley.jp/area" target="_blank" rel="noopener">スカイバレイ 公式 ゲレンデ案内</a></li>
     <li>3D地形：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院 地理院タイル</a>（数値標高モデル・全国最新写真（シームレス）・電子国土基本図（オルソ画像）・標準地図・ベクトルタイル）を加工して作成／描画 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></li>
+    <li>天気と 雪の 予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。山頂は 第2リフトの 上の 標高 約1,030m、ふもとは 標高 約670mで 計算）</li>
     <li>ICからのルート：Googleマップのルート（経由地あり）と同じ点を通るように計算。道路データ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（経路計算 OSRM）</li>
     <li>口コミ・旅行サイト：<a href="https://snoway.jp/gelande/10466/" target="_blank" rel="noopener">Snoway</a>／<a href="https://surfsnow.jp/guide/htm/r0897s.htm" target="_blank" rel="noopener">SURF&amp;SNOW</a>／<a href="https://www.jalan.net/kankou/spt_28604ca3470058256/" target="_blank" rel="noopener">じゃらんnet</a>／<a href="https://tenki.jp/season/ski/6/31/16503/access.html" target="_blank" rel="noopener">tenki.jp</a>／<a href="https://rurubu.jp/andmore/spot/80030752" target="_blank" rel="noopener">るるぶ&amp;more.</a></li>
   </ol>
@@ -7081,6 +7110,59 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 { const h=(location.hash||"").slice(1); if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
 renderHome();
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
+
+/* ---------- v726：天気と 雪の 予報（ホーム）。Open-Meteo（無料・登録なし）から 山頂と ふもとの 今日・あすを 1回で 取る ----------
+   山頂＝第2リフトの 上（標高 約1,030m）、ふもと＝第1・第4リフトの 下（約670m）。位置は 3Dの 地形を 国土地理院の 標高と 照らして 求めた。
+   この 端末に 30分 覚えて おく（電波が なくても 前の 予報を 出す）。読めなければ 公式と tenki.jp へ */
+{ const WX_API="https://api.open-meteo.com/v1/forecast?latitude=35.3914,35.3866&longitude=134.5533,134.5677&elevation=1026,672"
+    +"&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m"
+    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,wind_speed_10m_max,wind_gusts_10m_max"
+    +"&timezone=Asia%2FTokyo&forecast_days=2&wind_speed_unit=ms";
+  const OFFICIAL="https://tohachi.jp/", TENKI="https://tenki.jp/season/ski/6/31/16503/";
+  const card=$("#wxCard"), at=$("#wxAt"), FRESH=30*60e3;
+  const WMO=c=>c===0?["☀","晴れ"]:c<=1?["🌤","晴れ"]:c===2?["⛅","晴れ時々くもり"]:c===3?["☁","くもり"]:c===45||c===48?["🌫","きり"]:c>=51&&c<=57?["🌦","きりさめ"]
+    :(c>=61&&c<=65)||(c>=80&&c<=82)?["🌧","雨"]:c===66||c===67?["🌧","冷たい雨"]:(c>=71&&c<=77)||c===85||c===86?["🌨","雪"]:c>=95?["⛈","かみなり"]:["・","―"];
+  const n=v=>typeof v==="number"&&isFinite(v)?v:null, deg=v=>n(v)==null?"―":Math.round(v)+"°", ms=v=>n(v)==null?"―":Math.round(v);
+  const jst=k=>new Date(Date.now()+9*3600e3+k*864e5).toISOString().slice(0,10); // 日本の 今日・あす（"2026-12-03"）
+  const day=s=>{ const [y,m,d]=s.split("-").map(Number), w=new Date(Date.UTC(y,m-1,d)).getUTCDay(), lb=s===jst(0)?"今日":s===jst(1)?"あす":"";
+    return (lb||`${m}/${d}`)+`<small>${lb?m+"/"+d:""}（${"日月火水木金土"[w]}）</small>`; };
+  const hhmm=t=>{ const d=new Date(t), j=new Date(t+9*3600e3).toISOString().slice(0,10); return (j===jst(0)?"":(+j.slice(5,7))+"/"+(+j.slice(8))+" ")+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); };
+  function cell(D,i){ const sn=n(D.snowfall_sum&&D.snowfall_sum[i]), rn=n(D.rain_sum&&D.rain_sum[i]), g=n(D.wind_gusts_10m_max&&D.wind_gusts_10m_max[i]), w=n(D.wind_speed_10m_max&&D.wind_speed_10m_max[i]), [ic,tx]=WMO(D.weather_code&&D.weather_code[i]);
+    const bits=[]; if(sn!=null&&sn>=.5) bits.push(`新雪 <b>${Math.round(sn)}cm</b>`); else if(sn) bits.push("新雪 少し");
+    if(rn!=null&&rn>=1) bits.push(`雨 <b>${Math.round(rn)}mm</b>`);
+    const wind=g!=null?g:w; if(wind!=null) bits.push(`風 最大<b class="${wind>=15?"wx-strong":""}">${ms(wind)}m/s</b>`);
+    return `<td><span class="wx-ic" role="img" aria-label="${tx}">${ic}</span><span class="wx-hi">${deg(D.temperature_2m_max&&D.temperature_2m_max[i])}</span><span class="wx-lo"> / ${deg(D.temperature_2m_min&&D.temperature_2m_min[i])}</span><span class="wx-sub">${[tx,...bits].map(x=>`<span class="wx-nw">${x}</span>`).join("・")}</span></td>`; }
+  function warn(top,I){ const D=top.daily||{}, out=[];
+    for(const i of I){ const g=n(D.wind_gusts_10m_max&&D.wind_gusts_10m_max[i]), w=n(D.wind_speed_10m_max&&D.wind_speed_10m_max[i]), c=D.weather_code&&D.weather_code[i], t=D.time[i], when=t===jst(0)?"今日":t===jst(1)?"あす":+t.slice(5,7)+"/"+(+t.slice(8))+"";
+      if((g!=null&&g>=15)||(w!=null&&w>=10)) out.push(`${when}の 山頂は 風が 強い 予報（最大 ${ms(g!=null?g:w)}m/s）。上の リフトが 止まるかも`);
+      else if(c>=95) out.push(`${when}は かみなりの 予報。リフトが 止まるかも`); }
+    return out.length?`<p class="wx-warn" role="note"><span aria-hidden="true">⚠</span><span>${out.join("<br>")}</span></p>`:""; }
+  function render(o,note){ const L=Array.isArray(o.d)?o.d:[o.d], top=L[0], base=L[1]||L[0]; if(!top||!top.daily||!top.daily.time) throw new Error("wx");
+    const I=top.daily.time.map((t,i)=>t>=jst(0)?i:-1).filter(i=>i>=0).slice(0,2); if(!I.length) throw new Error("old");
+    const fresh=Date.now()-o.t<3*3600e3, cur=fresh?(top.current||{}):{}, cb=(base&&base.current)||{}; // 「いま」は 3時間 以内の 予報だけ
+    card.innerHTML=warn(top,I)
+      +`<table class="wx-t"><thead><tr><th scope="col"><span class="sr">日</span></th><th scope="col">山頂<small>標高 約1,030m</small></th><th scope="col">ふもと<small>約670m</small></th></tr></thead><tbody>`
+      +I.map(i=>`<tr><th scope="row">${day(top.daily.time[i])}</th>${cell(top.daily,i)}${cell(base.daily,i)}</tr>`).join("")+`</tbody></table>`
+      +(n(cur.temperature_2m)!=null?`<p class="wx-now">いま：山頂 <b>${deg(cur.temperature_2m)}</b>（風 ${ms(n(cur.wind_gusts_10m)!=null?cur.wind_gusts_10m:cur.wind_speed_10m)}m/s）・ふもと <b>${deg(cb.temperature_2m)}</b></p>`:"")
+      +`<div class="wx-links"><a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`
+      +`<p class="wx-src">予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>。山の 天気は 外れる ことも あります。${note||""}</p>`;
+    card.removeAttribute("aria-busy"); at.textContent=hhmm(o.t)+" の 予報"; }
+  function fail(){ card.removeAttribute("aria-busy"); at.textContent="予報";
+    card.innerHTML=`<p class="wx-msg">天気を 読みこめませんでした（電波が 弱い・プレビューの 画面では 読めない ことが あります）。</p><div class="wx-links"><a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`; }
+  let busy=false;
+  async function load(force){ const old=store.get("wx",null); let have=!!(old&&old.t&&old.d);
+    if(have){ try{ render(old,Date.now()-old.t>FRESH?`（${hhmm(old.t)}に とった 予報）`:""); }catch(e){ have=false; } } // 古すぎる（今日より 前だけ）予報は 出さない
+    if(busy||(have&&!force&&Date.now()-old.t<FRESH)) return;
+    if(!navigator.onLine){ if(!have) fail(); return; }
+    busy=true; const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),9000);
+    try{ const r=await fetch(WX_API,{signal:ac.signal}); if(!r.ok) throw new Error("http "+r.status); const d=await r.json(); const o={t:Date.now(),d}; render(o,""); store.set("wx",o); }
+    catch(e){ if(have){ try{ render(old,`（${hhmm(old.t)}に とった 予報。新しく 読めませんでした）`); }catch(err){ fail(); } } else fail(); }
+    finally{ clearTimeout(tm); busy=false; } }
+  if(card){ let seen=false; const go=()=>{ if(!seen){ seen=true; load(); } };
+    if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); go(); } },{rootMargin:"200px"}); io.observe(card); } else go();
+    document.addEventListener("visibilitychange",()=>{ if(seen&&document.visibilityState==="visible") load(); });
+    addEventListener("online",()=>{ if(seen) load(); }); }
+}
 
 /* ---------- v726：電波が なくても 開ける（sw.js が 控えを 持つ）・ホーム画面に 置ける（manifest） ----------
    公開した ページ（https）だけ。プレビューの 枠（iframe）や ファイルで 開いた ときは 登録しない */
