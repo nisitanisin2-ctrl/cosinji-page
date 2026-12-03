@@ -4377,6 +4377,11 @@ async function runPackaging(browser) {
   // 大きい画像は軽くしておく（読み込みが遅くならないように）
   for (const f of ['icon-192.png', 'icon-maskable-192.png', 'apple-touch-icon.png'])
     check('  ' + f + 'は50KB未満', fs.statSync(pathmod.join(root, f)).size < 50 * 1024, true);
+  // 東鉢ガイドの 3D は 絵の URL に 中身の しるし（?v=）を つける。絵を 作りなおしたら
+  // node tests/tohachi-imgver.js --write で 表を 書きなおす（古い 控えの 絵と まざると 山に 壁が できる）
+  const tv = require('./tohachi-imgver');
+  check('  東鉢ガイド：3D の 絵の しるしが 今の 絵と 合う',
+    JSON.stringify(tv.pageVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.imgVer()));
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
   check('  ショートカットに ?p= が付く', mf.shortcuts.every(s2 => /\?p=[a-z]+$/.test(s2.url)), true);
