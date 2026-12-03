@@ -2706,10 +2706,6 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     for(let t=h;t<1.5;t+=h){ vy-=FRG*h; py+=vy*h; px+=fx*vh*h; pz+=fz*vh*h; const sep=py-hTop(px,pz); if(sep<0) return false; if(sep>AIRC.ha){ ok=true; break; } }
     if(!ok) return false;
     FR.air=true; FR.y=yb; FR.vy-=FRG*dt; FR.avh=vh; frTrackBreak(); return true; }
-  // 高い 所から 平らな 所へ 落ちた（雪に ぶつかる 速さが 秒速13m＝平らなら 高さ 約9m から）：その場で 転ぶ
-  function frLandCrash(){ const fl=frFall(FR.x,FR.z,3), side=(-Math.cos(FR.h)*fl[0]+Math.sin(FR.h)*fl[1])>=0?1:-1; FR.v=0; FR.w=0; FR.vy=0; FR.hist.length=0; TRK.on=0;
-    FR.crash={t:0,T:2.1,side,h0:FR.h,h1:FR.h,kind:"land"}; frBurst(20,1.3); frTrackBreak(); toast("💥 高い 所から 落ちて 転びました");
-    try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){} frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); }
   function frPhys(dt){ const sx=FR.sx, sy=FR.sy;
     if(!FR.air) FR.avh=null; // とんで いる 間の 横の 速さ（とび出した ときの まま。空気で 少し へる）
     if(FR.jib){ frJibStep(dt); return; } // ジブの 上
@@ -2743,11 +2739,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       if(FR.y<=g){ const PA=FR.pa, hvx=PA?PA.vx:fx*vh, hvz=PA?PA.vz:fz*vh; let imp; FR.y=g; FR.air=false; FR.pa=null;
         if(pn&&!pn.out){ const o=pn.o, kv=Math.sqrt(1+pn.gv*pn.gv), gt=pn.gu/EX, vc=hvx*o.cx+hvz*o.cz, va=hvx*o.ax+hvz*o.az, vyr=FR.vy-va*pn.gu; // パイプの 中に おりた：速さを 雪の 面に そわせる（壁に そって おりると 軽い）
           const P=FR.pv={o,va:va*Math.sqrt(1+gt*gt)*.96,wc:(vc+vyr*pn.gv)/kv*.96}; FR.pipe=o; imp=Math.max(0,-(vyr-pn.gv*vc)/kv); FR.v=Math.min(26,Math.hypot(P.va,P.wc)); if(FR.v>.05) FR.h=Math.atan2(P.va*o.ax+P.wc*o.cx,P.va*o.az+P.wc*o.cz); }
-        else { // パイプの 外（雪・台の 上）に おりた（v727）：とんで きた 速さを おりた 坂に そわせる。坂に そって おりると 軽く 速さも のこり、平らな 所に 落ちると 重い
+        else { // パイプの 外（雪・台の 上）に おりた（v727）：とんで きた 速さを おりた 坂に そわせる。坂に そって おりると 軽く 速さも のこる。高い 所から 平らな 所に 落ちても 転ばない（ひざで 深く 受けて、速さが 少し へる）
           const hv=PA?Math.hypot(hvx,hvz):vh; if(PA) FR.h=Math.atan2(hvx,hvz);
           const lx=Math.sin(FR.h), lz=Math.cos(FR.h), tW=frSlope(nx,nz,lx,lz), rk=rp?rp.k*Math.cos(FR.h-rp.r.h):0, lW=tW+rk, lR=tW/EX+rk, q=Math.sqrt(1+lW*lW);
           imp=Math.max(0,(lW*hv-FR.vy)/q); // 雪に ぶつかる 速さ（坂に 直角）
-          if(imp>13){ frLandCrash(); return; }
           FR.v=Math.min(26,Math.max(0,(hv+FR.vy*lW)/q/q*Math.sqrt(1+lR*lR)*(1-Math.min(.25,.02*imp)))); } // 坂に そう 速さ（ひざで 受けた ぶん 少し へる）
         FR.land=Math.min(1,.35+imp*.09); frBurst(6+Math.min(14,Math.round(imp*2)),.8); frTrackBreak(); frTrickLand(); if(FR.crash) return; } }
     else if(rp&&g-FR.y>.45){ const r=rp.r; frCrash([r.jib?"jib":"jump",r.x+Math.sin(r.h)*r.J.L*.5,r.z+Math.cos(r.h)*r.J.L*.5,Math.hypot(r.J.L,r.J.W)*.55]); return; } // 台の うしろ・横の 高い かべ

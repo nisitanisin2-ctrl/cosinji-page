@@ -2041,7 +2041,7 @@ svg.chev{ flex:none; width:18px; height:18px; fill:none; stroke:var(--faint); st
       <ul class="ht-ul">
         <li>ブレーキを つづけると、ターンの 向きの まま 横を 向いて、エッジで 止まります（右ターン中なら 右へ）。</li>
         <li>🌲 木に ぶつかると 転びます。ジャンプ台では とべます。</li>
-        <li>🪂 速い ときに 雪が 下へ 折れて いく 所（急に なる 所・こぶの 上）を 通ると、勢いで 宙に うきます。坂に そって おりれば 速さは そのまま。高い 所から 平らな 所へ 落ちると 転びます。</li>
+        <li>🪂 速い ときに 雪が 下へ 折れて いく 所（急に なる 所・こぶの 上）を 通ると、勢いで 宙に うきます。坂に そって おりれば 速さは そのまま。高い 所から 落ちても、ひざで 受けて 転びません（平らな 所に おりると 少し 遅く なります）。</li>
         <li>🏔 東鉢・スカイバレイの まわりの <b>ハチ北・ハチ高原・氷ノ山国際・氷ノ山</b> まで つづけて すべれます（リフトは ないので、上から 下へ。地形の はしでは 止まります）。</li>
         <li>🛹 ジブ（ボックス・レール）は、入口の 坂から まっすぐ 乗ると すべります。<b>◀ ▶</b>（円を 左右）で 板を 横に（スライド）、指を はなすと とびおりる。ハーフパイプは <b>◀ ▶</b> で 壁の ほうへ 曲がるほど 高く のぼり、速ければ 上の ふち（リップ）から まっすぐ とんで、同じ 壁に もどります。</li>
         <li>🚡 リフトの 乗り場に 入ると、リフトに 乗れます（<b>⏩ 上まで とばす</b> で すぐ 上へ）。</li>
@@ -2477,7 +2477,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=98464195"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=6cc37983"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
