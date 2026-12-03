@@ -4384,6 +4384,17 @@ async function runPackaging(browser) {
     JSON.stringify(tv.pageVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.imgVer()));
   check('  東鉢ガイド：あとから 読む ファイル（デザインの CSS）の しるしが 今の 中身と 合う',
     JSON.stringify(tv.pageAssetVer(fs.readFileSync(pathmod.join(root, 'tohachi', 'index.html'), 'utf8'))), JSON.stringify(tv.assetVer()));
+  {
+    // 東鉢ガイド：ホーム画面に 置ける（manifest）・電波が なくても 開ける（sw.js）（v726）
+    const td = pathmod.join(root, 'tohachi'), th = fs.readFileSync(pathmod.join(td, 'index.html'), 'utf8');
+    const tm = JSON.parse(fs.readFileSync(pathmod.join(td, 'manifest.webmanifest'), 'utf8'));
+    check('  東鉢ガイド：manifest の アイコンが そろう（丸く 切られる 用も）', tm.icons.every(i => fs.existsSync(pathmod.join(td, i.src))) && tm.icons.some(i => i.purpose === 'maskable') && tm.start_url === './' && tm.scope === './', true);
+    check('  東鉢ガイド：ページが manifest・apple-touch-icon・sw.js を 使う', /rel="manifest" href="manifest.webmanifest"/.test(th) && /rel="apple-touch-icon" href="apple-touch-icon.png"/.test(th) && /register\("sw.js"\)/.test(th) && fs.existsSync(pathmod.join(td, 'apple-touch-icon.png')), true);
+    const tsw = fs.readFileSync(pathmod.join(td, 'sw.js'), 'utf8');
+    check('  東鉢ガイド：sw.js は 自分の 控え（tohachi-）だけを 消す', /startsWith\('tohachi-'\)/.test(tsw) && !/excalc-/.test(tsw), true);
+    for (const f of ['icon-192.png', 'apple-touch-icon.png', 'icon-512.png', 'icon-maskable-512.png'])
+      check('  東鉢ガイド：' + f + 'は50KB未満', fs.statSync(pathmod.join(td, f)).size < 50 * 1024, true);
+  }
 
   check('  ショートカットが5つ（業務手帳を足した v447）', mf.shortcuts.length, 5);
   check('  ショートカットに ?p= が付く', mf.shortcuts.every(s2 => /\?p=[a-z]+$/.test(s2.url)), true);

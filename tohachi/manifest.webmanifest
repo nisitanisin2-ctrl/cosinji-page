@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "ハイパーボウル東鉢ガイド",
+  "short_name": "東鉢ガイド",
+  "description": "兵庫県養父市のスキー場「ハイパーボウル東鉢」の非公式ガイド。本物の地形の3Dマップ・コース・リフト・1日のプラン・アクセス。一度開けば電波がなくても見られます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F6F8",
+  "theme_color": "#F4F6F8",
+  "categories": ["travel", "sports", "navigation"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "3Dマップ", "short_name": "3Dマップ", "url": "./#map", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "情報（料金・時間・アクセス）", "short_name": "情報", "url": "./#info", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

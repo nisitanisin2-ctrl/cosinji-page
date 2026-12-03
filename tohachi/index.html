@@ -24,6 +24,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2367D1F5'/%3E%3Cpath d='M6 50 26 18l8 12 6-8 18 28z' fill='%230B1320'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="東鉢ガイド">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=bdf9665b";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
 <style>
 /* デザイン B「リゾートアプリ」（v717〜。v718 から A・C・D にも 切りかえられる。いちばん 下の「デザインの 切りかえ」）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
@@ -1114,12 +1120,19 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .brand-en .en-d{ display:none; }
 /* デザインを えらぶ 窓（ヘッダーの 右上から 出る） */
 /* 情報 > このアプリ の「見た目（デザイン）」（v726〜。前は 右上の パレットの 窓）。読みこむ あいだは 印が 点めつ */
-.dsgset{ margin:26px 0 30px; }
+#about-app .dsgset, #about-app .pwaset{ padding-block:0; } /* 画面の 節（section）の 上下の すきまは つけない（A・C の 形でも） */
+.dsgset{ margin:24px 0 26px; }
 .dsg-h{ margin:0 0 10px; }
 @media (min-width:720px){ .dsg-list{ grid-template-columns:repeat(2,minmax(0,1fr)); max-width:760px; } }
 .dsg-list button[aria-busy="true"] .ok{ visibility:visible; animation:dsgBusy .7s ease-in-out infinite alternate; }
 @keyframes dsgBusy{ from{ opacity:.15; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .dsg-list button[aria-busy="true"] .ok{ animation:none; opacity:.5; } }
+/* 情報 > このアプリ の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
+.pwaset{ margin:0 0 26px; }
+.pwaset .btn[hidden]{ display:none; }
+.pwa-state{ margin:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--text); line-height:1.6; }
+.pwa-state b{ font-weight:700; }
+.pwaset .btnrow{ margin-top:10px; }
 html.skwait body{ visibility:hidden; } /* A・C・D の CSS が 来るまで（B の 形が 一瞬 見えないように。4秒で あきらめて 出す） */
 .dsg-list{ display:grid; gap:6px; }
 .dsg-list button{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:8px 12px 8px 8px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -1638,6 +1651,12 @@ small{ font-size:max(.75rem, .83em); }
       <button type="button" data-design="d" aria-pressed="false"><i class="sw sw-d" aria-hidden="true"></i><span class="dt"><b>D アウトドア・ブランド</b><small>チャコールの 帯と オレンジ、太い 英字と ななめの 札</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
     </div>
     <p class="dsg-note">明るさは 右上の 太陽／月で 切りかえます。3Dマップの 画面は どの デザインでも 同じです。</p>
+  </section>
+  <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
+    <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
+    <p class="pwa-state" id="pwaState" aria-live="polite">しらべて います…</p>
+    <div class="btnrow"><button type="button" class="btn" id="pwaInstall" hidden>📲 ホーム画面に 置く</button></div>
+    <p class="dsg-note" id="pwaHow"></p>
   </section>
   <p><b>参考にした情報</b></p>
   <ol class="refs">
@@ -7062,6 +7081,41 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 { const h=(location.hash||"").slice(1); if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
 renderHome();
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
+
+/* ---------- v726：電波が なくても 開ける（sw.js が 控えを 持つ）・ホーム画面に 置ける（manifest） ----------
+   公開した ページ（https）だけ。プレビューの 枠（iframe）や ファイルで 開いた ときは 登録しない */
+{ const inFrame=(()=>{ try{ return window.top!==window.self; }catch(e){ return true; } })();
+  const can="serviceWorker" in navigator && !inFrame && (location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  const standalone=()=>{ try{ return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } };
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  const st=$("#pwaState"), how=$("#pwaHow"), ib=$("#pwaInstall"); let ask=null;
+  // 見て いない タブの 写真も 電波の ある うちに 控えておく（3D の 絵は 地図を 開いた ときに 控える）
+  const urls=()=>{ const set=new Set(), add=x=>{ if(x&&/^img\/[^?#]+\.(webp|jpe?g|png)$/i.test(x)) set.add(x); };
+    document.querySelectorAll("img").forEach(i=>add(i.getAttribute("src")||i.dataset.src));
+    document.querySelectorAll("video[poster]").forEach(v=>add(v.getAttribute("poster")));
+    document.querySelectorAll('[style*="url("]').forEach(el=>{ const m=(el.getAttribute("style")||"").match(/url\(["']?(img\/[^"')]+)/); if(m) add(m[1]); });
+    return [...set]; };
+  async function state(){ if(!st) return;
+    if(!can){ st.textContent=inFrame?"この プレビューの 画面では 使えません。公開した ページ（https）で 開くと、ホーム画面に 置けて、電波が なくても 見られます。":"この ブラウザでは 保存が できません（電波が ある ところで 見て ください）。"; return; }
+    let page=false, pics=0, map=false;
+    try{ const ks=await (await caches.open("tohachi-static-v1")).keys(); pics=ks.filter(k=>/\/img\/(real|howto)\//.test(k.url)||/\/img\/hero\.jpg/.test(k.url)).length; map=ks.some(k=>/\/img\/terrain\.png\?v=/.test(k.url)); }catch(e){}
+    try{ page=!!(await (await caches.open("tohachi-pages-v1")).match(new URL("./",location.href).href)); }catch(e){}
+    st.innerHTML=(standalone()?"✓ <b>ホーム画面から 開いて います</b><br>":"")+"📦 この 端末に 保存："+(page?"ページ ✓":"ページ（保存中…）")+"・写真 "+(pics?pics+"枚 ✓":"（保存中…）")+"・3Dマップ "+(map?"✓":"（一度 開くと 保存）")+(navigator.onLine?"":"<br>📴 いまは 電波が ありません。保存した 内容で 表示して います");
+  }
+  function hint(){ if(!how) return; ib.hidden=!ask||standalone();
+    how.textContent=standalone()||!can?"":ask?"":ios?"iPhone・iPad：Safari の 共有ボタン（□に↑）→「ホーム画面に追加」で 置けます。":"ブラウザの メニュー（︙）→「ホーム画面に追加」または「アプリを インストール」で 置けます。"; }
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ask=e; hint(); });
+  addEventListener("appinstalled",()=>{ ask=null; hint(); toast("📲 ホーム画面に 置きました"); });
+  if(ib) ib.onclick=async()=>{ if(!ask) return; const e=ask; ask=null; try{ await e.prompt(); await e.userChoice; }catch(err){} hint(); };
+  addEventListener("offline",()=>{ toast("📴 電波が ありません。保存して ある 内容で 見られます"); state(); });
+  addEventListener("online",()=>{ toast("📶 つながりました"); state(); });
+  if(can){ const reg=()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{
+      const c=navigator.connection; if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||""))) return state(); // 節約中は 先回りしない
+      setTimeout(()=>{ try{ r.active&&r.active.postMessage({type:"warm",urls:urls()}); }catch(e){} setTimeout(state,8000); },5000); return state(); }).catch(()=>state());
+    if(document.readyState==="complete") reg(); else addEventListener("load",reg,{once:true});
+    if(!navigator.onLine) setTimeout(()=>toast("📴 電波が ありません。保存して ある 内容で 表示して います"),1500); }
+  state(); hint();
+  const ai=document.querySelector('#scr-info .subnav [data-go="about-app"]'); if(ai) ai.addEventListener("click",()=>{ state(); hint(); }); }
 })();
 </script>
 </body>
