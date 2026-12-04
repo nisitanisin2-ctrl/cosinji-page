@@ -2700,13 +2700,15 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   //  地形は 約7.8m ごとの 点を 直線で つないだ 面なので、その 折れ目ごとに 小さく 跳ねない ように、
   //   ① 前後を ならした 本当の 地形で N≦0 ② ひざを のばして 雪に ついて いられる はば（AIRC.ha m）より 雪が 下がる ときだけ とぶ
   //  空気の 抵抗：½×空気の 重さ（1.17kg/m³：標高 約1000m・-5℃）×CdA（前から 見た 大きさ×形）×速さ² を 60kg で わる
-  const RM=60, KD=.5*1.17/RM, CDA={up:.6,tuck:.33,air:.45}, AIRS=1-1/EX; // 滑る 人の 重さ（kg）・CdA（立つ・クローチ・空中 m²）・見た目の 高さ → 本当の 高さ
-  const LKW=[1,6,15,20,15,6,1].map(v=>v/64), LKD=2.6, AIRC={r:1,ha:.25}; // ならし方（±約8m）・とぶ きまり（N≦0・ひざの はば 25cm）
+  //  v729：v728 は とばなさすぎ。v727（見た目の 高さの まま）と v728（本当の 高さ）の まんなか（AIRB=.5）に する：
+  //   空中では 地形の 高さを 1＋(EX−1)×(1−AIRB) 倍（=1.175倍）と して 計算する（KA＝その 倍率÷EX。AIRS＝1−KA を 見た目の 高さから ひく）。とぶ きまりも まんなか
+  const RM=60, KD=.5*1.17/RM, CDA={up:.6,tuck:.33,air:.45}, AIRB=.5, KA=(1+(EX-1)*(1-AIRB))/EX, AIRS=1-KA; // 滑る 人の 重さ（kg）・CdA（立つ・クローチ・空中 m²）・空中の 高さの 倍率
+  const LKW=[1,6,15,20,15,6,1].map(v=>v/64), LKD=2.6, AIRC={r:.75+.25*AIRB,ha:.15+.1*AIRB}; // ならし方（±約8m）・とぶ きまり（雪が 下へ 曲がる 強さ・ひざの はば：v727 .75・15cm ／ v728 1・25cm の まんなか）
   function frHS(x,z,fx,fz,u){ let h=0; for(let k=0;k<7;k++){ const d=u+(k-3)*LKD; h+=LKW[k]*hAt(x+fx*d,z+fz*d); } return h; }
   function frLaunch(x,z,fx,fz,vh,g,dt,ox,oz){
     if(vh<4||dt<=0) return false;
-    const yt=FR.y-AIRS*hAt(ox,oz), vt=FR.vy/EX, ytb=yt+vt*dt-.5*FRG*dt*dt; if(ytb<=g/EX+.002) return false; // 本当の 高さで：雪の ほうが 上 → 雪に そって すべる
-    const k2=(frHS(x,z,fx,fz,2.5)-2*frHS(x,z,fx,fz,0)+frHS(x,z,fx,fz,-2.5))/6.25/EX; if(-k2*vh*vh<AIRC.r*FRG) return false; // ① N≦0（ならした 本当の 地形）
+    const yt=FR.y-AIRS*hAt(ox,oz), vt=FR.vy*KA, ytb=yt+vt*dt-.5*FRG*dt*dt; if(ytb<=g*KA+.002) return false; // 空中の 高さで：雪の ほうが 上 → 雪に そって すべる
+    const k2=(frHS(x,z,fx,fz,2.5)-2*frHS(x,z,fx,fz,0)+frHS(x,z,fx,fz,-2.5))/6.25*KA; if(-k2*vh*vh<AIRC.r*FRG) return false; // ① N≦0（ならした 地形・空中の 高さ）
     const h=1/60; let px=x, pz=z, py=ytb, vy=vt-FRG*dt, hv=vh, ok=false; // ② 本当の 高さで 放物線（空気の 抵抗 こみ）を たどる（台・パイプも）
     for(let t=h;t<1.5;t+=h){ const kd=KD*CDA.air*Math.hypot(hv,vy); vy-=(FRG+kd*vy)*h; hv*=1-kd*h; py+=vy*h; px+=fx*hv*h; pz+=fz*hv*h;
       const sep=py-(hTop(px,pz)-AIRS*hAt(px,pz)); if(sep<0) return false; if(sep>AIRC.ha){ ok=true; break; } }
@@ -2741,7 +2743,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const hit=frHit(nx,nz)||(jibCur.length?jibHit(nx,nz):null); if(hit){ frCrash(hit); return; }
     const ox=FR.x, oz=FR.z; FR.x=nx; FR.z=nz; const pn=pipeCur.length?pipeAt(nx,nz):null, rp=pn?null:rampAt(nx,nz), g=pn?pn.y:hAt(nx,nz)+(rp?rp.y:0), yP=FR.y; // 空中からも 台・パイプの 上に おりられる
     if(FR.air){ const y0=FR.y, dH=hAt(nx,nz)-hAt(ox,oz); // v728：空中は 本当の 高さで（地形の 見た目の EX倍は 雪からの 高さに 入れない）
-      if(FR.vt==null) FR.vt=dt>0?FR.vy-AIRS*dH/dt:FR.vy/EX; // とび出した ときの 本当の 上下の 速さ（台・ジブ・パイプ・ジャンプの ボタンから）
+      if(FR.vt==null) FR.vt=dt>0?FR.vy-AIRS*dH/dt:FR.vy*KA; // とび出した ときの 空中の 上下の 速さ（台・ジブ・パイプ・ジャンプの ボタンから）
       const hs=FR.pa?Math.hypot(FR.pa.vx,FR.pa.vz):vh, kd=KD*CDA.air*Math.hypot(hs,FR.vt); FR.vt-=(FRG+kd*FR.vt)*dt; // 重力と 空気の 抵抗（60kg）
       FR.y+=FR.vt*dt+AIRS*dH; if(dt>0) FR.vy=(FR.y-y0)/dt; FR.v=Math.min(26,Math.hypot(hs,FR.vt));
       if(FR.vy<0&&jibCur.length){ const J=jibCatch(nx,nz,y0,FR.y); if(J){ frJibOn(J,true); return; } } // ジブの 上に おりた
@@ -2750,9 +2752,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
           const P=FR.pv={o,va:va*Math.sqrt(1+gt*gt)*.96,wc:(vc+vyr*pn.gv)/kv*.96}; FR.pipe=o; imp=Math.max(0,-(vyr-pn.gv*vc)/kv); FR.v=Math.min(26,Math.hypot(P.va,P.wc)); if(FR.v>.05) FR.h=Math.atan2(P.va*o.ax+P.wc*o.cx,P.va*o.az+P.wc*o.cz); }
         else { // パイプの 外（雪・台の 上）に おりた（v727）：とんで きた 速さを おりた 坂に そわせる。坂に そって おりると 軽く 速さも のこる。高い 所から 平らな 所に 落ちても 転ばない（ひざで 深く 受けて、速さが 少し へる）
           const hv=PA?Math.hypot(hvx,hvz):vh; if(PA) FR.h=Math.atan2(hvx,hvz);
-          const lx=Math.sin(FR.h), lz=Math.cos(FR.h), tW=frSlope(nx,nz,lx,lz), rk=rp?rp.k*Math.cos(FR.h-rp.r.h):0, lR=tW/EX+rk, q=Math.sqrt(1+lR*lR), vt=FR.vt!=null?FR.vt:FR.vy/EX; // 本当の 坂と 本当の 上下の 速さで
-          imp=Math.max(0,(lR*hv-vt)/q); // 雪に ぶつかる 速さ（坂に 直角）
-          FR.v=Math.min(26,Math.max(0,(hv+vt*lR)/q*(1-Math.min(.25,.02*imp)))); } // 坂に そう 速さ（ひざで 受けた ぶん 少し へる）
+          const lx=Math.sin(FR.h), lz=Math.cos(FR.h), tW=frSlope(nx,nz,lx,lz), rk=rp?rp.k*Math.cos(FR.h-rp.r.h):0, lR=tW/EX+rk, lA=tW*KA+rk, q=Math.sqrt(1+lA*lA), vt=FR.vt!=null?FR.vt:FR.vy*KA; // 空中の 坂と 上下の 速さで
+          imp=Math.max(0,(lA*hv-vt)/q); // 雪に ぶつかる 速さ（坂に 直角）
+          FR.v=Math.min(26,Math.max(0,(hv+vt*lA)/q/q*Math.sqrt(1+lR*lR)*(1-Math.min(.25,.02*imp)))); } // 坂に そう 速さ（ひざで 受けた ぶん 少し へる。雪の 上の 速さは 本当の 坂で）
         FR.land=Math.min(1,.35+imp*.09); frBurst(6+Math.min(14,Math.round(imp*2)),.8); frTrackBreak(); frTrickLand(); if(FR.crash) return; } }
     else if(rp&&g-FR.y>.45){ const r=rp.r; frCrash([r.jib?"jib":"jump",r.x+Math.sin(r.h)*r.J.L*.5,r.z+Math.cos(r.h)*r.J.L*.5,Math.hypot(r.J.L,r.J.W)*.55]); return; } // 台の うしろ・横の 高い かべ
     else { const off=FR.ramp&&!rp?FR.ramp:null; FR.ramp=rp?{r:rp.r,u:rp.u,k:rp.k}:null;
@@ -2928,7 +2930,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const XAREA=[["ハチ北",300,-230,340],["ハチ高原",-110,260,250],["氷ノ山国際",-120,900,330],["氷ノ山",-494,1292,220]]; // 名前・地図の 座標・はんい
   function xArea(x,y){ let b=null, bd=1; for(const a of XAREA){ const d=Math.hypot(x-a[1],y-a[2])/a[3]; if(d<bd){ bd=d; b=a[0]; } } return b; }
   function frHudUpd(dt){ frHudT-=dt; if(frHudT>0) return; frHudT=.15;
-    const kmh=String(Math.round((FR.air&&FR.avh!=null&&!RPL.on?Math.hypot(FR.avh,FR.vt!=null?FR.vt:FR.vy/EX):FR.v)*3.6)); if(frVel.textContent!==kmh) frVel.textContent=kmh; // 空中は 落ちる 速さも 入れる
+    const kmh=String(Math.round((FR.air&&FR.avh!=null&&!RPL.on?Math.hypot(FR.avh,FR.vt!=null?FR.vt:FR.vy*KA):FR.v)*3.6)); if(frVel.textContent!==kmh) frVel.textContent=kmh; // 空中は 落ちる 速さも 入れる
     const s=FR.crash?"😵 転んだ！ 起き上がり中…":frPlace(); if(s!==frWhereS){ frWhereS=s; frWhere.textContent=s; frWhere.hidden=!s; } }
   // ===== リフト：乗り場に 入ったら 乗る（いすの 目線）。上に 着いたら 降り場から すべる =====
   function frBoard(o){ rpCut(); FR.lift=o; FR.v=0; FR.w=0; FR.air=false; FR.hist.length=0; frStickUp(); frStick.hidden=true; frMini.hidden=true; frCtlBox.hidden=true; frTrackBreak(); riderM.visible=false;
