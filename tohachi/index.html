@@ -1127,6 +1127,8 @@ small{ font-size:max(.75rem, .83em); }
 .map{ --mb:#FFFFFF; --mt:#0E1A2B; --ms:#55657A; --ml:#E3E8EF; --ma:#0771B0; --msd:0 1px 2px rgba(14,26,43,.16), 0 6px 14px -6px rgba(14,26,43,.40); }
 #map .stage-map{ padding-block:4px 8px; }
 #map .stage{ gap:6px; }
+/* スマホ：キーボードで 下の レベル・コースの ボタンや くわしくへ もどる とき、上に くっつく 地図の うしろに かくさない（--smh は 地図の 高さ） */
+@media (max-width:899px){ html:has(body[data-tab="map"]:not(.fs3d) :is(#lvDock, #detail):focus-within){ scroll-padding-top:calc(var(--head) + env(safe-area-inset-top, 0px) + var(--smh, 0px) + 12px); } }
 /* カード：メニューが カードの 下まで 出せるように はみ出しは かくさない（角は 帯と 地図で 丸く） */
 #map .map{ overflow:visible; border:0; box-shadow:0 1px 2px rgba(14,26,43,.14), 0 10px 24px -12px rgba(14,26,43,.45); }
 #map .mstrip{ border-radius:18px 18px 0 0; }
@@ -2624,6 +2626,7 @@ function hasEdData(){ return ["courses3d","my3d","env3d","draft3d","names3d","dr
 let edOn=(()=>{ const v=store.get("edOn3d",null); return v===true||v===false?v:(inPreview||hasEdData()); })();
 function edApply(){ const m=$(".stage-map .map"); m.classList.toggle("edoff",!edOn); const a=$("#setEd"); if(a) a.setAttribute("aria-checked",String(edOn)); }
 // 地図の 下の ボタン（すべる人を 見る など）が 出て いる 間は、えらんだ コースを その 上の まん中に 映す
+{ const sm=$("#map .stage-map"); if(sm&&window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty("--smh",sm.offsetHeight+"px")).observe(sm); } // 上に くっつく 地図の 高さ
 function actsInset(){ const a=$("#mcActs"), on=!!(a&&!a.hidden); viewInset.b=on?52:0; $(".stage-map .map").classList.toggle("hasacts",on); }
 
 // 右上の「メニュー」：見た目・線・全体・全画面・自由に すべる・リプレイ・使い方・エディター。外を 押す・Esc・✕ で 閉じる
