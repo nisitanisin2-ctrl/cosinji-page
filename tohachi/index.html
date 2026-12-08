@@ -66,6 +66,7 @@ body{ margin:0; background:var(--bg); color:var(--text); line-height:1.75; font-
   -webkit-text-size-adjust:100%; overflow-x:hidden; overflow-x:clip; -webkit-font-smoothing:antialiased; }
 button,input,select{ font:inherit; color:inherit; }
 button:focus-visible,a:focus-visible,input:focus-visible{ outline:2px solid var(--acc2); outline-offset:2px; }
+button.gpf{ outline:3px solid var(--acc2); outline-offset:2px; } /* ゲームパッドで えらんで いる ボタン（3Dマップ） */
 a{ color:var(--acc); text-underline-offset:3px; }
 h2{ font-size:clamp(1.45rem,3.6vw,1.9rem); line-height:1.35; margin:0 0 .35em; font-weight:700; letter-spacing:.01em; text-wrap:balance; }
 h3{ font-size:1.02rem; line-height:1.5; margin:0 0 .35em; font-weight:700; text-wrap:balance; }
@@ -2095,6 +2096,21 @@ small{ font-size:max(.75rem, .83em); }
         </tbody>
       </table></div>
       <p class="ht-note">角度・きょり・見える はばは 見る 位置（🎥 近く・🚁 遠く）ごとに この 端末に 覚えます。👀 目線 では 上の「目線で すべる」と 同じ（たてに なぞると 上・下、2本指で 見える はば）。</p>
+      <div class="ht-tw"><table class="ht-tbl">
+        <thead><tr><th scope="col">🎮 ゲームパッド</th><th scope="col">ボタン・スティック</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">はじめる</th><td>地図で <b>START</b> → 十字キーで えらんで <b>Ⓐ</b>（<b>Ⓑ</b> で 閉じる）</td></tr>
+          <tr><th scope="row">ターン・加速・ブレーキ</th><td><b>左スティック</b>（たおした 強さの まま）・十字キー</td></tr>
+          <tr><th scope="row">加速・ブレーキ</th><td><b>RT</b>（R2）で 加速・<b>LT</b>（L2）で ブレーキ（押す 深さの まま）。<b>Ⓑ</b> でも ブレーキ</td></tr>
+          <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック</td></tr>
+          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td><b>Ⓧ</b>、<b>Ⓐ</b> を すばやく 2回、または <b>左スティック</b>を クルッと 1周（回した 向きに 回る）</td></tr>
+          <tr><th scope="row">見る 位置</th><td><b>Ⓨ</b></td></tr>
+          <tr><th scope="row">見回す・上下</th><td><b>右スティック</b>（よこは はなすと もどる）。<b>R3</b>（右スティックを 押す）で もとに</td></tr>
+          <tr><th scope="row">リプレイ・終わる</th><td><b>START</b> で リプレイ・<b>BACK</b> で 終わる</td></tr>
+          <tr><th scope="row">リフト・サンキッド</th><td><b>Ⓐ</b> で 上まで とばす</td></tr>
+        </tbody>
+      </table></div>
+      <p class="ht-note">ボタンは Xbox の 名前です。PlayStation では Ⓐ＝✕・Ⓑ＝○・Ⓧ＝□・Ⓨ＝△、START＝OPTIONS・BACK＝SHARE（CREATE）。ほかの コントローラーも 同じ 置き場所（下・右・左・上）の ボタンです。つないだら どれか ボタンを 押すと 使えるように なります。ほかの ページの 中に うめこまれて いる ときは、ブラウザが 使わせない ことが あります。</p>
       <ul class="ht-ul">
         <li>ブレーキを つづけると、ターンの 向きの まま 横を 向いて、エッジで 止まります（右ターン中なら 右へ）。</li>
         <li>🌲 木に ぶつかると 転びます。ジャンプ台では とべます。</li>
@@ -2142,6 +2158,16 @@ small{ font-size:max(.75rem, .83em); }
           <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>5秒 もどる・すすむ</td></tr>
           <tr><th scope="row"><kbd>C</kbd></th><td>カメラを かえる</td></tr>
           <tr><th scope="row"><kbd>Esc</kbd></th><td>閉じる</td></tr>
+        </tbody>
+      </table></div>
+      <div class="ht-tw"><table class="ht-tbl">
+        <thead><tr><th scope="col">🎮 ゲームパッド</th><th scope="col"></th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><b>Ⓐ</b></th><td>止める・再生</td></tr>
+          <tr><th scope="row">十字キー ← →</th><td>5秒 もどる・すすむ（押しつづけると つづけて）</td></tr>
+          <tr><th scope="row"><b>Ⓨ</b></th><td>カメラを かえる</td></tr>
+          <tr><th scope="row"><b>右スティック</b></th><td>カメラを 動かす（はなしても その まま。<b>R3</b> で もとに）</td></tr>
+          <tr><th scope="row"><b>Ⓑ</b>・<b>START</b></th><td>閉じる</td></tr>
         </tbody>
       </table></div>
       <ul class="ht-ul">
@@ -2539,7 +2565,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=3a6fdb0a"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=27581b0c"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 

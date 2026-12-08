@@ -2896,7 +2896,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if((TRK.spin||TRK.flip)&&p<.7){ // まわりきれずに おりた：転ぶ（その場で すわりこむ）
       const fl=frFall(FR.x,FR.z,3), side=(-Math.cos(FR.h)*fl[0]+Math.sin(FR.h)*fl[1])>=0?1:-1; FR.v=0; FR.w=0; FR.hist.length=0;
       FR.crash={t:0,T:2.1,side,h0:FR.h,h1:FR.h,kind:"trick"}; frBurst(18,1.2); frTrackBreak();
-      try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){} frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); return; }
+      try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){} gpRumble(.8,.5,160); frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); return; }
   }
   // 技の まわり方（いまの 進み ぐあいで）：スピンは たてじく、バックフリップは スキーは 横じく（頭が うしろへ）、スノボは 進む 向きの じく（頭が かかとがわへ）
   function trkRot(q){ const e=sst(0,1,Math.min(1,TRK.t/TRK.T)), fx=Math.sin(FR.h), fz=Math.cos(FR.h);
@@ -2924,7 +2924,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const side=(-Math.cos(FR.h)*fl[0]+Math.sin(FR.h)*fl[1])>=0?1:-1; // 下がわへ たおれる
     FR.crash={t:0,T:2.1,side,h0:FR.h,h1:Math.atan2(c[0],c[1]),kind}; frBurst(16+Math.min(22,Math.round(imp*1.4)),1.3); frTrackBreak();
     toast({tree:"🌲 木に ぶつかって 転びました",pole:"💥 リフトの 支柱に ぶつかって 転びました",jump:"💥 ジャンプ台に ぶつかって 転びました",jib:"💥 ジブに ぶつかって 転びました",sk:"💥 サンキッドに ぶつかって 転びました",fence:"💥 さくに ぶつかって 転びました",arch:"💥 アーチに ぶつかって 転びました",sign:"💥 かんばんに ぶつかって 転びました"}[kind]||"💥 建物に ぶつかって 転びました");
-    try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){}
+    try{ if(navigator.vibrate) navigator.vibrate(70); }catch(_){} gpRumble(.8,.5,160);
     frFlash.classList.remove("on"); void frFlash.offsetWidth; frFlash.classList.add("on"); }
   const frK=C=>{ const t=C.t; if(t<.35) return 1-Math.pow(1-t/.35,3); if(t<1.45) return 1; const u=Math.min(1,(t-1.45)/.65); return 1-u*u*(3-2*u); }; // たおれ ぐあい（0〜1）
   // ===== 毎フレーム =====
@@ -3236,7 +3236,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(FR.on&&!RPL.on&&!frPkOn&&k==="p"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){ const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; e.preventDefault(); e.stopImmediatePropagation(); frPkOpen(); } },true);
   $("#frBtn").onclick=()=>frPkOpen(); frPinBtn.onclick=()=>frPkOpen(); $("#frExit").onclick=()=>frStop();
   const frCoarse=matchMedia("(pointer: coarse)").matches;
-  function frHelpShow(){ frHelp.innerHTML=frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で もう一度 <b>タップ</b>で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
+  function frHelpShow(){ frHelp.innerHTML=GP.seen&&gpGet()?GPHELP:frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>右下の 円を <b>タップ</b>で ジャンプ、空中で もう一度 <b>タップ</b>で トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
       :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br><b>はなす</b>と ジャンプ、空中で 円に <b>ふれる</b>と トリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
       :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ（空中で もう一度 押すと トリック）・<b>M</b> 音・<b>R</b> リプレイ・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
     frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),10000); }
@@ -3286,7 +3286,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   frCtlBox.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ if(b.dataset.c!==frCtl) setCtl(b.dataset.c); b.blur(); });
   frCal.onclick=()=>{ TL.p0=null; toast("いまの 持ち方を まっすぐに しました"); frCal.blur(); };
   addEventListener("orientationchange",()=>{ TL.p0=null; }); if(screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener("change",()=>{ TL.p0=null; });
-  function frTiltTick(dt){ if(frCtl!=="tilt"||!TL.got||FR.lift) return; const r=tiltRead();
+  function frTiltTick(dt){ if(frCtl!=="tilt"||!TL.got||FR.lift||GP.act) return; // ゲームパッドを たおして いる 間は そちら const r=tiltRead();
     if(TL.p0==null) TL.p0=Math.max(.17,Math.min(1.4,r.pitch)); // まっすぐ（10〜80°）
     const D=Math.PI/180, ax=(v,dz,full)=>Math.abs(v)<dz?0:Math.max(-1,Math.min(1,(v-Math.sign(v)*dz)/(full-dz)));
     const tx=ax(r.roll,3*D,24*D), ty=ax(r.pitch-TL.p0,4*D,18*D), k=1-Math.exp(-dt*12); TL.sx+=(tx-TL.sx)*k; TL.sy+=(ty-TL.sy)*k;
@@ -3646,7 +3646,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   if(/[?&]dbg3d/.test(location.search)) window.__rp={REC,RPL,RPV,RF,live:()=>rpLive(),open:R=>rpOpen(R),close:()=>rpClose(),seek:t=>rpSeekTo(t,true),cam:c=>rpSetCam(c),toggle:()=>rpToggle(),spd:s=>{ RPL.spd=s; rpUi(); },fromRec:()=>rpFromRec(),
     enc:R=>rpEnc(R),dec:b=>rpDec(b),zip:b=>rpZip(b),unzip:(b,z)=>rpUnzip(b,z),save:R=>rpSaveR(R),list:()=>RDB.list(),del:id=>RDB.del(id),q:()=>rpQ,mem:()=>rpMem.length,cnt:()=>rpSavedN,ses:()=>({sid:REC.sid,keep:REC.keep,name:REC.name,n:REC.n,at:REC.at}),play:m=>rpPlayItem(m),pick:()=>rpPkOpen(),vid:(a,b)=>rpvStart(a,b),vstop:()=>rpvStop(),mime:a=>rpvMime(a),tap:()=>rpBarTap(),front:()=>frontBtn.click(),
     st:()=>({hide:RPL.hide,adj:JSON.parse(JSON.stringify(RPL.adj)),fp:[+fpTilt.toFixed(3),+fpWide.toFixed(3)],ly:+lookYaw.toFixed(3),cfov:+camera.fov.toFixed(2),front:!frontBtn.hidden,on:RPL.on,T:+RPL.T.toFixed(3),dur:RPL.R&&+RPL.R.dur.toFixed(3),i:RPL.i,cam:RPL.cam,play:RPL.play,spd:RPL.spd,n:REC.n,live:RPL.live,boot:RPL.boot,fov:RPL.fov,camIdx,gear,FR:{x:FR.x,z:FR.z,v:FR.v,h:FR.h,air:FR.air,crash:!!FR.crash,on:FR.on,hold:FR.hold},vid:RPV.on,blob:RPV.blob&&RPV.blob.size,ext:RPV.ext})};
-  if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,AIRC,snd:SND,sk:()=>({L:SKG.L,h:SKG.h,a:skW(0,0),b:skW(SKG.L,0),y0:skY(0),y1:skY(SKG.L),on:FR.sk&&Object.assign({},FR.sk),F:SKG.F.length,C:SKG.C.map(c=>c.slice())}),skW:(u,v)=>skW(u,v),skY:u=>skY(u),skHit:(x,z)=>skHit(x,z),skLoc:(x,z)=>skLoc(x,z),ch:()=>({set:JSON.parse(JSON.stringify(chSet)),cur:chCur()&&Object.assign({},chCur()),ly:lookYaw,lh:lookHome,cam:CAMS[camIdx][0],fov:camera.fov,cp:camera.position.toArray(),tg:controls.target.toArray(),fp:[fpTilt,fpWide]}),trick:()=>frTrick(),swh:()=>frSwitch(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
+  if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,AIRC,gpPoll:dt=>gpPoll(dt||1/60),gp:()=>({ok:GP.ok,act:GP.act,seen:GP.seen,lk:GP.lk,cir:GP.cir,cam:camIdx,ly:+lookYaw.toFixed(3),fpt:+fpTilt.toFixed(3),pk:frPkOn,rpl:RPL.on,rcam:RPL.cam,play:!!RPL.play,T:+(RPL.T||0).toFixed(2)}),snd:SND,sk:()=>({L:SKG.L,h:SKG.h,a:skW(0,0),b:skW(SKG.L,0),y0:skY(0),y1:skY(SKG.L),on:FR.sk&&Object.assign({},FR.sk),F:SKG.F.length,C:SKG.C.map(c=>c.slice())}),skW:(u,v)=>skW(u,v),skY:u=>skY(u),skHit:(x,z)=>skHit(x,z),skLoc:(x,z)=>skLoc(x,z),ch:()=>({set:JSON.parse(JSON.stringify(chSet)),cur:chCur()&&Object.assign({},chCur()),ly:lookYaw,lh:lookHome,cam:CAMS[camIdx][0],fov:camera.fov,cp:camera.position.toArray(),tg:controls.target.toArray(),fp:[fpTilt,fpWide]}),trick:()=>frTrick(),swh:()=>frSwitch(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
     tp:(x,z,h)=>{ FR.x=x; FR.z=z; FR.y=hTop(x,z); FR.ramp=null; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; rpCut(); },
     cs:id=>frCourseStart(id), from:k=>frFromSt(k), nm:k=>frNm(k), go:k=>frGo(k), place:()=>{ frPlT=0; return frPlace(); }, pkKeys:()=>{ frPkBuild(""); return [...frPkB.querySelectorAll("button[data-k]")].map(b=>b.dataset.k); }, tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, park:()=>pkCur.map(p=>({t:p.t,zs:p.zs,x:p.x,z:p.z,h:p.h,L:p.L,W:p.W})), jibs:()=>jibCur.map(o=>({t:o.t,x:o.x,z:o.z,sx:o.sx,sz:o.sz,h:o.h,Lj:o.q.Lj,Lr:o.q.Lr,tol:o.tol})), pipes:()=>pipeCur.map(o=>({x:o.x,z:o.z,h:o.h,L:o.L,H:o.H,lip:pipeLip(o,1)})), jib:()=>FR.jib&&{t:FR.jib.o.t,u:FR.jib.u,st:FR.jib.st,off:FR.jib.off}, pa:()=>FR.pa&&{t:FR.pa.t,T:FR.pa.T,sd:FR.pa.sd}, pipe:()=>!!FR.pipe, pv:()=>FR.pv&&{va:FR.pv.va,wc:FR.pv.wc}, htop:(x,z)=>hTop(x,z), pat:(x,z)=>{ const p=pipeAt(x,z); return p&&{u:p.u,v:p.v,d:p.d,w:p.w,y:p.y,gu:p.gu,gv:p.gv,lip:p.lip,out:p.out}; }, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
     tree:(X,Z,R)=>{ const px=X/M+W2, py=Z/M+H2, r=R/M; let b=null, bd=1e18; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-px)**2+(AF.y[i]-py)**2; if(d<bd&&d<r*r){ bd=d; b=[(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,frTreeR(AF.x[i],AF.y[i],AF.s[i])]; } } return b; }};
@@ -4179,7 +4179,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 描く：カメラが動いたとき・動きがあるときだけ（止まっている間は描かない。近くで見ている間は、いすを動かすため少しずつ）
   let running=false, last=0, lastR=0, chairT=0, prevBusy=false, slowN=0, slowT=0, sndM=0; const pc=new THREE.Vector3(), pt=new THREE.Vector3();
   function loop(now){ if(!running) return; if(PAGE.curTab!=="map"){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); return; } requestAnimationFrame(loop);
-    const dt=Math.min(.1,(now-last)/1000||0); last=now; const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
+    const dt=Math.min(.1,(now-last)/1000||0); last=now; gpPoll(dt); const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
     { const vv=frOn?FR.v:(anim&&anim.v||0), cm=CAMS[camIdx][0], eye=cm==="eye", fk=(spOn||frOn)&&!rideChair&&cm!=="far"&&!(frOn&&FR.crash)?sst(16.7,24,vv):0; // fk＝時速60kmを こえた ぐあい（85kmで 1）
       const cA=frOn&&!eye?chCur():null; fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):cA?wFov(camFov(cm),cA.w):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
@@ -4325,6 +4325,55 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const armBtn=$("#armBtn"), armLabel=()=>{ armBtn.dataset.cap=gear===1?"滑り方":"腕の 形"; if(gear===1){ icoLab(armBtn,"💪 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
   armBtn.onclick=()=>{ if(gear===1){ bdIdx=(bdIdx+1)%BDST.length; FR.sw=0; store.set("boardSt",BDST[bdIdx].id); bdApply(); armLabel(); toast("🏂 "+(bdIdx+1)+"／"+BDST.length+"："+BDST[bdIdx].n); return; } armIdx=(armIdx+1)%ARMS.length; store.set("armNo",ARMS[armIdx].no); armLabel(); toast("🎿 "+(armIdx+1)+"／"+ARMS.length+"："+ARMS[armIdx].n); needDraw=true; };
   { const g0=gearBtn.onclick; gearBtn.onclick=()=>{ g0(); armLabel(); }; } // スキー／スノボを かえたら 💪 の 中身も
+  // ===== 🎮 ゲームパッド（v734）：フリーラン・リプレイ・リフトを コントローラーで（毎フレーム 読む）=====
+  //  ボタンの 番号は ふつうの 並び（standard）：0 下（Ⓐ・✕）・1 右（Ⓑ・○）・2 左（Ⓧ・□）・3 上（Ⓨ・△）・6 LT・7 RT・8 BACK・9 START・11 R3・12〜15 十字キー（上・下・左・右）
+  //  フリーラン：左スティック・十字キー＝ターン・加速・ブレーキ（たおした 強さの まま。円の 操作と 同じ 値）。RT＝加速・LT＝ブレーキ（押す 深さ）、Ⓑ＝ブレーキ
+  //   Ⓐ＝ジャンプ（空中で もう一度：トリック、すばやく 2回：スイッチ）、Ⓧ＝スイッチ（スノボ）、左スティックを クルッと 1周＝回した 向きに スイッチ（スノボ）
+  //   Ⓨ＝見る 位置、右スティック：よこ＝見回す（はなすと もどる）・たて＝カメラの 角度／目線の 上下、R3＝もとに、START＝リプレイ、BACK＝終わる。リフト・サンキッドは Ⓐ で とばす
+  //  リプレイ：Ⓐ 再生／止める、←→（十字キー・左スティック）5秒、Ⓨ カメラ、右スティック カメラを 動かす（R3 で もとに）、Ⓑ・START 閉じる（動画を 作って いる 間は Ⓑ で やめる）
+  //  地図を 見て いる とき：START＝自由に すべる（えらぶ 画面）。えらぶ 画面・リプレイの 一覧：十字キーで えらび Ⓐ で 決める、Ⓑ で 閉じる
+  //  ふつうの 並び で ない コントローラーは 左スティック・十字キー・Ⓐ〜Ⓨ だけ（右スティック・LT・RT の 番号が ちがう ことが ある）。ブラウザが 使わせない とき（ほかの ページに うめこまれた 中など）は 何も しない
+  const GP={ok:true,b:[],act:false,lk:0,seen:false,cir:false,rp:{}};
+  const GPHELP="🎮 <b>左スティック</b> ターン・加速・ブレーキ（<b>RT</b> 加速・<b>LT</b>・<b>Ⓑ</b> ブレーキ）<br><b>Ⓐ</b> ジャンプ（空中で もう一度 トリック）・<b>Ⓧ</b> スイッチ（スノボ）・<b>Ⓨ</b> 見る 位置・<b>右スティック</b> 見回す・<b>START</b> リプレイ・<b>BACK</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます（<b>Ⓐ</b> で 上まで）";
+  function gpGet(){ if(!GP.ok) return null; let L=null; try{ L=navigator.getGamepads?navigator.getGamepads():null; }catch(_){ GP.ok=false; return null; } // 使わせない ページでは 二度と 読まない
+    let g=null; if(L) for(const q of L){ if(!q||q.connected===false||!q.axes||!q.buttons) continue; if(q.mapping==="standard"){ g=q; break; } if(!g) g=q; } return g; }
+  function gpRumble(s,w,ms){ if(!GP.seen) return; const g=gpGet(), a=g&&g.vibrationActuator; if(!a||!a.playEffect) return; try{ const r=a.playEffect("dual-rumble",{duration:ms,strongMagnitude:s,weakMagnitude:w}); if(r&&r.catch) r.catch(()=>{}); }catch(_){} } // 転んだ とき ふるえる
+  function gpModal(){ for(const e of document.querySelectorAll('[aria-modal="true"]')) if(e.getClientRects().length) return true; return false; } // 使い方・はじめの 案内が 出て いる
+  function gpIdle(){ if(!GP.act) return; GP.act=false; if(frSid===null){ frKeyAxis(); frKnob.style.transform=""; } } // はなした：キー・円の 操作に もどす（キーも なければ 0）
+  function gpRep(k,d,dt){ const r=GP.rp[k]||(GP.rp[k]={d:0,t:0}); if(!d){ r.d=0; return 0; } if(d!==r.d){ r.d=d; r.t=.45; return d; } if((r.t-=dt)<=0){ r.t=.18; return d; } return 0; } // 押しつづけると くりかえす
+  function gpMark(b){ if(!b||b.classList.contains("gpf")) return; b.classList.add("gpf"); b.addEventListener("blur",()=>b.classList.remove("gpf"),{once:true}); } // ゲームパッドで えらんで いる ボタンに 枠（ブラウザは パッドの 操作に 枠を 出さない）
+  function gpNav(box,hit,d,dt){ const bs=[...box.querySelectorAll("button")].filter(b=>!b.hidden&&!b.disabled&&b.offsetParent!==null); let i=bs.indexOf(document.activeElement); if(i>=0) gpMark(bs[i]); const m=gpRep("nav",d,dt); // えらぶ 画面：十字キー（左スティック）で えらぶ（下・右＝つぎ、上・左＝まえ）・Ⓐ で 押す
+    if(m&&bs.length){ i=i<0?0:(i+m+bs.length)%bs.length; const b=bs[i]; try{ b.focus({preventScroll:true,focusVisible:true}); b.scrollIntoView({block:"nearest"}); }catch(_){} gpMark(b); return; }
+    if(hit(0)&&i>=0) bs[i].click(); }
+  function gpLook(rx,ry,dt,home){ // 右スティック：たおした 方を 見る（右へ＝右を 見る・上へ＝上を 見る）。よこ＝見回す、たて＝目線の 上下／カメラの 高さ
+    if(Math.abs(ry)<Math.abs(rx)*.4) ry=0; else if(Math.abs(rx)<Math.abs(ry)*.4) rx=0; // ほぼ よこ・ほぼ たては その 向きだけ（たては のこる 設定なので 少しの ずれで 動かさない）
+    if(!rx&&!ry){ if(GP.lk){ GP.lk=0; if(home) lookHome=true; fpSave(); chSave(); } return; }
+    GP.lk=1; lookHome=false; yawTw=null; chTw=null; if(rx) lookYaw=wrapA(lookYaw-rx*2.6*dt);
+    if(ry){ if(fpMode()) fpSetTilt(fpTilt-ry*1.1*dt); else if(chOn()) chSetT(chCur().t+ry*1.1*dt); else lookPitch=Math.max(-1,Math.min(1,lookPitch-ry*1.5*dt)); }
+    needDraw=true; }
+  function gpPoll(dt){ const g=gpGet(); if(!g){ GP.b.length=0; gpIdle(); if(GP.lk){ GP.lk=0; if(FR.on&&!RPL.on) lookHome=true; } return; }
+    if(!GP.seen){ GP.seen=true; toast(FR.on?"🎮 ゲームパッドを 使えます（左スティックで すべる・Ⓐ ジャンプ）":"🎮 ゲームパッドを 使えます（START で 自由に すべる）"); }
+    const std=g.mapping==="standard", val=i=>{ const b=g.buttons[i]; return b==null?0:typeof b==="object"?(+b.value||(b.pressed?1:0)):(+b||0); };
+    const now=[], pre=GP.b; for(let i=0;i<Math.min(17,g.buttons.length);i++) now[i]=val(i)>.5; const hit=i=>!!now[i]&&!pre[i], held=i=>!!now[i]; GP.b=now; // hit＝いま 押した（前の フレームは はなして いた）
+    const ax=i=>{ const v=+g.axes[i]||0; return Math.max(-1,Math.min(1,v)); }, lx=ax(0), ly=ax(1), rx=std?ax(2):0, ry=std?ax(3):0;
+    const dz=(x,y,d)=>{ const m=Math.hypot(x,y); if(m<d) return [0,0]; const k=Math.min(1,(m-d)/(1-d))/m; return [x*k,y*k]; }, [sx0,sy0]=dz(lx,-ly,.16), [rx0,ry0]=dz(rx,ry,.2);
+    const dpx=(held(15)?1:0)-(held(14)?1:0), dpy=(held(12)?1:0)-(held(13)?1:0), nx=dpx||(Math.abs(sx0)>.6?Math.sign(sx0):0), ny=dpy||(Math.abs(sy0)>.6?Math.sign(sy0):0);
+    if(!rpPk.hidden){ gpIdle(); if(hit(1)) rpPkClose(); else gpNav(rpPk,hit,nx||-ny,dt); return; } // リプレイの 一覧
+    if(RPL.on){ gpIdle(); if(RPV.on){ if(hit(1)) rpvCancel(); return; } // リプレイ（動画を 作って いる 間は Ⓑ で やめる だけ）
+      if(hit(1)||hit(9)){ rpClose(); return; } if(hit(0)) rpToggle(); if(hit(3)) rpCamNext(); if(hit(11)){ lookHome=true; rpAdjReset(); } const sk=gpRep("seek",nx,dt); if(sk) rpSeekBy(5*sk); gpLook(rx0,ry0,dt,false); return; }
+    if(frPkOn){ gpIdle(); if(hit(1)) frPkClose(true); else gpNav(frPk,hit,nx||-ny,dt); return; } // どこから すべる？
+    if(frTapOn){ gpIdle(); if(hit(1)) frTapEnd(true); return; } // 地図を タップして えらぶ 間：Ⓑ で やめる
+    if(!FR.on){ gpIdle(); if(hit(9)&&!(follow&&anim)&&!ed.on&&!gpModal()) frPkOpen(); return; } // 地図：START で 自由に すべる（使い方などが 開いて いる 間は しない）
+    if(FR.lift||FR.sk){ gpIdle(); if(hit(0)&&!frSkip.hidden) frSkip.onclick(); if(hit(8)) frStop(); return; } // リフト・サンキッド：Ⓐ で とばす
+    let sx=sx0+dpx, sy=sy0+dpy+(std?val(7)-val(6):0); if(held(1)) sy=-1; sx=Math.max(-1,Math.min(1,sx)); sy=Math.max(-1,Math.min(1,sy)); if(Math.abs(sx)<.03) sx=0; if(Math.abs(sy)<.05) sy=0;
+    if(sx||sy){ GP.act=true; FR.sx=sx; FR.sy=sy; frHelpGone(); if(frSid===null){ const R=frStick.clientWidth/2*.62; frKnob.style.transform=`translate(${(sx*R).toFixed(1)}px,${(-sy*R).toFixed(1)}px)`; } } else gpIdle();
+    if(frSid===null){ const m=Math.hypot(lx,ly); if(m>.3||GP.cir){ GP.cir=m>.3; frCircle(lx,-ly); } } // スノボ：左スティックを クルッと 1周（円の 操作と 同じ きまり）
+    if(hit(0)){ SND.wake(); if(FR.air){ if(!frSwTry()) frTrick(); } else frJump(true); frHelpGone(); } // Ⓐ：スペースと 同じ
+    if(hit(2)) frSpinSw(0); // Ⓧ：スイッチ（スノボ。前向きの 回り方）
+    if(hit(3)&&!camBtn.hidden) camBtn.onclick();
+    if(hit(11)){ if(fpMode()) fpReset(); else if(chOn()) chReset(); else lookHome=true; }
+    if(hit(9)){ rpLive(); return; } if(hit(8)){ frStop(); return; }
+    gpLook(rx0,ry0,dt,true); }
   // 1本指・2本指の 説明：地図を 開いた はじめの 3回と、目線に なった ときに 少しの 間だけ
   const hintEl=$("#m3dHint"); let hintT=0;
   function hintShow(ms){ clearTimeout(hintT); hintEl.classList.remove("gone"); hintT=setTimeout(()=>hintEl.classList.add("gone"),ms||6000); }
