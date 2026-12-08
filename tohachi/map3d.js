@@ -2886,8 +2886,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     Object.assign(TRK,{on:1,t:0,T:Math.max(.28,tl*.85),spin,flip,dir,name}); frHelpGone(); }
   // スイッチ（v731・スノボの フリー）：地上で すばやく タップして とんだ あと 0.4秒 以内に もう一度 タップすると、空中で 半回転して 逆の 足を 前に して おりる
   //  回る 向きは むねが 進む 方を 向く がわ（フロントサイド）。おりた あとも その 足の まま（もう一度 すれば もとへ）
-  function frSwitch(){ if(!FR.on||gear!==1||(BDST[bdIdx]||BDST[0]).sl||!FR.air||TRK.on||FR.pa||FR.pipe||FR.jib||FR.crash||FR.lift) return false; const tl=frAirLeft(); if(tl<.16) return false;
-    TRK.n++; Object.assign(TRK,{on:1,t:0,T:Math.max(.2,Math.min(.42,tl*.8)),spin:3,flip:0,dir:FR.sw?-1:1,name:""}); FR.jt=0; frHelpGone(); return true; }
+  function frSwitch(d){ if(!FR.on||gear!==1||(BDST[bdIdx]||BDST[0]).sl||!FR.air||TRK.on||FR.pa||FR.pipe||FR.jib||FR.crash||FR.lift) return false; const tl=frAirLeft(); if(tl<.16) return false;
+    TRK.n++; Object.assign(TRK,{on:1,t:0,T:Math.max(.2,Math.min(.42,tl*.8)),spin:3,flip:0,dir:d||(FR.sw?-1:1),name:""}); FR.jt=0; frHelpGone(); return true; } // d＝回る 向き（＋1＝上から 見て 左回り）。なければ フロントサイド
+  // v733：円を クルッと 1回 なぞった（スノボの フリー）：その 向きに 半回転して スイッチ。地上なら その場で 小さく とんでから
+  function frSpinSw(d){ if(!FR.on||gear!==1||(BDST[bdIdx]||BDST[0]).sl||TRK.on||FR.pa||FR.pipe||FR.jib||FR.crash||FR.lift||FR.sk) return false; if(!FR.air) frJump(false); return !!FR.air&&frSwitch(d); }
   const frSwTry=()=>FR.jt>0&&performance.now()-FR.jt<400&&frSwitch();
   function frTrickLand(){ if(!TRK.on) return; const p=TRK.t/TRK.T; TRK.on=0;
     if(TRK.spin===3){ if(p>=.5) FR.sw^=1; return; } // スイッチ：半分 回って いれば 逆の 足で おりる（転ばない）
@@ -3243,12 +3245,22 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   let frSid=null; const frKeys=new Set();
   function frStickAt(e){ const r=frStick.getBoundingClientRect(), R=r.width/2, dx=e.clientX-(r.left+R), dy=e.clientY-(r.top+R), lim=R*.62, l=Math.hypot(dx,dy), k=l>lim?lim/l:1;
     frKnob.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`;
-    let x=dx/lim, y=-dy/lim; const m=Math.hypot(x,y); if(m>1){ x/=m; y/=m; } const f=v=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84; FR.sx=f(x); FR.sy=f(y); }
+    let x=dx/lim, y=-dy/lim; const m=Math.hypot(x,y); if(m>1){ x/=m; y/=m; } const f=v=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84; FR.sx=f(x); FR.sy=f(y); if(frCtl!=="tilt") frCircle(x,y); }
   function frStickUp(){ frSid=null; FR.sx=FR.sy=0; frKnob.style.transform=""; frStick.classList.remove("on"); }
+  // v733：円を クルッと なぞる：指の 向き（中心から 半径の 45% より 外）を たどり、同じ 向きに 330° 回ったら（1.6秒 以内）スイッチ。
+  //  中心へ もどる・0.3秒 止まる・逆に 回すと 数えなおし。回った あと その 指を はなしても ジャンプしない（おりてから もう一度 なぞれば また 回る）
+  const frCir={a:null,acc:0,t0:0,tl:0,done:false,used:false};
+  function frCircle(x,y){ const now=performance.now(), m=Math.hypot(x,y);
+    if(frCir.done){ if(FR.air||TRK.on) return; frCir.done=false; frCir.a=null; }
+    if(gear!==1||(BDST[bdIdx]||BDST[0]).sl||m<.45){ frCir.a=null; return; }
+    const a=Math.atan2(y,x); if(frCir.a==null||now-frCir.tl>300){ frCir.a=a; frCir.acc=0; frCir.t0=frCir.tl=now; return; }
+    const d=Math.atan2(Math.sin(a-frCir.a),Math.cos(a-frCir.a)); frCir.a=a; frCir.tl=now;
+    if((d*frCir.acc<0&&Math.abs(d)>.12)||now-frCir.t0>1600){ frCir.acc=d; frCir.t0=now; return; }
+    frCir.acc+=d; if(Math.abs(frCir.acc)>=5.76){ const dir=frCir.acc>0?1:-1; frCir.done=true; frCir.acc=0; if(frSpinSw(dir)) frCir.used=true; } } // dir：画面で 左回りに なぞる＝上から 見て 左回り
   let frAirTap=false, frDownT=0; // 空中で ふれた（トリック）指は、はなしても ジャンプしない
-  frStick.addEventListener("pointerdown",e=>{ if(!FR.on||FR.lift) return; if(frCtl==="tilt"){ e.preventDefault(); e.stopPropagation(); if(FR.air){ if(!frSwTry()) frTrick(); } else frJump(true); frHelpGone(); return; } if(frSid!==null) return; e.preventDefault(); e.stopPropagation(); frAirTap=!!FR.air; if(frAirTap&&!frSwTry()) frTrick(); frDownT=performance.now(); frSid=e.pointerId; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
+  frStick.addEventListener("pointerdown",e=>{ if(!FR.on||FR.lift) return; if(frCtl==="tilt"){ e.preventDefault(); e.stopPropagation(); if(FR.air){ if(!frSwTry()) frTrick(); } else frJump(true); frHelpGone(); return; } if(frSid!==null) return; e.preventDefault(); e.stopPropagation(); frAirTap=!!FR.air; if(frAirTap&&!frSwTry()) frTrick(); frDownT=performance.now(); frCir.a=null; frCir.acc=0; frCir.done=frCir.used=false; frSid=e.pointerId; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
   frStick.addEventListener("pointermove",e=>{ if(e.pointerId!==frSid) return; e.preventDefault(); frStickAt(e); });
-  frStick.addEventListener("pointerup",e=>{ if(e.pointerId!==frSid) return; frStickUp(); if(!frAirTap) frJump(performance.now()-frDownT<280); frAirTap=false; }); // はなすと ジャンプ（空中で もう一度 ふれると トリック）
+  frStick.addEventListener("pointerup",e=>{ if(e.pointerId!==frSid) return; frStickUp(); if(!frAirTap&&!frCir.used) frJump(performance.now()-frDownT<280); frAirTap=false; frCir.used=false; }); // はなすと ジャンプ（空中で もう一度 ふれると トリック）
   ["pointercancel","lostpointercapture"].forEach(t=>frStick.addEventListener(t,e=>{ if(e.pointerId===frSid) frStickUp(); }));
   frStick.addEventListener("contextmenu",e=>e.preventDefault());
   // ===== 傾きで 操作（スマホ）：左右に 傾けて ターン、奥へ 傾けて 加速、手前へ ブレーキ。円を タップで ジャンプ =====
@@ -3269,7 +3281,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     frCtlBox.querySelectorAll("button[data-c]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===c))); frCal.hidden=c!=="tilt";
     const t=c==="tilt"; frStick.classList.toggle("tilt",t); frStick.querySelector(".fr-j").textContent=t?"タップ＝ジャンプ":"はなす＝ジャンプ";
     frStick.querySelector(".fr-u").textContent=t?"▲ 奥へ 加速":"▲ 加速"; frStick.querySelector(".fr-d").textContent=t?"▼ 手前で 減速":"▼ 減速";
-    frStick.setAttribute("aria-label",t?"傾きで 操作中：左右に 傾けて ターン、奥へ 傾けて 加速、手前へ 傾けて ブレーキ。タップで ジャンプ、空中で もう一度 タップで トリック。スノボは すばやく 2回 タップで スイッチ":"すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック。スノボは すばやく 2回 タップで スイッチ");
+    frStick.setAttribute("aria-label",t?"傾きで 操作中：左右に 傾けて ターン、奥へ 傾けて 加速、手前へ 傾けて ブレーキ。タップで ジャンプ、空中で もう一度 タップで トリック。スノボは すばやく 2回 タップで スイッチ":"すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック。スノボは すばやく 2回 タップ か、円を クルッと 1回 なぞると その 向きに 回って スイッチ");
     if(t) tiltEnable(); if(FR.on) frHelpShow(); frPlT=0; }
   frCtlBox.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ if(b.dataset.c!==frCtl) setCtl(b.dataset.c); b.blur(); });
   frCal.onclick=()=>{ TL.p0=null; toast("いまの 持ち方を まっすぐに しました"); frCal.blur(); };
