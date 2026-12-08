@@ -1366,6 +1366,26 @@ small{ font-size:max(.75rem, .83em); }
 .set-row.flash{ animation:setFlash 1.8s ease-out; }
 @keyframes setFlash{ 0%, 45%{ background:color-mix(in srgb, var(--acc) 20%, transparent); } 100%{ background:transparent; } }
 
+/* v731：3Dの 人の 色（スキー・スノボ べつ。見本の 人と 色の 丸） */
+.rc-tabs{ display:inline-flex; gap:4px; margin-top:10px; padding:4px; border-radius:12px; background:var(--panel2); max-width:100%; }
+.rc-tabs button{ min-height:40px; padding:0 16px; border:0; border-radius:9px; background:transparent; color:var(--sub2); font:inherit; font-weight:700; font-size:.88rem; cursor:pointer; }
+.rc-tabs button[aria-selected="true"]{ background:var(--panel); color:var(--text); box-shadow:0 1px 3px rgba(14,26,43,.16); }
+.rc-box{ display:flex; gap:12px; align-items:flex-start; margin-top:10px; }
+.rc-pv{ flex:none; width:86px; padding:10px 6px; border-radius:16px; background:var(--panel); border:1px solid var(--line); }
+.rc-pv svg{ display:block; width:100%; height:auto; }
+.rc-list{ flex:1 1 auto; min-width:0; margin-top:0; }
+.rc-row{ padding:10px 12px 12px; }
+.rc-row + .rc-row{ border-top:1px solid var(--line); }
+.rc-row > b{ display:block; margin-bottom:7px; font-size:.9rem; line-height:1.4; }
+.rc-sws{ display:flex; flex-wrap:wrap; gap:7px; }
+.rc-sw, .rc-pick{ position:relative; flex:none; width:34px; height:34px; padding:0; border-radius:50%; border:1px solid color-mix(in srgb, var(--text) 24%, transparent); cursor:pointer; }
+.rc-sw{ background:var(--c); }
+.rc-pick{ overflow:hidden; background:conic-gradient(#e5484d,#f5a524,#e9d63c,#46a758,#3e8ed0,#8e4ec6,#e5484d); }
+.rc-pick input{ position:absolute; inset:-10px; width:calc(100% + 20px); height:calc(100% + 20px); padding:0; border:0; opacity:0; cursor:pointer; }
+.rc-sw[aria-pressed="true"], .rc-pick.on{ outline:3px solid var(--acc); outline-offset:2px; }
+.rc-pick:focus-within{ outline:3px solid var(--acc); outline-offset:2px; }
+@media (max-width:359px){ .rc-box{ flex-direction:column; } .rc-pv{ width:100%; } .rc-pv svg{ width:80px; margin:0 auto; } }
+
 /* はじめての 案内（3つ）：まわりを 暗く して、その ボタンだけ 明るく */
 .guide3d{ position:fixed; inset:0; z-index:120; }
 .gd-hole{ position:absolute; border-radius:18px; box-shadow:0 0 0 9999px rgba(14,26,43,.64); pointer-events:none; transition:left .3s, top .3s, width .3s, height .3s; }
@@ -1513,7 +1533,7 @@ small{ font-size:max(.75rem, .83em); }
         </div>
         <div class="rp-bar" id="rpBar" hidden role="group" aria-label="リプレイの 操作"><div class="rp-row"><button type="button" class="rp-play" id="rpPlay" aria-label="止める" title="止める（スペース）">⏸</button><input type="range" id="rpSeek" min="0" max="1000" step="1" value="0" aria-label="見る 所"><span class="rp-time" id="rpTime">0:00 / 0:00</span></div><div class="rp-row rp-row2"><button type="button" class="rp-b" id="rpSpd" aria-label="速さ ×1" title="速さ（×1 → ×0.5 → ×0.25 → ×2）">×1</button><button type="button" class="rp-b" id="rpCam" aria-label="カメラ：追いかけ" title="カメラ（押すたびに かわります。C キー）"><i class="ic" aria-hidden="true">🎥</i><span class="tx">追いかけ</span></button><button type="button" class="rp-b" id="rpSave" aria-label="この 端末に 保存" title="この 端末に 保存"><i class="ic" aria-hidden="true">💾</i><span class="tx">保存</span></button><button type="button" class="rp-b" id="rpVid" aria-label="動画に する" title="動画に する（mp4）"><i class="ic" aria-hidden="true">🎞</i><span class="tx">動画</span></button><button type="button" class="rp-b" id="rpX" aria-label="リプレイを 閉じる" title="リプレイを 閉じる（Esc）"><i class="ic" aria-hidden="true">✕</i><span class="tx">閉じる</span></button></div></div>
         <p class="rp-rec" id="rpRec" hidden role="status"><b>● 録画中</b> <span id="rpRecT">0:00</span> <button type="button" id="rpRecX">やめる</button></p>
-        <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
+        <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック。スノボは すばやく 2回 タップで スイッチ"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
         <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" class="fsbtn" id="fsBtn" aria-label="全画面を やめる" title="全画面を やめる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><span class="nav-g"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span><span class="nav-g"><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></span></div>
         <button type="button" class="m3d-gps" id="gpsBtn" aria-pressed="false" aria-label="いまここ（いる 所を 地図に 出す）" title="いまここ（いる 所）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="gc" cx="12" cy="12" r="2.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tx" aria-hidden="true">いまここ</span></button>
@@ -1649,8 +1669,8 @@ small{ font-size:max(.75rem, .83em); }
     <p class="note">押すと、3Dマップでそのルートを動かして見せます。</p>
     <div class="steps3" id="stepRoute">
       <button class="stepbtn" data-step="1"><span class="stepno s0">STEP 1</span><b>3号リフトで足ならし</b><span>3号を降りたら<b>左側</b>（オレンジの道）から滑り、3号リフトの<b>裏側</b>から乗り場へ戻る。何本かくり返して足を慣らそう。</span></button>
-      <button class="stepbtn" data-step="2"><span class="stepno s1">STEP 2</span><b>1号の方へ戻る</b><span>3号の乗り場から、1号の方へ向かう道を滑る。次の急な所は<b>大きく回り込んで</b>よけ、最後の急な所は<b>大回り</b>でゆっくり。</span></button>
-      <button class="stepbtn" data-step="3"><span class="stepno s1">STEP 3</span><b>慣れてきたら センターB</b><span>1号リフトを降りて左側へ。幅200mの緩斜面（最大15°）でターンを大きく。下の合流する所は、周りの人に注意。</span></button>
+      <button class="stepbtn" data-step="2"><span class="stepno s3">STEP 2</span><b>1号の方へ戻る（中級）</b><span>3号の乗り場から、1号の方へ向かう道を滑る。次の急な所は<b>大きく回り込んで</b>よけ、最後の急な所は<b>大回り</b>でゆっくり。</span></button>
+      <button class="stepbtn" data-step="3"><span class="stepno s3">STEP 3</span><b>慣れてきたら センターB（中級）</b><span>1号リフトを降りて左側へ。幅200mの緩斜面（最大15°）でターンを大きく。下の合流する所は、周りの人に注意。</span></button>
       <button class="stepbtn" data-step="4"><span class="stepno s3">STEP 4</span><b>上達したら 東尾根（中級）</b><span>2号リフトで山頂へ。眺め最高の1,800mロングコース。</span></button>
     </div>
     <p class="note">ふもとからは4号リフトでカフェテリアへ行くと、3号リフトはすぐそこ（1号→センターBからも行けます）。大回りのコツは下の「③ スピード調整」で。無理は禁物！</p>
@@ -1890,6 +1910,29 @@ small{ font-size:max(.75rem, .83em); }
     </div>
     <p class="dsg-note">エディターが OFF の あいだは、地図に エディターの ボタンが 出ません。作った コースや 木・建物は 消えずに 残ります。</p>
   </section>
+  <section class="m3dset rcset" id="rcSet" aria-labelledby="rcSetH">
+    <p class="dsg-h" id="rcSetH"><b>3Dの 人の 色</b>：フリーランや コースを すべる 人の 色を かえます。この 端末に 覚えます。</p>
+    <div class="rc-tabs" role="tablist" aria-label="スキー と スノボ">
+      <button type="button" role="tab" id="rcTabSki" aria-selected="true" aria-controls="rcList">🎿 スキー</button><button type="button" role="tab" id="rcTabBoard" aria-selected="false" aria-controls="rcList" tabindex="-1">🏂 スノボ</button>
+    </div>
+    <div class="rc-box">
+      <div class="rc-pv" aria-hidden="true"><svg id="rcPv" viewBox="0 0 80 132">
+        <rect x="35" y="27" width="10" height="8" fill="#e2b08e"/><circle cx="40" cy="20" r="10" fill="#e2b08e"/>
+        <path data-p="helmet" d="M28.6 22a11.4 11.4 0 0 1 22.8 0z"/><rect x="31" y="18.5" width="18" height="5.5" rx="2.7" fill="#1e1f22"/>
+        <rect data-p="jacket" x="14.5" y="38" width="9.5" height="31" rx="4.7"/><rect data-p="jacket" x="56" y="38" width="9.5" height="31" rx="4.7"/>
+        <circle cx="19.2" cy="70.5" r="4.6" fill="#2b2c30"/><circle cx="60.8" cy="70.5" r="4.6" fill="#2b2c30"/>
+        <rect data-p="pants" x="27" y="66" width="11.5" height="43" rx="5.5"/><rect data-p="pants" x="41.5" y="66" width="11.5" height="43" rx="5.5"/>
+        <rect data-p="jacket" x="24.5" y="32" width="31" height="41" rx="8"/>
+        <circle cx="22.5" cy="38" r="5.8" fill="#e2b08e"/><circle cx="57.5" cy="38" r="5.8" fill="#e2b08e"/>
+        <rect data-p="boots" x="25.5" y="104" width="14.5" height="11" rx="3"/><rect data-p="boots" x="40" y="104" width="14.5" height="11" rx="3"/>
+        <g class="rc-ski"><rect data-p="gear" x="25" y="115" width="15" height="6" rx="2"/><rect data-p="gear" x="40" y="115" width="15" height="6" rx="2"/></g>
+        <g class="rc-bd"><rect data-p="gear" x="7" y="115" width="66" height="8" rx="4"/></g>
+      </svg></div>
+      <div class="set-list rc-list" id="rcList" role="tabpanel" aria-labelledby="rcTabSki"></div>
+    </div>
+    <div class="btnrow"><button type="button" class="btn ghost" id="rcReset">もとの 色に もどす</button></div>
+    <p class="dsg-note">肩は 肌の 色の まま です。ひざは ズボン、ひじは 服と 同じ 色に なります。いま すべって いる 人にも すぐ つきます。</p>
+  </section>
   <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
     <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
     <p class="pwa-state" id="pwaState" aria-live="polite">しらべて います…</p>
@@ -2038,6 +2081,7 @@ small{ font-size:max(.75rem, .83em); }
           <tr><th scope="row">ブレーキ</th><td>円を 下へ</td><td>手前へ 傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
           <tr><th scope="row">ジャンプ</th><td>円から 指を はなす</td><td>円を タップ</td><td><kbd>スペース</kbd></td></tr>
           <tr><th scope="row">トリック</th><td>空中で 円に ふれる</td><td>空中で もう一度 タップ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td>円を すばやく 2回 タップ</td><td>円を すばやく 2回 タップ</td><td><kbd>スペース</kbd>を すばやく 2回</td></tr>
         </tbody>
       </table></div>
       <div class="ht-tw"><table class="ht-tbl">
@@ -2267,11 +2311,11 @@ const LVSH={"初級":"c","中級":"s","上級":"d","道":"c"}; // レベルの �
 const lvCls=l=>({"初級":"t-1","中級":"t-2","上級":"t-3","道":"t-0"}[l]||"t-k");
 const tagOf=c=>c.tag||(c.route?"マップの道":c.lv);
 const COURSES=[
-  {id:"centerB", name:"センターBコース", short:"センターB", lv:"初級", len:700, avg:12, max:15,   d:SEG.B, run:SEG.runB, w:12,
+  {id:"centerB", name:"センターBコース", short:"センターB", lv:"中級", len:700, avg:12, max:15,   d:SEG.B, run:SEG.runB, w:12,
    txt:"中腹（1号リフトを降りた先、2号リフト乗り場の近く）から下る、コース幅が最大200mの緩斜面。ビギナーから楽しめる万能型コース。", tip:"広いので、人の少ない端のほうでゆっくり練習しましょう。下はセンターC→センターDで ふもとへ。", src:"公式"},
   {id:"centerD", name:"センターDコース", short:"センターD", lv:"初級", len:1100, avg:17, max:22,  d:SEG.D, w:6,
    txt:"1号リフトに沿って ふもとまで下る、1,100mの初心者向け林間コース。力を抜いてリラックスクルージング！ レストランやパトロールセンターなどがコースの終点にあります。", tip:"急な所が2か所（図の⚠）。上の急な所は大きく回り込んでよけ、最後の急な所は大回り（ターンを大きく）でゆっくり。", src:"公式"},
-  {id:"centerC", name:"センターC", short:"センターC", lv:"初級", route:true,   d:SEG.C, run:SEG.runC, w:5, small:true,
+  {id:"centerC", name:"センターC", short:"センターC", lv:"中級", route:true,   d:SEG.C, run:SEG.runC, w:5, small:true,
    txt:"3号リフトの乗り場（カフェテリアのあたり）から、1号リフトの方へ向かう道。センターBの下ともつながっていて、その先はセンターDで ふもとへ。ゲレンデマップにのっている道で、公式の数字（長さ・斜度）はありません。", tip:"この先の急な所は大きく回り込んでよけ、最後の急な所は大回りでゆっくり。", src:"公式マップ"},
   {id:"beginner", name:"初心者コース", short:"初心者コース", lv:"道", route:true,  d:SEG.O, w:5, small:true,
    txt:"3号リフトを降りたら左側から滑り、3号リフトの裏側から乗り場へ戻ってくるオレンジの道。何本もくり返して足を慣らすのにぴったり。ゲレンデマップにのっている道で、公式の数字はありません。", tip:"ふもとからは4号リフトでカフェテリアへ（1号→センターBからも行けます）。3号リフトは8:40〜16:20。", src:"公式マップ"},
@@ -2283,7 +2327,7 @@ const COURSES=[
    txt:"山頂から2号リフトの左を下る上級コース。平均30°と ずっと急だけど、整備に力を入れているので滑りやすい。中級者以上は必ずGO！", tip:"スピードが出やすいので、ターンを細かく。コースの外（林の中）には入らないこと。", src:"公式"},
   {id:"higashioneshita", name:"東尾根下コース", short:"東尾根下", lv:"上級", len:600, avg:20, max:43,  d:SEG.S, w:6,
    txt:"山頂から2号リフトの右を下る、東鉢屈指の難関コース（このマップでは②「競技Aコース」の位置）。コースのトップ付近から急斜面で、最大43°。上級者のメインコースとして人気。", tip:"上から下をのぞいてラインを決めてから。横すべりで下りるのも立派な技術です。", src:"公式"},
-  {id:"kyogiB", name:"競技Bコース", short:"競技B", lv:"中級", tag:"マップのコース", route:true, d:SEG.KB, w:5, avg:15,
+  {id:"kyogiB", name:"競技Bコース", short:"競技B", lv:"上級", tag:"マップのコース", route:true, d:SEG.KB, w:5, avg:15,
    txt:"センターAのさらに左、山の西側の斜面を下る青いコース（マップの③）。今の公式サイトのコース一覧にはのっていないので、滑れるかは当日のゲレンデの案内で確かめてください。", tip:"大会や練習で使われる日は入れないことがあります。", note:"長さ・斜度：公式の数字はありません（マップのコース）", src:"ゲレンデマップ"},
   {id:"chibikko", name:"チビッコゲレンデ", short:"チビッコゲレンデ", lv:"中級", tag:"マップのコース", route:true, d:SEG.G, w:5, avg:10,
    txt:"チャンピオンコースの途中から、ふもとの駐車場の方へ下りる短いコース（マップの⑧）。ふもとのレストランや駐車場の近くに出ます。", tip:"ふもとは人が多いので、スピードを落として。", note:"長さ・斜度：公式の数字はありません（マップのコース）", src:"ゲレンデマップ"},
@@ -2292,7 +2336,7 @@ const AREAS={
   openbahn:{name:"山頂オープンバーン", lv:"中〜上級", show:["centerA","higashioneshita","higashione"], txt:"山頂は「一度味わうとやみつきになる」と評判の超ワイドなオープンバーン。自由自在な滑りは痛快そのもの。センターA・東尾根下・東尾根は、ここからスタートします。", tip:"コースの外（林の中など）には入らないこと。山頂へ行く2号リフトは9:00から。", stats:[["行き方","2号リフト"],["2号の時間","9:00〜16:20"],["広さ","超ワイド"]], src:"公式"},
   kids:{name:"チビッコパーク", lv:"キッズ", show:["chibikko"], txt:"駐車場のすぐ近くにある3,000㎡の子ども用エリア。サンキッド（スノーエスカレーター）があるので、歩いて登らなくても大丈夫。マップでは、チャンピオンコースの途中から⑧「チビッコゲレンデ」が ふもとへ下りています。ふもとの林のそばにサンキッドがあり、フリーランで乗ると上まで運んでくれます（場所は写真から合わせたおおよそ）。", tip:`2歳以上は1日${yenJ(FACTS.kids)}（リフト1日券・半日券でも使える）。小学生未満は保護者といっしょに。`, stats:[["広さ","3,000㎡"],["2歳以上",`${yenJ(FACTS.kids)}/日`],["場所","駐車場の近く"]], src:"公式"},
   skyvalley:{name:"スカイバレイ側（共通券）", lv:"共通券", goMap:"sv_signHub", goLabel:"スカイバレイ側を見る", txt:"東鉢のリフト券で、尾根（赤い点線）の向こうのスカイバレイ側のコースも滑れます。東鉢の山頂から近いのは、山頂ペアリフトまわりの4コース。", tip:"営業時間は東鉢とちがいます。帰りは山頂ペアリフトで上がり、ディアコースの途中を右に下ると東鉢へ戻れます。", stats:[["山頂から近い","4コース"],["リフト券","共通"],["東鉢へ","ディア→右へ"]], src:"スカイバレイ公式",
-   list:[["ディアコース","中級","710m","眺めは最高。山頂から尾根づたい。途中を右に下ると東鉢へ。"],["フォックスコース","中級","580m","入口に80mのハーフパイプ。ゆるめで幅広の片斜面。"],["イーグルコース","上級","620m","最大32°。手ごわいコブと急斜面。滑り出してすぐ右に迂回コースあり。"],["サンダーコース","上級","560m","ギャップの連続で始まり、後半はなだらか。ゴールド検定バーン。"]]},
+   list:[["ディアコース","中級","710m","眺めは最高。山頂から尾根づたい。途中を右に下ると東鉢へ。"],["フォックスコース","上級","580m","入口に80mのハーフパイプ。ゆるめで幅広の片斜面。"],["イーグルコース","上級","620m","最大32°。手ごわいコブと急斜面。滑り出してすぐ右に迂回コースあり。"],["サンダーコース","上級","560m","ギャップの連続で始まり、後半はなだらか。ゴールド検定バーン。"]]},
 };
 const LIFTS=[
   {id:"lift1", n:1, name:"かつら1号ペアリフト", len:879, vert:210, hours:liftHours("lift1"), pts:[[188.5, 345.0], [172.5, 280.0], [161.0, 227.5], [150.0, 185.0], [145.0, 150.0], [136.5, 115.0]], badge:[180.0, 354.0], serves:["centerB"],
@@ -2325,7 +2369,7 @@ const SV_COURSES=[
    txt:"スカイバレイのメインコース。中級を中心に、幅広いレベル向けのコース。", tip:"下りた先は、東鉢との境（カフェテリアのあたり）の近く。", src:"スカイバレイ公式"},
   {id:"sv_dia", name:"ディアコース", short:"ディア", lv:"中級", len:710, avg:14, max:23,  d:SVSEG.dia, w:5,
    txt:"眺めは最高。山頂から尾根づたいのコース。途中を右に下ると東鉢に入ります。", tip:"東鉢へ戻るときの道。そのまま続けるとベアコースへ。", src:"スカイバレイ公式"},
-  {id:"sv_fox", name:"フォックスコース", short:"フォックス", lv:"中級", len:580, avg:12, max:20,  d:SVSEG.fox, w:5,
+  {id:"sv_fox", name:"フォックスコース", short:"フォックス", lv:"上級", len:580, avg:12, max:20,  d:SVSEG.fox, w:5,
    txt:"入口に全長80mのハーフパイプ。斜度はゆるめで、大きく幅広の片斜面コース。", tip:"下りたら山頂ペアリフトで山頂へ戻れます。", src:"スカイバレイ公式"},
   {id:"sv_thunder", name:"サンダーコース", short:"サンダー", lv:"上級", len:560, avg:18, max:31,  d:SVSEG.thunder, w:5,
    txt:"ギャップの連続で始まり、後半は比較的なだらか。地形がハーフパイプ状で楽しめる。バッジテストのゴールド検定バーン。", tip:"下りたら山頂ペアリフトで山頂へ戻れます。", src:"スカイバレイ公式"},
@@ -2349,20 +2393,20 @@ const SV_AREAS={
    txt:"山頂のあたりにも「東鉢｜スカイバレイ」の看板があります。スカイバレイ側の山頂からは、ディア・サンダー・イーグルなどがスタート。", tip:"ディアコースの途中を右に下ると東鉢に入ります（スカイバレイ公式）。", stats:[["近いコース","ディアなど"],["東鉢へ","ディア→右へ"],["リフト券","共通"]], src:"スカイバレイ公式マップ"},
 };
 const LEVELS=[
-  {id:"first", e:"○", n:"はじめて", s:"★☆☆☆", d:"雪の上に立つのも初めて", rec:["beginner","centerC","centerD","kids"],
+  {id:"first", e:"○", n:"はじめて", s:"★☆☆☆", d:"雪の上に立つのも初めて", rec:["beginner","centerD","kids"],
    steps:["スクールを確認。スノボは土日祝に東鉢（1号リフト横の事務所1階で受付）。スキーや平日のレッスンは公式サイトで確認を。","ふもとの平らな所で、板をつけて歩く・転ぶ・起きるを練習。「ハの字（スキー）」「横すべり（スノボ）」で止まれるように。","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻る。何本かくり返して足ならし。","帰りは3号の乗り場から1号の方へ向かう道を滑る。次の急な所は大きく回り込んでよける。","最後に急な所が残るけど、大回り（ターンを大きく）でゆっくり滑れば大丈夫。"]},
-  {id:"beg", e:"●", n:"初級", s:"★★☆☆", d:"止まる・曲がるはできる", rec:["beginner","centerC","centerD","centerB","champion"], svrec:["sv_wakaba"],
-   steps:["4号→3号リフトへ。3号を降りたら左側から滑り、裏側から乗り場へ戻るループで足ならし。","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで。","1号リフトを降りて左側（センターB）へ。幅200mの緩斜面でターンを大きく。","ランチはシルバーホルン（1号乗り場の少し上）。ランチは朝から注文できます。","慣れたら、平均10°の林間「チャンピオンコース」で ふもとまで。"]},
-  {id:"mid", e:"■", n:"中級", s:"★★★☆", d:"中級コースなら自由に滑れる", rec:["higashione","centerB","champion","openbahn","skyvalley"], svrec:["sv_dia","sv_bear","sv_fox","sv_back"],
+  {id:"beg", e:"●", n:"初級", s:"★★☆☆", d:"止まる・曲がるはできる", rec:["beginner","centerD"], svrec:["sv_wakaba"],
+   steps:["4号→3号リフトへ。3号を降りたら左側から滑り、裏側から乗り場へ戻るループで足ならし。","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで。","1号リフトで中腹へ。1号に沿って下る林間のセンターD（1,100m）で ふもとまで。急な所は大回りで ゆっくり。","ランチはシルバーホルン（1号乗り場の少し上）。ランチは朝から注文できます。","慣れたら中級へ。幅200mのセンターBや、平均10°の林間「チャンピオンコース」で ふもとまで。"]},
+  {id:"mid", e:"■", n:"中級", s:"★★★☆", d:"中級コースなら自由に滑れる", rec:["higashione","centerB","champion","openbahn","skyvalley"], svrec:["sv_dia","sv_bear","sv_back"],
    steps:["1号リフトで中腹へ。広いセンターBで足ならし。","2号リフト（9:00から）で山頂へ。超ワイドなオープンバーンで足慣らし。","東尾根コースでスカイバレイとの境を下る。雪質と眺めがいちばん。","東尾根の下からは、チャンピオンコースの林間で ふもとまでロングラン。","共通券で、尾根の向こうのディアコースへ。途中を右に下ると東鉢に戻れる。"]},
-  {id:"adv", e:"◆", n:"上級", s:"★★★★", d:"急斜面がすき", rec:["higashioneshita","centerA","openbahn","higashione","skyvalley"], svrec:["sv_eagle","sv_thunder","sv_back"],
+  {id:"adv", e:"◆", n:"上級", s:"★★★★", d:"急斜面がすき", rec:["higashioneshita","centerA","openbahn","higashione","skyvalley"], svrec:["sv_eagle","sv_thunder","sv_fox","sv_back"],
    steps:["1号→2号リフト（9:00から）で山頂へ。降雪の次の朝はオープンバーンの新雪を。","東尾根下コース（最大43°）。トップ付近から急斜面。上からラインを読んでから。","東尾根コース1,800mのロングで、大きなターンを思いきり。","センターAコース（平均30°）。整備がよいので、スピードを出しても滑りやすい。","共通券で、尾根の向こうのイーグル（最大32°・コブ）も。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る。"]},
   {id:"family", e:"♡", n:"家族", s:"♡", d:"子どもといっしょ", rec:["kids","centerB"],
    steps:["駐車場は早めに。チビッコパークは駐車場のすぐ近くです。","子どもはチビッコパークで雪遊び。サンキッド（スノーエスカレーター）で登れます。","大人は交代で、1号リフト→センターBをゆっくり1本ずつ。","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに。","子どもが疲れる前に早めに帰る。帰りの雪道は明るいうちに。"]},
 ];
 const PLANS={
   first:[["8:00","🚗",`到着。駐車場（平日${yenJ(FACTS.parking.wd)}・土日祝${yenJ(FACTS.parking.hd)}）に止めて、レンタルを借りて着がえ`],["9:30","🎓","スノボは土日祝のスクール受付（1号リフト横の事務所1階）。スキーや平日のレッスンは公式サイトで確認"],["10:30","🏂","レッスン（10:30〜12:00）。立つ・止まる・リフトの乗り方"],["12:00","🍛","ランチ。シルバーホルンのハンバーグランチやビーフシチューランチ"],["13:00","🔁","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["14:30","🌲","帰りは3号の乗り場から1号の方へ。次の急な所は大きく回り込んでよけ、最後の急な所は大回りでゆっくり"],["15:30","🏁","早めに終了。疲れた時がいちばん危ない"]],
-  beg:[["8:30","🚡",`4号リフト（${liftOpen("lift4")}〜）でカフェテリアへ。3号リフト（${liftOpen("lift3")}〜）へ`],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトでセンターBへ。幅200mの緩斜面でターンを大きく"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら、平均10°の林間チャンピオンコースで ふもとまで"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
+  beg:[["8:30","🚡",`4号リフト（${liftOpen("lift4")}〜）でカフェテリアへ。3号リフト（${liftOpen("lift3")}〜）へ`],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトで中腹へ。1号に沿って下る林間のセンターDで ふもとまで（急な所は大回りで）"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら中級へ。幅200mのセンターBや、平均10°の林間チャンピオンコース"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
   mid:[["8:30","🚡","1号リフトで中腹へ。広いセンターBで足ならし"],["9:00","🏔",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。超ワイドなオープンバーン`],["9:30","➡️","東尾根コース1,800m。スカイバレイとの境、眺めがいちばん"],["10:30","🌲","東尾根の下からチャンピオンコースへ。林間を ふもとまでロングラン"],["12:00","🍛","ランチ"],["13:00","🗺","共通券で、尾根の向こうのディアコースへ。途中を右に下って東鉢へ戻る"],["15:30","🏁",`チャンピオンコースの林間を流して終了（${liftClose("lift2")===liftClose("lift3")?`2号・3号は${liftClose("lift2")}`:`2号は${liftClose("lift2")}・3号は${liftClose("lift3")}`}まで）`]],
   adv:[["8:30","🚡",`1号リフト（${liftOpen("lift1")}〜）で中腹へ`],["9:00","❄",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。降雪の次の朝はオープンバーンの新雪を`],["9:30","🔴","東尾根下コース（最大43°）。トップ付近から急斜面"],["10:30","➡️","東尾根コース1,800m。ロングでカービング"],["11:15","🔴","センターAコース（平均30°）。整備がよく、スピードを出しても滑りやすい"],["12:00","🍛","ランチ"],["13:00","🦅","共通券で、尾根の向こうのイーグル（最大32°・コブ）やサンダーも。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る"],["15:30","🏁",`東尾根のロングでカービングして〆（2号は${liftClose("lift2")}まで）`]],
   family:[["8:00","🚗","早めに到着。チビッコパークは駐車場のすぐ近く"],["9:00","⛄",`チビッコパークで雪遊び。2歳以上は1日${yenJ(FACTS.kids)}（小学生未満はリフト無料）`],["10:30","🎿","大人は交代で、1号リフト→センターBを1本ずつ"],["11:30","🍛","混む前にランチ"],["12:30","🚻","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに"],["14:30","🏁","早めに帰る。雪道は明るいうちに"]],
@@ -2448,6 +2492,12 @@ function findItem(id){
    リフト：地理院地図の索道の線（5mメッシュでの標高差は公式とほぼ同じ）。コース：航空写真のゲレンデの形と公式の説明から合わせた おおよその位置 */
 const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[545,252.8],[589.7,280],[612.6,297],[628.7,301.9],[641.4,302],[648.1,304],[655.2,305.2],[664.3,311.3],[667.8,314.2],[677.6,325.4],[680.4,328.1],[690.2,332.9],[704.9,341.4],[720.6,359.9],[724.6,366.4],[731.8,371.3]],"centerC":[[616.6,234.8],[619,239.4],[628.1,245.7],[642.8,257],[662.3,255.5],[691.3,272.8],[709.7,286.5],[720.2,301.2],[727.8,312.8],[740.6,323.9],[745.5,327.2],[753.4,329.5],[772.3,331.6],[782.3,335.8],[789.7,340.6],[794.7,347.9]],"centerD":[[545.2,249],[588.2,233.9],[598.9,227.9],[614,217.2],[621.1,203.6],[630.9,201.6],[634.6,200.4],[639.6,203.2],[641.8,209.1],[643.4,218],[646.2,225.3],[640.5,243],[640.7,254],[639.8,264.1],[642.7,272.2],[645,276.8],[647.5,285],[646.4,290.2],[644.9,295.2],[645,300.2],[656,292.8],[660.5,305],[672.3,318.4],[676.8,324.6],[681.4,329.8],[692,336.7],[699.3,334.8],[703.6,344],[716.3,352.8],[721.6,364.4],[730.8,371.1]],"champion":[[620.7,228.8],[629.2,220],[650.6,222.4],[672.9,243.6],[692.9,270.8],[713.5,292.9],[723.5,305.6],[727.5,311.3],[736.4,320.9],[744.9,326.7],[755.3,332.6],[773.9,331.4],[787.7,338.9],[794.7,347.3]],"beginner":[[501.1,223.5],[507.5,210],[526.1,202.4],[541.5,208.6],[559.8,228.8],[574.9,236.4],[593.3,228.5],[617.6,202.8],[629.7,199.3],[634.8,203.4],[639,211.4],[636,217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[480.4,140.9],[491.6,134],[494.3,132.7],[504.2,131.1],[509.5,129.5],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[583,106.4],[593.6,115.7],[607.9,113.5],[621.5,104.8],[637.5,95.3],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[676.8,148.2],[685.2,144.2],[688.7,143.4],[693.6,139.8],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[629,228],[651.7,199.8],[657.8,193.7],[665.2,188.2]],"sv_wakaba":[[659.2,186.5],[667.8,175.8],[678.7,164.9],[696.8,161.4],[707.5,156.4],[713.5,152.7],[724,139.7],[730.6,132.8],[733.8,125],[737.4,117.3],[744.3,109.5],[751,99.6],[743.2,102.4],[730.4,102.5]],"sv_gezan":[[709.7,155.1],[723.9,143.4],[731,150.1],[741.5,157.4],[747,160.1],[755,161.3],[764.8,155.4],[773.1,158.8],[787,155.8],[799.4,155.2],[809.4,145.3],[822,141.2],[831.1,136.3],[841.6,133.5],[853.2,132.9],[863.7,123.1],[865.1,117.6],[867.7,110.4],[875.9,101.8],[890.2,107.1],[900.2,108.5],[908.5,109],[912.7,103.7],[917.9,101.8],[919.8,94.8],[911.1,83.8],[906.8,68.3],[905.1,54.9],[901.6,61.8],[899.2,73],[891.3,68],[898.4,63.5],[895.4,58.3],[889.2,63],[862.1,59.8],[852.6,58.1],[852,55.6],[872,47.8],[877.6,42]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
 const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a00"};
+// v731：3Dの 人の 色（設定で かえる。スキー・スノボ べつ。map3d の 人に わたす）
+const RC3D={def:{ski:{helmet:"#3b3e44",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
+  ok:h=>typeof h==="string"&&/^#[0-9a-f]{6}$/i.test(h),
+  get(){ const s=store.get("rider3d",null), o={}; for(const g of ["ski","board"]){ o[g]={}; for(const k in this.def[g]){ const v=s&&s[g]&&s[g][k]; o[g][k]=this.ok(v)?v.toLowerCase():this.def[g][k]; } } return o; },
+  set(g,k,v){ if(!this.def[g]||!(k in this.def[g])||!this.ok(v)) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=v.toLowerCase(); store.set("rider3d",s); },
+  reset(g){ const s=store.get("rider3d",null)||{}; delete s[g]; store.set("rider3d",s); } };
 const RUN3D={openbahn:[],kids:[]}; // コースは、選んだコースだけを滑る（ほかのコースへは つなげない）
 const SHOW3D={skyvalley:["sv_dia","sv_fox","sv_eagle","sv_thunder"]}; // 3Dで、エリアを選んだときに出すコース
 var T3D=null, t3dLoading=null;
@@ -2487,9 +2537,9 @@ function has3D(id){ return !!(GEO3D.courses[id]||GEO3D.lifts[id]||["openbahn","k
 function open3D(){ load3D().then(T=>{ T.start(); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a2672ffa"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=ddf73476"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -2811,6 +2861,25 @@ $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
 $("#setGuide").onclick=()=>{ showTab("map"); setTimeout(()=>GUIDE.start(true),reduce?80:450); };
+// v731：3Dの 人の 色の 設定（えらぶと すぐ 3Dの 人に つく）
+{ const PAL=[["#f1f0ec","白"],["#2b2d31","黒"],["#7e828a","グレー"],["#c64a42","赤"],["#e06a2c","オレンジ"],["#d8a33c","からし色"],["#1f8a5b","緑"],["#2f6fdb","青"],["#1d2a48","紺"]],
+    PARTS=[["helmet","ヘルメット"],["jacket","服（上着・ひじ）"],["pants","ズボン（ひざ）"],["boots","ブーツ（くつ）"],["gear","板"]], list=$("#rcList"), tS=$("#rcTabSki"), tB=$("#rcTabBoard");
+  let g="ski";
+  const apply=()=>{ if(T3D&&T3D.riderColors) T3D.riderColors(); };
+  const pv=C=>{ const s=$("#rcPv"); if(!s) return; s.querySelectorAll("[data-p]").forEach(e=>e.setAttribute("fill",C[e.dataset.p])); s.querySelector(".rc-ski").style.display=g==="ski"?"":"none"; s.querySelector(".rc-bd").style.display=g==="board"?"":"none"; };
+  function render(){ const C=RC3D.get()[g]; tS.setAttribute("aria-selected",String(g==="ski")); tB.setAttribute("aria-selected",String(g==="board")); tS.tabIndex=g==="ski"?0:-1; tB.tabIndex=g==="board"?0:-1; list.setAttribute("aria-labelledby",g==="ski"?"rcTabSki":"rcTabBoard");
+    list.innerHTML=PARTS.map(([k,n])=>{ const cur=C[k], d0=RC3D.def[g][k], cs=[[d0,"もとの 色"]].concat(PAL.filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur), nm=k==="gear"?(g==="ski"?"板（スキー）":"板（ボード）"):n; // 先頭は もとの 色
+      return `<div class="rc-row" role="group" aria-label="${nm}"><b>${nm}</b><div class="rc-sws">`+cs.map(([c,cn])=>`<button type="button" class="rc-sw" style="--c:${c}" data-k="${k}" data-c="${c}" aria-pressed="${c===cur}" aria-label="${nm}：${cn}" title="${cn}"></button>`).join("")
+        +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label></div></div>`; }).join("");
+    pv(C); }
+  list.addEventListener("click",e=>{ const b=e.target.closest(".rc-sw"); if(!b) return; RC3D.set(g,b.dataset.k,b.dataset.c); render(); apply(); const n=list.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
+  list.addEventListener("input",e=>{ const i=e.target.closest("input[type=color]"); if(!i) return; RC3D.set(g,i.dataset.k,i.value); pv(RC3D.get()[g]); apply(); }); // 色を えらんで いる 間は 見本と 3Dだけ（入力は こわさない）
+  list.addEventListener("change",e=>{ if(e.target.matches("input[type=color]")) render(); });
+  const tab=x=>{ g=x; render(); (g==="ski"?tS:tB).focus(); };
+  tS.onclick=()=>tab("ski"); tB.onclick=()=>tab("board");
+  [tS,tB].forEach(b=>b.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"||e.key==="End"){ e.preventDefault(); tab(e.key==="Home"?"ski":e.key==="End"?"board":g==="ski"?"board":"ski"); } }));
+  $("#rcReset").onclick=()=>{ RC3D.reset(g); render(); apply(); toast(g==="ski"?"🎿 スキーの 人の 色を もとに もどしました":"🏂 スノボの 人の 色を もとに もどしました"); };
+  render(); }
 edApply();
 // v726：リンクで その コースを 開く・送る（#map/コースの id）
 function setHash(h){ try{ history.replaceState(history.state,"","#"+h); }catch(e){} }
@@ -3146,7 +3215,7 @@ const TECH={
     {n:"①", t:"止まる", img:"tech-ski-stop", alt:"ハの字（板の 先を 近づけ、うしろを 開く）で すべって きて、ハの字を 大きく 開いて 止まる スキーヤー（前から 見た 動く 絵）",
      p:"「<b>ハの字</b>」を大きく開いて、雪を押してブレーキ。かかとを外へ押し出すように。スキーの最初の技です。"},
     {n:"②", t:"曲がる", img:"tech-ski-turn", alt:"ハの字の まま 外がわの 足に 乗って、左右に ゆっくり 曲がる スキーヤー。雪に S字の シュプール（動く 絵）",
-     p:"曲がりたい方と<b>反対の足</b>に、体重をしっかり乗せる。右へは左足、左へは右足。センターBの広い斜面で、大きなS字をゆっくり。"},
+     p:"曲がりたい方と<b>反対の足</b>に、体重をしっかり乗せる。右へは左足、左へは右足。人の少ない ゆるい斜面で、大きなS字をゆっくり。"},
     {n:"③", t:"スピード調整", img:"tech-ski-speed", alt:"斜面を 大きく 横切る ターンで、速く ならずに ゆっくり すべる スキーヤーと シュプール（動く 絵）",
      p:"ターンを<b>大きく</b>。斜面を横切るほど ゆっくりになります。板が真下を向いている時間が長いほど速くなる。"},
     {n:"＋", t:"転び方・起き方", img:"tech-ski-fall", alt:"ゆっくり 横に すべりながら 山がわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スキーヤー（動く 絵）",
@@ -3158,7 +3227,7 @@ const TECH={
     {n:"②", t:"曲がる", img:"tech-board-turn", alt:"目線と 上半身を 行きたい 方へ 向けて、左右に ゆっくり ターンする スノーボーダー。雪に S字の シュプール（動く 絵）",
      p:"行きたい方向へ<b>目線と上半身</b>を向け、<b>前足</b>に体重。板はあとからついてきます。"},
     {n:"③", t:"スピード調整", img:"tech-board-leaf", alt:"板を 斜面に 横に 向けたまま、左右に ずれながら ゆっくり おりる 木の葉すべりの スノーボーダー（前から 見た 動く 絵）",
-     p:"「<b>木の葉すべり</b>」で左右に動けば、速くならない。センターBの広さなら練習しやすいです。"},
+     p:"「<b>木の葉すべり</b>」で左右に動けば、速くならない。ゆるくて広い斜面なら練習しやすいです。"},
     {n:"＋", t:"転び方・起き方", img:"tech-board-fall", alt:"ゆっくり すべりながら かかとがわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スノーボーダー（動く 絵）",
      p:"手をつくと手首をいためやすいので、<b>お尻から</b>または<b>ひざから</b>。うしろに転ぶときは、あごを引いて頭を打たないように。"},
   ]};
