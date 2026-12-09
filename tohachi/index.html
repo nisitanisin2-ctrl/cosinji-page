@@ -2053,7 +2053,7 @@ small{ font-size:max(.75rem, .83em); }
             <dt><span class="ht-b">🎿</span></dt><dd><b>道具</b>：🎿 スキー ⇄ 🏂 スノーボード</dd>
             <dt><span class="ht-b">⛷</span></dt><dd><b>速さ</b>：🐢 ゆっくり → ⛷ ふつう → 🐇 はやい</dd>
             <dt><span class="ht-b">💪</span></dt><dd><b>腕の 形</b>（スノーボードは <b>滑り方</b>）：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く の ときに 出ます</dd>
-            <dt><span class="ht-b">👐</span></dt><dd><b>腕の 位置</b>（スキー）：押すと 小さな 表。スライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入りから 外の 板に だんだん 体重を かけて 腰を 落とし、ターンの 終わりまで 荷重を たもちます（板も 少し たわむ。切りかえで なめらかに もどる。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。0＝落とさない）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量に もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く の ときに 出ます</dd>
+            <dt><span class="ht-b">👐</span></dt><dd><b>腕の 位置</b>（スキー）：押すと 小さな 表。スライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入り（初動）で 腰を 落として 外の 板に 荷重を かけ、ターンが 終わると もどって 切りかえでは ニュートラルの 姿勢に なります（板も 少し たわむ。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。すねは スキー靴が 曲がる はんいまでしか 前へ たおれないので、深く しても 腰が 少し うしろへ 下がり、こえる ぶんは 浅く なります。0＝落とさない）。<b>ターンで 足を 開く 最大</b>（20〜60cm。雪の 上の 両足の 間）で、ターンで 体が かたむいた ときの 足の 開きを 決めます（基本 36cm。広く すると 体が たおれるほど その はばまで 開く）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量・足の 開きに もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く の ときに 出ます</dd>
             <dt><span class="ht-b">🔊</span></dt><dd><b>音</b>：すべる 音の オン・オフ（はじめは オフ。パソコンは <kbd>M</kbd> キーでも）</dd>
             <dt><span class="ht-b">🧭</span></dt><dd><b>向き</b>：見回した あとに 出ます。押すと 正面に もどる</dd>
           </dl>
@@ -2582,7 +2582,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=804de4a7"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a59bc30f"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
