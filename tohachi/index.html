@@ -696,7 +696,7 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .fr-ctl .fr-cal{ width:auto; padding:0 8px; }
 .fr-ctl .fr-cal .tx{ display:inline; font-size:.75rem; margin-left:3px; }
 /* ===== リプレイ：下の バー・録画中の 札・一覧（下から 出る シート）===== */
-.map.rp .fr-x, .map.rp .fr-stick, .map.rp .fr-ctl, .map.rp .fr-help, .map.rp .fr-skip, .map.rp #camBtn, .map.rp #gearBtn, .map.rp #armBtn{ display:none !important; }
+.map.rp .fr-x, .map.rp .fr-stick, .map.rp .fr-ctl, .map.rp .fr-help, .map.rp .fr-skip, .map.rp #camBtn, .map.rp #gearBtn, .map.rp #armBtn, .map.rp #armPBtn, .map.rp .armpk{ display:none !important; }
 .rp-bar{ position:absolute; z-index:6; left:50%; bottom:10px; transform:translateX(-50%); width:min(calc(100% - 16px),560px); box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-radius:16px; background:rgba(12,24,40,.74); color:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 6px 18px rgba(0,0,0,.25); }
 .rp-bar[hidden]{ display:none; }
 .map.full .rp-bar{ bottom:calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -1231,7 +1231,23 @@ small{ font-size:max(.75rem, .83em); }
 #map .speedbtn .cap{ display:none; }
 #map .speedbtn .tx, #map .fr-top .tx, #map .fr-ctl button:not(.fr-cal) .tx{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
 #map .speedbtn .ic, #map .fr-top .ic, #map .fr-ctl .ic{ font-style:normal; line-height:1; }
+#map .speedbtn.arm:not([data-n])::after{ content:none; } /* v740：👐 は 基本の ときは 番号なし（✎＝調整して いる） */
 #map .speedbtn.arm::after{ content:attr(data-n); position:absolute; right:-3px; bottom:-3px; min-width:16px; height:16px; padding:0 3px; box-sizing:border-box; border-radius:99px; background:var(--mt); color:#fff; font:800 .75rem/16px var(--f-num); text-align:center; }
+#map .armpk{ position:absolute; top:calc(100% + 8px); left:0; z-index:7; width:min(312px, calc(100vw - 24px)); padding:10px 10px 8px; box-sizing:border-box; border-radius:16px; background:var(--panel); color:var(--text); border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.22); pointer-events:auto; }
+#map .armpk[hidden]{ display:none; }
+.armpk-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 2px 6px; }
+.armpk-hd b{ min-width:0; font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.armpk-x{ flex:none; width:32px; height:32px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-weight:700; cursor:pointer; }
+#map .armpk{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; } /* 高さは 地図の 下の はしまで（map3d.js で きめる） */
+.armpk-b{ display:block; width:100%; min-height:32px; margin:6px 0 0; padding:4px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:.8rem; font-weight:700; line-height:1.3; cursor:pointer; }
+.armpk-b[hidden]{ display:none; }
+.armpk-gh{ margin:2px 2px 0; font-size:.75rem; line-height:1.3; font-weight:700; color:var(--sub); }
+.armpk-sl{ display:grid; grid-template-columns:3.6em minmax(0,1fr) 6.2em; align-items:center; gap:6px; min-height:30px; margin:0 2px; font-size:.78rem; font-weight:700; }
+.armpk-sl input{ width:100%; min-width:0; height:26px; margin:0; accent-color:var(--mt); cursor:pointer; }
+.armpk-sl > span{ white-space:nowrap; } /* 「広げる」を 2行に しない（スマホの 大きい 文字でも） */
+.armpk-sl output{ font:600 .76rem/1.2 var(--f-num); text-align:right; white-space:nowrap; }
+.armpk-r{ margin:4px 2px 0; font-size:.75rem; line-height:1.35; color:var(--sub); }
+#armPkSp{ margin-top:4px; padding-top:2px; border-top:1px solid var(--line); }
 #map #sndBtn[aria-pressed="false"] .ic{ opacity:.55; }
 #runEnd svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
 .pb-sep{ flex:none; width:1px; height:22px; margin:0 1px; background:rgba(255,255,255,.9); box-shadow:0 0 2px rgba(14,26,43,.4); }
@@ -1513,7 +1529,7 @@ small{ font-size:max(.75rem, .83em); }
         <button type="button" class="m3d-menubtn" id="menuBtn" aria-label="メニュー" aria-haspopup="dialog" aria-expanded="false" aria-controls="m3dMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tx" aria-hidden="true">メニュー</span></button>
         <p class="m3d-hint" id="m3dHint"><span></span></p>
         <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b></p>
-        <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終わる" title="終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）">🔊 オン</button></div>
+        <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終わる" title="終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="腕の 位置" aria-haspopup="dialog" aria-expanded="false" aria-controls="armPk" title="スキーの 腕の 位置（押すと 角度を 調整 できます）">👐 腕の 位置</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）">🔊 オン</button><div class="armpk" id="armPk" hidden role="dialog" aria-labelledby="armPkT"><div class="armpk-hd"><b id="armPkT">👐 腕の 位置</b><button type="button" class="armpk-x" id="armPkX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="armpk-s" id="armPkS"></div><p class="armpk-r" id="armPkR"></p><div class="armpk-s" id="armPkSp"></div><button type="button" class="armpk-b" id="armPkRs">↺ 基本に もどす</button></div></div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
             <div class="frp-hd"><b id="frPickT">⛷ どこから すべる？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
@@ -2037,6 +2053,7 @@ small{ font-size:max(.75rem, .83em); }
             <dt><span class="ht-b">🎿</span></dt><dd><b>道具</b>：🎿 スキー ⇄ 🏂 スノーボード</dd>
             <dt><span class="ht-b">⛷</span></dt><dd><b>速さ</b>：🐢 ゆっくり → ⛷ ふつう → 🐇 はやい</dd>
             <dt><span class="ht-b">💪</span></dt><dd><b>腕の 形</b>（スノーボードは <b>滑り方</b>）：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く の ときに 出ます</dd>
+            <dt><span class="ht-b">👐</span></dt><dd><b>腕の 位置</b>（スキー）：押すと 小さな 表。スライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。はじめは 💪 の 形ごとの 基本の 角度。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量に もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く の ときに 出ます</dd>
             <dt><span class="ht-b">🔊</span></dt><dd><b>音</b>：すべる 音の オン・オフ（はじめは オフ。パソコンは <kbd>M</kbd> キーでも）</dd>
             <dt><span class="ht-b">🧭</span></dt><dd><b>向き</b>：見回した あとに 出ます。押すと 正面に もどる</dd>
           </dl>
@@ -2067,7 +2084,7 @@ small{ font-size:max(.75rem, .83em); }
         <figure class="ht-fig ht-tall"><img src="img/howto/free2.webp" width="560" height="1087" loading="lazy" decoding="async" alt="フリーランの 画面。①終わる・場所・リプレイ、②見る位置・道具・音、③小さな 地図、④速さ、⑤円、⑥円と 傾きの 切りかえ"></figure>
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>終わる</b>（<kbd>Esc</kbd>）・<b>場所</b>：スタート地点を えらびなおす（<kbd>P</kbd>）・<b>リプレイ</b>：いま すべった ところを 見る（<kbd>R</kbd>。下の「🎬 リプレイ」）</span></li>
-          <li><span class="ht-n">2</span><span><b>見る位置</b>・<b>道具</b>・<b>音</b>（<kbd>M</kbd>）。🎥 近く・🚁 遠く では <b>腕の 形</b>（スノーボードは 滑り方）も</span></li>
+          <li><span class="ht-n">2</span><span><b>見る位置</b>・<b>道具</b>・<b>音</b>（<kbd>M</kbd>）。🎥 近く・🚁 遠く では <b>腕の 形</b>（スノーボードは 滑り方）・<b>腕の 位置</b>（スキー）も</span></li>
           <li><span class="ht-n">3</span><span><b>小さな 地図</b>：赤い 矢印が いる 所。押すと 近く／全体</span></li>
           <li><span class="ht-n">4</span><span>速さ（km/h）と いる コース</span></li>
           <li><span class="ht-n">5</span><span><b>円</b>：ここで すべる（下の 表）</span></li>
@@ -2078,7 +2095,7 @@ small{ font-size:max(.75rem, .83em); }
         <thead><tr><th scope="col"></th><th scope="col">🕹 円</th><th scope="col">📱 傾き</th><th scope="col">⌨ パソコン</th></tr></thead>
         <tbody>
           <tr><th scope="row">ターン</th><td>円を 左右へ</td><td>スマホを 左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd>（<kbd>A</kbd> <kbd>D</kbd>）</td></tr>
-          <tr><th scope="row">加速</th><td>円を 上へ</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
+          <tr><th scope="row">加速<br><small>まっすぐの とき</small></th><td>円を 上へ（大きく 曲がって いる 間は こがない）</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
           <tr><th scope="row">ブレーキ</th><td>円を 下へ</td><td>手前へ 傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
           <tr><th scope="row">ジャンプ</th><td>円から 指を はなす</td><td>円を タップ</td><td><kbd>スペース</kbd></td></tr>
           <tr><th scope="row">トリック</th><td>空中で 円に ふれる</td><td>空中で もう一度 タップ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
@@ -2565,7 +2582,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=27581b0c"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=2914f9a5"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
