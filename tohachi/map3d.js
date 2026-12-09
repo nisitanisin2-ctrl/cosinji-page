@@ -1483,7 +1483,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     L.push(pT(new THREE.CylinderGeometry(.068,.078,.1,12),[0,.67,-.03],null,null,V.gaiter,0)); // ネックウォーマー
     sph(.094,[0,.77,-.02],[.95,1.05,1.05],LC(0xd7a184),0); // 顔
     if(V.beanie){ L.push(pT(new THREE.SphereGeometry(.112,14,9,0,Math.PI*2,0,Math.PI*.6),[0,.79,-.03],[1,1.12,1.08],null,V.beanie,0)); L.push(pT(new THREE.CylinderGeometry(.116,.118,.05,14),[0,.8,-.03],[1,1,1.08],null,V.beanie2||V.beanie,0)); sph(.035,[0,.92,-.03],null,V.beanie2||V.beanie,0); } // ニット帽（折り返しと ぼんぼり）
-    else L.push(pT(new THREE.SphereGeometry(.118,14,8,0,Math.PI*2,0,Math.PI*.56),[0,.783,-.03],[1,.98,1.12],null,V.helmet,0)); // ヘルメット
+    else L.push(pT(new THREE.SphereGeometry(.118,14,8,0,Math.PI*2,0,Math.PI*.56),[0,.783,-.03],[1.05,1.03,1.18],null,V.helmet,0)); // ヘルメット（v743：5% 大きく）
     L.push(pT(new THREE.CylinderGeometry(.123,.123,.066,14,1,true,-1.1,2.2),[0,.772,-.01],null,null,V.lens,0)); // ゴーグル
     return mergeT(L); }
   const BDP=[-.35,.62,-.18,.02,-.47,.64]; // スノボの 板の 置き方（v719：前を 上げ、うしろを いすの 下へ 下げる・横へ 回す・ころがす、まん中の 位置）
@@ -2201,16 +2201,16 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         return mk(G(mg([role(p,4),role(t,4),role(new THREE.CylinderGeometry(.056,.062,.085,12).translate(0,D.mit?-.035:-.05,0),5)])),mBody,par); });
       // 頭（v731：見本の 絵の 大きさ）：たまご形の 顔（目・口の ない 人形。あごは ゴーグルの 下に 見える）・頭に ぴったりの ヘルメット（空気穴、横・うしろは 耳と 首の 上まで）・
       //  顔に そって 回る ゴーグルの わく・ベルトは ひとつの 形。レンズは つやの ある 材質で 上から下へ 色が かわる。原点＝顔の まん中（あごまで 11cm）
-      B.headG=new THREE.Group(); par.add(B.headG);
+      B.headG=new THREE.Group(); par.add(B.headG); const HMS=1.05; // v743：ヘルメット（と 空気穴・ベルト）を 5% 大きく（顔・ゴーグルは そのまま）
       const fc=new THREE.SphereGeometry(1,18,14), fp=fc.attributes.position;
       for(let i=0;i<fp.count;i++){ const x=fp.getX(i), y=fp.getY(i), z=fp.getZ(i), t2=y<0?y*y:0; fp.setXYZ(i,x*.078*(1-.22*t2),y*.102-.006,z*.09*(1-.06*t2)+.012*t2+.006); } // 下ほど 細く、あごは 少し 前へ
       fc.computeVertexNormals(); weldN(fc);
-      const dome=()=>new THREE.SphereGeometry(.106,20,10,0,Math.PI*2,0,Math.PI*.52).scale(1,.96,1.13).translate(0,.014,-.01), skirt=()=>new THREE.CylinderGeometry(.106,.1,.065,18,1,true,1.05,Math.PI*2-2.1).scale(1,1,1.13).translate(0,-.0185,-.01),
+      const dome=()=>new THREE.SphereGeometry(.106,20,10,0,Math.PI*2,0,Math.PI*.52).scale(1,.96,1.13).translate(0,.014,-.01).scale(HMS,HMS,HMS), skirt=()=>new THREE.CylinderGeometry(.106,.1,.065,18,1,true,1.05,Math.PI*2-2.1).scale(1,1,1.13).translate(0,-.0185,-.01).scale(HMS,HMS,HMS),
         frame=()=>new THREE.CylinderGeometry(1,1,.068,24,1,true,-1.25,2.5).scale(.086,1,.099).translate(0,-.015,.004);
       const hp=[role(fc,3),role(dome(),6),role(skirt(),6)]; // ヘルメット（横・うしろは 耳と 首の 上まで。前は あいて ゴーグル）
-      for(const x of [-.035,0,.035]){ const v=new THREE.SphereGeometry(1,8,5); v.scale(.009,.005,.042); v.rotateZ(-Math.asin(x/.106)); v.translate(x,.014+.96*Math.sqrt(.106*.106-x*x)-.002,-.012); hp.push(role(v,7)); } // 空気穴
+      for(const x of [-.035,0,.035]){ const v=new THREE.SphereGeometry(1,8,5); v.scale(.009,.005,.042); v.rotateZ(-Math.asin(x/.106)); v.translate(x,.014+.96*Math.sqrt(.106*.106-x*x)-.002,-.012); v.scale(HMS,HMS,HMS); hp.push(role(v,7)); } // 空気穴
       hp.push(role(frame(),8)); // ゴーグルの わく：顔に そって 回り、はしは ヘルメットの 下へ
-      { const s=new THREE.CylinderGeometry(.1075,.1075,.026,20,1,true,1.1,Math.PI*2-2.2); s.scale(1,1,1.13); s.translate(0,-.012,-.01); hp.push(role(s,9)); } // ゴーグルの ベルト（ヘルメットの うしろを まわる）
+      { const s=new THREE.CylinderGeometry(.1075,.1075,.026,20,1,true,1.1,Math.PI*2-2.2); s.scale(1,1,1.13); s.translate(0,-.012,-.01); s.scale(HMS,HMS,HMS); hp.push(role(s,9)); } // ゴーグルの ベルト（ヘルメットの うしろを まわる）
       mk(G(mg(hp)),mHard,B.headG); mk(mg([inv(dome()),inv(skirt()),inv(frame())]),mLin,B.headG); // ヘルメットと ゴーグルの わくの 内がわ
       const L0=C(D.lens[0]), L1=C(D.lens[1]), L2=C(D.lens[2]), lc=new THREE.Color();
       mk(paint(new THREE.CylinderGeometry(1,1,.056,24,2,true,-1.1,2.2).scale(.0895,1,.102).translate(0,-.015,.004),y=>y>-.015?lc.copy(L1).lerp(L0,Math.min(1,(y+.015)/.028)):lc.copy(L1).lerp(L2,Math.min(1,(-.015-y)/.028))),
@@ -2383,7 +2383,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       for(let k=0;k<2;k++){ const sd=k?-1:1, yw=sd*F[k][3]*sk; legs(B,k,hip.clone().add(hj[k]),An[k],V().set(-sd*.35*plow+Math.sin(yw)+s*(sd===s?.55:.3)*ti*(1-sk)*(1-Bw),.1,Math.cos(yw)),.24,SK[k].userData.boot,pc); } // ひざは 板の 向きへ。ターンでは 両ひざを 内へ（内の ひざは もっと）：外の 脚は 長く、内の 脚は たたむ
       B.pelvis.position.copy(hip); B.pelvis.quaternion.setFromEuler(eP.set(pel[0]*.5,pel[1],pel[2],"ZYX"));
       const T=trunk(B,hip,yT,pT,roll,pel,0,.6*fa,null,"ZYX"); // 前後の 重心に あわせて 上体ごと 前・うしろへ
-      headAt(B,T.neck,P.cr*.6+.05*hx+.06*nz(t,.45)*(1-sk),-(.3+.18*cP+.46*tk)-.16*sk-.28*cr+.03*nz(t,.6)+.6*fa-.9*D-2*(P.zb||0),P.lean*.95,null,"ZYX"); // 頭は 体の かたむきを もどして 水平に（むねより 起こす：目は 水平に 近く）
+      headAt(B,T.neck,yT+.008*nz(t,.45)*(1-sk),-(.3+.18*cP+.46*tk)-.16*sk-.28*cr+.03*nz(t,.6)+.6*fa-.9*D-2*(P.zb||0),P.lean*.95,null,"ZYX"); // 頭は 体の かたむきを もどして 水平に（むねより 起こす：目は 水平に 近く）。v743：左右の 向きは 上体（体の 正面）と 同じ：ターンでも 頭だけ 回さない
       // ストック：ターンの 切りかえで 内がわを つく。スケーティングは 1歩ごとに 両手で 前に ついて、上体を まるめて うしろへ おす
       const AR=ARMS[armIdx]||ARMS[0], g=a=>a[0]+(a[1]-a[0])*vS0; // えらんだ 腕の 形（ゆっくり〜速いを まぜる）
       const A=pInterp(XCA,q,1), pw=xcPl(q), cS=Math.cos(yT), sS=Math.sin(yT), vS=vS0;
