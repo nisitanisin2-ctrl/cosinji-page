@@ -2082,6 +2082,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // スノボの スケーティング（スケートボードの ように 後ろの 足で ける）：q 0＝前の 足の 横に 置く → .45 で うしろへ おしきる → 少し 浮かせて 前へ もどす。bdPk＝おした 量（0〜1）
   const bdPk=q=>q<.45?sst(0,.45,q):1-sst(.45,1,q), bdUp=q=>q<.45?0:.075*Math.sin(Math.PI*(q-.45)/.55), bdToe=q=>q<.45?.45*sst(.28,.45,q):.45*(1-sst(.45,.62,q));
   const SKP=.96; // ストックの 長さ（にぎりから 先まで）
+  const LUA=.28, LFA=.25, ARK=(LUA+LFA)/.56; // v739：腕を 少し 短く（上の 腕 29→28cm・下の 腕 27→25cm。人の 下の 腕は 上の 約8割）。スキーの 手の 位置も 肩から 同じ わりあいで 寄せる（ひじの 曲がり かたは かえない）
   // 腕の 形（6つ。💪 の ボタンで 押すたびに かわり、この 端末に 覚える。ボタンの 番号は 1〜6 の じゅん。no＝くらべた ときの 案の 番号で、覚えた 形を さがす ためだけに のこす）。bogen＝ハの字で すべる（板・体・速さも かわる）。
   //  v735（技術選の コツ）：手は いつも 体の 前（肩より 前）で 左右 そろえ、ひじは 軽く 曲げて 下へ（うしろ・横へ はねない）。速くても 横へ 広げない。[ゆっくり, 速い] の あいだを 速さで まぜる：
   //  v736（写真から）：腕は 体の 横へ 広げ（ひじも 少し 外）、手は 肩の 前 約20cm・腰〜おへその 高さ。両手の はばは 約70cm（肩の 関節 34cm ＋ 両がわ w 15〜22cm）。ターンでは 外の 手を むねの 高さ・前へ（o）、内の 手は 腰の 高さで 内がわの 外へ（i。上体の ひねりで 体の まん中へ 寄せない・ひざの 前まで のばさない）。
@@ -2095,6 +2096,140 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     {no:8,n:"リラックス（力をぬいて前）",f:[.18,.19],d:[.38,.39],w:[.26,.27],el:[[.939,-.33,.033],[.94,-.324,.034]],pd:[[.18,-.8,-.57],[.21,-.68,-.7]],o:[.06,.06,.04],i:[.04,-.03,-.07],yw:.7},
     {no:11,n:"ボーゲン（ハの字ですべる）",bogen:1,f:[.22,.22],d:[.18,.18],w:[.19,.19],el:[[.681,-.618,-.274],[.681,-.618,-.274]],pd:[[.16,-.55,-.82],[.16,-.5,-.85]],o:[.06,.04,.03],i:[.05,-.02,-.05],yw:.5}
   ]; let armIdx=0;
+  // v739：腕の 位置の 案（👐 の ボタンで えらぶ。フォームごとに 0〜15、この 端末に 覚える）。番号は くらべた 絵と 同じ：0＝もとの 形（v736）、1〜15＝ひじ・手を ずらした 案。
+  //  [f（前） ゆっくり・速い, d（下）, w（外）, el（ひじの 向き） 左 3つ・右 3つ, 名前]。えらんで いない ときは 前に えらんだ 案（ARMP0：1＝12・2＝14・3＝8・4＝14・5＝12・6＝8）
+  const ARMP={
+    2:[ // 1 スタンダード
+      [.22,.23,.25,.26,.18,.18,.5,-.8,-.2,.52,-.78,-.25,"もとの 形"],
+      [.22,.23,.25,.26,.18,.18,.673,-.665,-.188,.708,-.625,-.222,"ひじ 外へ 各5cm・手は そのまま"],
+      [.22,.23,.32,.33,.18,.18,.682,-.664,-.152,.724,-.62,-.18,"ひじ 外へ 各5cm・手を 低く"],
+      [.22,.23,.18,.19,.18,.18,.675,-.652,-.222,.706,-.614,-.258,"ひじ 外へ 各5cm・手を 高く"],
+      [.29,.3,.25,.26,.18,.18,.716,-.62,-.179,.755,-.571,-.21,"ひじ 外へ 各5cm・手を 前へ"],
+      [.16,.17,.25,.26,.18,.18,.64,-.695,-.193,.675,-.659,-.228,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.22,.23,.25,.26,.18,.18,.846,-.454,-.09,.897,-.363,-.074,"ひじ 外へ 各10cm・手は そのまま"],
+      [.22,.23,.32,.33,.18,.18,.864,-.425,.048,.906,-.335,.085,"ひじ 外へ 各10cm・手を 低く"],
+      [.22,.23,.18,.19,.18,.18,.85,-.421,-.176,.892,-.339,-.177,"ひじ 外へ 各10cm・手を 高く"],
+      [.29,.3,.25,.26,.27,.27,.954,-.133,-.047,.96,-.118,-.073,"ひじ 外へ 各10cm・手を 前へ（手も 外へ 各9cm）"],
+      [.16,.17,.25,.26,.18,.18,.78,-.552,-.128,.83,-.486,-.129,"ひじ 外へ 各10cm・手を 後ろへ"],
+      [.22,.23,.25,.26,.27,.27,.952,-.155,-.021,.959,-.14,-.042,"ひじ 外へ 各15cm・手は そのまま（手も 外へ 各9cm）"],
+      [.22,.23,.32,.33,.27,.27,.925,-.268,.053,.939,-.243,.029,"ひじ 外へ 各15cm・手を 低く（手も 外へ 各9cm）"],
+      [.22,.23,.18,.19,.27,.27,.952,-.052,-.143,.956,-.046,-.156,"ひじ 外へ 各15cm・手を 高く（手も 外へ 各9cm）"],
+      [.29,.3,.25,.26,.27,.27,.954,-.133,-.047,.96,-.118,-.073,"ひじ 外へ 各15cm・手を 前へ（手も 外へ 各9cm）"],
+      [.16,.17,.25,.26,.27,.27,.945,-.191,0,.954,-.177,-.016,"ひじ 外へ 各15cm・手を 後ろへ（手も 外へ 各9cm）"]],
+    3:[ // 2 技術選
+      [.21,.23,.24,.27,.2,.22,.56,-.76,-.2,.6,-.71,-.25,"もとの 形"],
+      [.21,.23,.24,.27,.2,.22,.728,-.606,-.184,.793,-.508,-.198,"ひじ 外へ 各5cm・手は そのまま"],
+      [.21,.23,.31,.34,.2,.22,.736,-.607,-.143,.82,-.487,-.131,"ひじ 外へ 各5cm・手を 低く"],
+      [.21,.23,.17,.2,.2,.22,.73,-.59,-.224,.786,-.499,-.244,"ひじ 外へ 各5cm・手を 高く"],
+      [.28,.3,.24,.27,.2,.22,.77,-.554,-.174,.849,-.42,-.171,"ひじ 外へ 各5cm・手を 前へ"],
+      [.15,.17,.24,.27,.2,.22,.695,-.642,-.191,.757,-.557,-.21,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.21,.23,.24,.27,.29,.31,.931,-.232,-.108,.953,-.13,-.044,"ひじ 外へ 各10cm・手は そのまま（手も 外へ 各9cm）"],
+      [.21,.23,.31,.34,.29,.31,.932,-.248,.042,.936,-.223,.017,"ひじ 外へ 各10cm・手を 低く（手も 外へ 各9cm）"],
+      [.21,.23,.17,.2,.2,.22,.901,-.308,-.159,.953,-.115,-.07,"ひじ 外へ 各10cm・手を 高く"],
+      [.28,.3,.24,.27,.29,.31,.956,-.118,-.06,.954,-.109,-.074,"ひじ 外へ 各10cm・手を 前へ（手も 外へ 各9cm）"],
+      [.15,.17,.24,.27,.2,.22,.829,-.481,-.112,.913,-.304,-.01,"ひじ 外へ 各10cm・手を 後ろへ"],
+      [.21,.23,.24,.27,.29,.31,.955,-.136,-.032,.953,-.13,-.044,"ひじ 外へ 各15cm・手は そのまま（手も 外へ 各9cm）"],
+      [.21,.23,.31,.34,.29,.31,.932,-.248,.042,.936,-.223,.017,"ひじ 外へ 各15cm・手を 低く（手も 外へ 各9cm）"],
+      [.21,.23,.17,.2,.29,.31,.952,-.037,-.155,.951,-.043,-.143,"ひじ 外へ 各15cm・手を 高く（手も 外へ 各9cm）"],
+      [.28,.3,.24,.27,.29,.31,.956,-.118,-.06,.954,-.109,-.074,"ひじ 外へ 各15cm・手を 前へ（手も 外へ 各9cm）"],
+      [.15,.17,.24,.27,.29,.31,.95,-.17,-.01,.948,-.164,-.019,"ひじ 外へ 各15cm・手を 後ろへ（手も 外へ 各9cm）"]],
+    4:[ // 3 小回りデモ
+      [.25,.27,.27,.28,.15,.15,.42,-.85,-.15,.44,-.83,-.2,"もとの 形"],
+      [.25,.27,.27,.28,.15,.15,.601,-.736,-.136,.644,-.692,-.17,"ひじ 外へ 各5cm・手は そのまま"],
+      [.25,.27,.34,.35,.15,.15,.615,-.73,-.103,.669,-.677,-.129,"ひじ 外へ 各5cm・手を 低く"],
+      [.25,.27,.2,.21,.15,.15,.601,-.731,-.163,.637,-.69,-.201,"ひじ 外へ 各5cm・手を 高く"],
+      [.32,.34,.27,.28,.15,.15,.651,-.694,-.126,.704,-.634,-.155,"ひじ 外へ 各5cm・手を 前へ"],
+      [.19,.21,.27,.28,.15,.15,.567,-.762,-.141,.607,-.723,-.177,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.25,.27,.27,.28,.15,.15,.782,-.554,-.048,.847,-.451,-.033,"ひじ 外へ 各10cm・手は そのまま"],
+      [.25,.27,.34,.35,.15,.15,.81,-.509,.08,.869,-.383,.141,"ひじ 外へ 各10cm・手を 低く"],
+      [.25,.27,.2,.21,.15,.15,.782,-.543,-.122,.834,-.458,-.13,"ひじ 外へ 各10cm・手を 高く"],
+      [.32,.34,.27,.28,.24,.24,.941,-.187,.018,.946,-.168,-.012,"ひじ 外へ 各10cm・手を 前へ（手も 外へ 各9cm）"],
+      [.19,.21,.27,.28,.15,.15,.714,-.637,-.079,.774,-.563,-.082,"ひじ 外へ 各10cm・手を 後ろへ"],
+      [.25,.27,.27,.28,.24,.24,.934,-.218,.039,.94,-.196,.013,"ひじ 外へ 各15cm・手は そのまま（手も 外へ 各9cm）"],
+      [.25,.27,.34,.35,.24,.24,.897,-.326,.105,.912,-.292,.078,"ひじ 外へ 各15cm・手を 低く（手も 外へ 各9cm）"],
+      [.25,.27,.2,.21,.24,.24,.951,-.113,-.07,.951,-.104,-.089,"ひじ 外へ 各15cm・手を 高く（手も 外へ 各9cm）"],
+      [.32,.34,.27,.28,.24,.24,.941,-.187,.018,.946,-.168,-.012,"ひじ 外へ 各15cm・手を 前へ（手も 外へ 各9cm）"],
+      [.19,.21,.27,.28,.24,.24,.9,-.334,-.023,.931,-.234,.033,"ひじ 外へ 各15cm・手を 後ろへ（手も 外へ 各9cm）"]],
+    7:[ // 4 レーサー
+      [.23,.26,.3,.33,.17,.18,.46,-.82,-.25,.46,-.78,-.3,"もとの 形"],
+      [.23,.26,.3,.33,.17,.18,.654,-.686,-.219,.696,-.606,-.242,"ひじ 外へ 各5cm・手は そのまま"],
+      [.23,.26,.37,.4,.17,.18,.682,-.672,-.175,.773,-.54,-.147,"ひじ 外へ 各5cm・手を 低く"],
+      [.23,.26,.23,.26,.17,.18,.647,-.682,-.25,.672,-.616,-.282,"ひじ 外へ 各5cm・手を 高く"],
+      [.3,.33,.3,.33,.17,.18,.709,-.634,-.205,.787,-.501,-.199,"ひじ 外へ 各5cm・手を 前へ"],
+      [.17,.2,.3,.33,.17,.18,.617,-.717,-.226,.65,-.65,-.256,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.23,.26,.3,.33,.17,.18,.848,-.47,-.08,.916,-.263,.04,"ひじ 外へ 各10cm・手は そのまま"],
+      [.23,.26,.37,.4,.26,.27,.922,-.305,.057,.918,-.259,.026,"ひじ 外へ 各10cm・手を 低く（手も 外へ 各9cm）"],
+      [.23,.26,.23,.26,.17,.18,.833,-.47,-.176,.883,-.33,-.143,"ひじ 外へ 各10cm・手を 高く"],
+      [.3,.33,.3,.33,.26,.27,.959,-.164,-.026,.942,-.14,-.054,"ひじ 外へ 各10cm・手を 前へ（手も 外へ 各9cm）"],
+      [.17,.2,.3,.33,.17,.18,.775,-.574,-.13,.84,-.443,-.087,"ひじ 外へ 各10cm・手を 後ろへ"],
+      [.23,.26,.3,.33,.26,.27,.952,-.201,.001,.938,-.173,-.025,"ひじ 外へ 各15cm・手は そのまま（手も 外へ 各9cm）"],
+      [.23,.26,.37,.4,.26,.27,.922,-.305,.057,.918,-.259,.026,"ひじ 外へ 各15cm・手を 低く（手も 外へ 各9cm）"],
+      [.23,.26,.23,.26,.26,.27,.964,-.093,-.093,.944,-.084,-.107,"ひじ 外へ 各15cm・手を 高く（手も 外へ 各9cm）"],
+      [.3,.33,.3,.33,.26,.27,.959,-.164,-.026,.942,-.14,-.054,"ひじ 外へ 各15cm・手を 前へ（手も 外へ 各9cm）"],
+      [.17,.2,.3,.33,.26,.27,.94,-.252,.019,.929,-.216,-.003,"ひじ 外へ 各15cm・手を 後ろへ（手も 外へ 各9cm）"]],
+    8:[ // 5 リラックス
+      [.18,.19,.31,.32,.17,.18,.38,-.87,-.3,.4,-.86,-.3,"もとの 形"],
+      [.18,.19,.31,.32,.17,.18,.558,-.77,-.296,.587,-.749,-.29,"ひじ 外へ 各5cm・手は そのまま"],
+      [.18,.19,.38,.39,.17,.18,.579,-.765,-.266,.616,-.738,-.255,"ひじ 外へ 各5cm・手を 低く"],
+      [.18,.19,.24,.25,.17,.18,.554,-.763,-.321,.579,-.744,-.317,"ひじ 外へ 各5cm・手を 高く"],
+      [.25,.26,.31,.32,.17,.18,.604,-.737,-.288,.639,-.71,-.28,"ひじ 外へ 各5cm・手を 前へ"],
+      [.12,.13,.31,.32,.17,.18,.523,-.792,-.301,.55,-.774,-.296,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.18,.19,.31,.32,.17,.18,.735,-.632,-.226,.774,-.592,-.202,"ひじ 外へ 各10cm・手は そのまま"],
+      [.18,.19,.38,.39,.17,.18,.777,-.609,-.125,.832,-.542,-.057,"ひじ 外へ 各10cm・手を 低く"],
+      [.18,.19,.24,.25,.17,.18,.728,-.615,-.289,.759,-.582,-.274,"ひじ 外へ 各10cm・手を 高く"],
+      [.25,.26,.31,.32,.17,.18,.828,-.524,-.175,.877,-.452,-.128,"ひじ 外へ 各10cm・手を 前へ"],
+      [.12,.13,.31,.32,.17,.18,.665,-.696,-.254,.7,-.666,-.237,"ひじ 外へ 各10cm・手を 後ろへ"],
+      [.18,.19,.31,.32,.26,.27,.973,-.209,-.018,.973,-.208,-.016,"ひじ 外へ 各15cm・手は そのまま（手も 外へ 各9cm）"],
+      [.18,.19,.38,.39,.26,.27,.939,-.33,.033,.94,-.324,.034,"ひじ 外へ 各15cm・手を 低く（手も 外へ 各9cm）"],
+      [.18,.19,.24,.25,.17,.18,.902,-.393,-.156,.938,-.317,-.095,"ひじ 外へ 各15cm・手を 高く"],
+      [.25,.26,.31,.32,.26,.27,.982,-.159,-.045,.981,-.161,-.042,"ひじ 外へ 各15cm・手を 前へ（手も 外へ 各9cm）"],
+      [.12,.13,.31,.32,.17,.18,.808,-.568,-.127,.85,-.512,-.067,"ひじ 外へ 各15cm・手を 後ろへ"]],
+    11:[ // 6 ボーゲン
+      [.22,.22,.25,.25,.19,.19,.5,-.78,-.25,.5,-.78,-.25,"もとの 形"],
+      [.22,.22,.25,.25,.25,.25,.5,-.78,-.25,.5,-.78,-.25,"ひじ そのまま・手を 外へ 各6cm"],
+      [.22,.22,.32,.32,.19,.19,.5,-.78,-.25,.5,-.78,-.25,"ひじ そのまま・手を 低く"],
+      [.22,.22,.18,.18,.19,.19,.5,-.78,-.25,.5,-.78,-.25,"ひじ そのまま・手を 高く"],
+      [.29,.29,.25,.25,.19,.19,.5,-.78,-.25,.5,-.78,-.25,"ひじ そのまま・手を 前へ"],
+      [.16,.16,.25,.25,.19,.19,.5,-.78,-.25,.5,-.78,-.25,"ひじ そのまま・手を 後ろへ"],
+      [.22,.22,.25,.25,.19,.19,.681,-.632,-.239,.681,-.632,-.239,"ひじ 外へ 各5cm・手は そのまま"],
+      [.22,.22,.32,.32,.19,.19,.693,-.632,-.202,.693,-.632,-.202,"ひじ 外へ 各5cm・手を 低く"],
+      [.22,.22,.18,.18,.19,.19,.681,-.618,-.274,.681,-.618,-.274,"ひじ 外へ 各5cm・手を 高く"],
+      [.29,.29,.25,.25,.19,.19,.725,-.585,-.23,.725,-.585,-.23,"ひじ 外へ 各5cm・手を 前へ"],
+      [.16,.16,.25,.25,.19,.19,.649,-.663,-.245,.649,-.663,-.245,"ひじ 外へ 各5cm・手を 後ろへ"],
+      [.22,.22,.25,.25,.19,.19,.862,-.4,-.131,.862,-.4,-.131,"ひじ 外へ 各10cm・手は そのまま"],
+      [.22,.22,.32,.32,.19,.19,.887,-.367,.017,.887,-.367,.017,"ひじ 外へ 各10cm・手を 低く"],
+      [.22,.22,.18,.18,.19,.19,.862,-.36,-.219,.862,-.36,-.219,"ひじ 外へ 各10cm・手を 高く"],
+      [.29,.29,.25,.25,.19,.19,.944,-.171,-.016,.944,-.171,-.016,"ひじ 外へ 各10cm・手を 前へ"],
+      [.16,.16,.25,.25,.19,.19,.797,-.505,-.173,.797,-.505,-.173,"ひじ 外へ 各10cm・手を 後ろへ"]]
+  }, ARMP0={2:12,3:14,4:8,7:14,8:12,11:8};
+  // v739：👐 の「自分で 調整」：腕を 角度で 決める（体の 向きで。右も 左も 同じ 角度を 左右 対称に）。
+  //  二の腕（肩 → ひじ）＝ 前へ a（0°＝まっすぐ 下・マイナス＝後ろへ）・外へ b（わきの 開き。0°＝体の 横）、
+  //  ひじから 先（ひじ → 手）＝ 下へ t（0°＝水平・90°＝真下）・外へ p（0°＝まっすぐ 前・マイナス＝内へ）。ひじの 曲げは 26〜150° に おさめる。
+  //  決めるのは ゆっくりの 形。速い ときは もとの 案の「ゆっくり → 速い」の ちがい（角度）を そのまま 足す
+  const ARMA=[{g:"二の腕",n:"前後",p:"前へ",m:"後ろへ",z:"まっすぐ 下",lo:-40,hi:70},{g:"二の腕",n:"開き",p:"外へ",m:"内へ",z:"体の 横",lo:0,hi:90},
+    {g:"ひじから 先",n:"上下",p:"下へ",m:"上へ",z:"水平",lo:-30,hi:80},{g:"ひじから 先",n:"内外",p:"外へ",m:"内へ",z:"まっすぐ 前",lo:-60,hi:50}];
+  const armAng=(()=>{ const D=Math.PI/180, RX=.545*ARK, dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cl=x=>Math.max(-1,Math.min(1,x)),
+      nz=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }, ax=(a,b,k)=>[a[0]-k*b[0],a[1]-k*b[1],a[2]-k*b[2]];
+    function ikE(f,d,w,el){ let H=[w*ARK,-d*ARK,f*ARK]; const L0=Math.hypot(H[0],H[1],H[2]); if(L0>RX) H=H.map(x=>x*RX/L0); // poseSki と 同じ：腕の 長さの 割合で 肩へ よせ、のばしきらない
+      const L=Math.max(1e-4,Math.min(Math.hypot(H[0],H[1],H[2]),(LUA+LFA)*.999)), b=nz(H), a=(LUA*LUA-LFA*LFA+L*L)/(2*L), h=Math.sqrt(Math.max(0,LUA*LUA-a*a)); let K=ax(el,b,dt(el,b)); if(Math.hypot(K[0],K[1],K[2])<1e-6) K=[.35,-.7,.6]; K=nz(K);
+      return {H,E:[a*b[0]+h*K[0],a*b[1]+h*K[1],a*b[2]+h*K[2]]}; }
+    function inv(f,d,w,el){ const {H,E}=ikE(f,d,w,el), u=E.map(x=>x/LUA), v=nz(ax(H,E,1)); return [Math.atan2(u[2],-u[1])/D,Math.asin(cl(u[0]))/D,Math.asin(cl(-v[1]))/D,Math.atan2(v[0],v[2])/D]; }
+    function fwd(A){ const al=A[0]*D, be=A[1]*D, th=A[2]*D, ps=A[3]*D, u=[Math.sin(be),-Math.cos(be)*Math.cos(al),Math.cos(be)*Math.sin(al)]; let v=[Math.cos(th)*Math.sin(ps),-Math.sin(th),Math.cos(th)*Math.cos(ps)];
+      const c=dt(u,v), g=Math.acos(cl(c)); if(g<26*D||g>150*D){ const gc=g<26*D?26*D:150*D; let w=ax(v,u,c); if(Math.hypot(w[0],w[1],w[2])<1e-6) w=[0,0,1]; w=nz(ax(w,u,dt(w,u))); v=[0,1,2].map(i=>Math.cos(gc)*u[i]+Math.sin(gc)*w[i]); }
+      const H=[0,1,2].map(i=>LUA*u[i]+LFA*v[i]), b=nz(H), el=nz(ax(u,b,dt(u,b))); // ひじの 向きは「肩 → 手」の 線に 直角な 向きで わたす（腕が のびて いても ひじが 決めた 向きに）
+      return {f:H[2]/ARK,d:-H[1]/ARK,w:H[0]/ARK,el}; }
+    function info(A){ const r=fwd(A), {H,E}=ikE(r.f,r.d,r.w,r.el), u=nz(E), v=nz(ax(H,E,1)); return {fz:H[2],dn:-H[1],hx:H[0],ex:E[0],g:180-Math.acos(cl(dt(u,v)))/D}; } // 手の 位置（肩から m）・ひじの 曲げ（ひじの 内がわの 角度）
+    return {inv,fwd,info}; })();
+  // {腕の 形の no: {p: 案, u: 1＝自分で 調整した 形, a: [二の腕 前後, 開き, ひじから先 上下, 内外]（°）, b: a の もとの 案（速い ときの ちがいを とる）}}。案を えらんでも a は のこす（✎ で もどせる）
+  const armSet=(()=>{ const o=store.get("armSet",{}); return o&&typeof o==="object"?o:{}; })();
+  const armOk=a=>Array.isArray(a)&&a.length===4&&a.every(x=>typeof x==="number"&&isFinite(x));
+  const armBase=A=>{ const L=ARMP[A.no], S=armSet[A.no]||{}; let id=S.u&&armOk(S.a)?S.b:S.p; if(!(Number.isInteger(id)&&id>=0&&id<L.length)) id=ARMP0[A.no]; return id; };
+  function armApply(k){ const A=ARMS[k], L=A&&ARMP[A.no]; if(!L) return; const S=armSet[A.no]||{}, id=armBase(A), r=L[id]; A.pos=id; A.adj=null;
+    if(!(S.u&&armOk(S.a))){ A.f=[r[0],r[1]]; A.d=[r[2],r[3]]; A.w=[r[4],r[5]]; A.el=[[r[6],r[7],r[8]],[r[9],r[10],r[11]]]; return; }
+    const a=S.a.map((x,i)=>Math.max(ARMA[i].lo,Math.min(ARMA[i].hi,x))), p0=armAng.inv(r[0],r[2],r[4],[r[6],r[7],r[8]]), p1=armAng.inv(r[1],r[3],r[5],[r[9],r[10],r[11]]), s=armAng.fwd(a), q=armAng.fwd(a.map((x,i)=>x+p1[i]-p0[i]));
+    A.f=[s.f,q.f]; A.d=[s.d,q.d]; A.w=[s.w,q.w]; A.el=[s.el,q.el]; A.adj=a; }
+  const armNow=A=>A.adj||(()=>{ const r=ARMP[A.no][A.pos]; return armAng.inv(r[0],r[2],r[4],[r[6],r[7],r[8]]); })(); // いまの 形の 角度（ゆっくり）
+  ARMS.forEach((_,k)=>armApply(k));
   // スノボの 滑り方（💪 の ボタンで 切りかえ、この 端末に 覚える）：
   //  フリー＝やわらかい ブーツ・ビンディングは 前の 足 +15°／後ろ −6°、体は つま先がわを 向いて 板の 先へ 少し ひらく。
   //  スラローム（アルペン）＝かたい ブーツで ビンディングを 前へ 大きく 向け（前 約55°・後ろ 約49°）、足の はばは せまく、体は 板の 先を 向いて 低く 構え、
@@ -2160,8 +2295,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       jg.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4)); jg.setAttribute("skinWeight",new THREE.Float32BufferAttribute(sw,4));
       const SP=[new THREE.Bone(),new THREE.Bone(),new THREE.Bone()]; SP[0].add(SP[1]); SP[1].add(SP[2]); SP[1].position.y=.12; SP[2].position.y=.16+TU; B.shX=D.shX||.2;
       const jm=new THREE.SkinnedMesh(jg,mBody); jm.frustumCulled=false; jm.add(SP[0]); par.add(jm); jm.updateMatrixWorld(true); jm.bind(new THREE.Skeleton(SP)); B.sp=SP; B.torso=SP[2]; par.userData.bones=SP;
-      B.uarm=[0,1].map(()=>mk(G(mg([ball(D.shB,-.145,D.shR),limbG(.29,...D.ua,y=>D.slv(y,0))])),mBody,par)); // 上の 腕（肩 → ひじ）：肩の 玉 つき
-      B.farm=[0,1].map(()=>mk(G(mg([ball(D.elB,-.135,D.elR),limbG(.27,...D.fa,y=>D.slv(y,1))])),mBody,par)); // 下の 腕（ひじ → 手）：ひじの 玉 つき
+      B.uarm=[0,1].map(()=>mk(G(mg([ball(D.shB,-LUA/2,D.shR),limbG(LUA,...D.ua,y=>D.slv(y,0))])),mBody,par)); // 上の 腕（肩 → ひじ）：肩の 玉 つき
+      B.farm=[0,1].map(()=>mk(G(mg([ball(D.elB,-LFA/2,D.elR),limbG(LFA,...D.fa,y=>D.slv(y,1))])),mBody,par)); // 下の 腕（ひじ → 手）：ひじの 玉 つき
       // 手袋：手のひら〜ゆび（+y＝ゆび先、+z＝手のひら）・親ゆび（左手は −x、右手は +x がわ）・そで口 を ひとつの 形に
       B.glove=[0,1].map(k=>{ const sd=k?1:-1, t=new THREE.CapsuleGeometry(.018,.035,3,8); t.rotateZ(-sd*.62); t.rotateX(.45); t.translate(sd*(D.mit?.042:.04),D.mit?.028:.014,.022);
         const p=D.mit?new THREE.SphereGeometry(.05,12,8).scale(.98,1.5,.72).translate(0,.05,.004):new THREE.SphereGeometry(.05,12,8).scale(1.05,1.35,.82).translate(0,.03,.004);
@@ -2281,10 +2416,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       if(y<.3){ if(z<0){ const lim=Math.tan(55*DG)*Math.max(.05,-y); if(-z>lim) z=-lim; if(sd*x<-Math.sin(12*DG)) x=-sd*Math.sin(12*DG); } else if(sd*x<-Math.sin(50*DG)) x=-sd*Math.sin(50*DG); }
       aD.set(x,y,z).normalize().applyQuaternion(qCh); return sh.clone().addScaledVector(aD,L); }
     const aP=V(), aF=V();
-    function arm(B,k,sh,hand,pole,palm){ const el=V(); hand=reachMin(sh,reach(sh,armRom(k,sh,hand),.558),EMIN);
+    function arm(B,k,sh,hand,pole,palm){ const el=V(); hand=reachMin(sh,reach(sh,armRom(k,sh,hand),LUA+LFA-.002),EMIN);
       aD.copy(hand).sub(sh).normalize(); aP.copy(pole).addScaledVector(aD,-pole.dot(aD)); // ひじの 向きの てがかりが 肩→手の 線と ほぼ 同じ 向き（手が 肩の 近く・上）なら、むねの 横・下・前へ（ひじが 頭の 上へ はね上がらない）
       if(aP.lengthSq()<.12*pole.lengthSq()){ aF.set(k?-.35:.35,-.7,.6).applyQuaternion(qCh); pole=aP.copy(pole).add(aF.multiplyScalar(pole.length())); }
-      ik(sh,hand,.29,.27,pole,el); seg(B.uarm[k],sh,el); seg(B.farm[k],el,hand); const g=B.glove[k]; g.position.copy(hand); tD.copy(hand).sub(el);
+      ik(sh,hand,LUA,LFA,pole,el); seg(B.uarm[k],sh,el); seg(B.farm[k],el,hand); const g=B.glove[k]; g.position.copy(hand); tD.copy(hand).sub(el);
       if(tD.lengthSq()>1e-8){ tD.normalize(); if(palm) handBasis(g,tD,palm); else g.quaternion.setFromUnitVectors(UP1,tD); } return hand; }
     // 上体：骨盤と むねの 向きを 決めて、背骨（おなか・むね）を 半分ずつ 曲げて・ねじって つなぐ。pel（骨盤の 向き）が なければ まっすぐ（むねと 同じ）
     //  gz：上体を 進む 向き（板の 長さの 向き）の まわりに 起こす（板と いっしょに たおれた 体を、ひざ・腰で 起こす。骨盤は その 4割）
@@ -2354,7 +2489,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         hand.lerp(V().set(-sd*.07,-.05,.27).add(sh),tk).lerp(V().set(sd*.16,-.17,.27).add(sh),ai).lerp(k?V().set(-(lw+.07),.13*ai+.16*gr+.07,hipZ+.1):V().set(.55,hipY+.36,hipZ+.08),gr) // グラブ：右手で 右の 板の 外がわ（ブーツの 下）を つかみ、左手は 横へ
           .lerp(V().set(sd*A[0]*cS+A[2]*sS,A[1],-sd*A[0]*sS+A[2]*cS).add(sh),sk); // スケーティングの 手は 肩から（腰が 左右に ゆれても 両手が そろう）
         const ex0=sd*g([AR.el[0][0],AR.el[1][0]]), ey0=g([AR.el[0][1],AR.el[1][1]])-.45*out-.35*P.bk, ez0=g([AR.el[0][2],AR.el[1][2]]), ex1=ex0*cy+ez0*syw, ez1=-ex0*syw+ez0*cy; // ひじの 向きも 腕の 形から：手と 同じだけ 上体の ひねり・かたむきに 合わせる（板の 向きの ままだと、ターンや 横すべりで 上体が 回ると ひじが 横へ 上がる）。外の ひじ・止まる ときの ひじは 下へ
-        if(sk<.5) hand=reach(sh,hand,.545); // v731：ひじを つっぱらない（いつも 少し 曲げて やわらかく）
+        hand.sub(sh).multiplyScalar(1-(1-ARK)*(1-gr)).add(sh); // v739：腕が 短く なった ぶん 手も 肩へ（グラブで 板を つかむ 手は そのまま）
+        if(sk<.5) hand=reach(sh,hand,.545*ARK); // v731：ひじを つっぱらない（いつも 少し 曲げて やわらかく）
         hand=arm(B,k,sh,hand,V().set(ex1*cA-ey0*sA,ex1*sA+ey0*cA,ez1).lerp(V().set(sd*.15,-1,.3),Math.max(tk,.5*ai)).lerp(V().set(sd*.15,-.4,-.9),sk)); // クローチングの ひじは 下・前へ。スケーティングは うしろへ
         // ストック：にぎった こぶしの 下から、上体に 対して いつも 同じ 角度で 持つ（ターンで ふりまわさない。上体と いっしょに 少し かたむく だけ）。
         //  向きは 腕の 形ごとに ゆっくり〜速いで かわる。体が たおれて 先が 雪に とどくと、ささらずに 雪の 上に のる
@@ -2495,10 +2631,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const hW=V(), hQ=new THREE.Quaternion(), hD0=V();
     function handsRel(G,B){ G.updateMatrixWorld(true); return [0,1].map(k=>B.sp[2].worldToLocal(B.glove[k].getWorldPosition(V()))); }
     function fixArms(G,B,hA,hB,w){ G.updateMatrixWorld(true); qCh.copy(B.uarm[0].parent.getWorldQuaternion(new THREE.Quaternion())).invert().multiply(B.sp[2].getWorldQuaternion(new THREE.Quaternion()));
-      for(let k=0;k<2;k++){ const u=B.uarm[k], par=u.parent, uy=V().set(0,1,0).applyQuaternion(u.quaternion), sh=u.position.clone().addScaledVector(uy,-.145), el=u.position.clone().addScaledVector(uy,.145);
+      for(let k=0;k<2;k++){ const u=B.uarm[k], par=u.parent, uy=V().set(0,1,0).applyQuaternion(u.quaternion), sh=u.position.clone().addScaledVector(uy,-LUA/2), el=u.position.clone().addScaledVector(uy,LUA/2);
         B.sp[2].localToWorld(hW.copy(hA[k]).lerp(hB[k],w)); par.worldToLocal(hW); const g=B.glove[k]; hD0.copy(g.position).sub(el).normalize(); hQ.copy(g.quaternion);
         const hand=arm(B,k,sh,hW.clone(),el.clone().sub(sh.clone().add(g.position).multiplyScalar(.5)),null); // ひじの 向きは まぜた ままの 向きを たよりに
-        tD.copy(hand).sub(V().copy(B.farm[k].position).addScaledVector(V().set(0,1,0).applyQuaternion(B.farm[k].quaternion),-.135)).normalize(); g.quaternion.copy(hQ).premultiply(qZ.setFromUnitVectors(hD0,tD)); } }
+        tD.copy(hand).sub(V().copy(B.farm[k].position).addScaledVector(V().set(0,1,0).applyQuaternion(B.farm[k].quaternion),-LFA/2)).normalize(); g.quaternion.copy(hQ).premultiply(qZ.setFromUnitVectors(hD0,tD)); } }
     // v731：スイッチ（スノボ）：体と 板を 左右反転（x）して 逆の 足を 前に（板は 前後も 反転＝180° 回した 形。左右の ちがう 本物の 板の まま）。
     //  入力の 左右（かたむき・ひねり・ターンの 向き）も 反転して わたす。回る 途中（sym）は 左右の 入力を 0 に して 前後 対称の 形へ
     let swS=0; const swL=["lean","phi","cs","ea","cr","tsk"], swU=["ti","ps","fa","tk","bk","drag","fw"];
@@ -4193,7 +4329,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 描く：カメラが動いたとき・動きがあるときだけ（止まっている間は描かない。近くで見ている間は、いすを動かすため少しずつ）
   let running=false, last=0, lastR=0, chairT=0, prevBusy=false, slowN=0, slowT=0, sndM=0; const pc=new THREE.Vector3(), pt=new THREE.Vector3();
   function loop(now){ if(!running) return; if(PAGE.curTab!=="map"){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); return; } requestAnimationFrame(loop);
-    const dt=Math.min(.1,(now-last)/1000||0); last=now; gpPoll(dt); const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
+    const dt=Math.min(.1,(now-last)/1000||0); last=now; gpPoll(dt); const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const apOn=aOn&&gear!==1; if(armPBtn.hidden===apOn){ armPBtn.hidden=!apOn; if(!apOn) armPkOpen(false); } } { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!follow; if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
     { const vv=frOn?FR.v:(anim&&anim.v||0), cm=CAMS[camIdx][0], eye=cm==="eye", fk=(spOn||frOn)&&!rideChair&&cm!=="far"&&!(frOn&&FR.crash)?sst(16.7,24,vv):0; // fk＝時速60kmを こえた ぐあい（85kmで 1）
       const cA=frOn&&!eye?chCur():null; fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):cA?wFov(camFov(cm),cA.w):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
@@ -4339,6 +4475,48 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const armBtn=$("#armBtn"), armLabel=()=>{ armBtn.dataset.cap=gear===1?"滑り方":"腕の 形"; if(gear===1){ icoLab(armBtn,"💪 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
   armBtn.onclick=()=>{ if(gear===1){ bdIdx=(bdIdx+1)%BDST.length; FR.sw=0; store.set("boardSt",BDST[bdIdx].id); bdApply(); armLabel(); toast("🏂 "+(bdIdx+1)+"／"+BDST.length+"："+BDST[bdIdx].n); return; } armIdx=(armIdx+1)%ARMS.length; store.set("armNo",ARMS[armIdx].no); armLabel(); toast("🎿 "+(armIdx+1)+"／"+ARMS.length+"："+ARMS[armIdx].n); needDraw=true; };
   { const g0=gearBtn.onclick; gearBtn.onclick=()=>{ g0(); armLabel(); }; } // スキー／スノボを かえたら 💪 の 中身も
+  // 👐 腕の 位置（v739）：いまの 腕の 形（💪）を「0〜15 の 案」から えらぶ か、「自分で 調整」の スライダーで 二の腕（前後・開き）と ひじから 先（上下・内外）の 角度を かえる。
+  //  押すと ボタンの 下に 小さな 表（かえると すぐ 体に 出る・形ごとに この 端末に 覚える）。スキーで 人が 見える とき（🎥 近く・🚁 遠く）だけ。● の 番号＝前に えらんだ 案
+  const armPBtn=$("#armPBtn"), armPk=$("#armPk"), armPkG=$("#armPkG"), armPkT=$("#armPkT"), armPkL=$("#armPkL"), armPkU=$("#armPkU"), armPkS=$("#armPkS"), armPkR=$("#armPkR"), armPkRs=$("#armPkRs"),
+    armTabs=[$("#armTabP"),$("#armTabA")], armPanes=[$("#armPkP"),$("#armPkA")], armSl=[];
+  let armTab=store.get("armTab",0)===1?1:0;
+  const armPName=A=>{ const r=ARMP[A.no]&&ARMP[A.no][A.pos]; return r?r[12]:""; };
+  const armDeg=(m,v)=>v===0?m.z:(v>0?m.p:m.m)+" "+Math.abs(v)+"°";
+  const armPLabel=()=>{ const A=ARMS[armIdx], c=!!A.adj; icoLab(armPBtn,"👐 案"+A.pos+(c?"＋調整":"")); armPBtn.dataset.n=A.pos+(c?"✎":"");
+    armPBtn.title="スキーの 腕の 位置："+(c?"案"+A.pos+" を 自分で 調整した 形":"案"+A.pos+"（"+armPName(A)+"）")+"。押すと 案を えらんだり、角度を 調整 できます"; }; armPLabel();
+  const armSave=()=>store.set("armSet",armSet);
+  ARMA.forEach((m,i)=>{ if(!i||ARMA[i-1].g!==m.g){ const h=document.createElement("div"); h.className="armpk-gh"; h.textContent=m.g+(i?"（ひじ → 手）":"（肩 → ひじ）"); armPkS.appendChild(h); }
+    const row=document.createElement("label"), sp=document.createElement("span"), r=document.createElement("input"), o=document.createElement("output");
+    row.className="armpk-sl"; sp.textContent=m.n; r.type="range"; r.min=String(m.lo); r.max=String(m.hi); r.step="1"; r.setAttribute("aria-label",m.g+"の "+m.n); o.setAttribute("aria-hidden","true");
+    r.addEventListener("input",()=>armSlide(i,+r.value)); r.addEventListener("change",armSave); row.append(sp,r,o); armPkS.appendChild(row); armSl.push([r,o]); });
+  function armSlFill(){ const A=ARMS[armIdx], a=armNow(A); armSl.forEach(([r,o],i)=>{ const v=Math.round(a[i]), t=armDeg(ARMA[i],Math.max(ARMA[i].lo,Math.min(ARMA[i].hi,v))); r.value=String(v); o.textContent=t; r.setAttribute("aria-valuetext",t); });
+    const n=armAng.info(a), cm=x=>Math.round(x*100); // ゆっくり すべる ときの 形（肩から）。両手の はば＝肩の はば＋左右の 手の 外へ
+    armPkR.textContent="手：前 "+cm(n.fz)+"cm・下 "+cm(n.dn)+"cm・両手の はば "+cm(2*(RIG.SB.shX+n.hx))+"cm\nひじ：肩より 外へ "+cm(n.ex)+"cm・ひじの 角度 "+Math.round(n.g)+"°";
+    armPkRs.textContent="↺ 案"+A.pos+" に もどす"; armPkRs.disabled=!A.adj; }
+  function armPkLab(){ const A=ARMS[armIdx], S=armSet[A.no]||{};
+    armPkL.textContent=A.adj?"案"+A.pos+" を もとに 自分で 調整した 形（「自分で 調整」で かえられます）":"案"+A.pos+"："+armPName(A)+(A.pos===ARMP0[A.no]?"（前に えらんだ 案）":"");
+    armPkU.hidden=!!A.adj||!armOk(S.a); }
+  function armPkFill(){ const A=ARMS[armIdx], L=ARMP[A.no]||[]; armPkT.textContent="👐 腕の 位置（"+(armIdx+1)+" "+A.n.replace(/（.*$/,"")+"）"; armPkG.textContent="";
+    L.forEach((r,i)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=String(i); b.setAttribute("aria-pressed",String(i===A.pos&&!A.adj)); if(i===ARMP0[A.no]) b.classList.add("pk0"); if(i===A.pos&&A.adj) b.classList.add("pkb");
+      b.title=i+"："+r[12]+(i===ARMP0[A.no]?"（前に えらんだ 案）":"")+(i===A.pos&&A.adj?"（いまの 調整の もと）":""); b.setAttribute("aria-label",b.title); b.onclick=()=>armPSet(i); armPkG.appendChild(b); });
+    armPkLab(); armSlFill(); }
+  const armDone=()=>{ armApply(armIdx); armPLabel(); armPkFill(); needDraw=true; };
+  function armPSet(i){ const A=ARMS[armIdx], S=armSet[A.no]||(armSet[A.no]={}); S.p=i; S.u=0; armSave(); armDone(); } // 案を えらぶ（調整した 形は ✎ で もどせる ように のこす）
+  function armSlide(i,v){ const A=ARMS[armIdx], S=armSet[A.no]||(armSet[A.no]={}), a=armNow(A).slice(); a[i]=v; S.b=S.p=A.pos; S.a=a.map(x=>Math.round(x*10)/10); S.u=1;
+    armApply(armIdx); armPLabel(); armSlFill(); armPkLab(); [...armPkG.children].forEach((b,j)=>{ b.setAttribute("aria-pressed","false"); b.classList.toggle("pkb",j===A.pos); }); needDraw=true; } // 動かして いる 間は 表の ボタンを 作りなおさない
+  armPkU.onclick=()=>{ const A=ARMS[armIdx], S=armSet[A.no]; if(!S||!armOk(S.a)) return; S.u=1; if(Number.isInteger(S.b)) S.p=S.b; armSave(); armDone(); };
+  armPkRs.onclick=()=>{ const A=ARMS[armIdx], S=armSet[A.no]; if(!S) return; S.p=A.pos; S.u=0; delete S.a; delete S.b; armSave(); armDone(); }; // 調整を やめて もとの 案へ
+  function armTabSet(t,save){ armTab=t; armTabs.forEach((b,i)=>{ b.setAttribute("aria-selected",String(i===t)); b.tabIndex=i===t?0:-1; }); armPanes.forEach((q,i)=>{ q.hidden=i!==t; }); if(save) store.set("armTab",t); if(!armPk.hidden) armPkPlace(); }
+  armTabs.forEach((b,i)=>{ b.onclick=()=>armTabSet(i,true); b.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return; e.preventDefault(); e.stopPropagation(); armTabSet(1-i,true); armTabs[1-i].focus(); }); }); // ←→ は タブだけ（すべる 操作に しない）
+  function armPkPlace(){ const pb=armPk.parentElement.getBoundingClientRect(), mb=box.parentElement.getBoundingClientRect(), w=armPk.offsetWidth; let x=0; if(pb.left+w>mb.right-8) x=mb.right-8-w-pb.left; if(pb.left+x<mb.left+8) x=mb.left+8-pb.left; armPk.style.left=Math.round(x)+"px";
+    armPk.style.maxHeight=Math.max(160,Math.round(mb.bottom-8-(pb.bottom+8)))+"px"; } // 地図の 下の はしで 止めて 中を スクロール
+  function armPkOpen(on){ if(armPk.hidden===!on) return; armPk.hidden=!on; armPBtn.setAttribute("aria-expanded",String(on)); if(on){ armPkFill(); armTabSet(armTab); armPkPlace(); } else armSave(); }
+  armPBtn.onclick=()=>armPkOpen(armPk.hidden); $("#armPkX").onclick=()=>armPkOpen(false);
+  armPk.addEventListener("wheel",e=>e.stopPropagation(),{passive:true}); // 表の 上の ホイールで カメラを 動かさない
+  addEventListener("keydown",e=>{ if(armPk.hidden||(e.key||"").toLowerCase()!=="escape") return; e.preventDefault(); e.stopImmediatePropagation(); armPkOpen(false); },true); // Esc は 表を 閉じるだけ（すべるのは 終わらない）
+  addEventListener("resize",()=>{ if(!armPk.hidden) armPkPlace(); });
+  { const a0=armBtn.onclick; armBtn.onclick=()=>{ a0(); armPLabel(); if(!armPk.hidden) armPkFill(); }; } // 💪 で 腕の 形を かえたら 👐 も その 形の 案に
+  { const g1=gearBtn.onclick; gearBtn.onclick=()=>{ g1(); armPLabel(); if(gear===1) armPkOpen(false); }; }
   // ===== 🎮 ゲームパッド（v734）：フリーラン・リプレイ・リフトを コントローラーで（毎フレーム 読む）=====
   //  ボタンの 番号は ふつうの 並び（standard）：0 下（Ⓐ・✕）・1 右（Ⓑ・○）・2 左（Ⓧ・□）・3 上（Ⓨ・△）・6 LT・7 RT・8 BACK・9 START・11 R3・12〜15 十字キー（上・下・左・右）
   //  フリーラン：左スティック・十字キー＝ターン・加速・ブレーキ（たおした 強さの まま。円の 操作と 同じ 値）。RT＝加速・LT＝ブレーキ（押す 深さ）、Ⓑ＝ブレーキ
