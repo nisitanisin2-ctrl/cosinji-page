@@ -2335,8 +2335,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       const qM=qP.clone().multiply(S[1].quaternion), up=V().set(0,1,0).applyQuaternion(qC), rx=V().set(1,0,0).applyQuaternion(qC), c0=V().set(0,.12,0).applyQuaternion(qP).add(hip), c1=V().set(0,.16+TU,0).applyQuaternion(qM).add(c0);
       return {up,rx,fw:V().set(0,0,1).applyQuaternion(qC),c0,c1,neck:c1.clone().addScaledVector(up,.275),sh:sd=>c1.clone().addScaledVector(up,SHY).addScaledVector(rx,sd*B.shX)}; }
     // 頭：首（むねの 上）から、むねと 頭の 間の 向きに 10cm（cu＝むねの 上向き。なければ まっすぐ 上）
-    function headAt(B,neck,yaw,pitch,roll,cu,od){ B.headG.rotation.set(pitch,yaw,roll||0,od||"YXZ");
-      qN.copy(qCh).invert().multiply(B.headG.quaternion); rom(qN,45*DG,55*DG,35*DG,70*DG); B.headG.quaternion.copy(qCh).multiply(qN); // 首の 可動域（むねに 対して）
+    function headAt(B,neck,yaw,pitch,roll,cu,od,gq){ B.headG.rotation.set(pitch,yaw,roll||0,od||"YXZ");
+      qN.copy(qCh).invert().multiply(B.headG.quaternion); if(gq){ tE.setFromQuaternion(qN,"YXZ"); tE.y*=gq; tE.z*=gq; qN.setFromEuler(tE); } rom(qN,45*DG,55*DG,35*DG,70*DG); // v743：gq＝首の 左右の 回りと 横の かたむきを むねに 対して 小さく（頭が 体と いっしょに 動く） B.headG.quaternion.copy(qCh).multiply(qN); // 首の 可動域（むねに 対して）
       if(cu){ tB.set(0,1,0).applyQuaternion(B.headG.quaternion).add(cu).normalize(); B.headG.position.copy(neck).addScaledVector(tB,.1); } else B.headG.position.copy(neck).add(tB.set(0,.1,0)); }
     // 肩：手を 前へ のばすと 肩も 前へ（〜4.5cm）、上げると 上がり、下げると 少し 下がる
     function girdle(sh,hand,T){ tD.copy(hand).sub(sh); const L=tD.length()||1, f=tD.dot(T.fw)/L, u=tD.dot(T.up)/L; return sh.addScaledVector(T.fw,.045*Math.max(-.5,Math.min(1,f))).addScaledVector(T.up,.035*Math.max(-.4,Math.min(1,u+.2))); }
@@ -2383,7 +2383,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       for(let k=0;k<2;k++){ const sd=k?-1:1, yw=sd*F[k][3]*sk; legs(B,k,hip.clone().add(hj[k]),An[k],V().set(-sd*.35*plow+Math.sin(yw)+s*(sd===s?.55:.3)*ti*(1-sk)*(1-Bw),.1,Math.cos(yw)),.24,SK[k].userData.boot,pc); } // ひざは 板の 向きへ。ターンでは 両ひざを 内へ（内の ひざは もっと）：外の 脚は 長く、内の 脚は たたむ
       B.pelvis.position.copy(hip); B.pelvis.quaternion.setFromEuler(eP.set(pel[0]*.5,pel[1],pel[2],"ZYX"));
       const T=trunk(B,hip,yT,pT,roll,pel,0,.6*fa,null,"ZYX"); // 前後の 重心に あわせて 上体ごと 前・うしろへ
-      headAt(B,T.neck,yT+.008*nz(t,.45)*(1-sk),-(.3+.18*cP+.46*tk)-.16*sk-.28*cr+.03*nz(t,.6)+.6*fa-.9*D-2*(P.zb||0),P.lean*.95,null,"ZYX"); // 頭は 体の かたむきを もどして 水平に（むねより 起こす：目は 水平に 近く）。v743：左右の 向きは 上体（体の 正面）と 同じ：ターンでも 頭だけ 回さない
+      headAt(B,T.neck,yT+.008*nz(t,.45)*(1-sk),-(.3+.18*cP+.46*tk)-.16*sk-.28*cr+.03*nz(t,.6)+.6*fa-.9*D-2*(P.zb||0),P.lean*.95,T.up,"ZYX",.4); // v743：頭は 首の 線の 上に（体の 上の 向きに そって）のせ、首の 左右・横の 動きは 4割に。頭は 体の かたむきを もどして 水平に（むねより 起こす：目は 水平に 近く）。v743：左右の 向きは 上体（体の 正面）と 同じ：ターンでも 頭だけ 回さない
       // ストック：ターンの 切りかえで 内がわを つく。スケーティングは 1歩ごとに 両手で 前に ついて、上体を まるめて うしろへ おす
       const AR=ARMS[armIdx]||ARMS[0], g=a=>a[0]+(a[1]-a[0])*vS0; // えらんだ 腕の 形（ゆっくり〜速いを まぜる）
       const A=pInterp(XCA,q,1), pw=xcPl(q), cS=Math.cos(yT), sS=Math.sin(yT), vS=vS0;
