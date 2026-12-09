@@ -2548,7 +2548,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 毎フレーム：向きの 変わり方から ターンの 強さ・かたむき・上体の ひねり・ストック。フリーランでは 加速＝クラウチング、減速＝ハの字／横すべり、空中
   // v740：スキーの ターンで 腰を 内へ 入れる ぶん（poseSki の hipX：s×5cm×ti＋踏んばり×6cm）。体全体を その ぶん 起こして、腰（重心）の かたむきを 物理の 角度に あわせる。
   //  板は その ぶん もっと たおす（雪に 対する エッジの 角度は かわらない）＝上体は 起き、脚と エッジで 遠心力を うける。riderPose（post＝0：もどす 前の かたむき）と poseSki（1：もどした あと）で 同じ 値
-  function skHC(ln,s,ti,ld,sk,ai,tk,post,v){ const g=ln>0?1:ln<0?-1:0; if(!g) return 0; const L=Math.max(0,Math.min(1,ld||0))*(1-sk)*(1-ai)*(1-tk), h=(s*.05*ti+g*.06*L)*(1-sk), c=Math.max(0,g*Math.atan(h/.85))*(1-.4*sst(8.3,16.7,v||0)); return g*Math.min(c,(post?1.5:.6)*Math.abs(ln)); } // v741：速い（時速 30km → 60km）ほど 起こす 量を 6割に（写真の 速い カービングは 体ごと 大きく たおれる）
+  function skHC(ln,s,ti,ld,sk,ai,tk,post,v){ const g=ln>0?1:ln<0?-1:0; if(!g) return 0; const L=Math.max(0,Math.min(1,ld||0))*(1-sk)*(1-ai)*(1-tk), h=(s*.05*ti+g*.06*L)*(1-sk), c=Math.max(0,g*Math.atan(h/.85))*(1-.75*sst(8.3,16.7,v||0)); return g*Math.min(c,(post?1.5:.6)*Math.abs(ln)); } // v741：速い（時速 30km → 60km）ほど 起こす 量を へらす（60km で 4分の1。写真の 速い カービングは 腰ごと 大きく たおれる）
   const SPR={}; // 2次の ばね（k＝はやさ：1次の なめらかさ exp(−k·t) と だいたい 同じ 時間で 着く）。dt＝0 の ときは そのまま
   function spr(key,x,k,dt){ let o=SPR[key]; if(!o) o=SPR[key]={x,v:0}; if(dt>0){ const w=2.15*k, m=Math.max(1,Math.ceil(dt/.012)), h=dt/m; for(let i=0;i<m;i++){ o.v+=(w*w*(x-o.x)-2*w*o.v)*h; o.x+=o.v*h; } } return o.x; }
   let rSurf=null, rHd=null, rRate=0, rC=.3, rCr=0, rPrev=0, rS=0, rGx=0, rGz=0, rGOK=false, rEAs=0, rTk=0, rBk=0, rBS=1, rAir=0, rSkid=0, rLn=0, rLnV=0, rTSk=0, rAccS=0, rAccW=0, rTiS=0, rLd=0, rTH=0, rDC=0, rPh=0, rPhV=0, rAn=0, rFA=0, rAT=0, rVp=-1, rPs=0, rXo=0, rFw=0; const rE=new THREE.Euler(), rHide={t:0}, rPlant={side:0,t:9,k:0}, rTmp=new THREE.Vector3(), rP={};
@@ -2605,7 +2605,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         rFA+=(Math.max(-1,Math.min(1,.4*Math.tanh(rPh/.06)*rPhV))-rFA)*(1-Math.exp(-dt*6)); rEAs+=(rEA-rEAs)*(1-Math.exp(-dt*10)); } // 体重の 前後：ターンの 入り（かたむきが 深く なる）は 前足、ぬけは 後ろ足
       const es=rPh+cs; ti=Math.min(1,1.09*Math.tan(Math.min(1.2,Math.abs(es)))); s=es>(rS>0?.015:.045)?1:(es<-(rS<0?.015:.045)?-1:0); }
     else { ti=Math.min(1,Math.abs(acc)/9); s=acc>(rS>0?.3:.7)?1:(acc<-(rS<0?.3:.7)?-1:0); } rS=s; if(dt>0) rTiS+=(ti-rTiS)*(1-Math.exp(-dt*1.5)); else rTiS=ti; // rTiS：ターンの 強さを ゆっくり ならした 値（v737：コースの クローチングは まっすぐが しばらく 続く ときだけ。ターンごとに 出たり 入ったり しない） // 左右の 切りかえは しきいに 幅を もたせる（さかいめで 行ったり 来たり しない）
-    const lnM=.62+(brd?.3+.12*Math.max(bsl,bST.dl||0):.2)*Math.max(rDC,.6*kc), ln=Math.max(-lnM,Math.min(lnM,rLn));
+    const lnM=.62+(brd?.3+.12*Math.max(bsl,bST.dl||0):.2+.1*sst(8.3,16.7,v))*Math.max(rDC,.6*kc), ln=Math.max(-lnM,Math.min(lnM,rLn));
     // 前後の つりあい：板は 斜面の 向きに 前へ かたむくが、体は 重力と 進む 向きの 加速の 合力に 立つ（速さが 一定なら まっすぐ、加速中は 前へ、ブレーキでは うしろへ）。rPs＝板の 垂直から
     if(dt>0){ const a1=(v-rVp)/dt; if(rVp>=0&&Math.abs(a1)<30) rAT+=(a1-rAT)*(1-Math.exp(-dt*3)); rVp=v;
       const psT=crash||rAir>.5?0:brd?Math.max(-.5,Math.min(.25,Math.atan2(rAT*Math.cos(pitch),9.8-rAT*Math.sin(pitch))-pitch)):Math.max(-.35,Math.min(.2,Math.atan2(rAT,9.8)+.1*rXo)); rPs+=(psT-rPs)*(1-Math.exp(-dt*3)); }
