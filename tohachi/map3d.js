@@ -2223,8 +2223,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // {腕の 形の no: {p: 案, u: 1＝自分で 調整した 形, a: [二の腕 前後, 開き, ひじから先 上下, 内外]（°）, b: a の もとの 案（速い ときの ちがいを とる）}}。案を えらんでも a は のこす（✎ で もどせる）
   const armSet=(()=>{ const o=store.get("armSet",{}); return o&&typeof o==="object"?o:{}; })();
   const armOk=a=>Array.isArray(a)&&a.length===4&&a.every(x=>typeof x==="number"&&isFinite(x));
+  const ARM_SPX=25, armSpCm=S=>{ const v=S?+S.s:0; return isFinite(v)?Math.max(0,Math.min(ARM_SPX,Math.round(v))):0; }; // ターンで 腕を 広げる 量（cm。0＝広げない＝v738 までの 動き）。案を えらんでも のこる
   const armBase=A=>{ const L=ARMP[A.no], S=armSet[A.no]||{}; let id=S.u&&armOk(S.a)?S.b:S.p; if(!(Number.isInteger(id)&&id>=0&&id<L.length)) id=ARMP0[A.no]; return id; };
-  function armApply(k){ const A=ARMS[k], L=A&&ARMP[A.no]; if(!L) return; const S=armSet[A.no]||{}, id=armBase(A), r=L[id]; A.pos=id; A.adj=null;
+  function armApply(k){ const A=ARMS[k], L=A&&ARMP[A.no]; if(!L) return; const S=armSet[A.no]||{}, id=armBase(A), r=L[id]; A.pos=id; A.adj=null; A.sp=armSpCm(S)/100;
     if(!(S.u&&armOk(S.a))){ A.f=[r[0],r[1]]; A.d=[r[2],r[3]]; A.w=[r[4],r[5]]; A.el=[[r[6],r[7],r[8]],[r[9],r[10],r[11]]]; return; }
     const a=S.a.map((x,i)=>Math.max(ARMA[i].lo,Math.min(ARMA[i].hi,x))), p0=armAng.inv(r[0],r[2],r[4],[r[6],r[7],r[8]]), p1=armAng.inv(r[1],r[3],r[5],[r[9],r[10],r[11]]), s=armAng.fwd(a), q=armAng.fwd(a.map((x,i)=>x+p1[i]-p0[i]));
     A.f=[s.f,q.f]; A.d=[s.d,q.d]; A.w=[s.w,q.w]; A.el=[s.el,q.el]; A.adj=a; }
@@ -2482,7 +2483,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         //  v736：速い ターンでも はばは ほぼ そのまま（約70cm）。内の 手は 上体の ひねりに 半分だけ ついていき（体の まん中へ 寄らない）、内・外の ずらしは かたむき e に 合わせる（小回りの 切りかえで 片手だけ 開かない）
         const e=Math.min(1,Math.abs(P.lean)/.5), eo=.35+.65*e, yH=yT*AR.yw*(1-.55*out-.5*ins), cy=Math.cos(yH), syw=Math.sin(yH), swg=fin*(s===-sd?ti:0), enI=ent*ins, cmp=1-.03*ti*vS0;
         const iw=Math.max(0,Math.min(1,sd*P.lean/.12)), ow=Math.max(0,Math.min(1,-sd*P.lean/.12)), kA=kU-.12*iw+.08*ow, cA=Math.cos(P.lean*kA), sA=Math.sin(P.lean*kA);
-        const ax=sd*(g(AR.w)+AR.o[0]*eo*out+AR.i[0]*e*ins)*cmp, ay=-g(AR.d)+.02*pl+AR.o[1]*eo*out+AR.i[1]*e*ins+.015*swg+.01*enI-.015*xo, az=g(AR.f)+.05*pl+AR.o[2]*eo*out+(AR.i[2]+.03)*e*ins+.14*P.bk+.05*swg+.03*enI+.03*xo, bx=ax*cy+az*syw;
+        // v739：ターンで 腕を 広げる（👐 の スライダー、0＝広げない）。ニュートラル（まっすぐ・切りかえ）では ふつうの 位置、ターンで 体が かたむくほど 両手を 外へ・少し 上へ・前へ 開いて バランスを とる
+        const spH=(AR.sp||0)*sst(.04,.5,Math.abs(P.lean));
+        const ax=sd*(g(AR.w)+AR.o[0]*eo*out+AR.i[0]*e*ins+spH)*cmp, ay=-g(AR.d)+.02*pl+AR.o[1]*eo*out+AR.i[1]*e*ins+.015*swg+.01*enI-.015*xo+.35*spH, az=g(AR.f)+.05*pl+AR.o[2]*eo*out+(AR.i[2]+.03)*e*ins+.14*P.bk+.05*swg+.03*enI+.03*xo+.1*spH, bx=ax*cy+az*syw;
         let hand=V().set(sh.x+bx*cA-ay*sA+.008*nz(t+k*3,1.1),sh.y+bx*sA+ay*cA+.008*nz(t+k*5,1.4),sh.z-ax*syw+az*cy);
         if(dc>.01&&ins>0) hand.lerp(V().set(sd*.36,snowY(sd*.36,P.lean+cs0)+.34,hipZ+.38),.45*dc*ins); // 深い カービング：内の 手は 雪の 方へ（さわるほどは 下げない）。v736：外の 手は むねの 高さ・外の まま（前へ よせて 体の まん中へ 入れない）
         // v735：クローチングは 両手を あごの 前（肩の 高さ・肩の 27cm 前）に そろえ、ひじは ひざの 前へ。空中は 手を 体の 前（腰〜むねの 高さ）に
@@ -4346,6 +4349,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     updateDetail(now);
     if(maskDirty){ maskTex.needsUpdate=true; maskDirty=false; needDraw=true; }
     { const sk=!ed.on&&(FR.on||!!(follow&&anim&&anim.kind==="ski")), rv=ed.on||routeMode!==2; if(courseRoot.visible!==rv){ courseRoot.visible=rv; needDraw=true; } routeLook(eyeWas,sk); } // すべって いる 間は 雪の 上に 細い ガイドの 線だけ（ルートが 🚫 なしの ときは 何も 出さない）
+    armViewOff(dt); // 👐 の 表が 人に かぶる ときは 絵を 下へ
     if(!(busy||needDraw||(near&&now-lastR>50))){ prevBusy=false; return; }
     // 画面の 細かさ：動かしている間の 速さを 見て、重ければ 少し 下げ、軽く なったら もどす（読みこみ中の 一時的な 重さで 下がった ままに しない。上げて すぐ 重く なった 細かさには もどさない）
     if(busy&&prevBusy){ slowT+=Math.min(500,now-lastR); if(++slowN>=40){ const avg=slowT/slowN;
@@ -4375,7 +4379,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       cnt.forEach((v,k)=>{ if(v===1) E.set(k,(E.get(k)||0)+1); else if(v>2) bad++; }); });
     const onB=q=>Math.abs(q[0]-BB.x0*100)<2||Math.abs(q[0]-BB.x1*100)<2||Math.abs(q[1]-BB.z0*100)<2||Math.abs(q[1]-BB.z1*100)<2;
     E.forEach((v,k)=>{ tot++; if(v===1){ const [a,b]=k.split("|").map(t=>t.split(",").map(Number)); if(!(onB(a)&&onB(b))){ open++; if(ex.length<6) ex.push(k); } } else if(v>2) bad++; });
-    return {tot,open,bad,flip,ex,xc:XC.map(c=>c.s).join("")}; },rig:()=>RIG, rp:()=>({dc:rP.dc,lean:rP.lean,phi:rP.phi,cs:rP.cs,ps:rP.ps,fa:rP.fa,ea:rP.ea,s:rP.s,ti:rP.ti,cr:rP.cr,c:rP.c,v:rP.v,pk:rP.plant&&rP.plant.k,hd:rHd,rate:rRate,follow,dur:anim&&anim.dur,cam:camIdx}),solo:on=>{ scene.children.forEach(o=>{ if(o!==riderM&&!o.isLight){ if(on){ o.userData.v0=o.visible; o.visible=false; } else if(o.userData.v0!==undefined) o.visible=o.userData.v0; } }); needDraw=true; },rider:()=>riderM.position.toArray().concat([riderM.rotation.y]),freeze:on=>{ window.__frz=on; },near:rM=>{ const out={}; for(const id in courseObj){ const sp=courseObj[id].sp; let n=0, np=0; const r=rM/M, r2=r*r;
+    return {tot,open,bad,flip,ex,xc:XC.map(c=>c.s).join("")}; },rig:()=>RIG, vo:()=>+armVO.toFixed(1), rp:()=>({dc:rP.dc,lean:rP.lean,phi:rP.phi,cs:rP.cs,ps:rP.ps,fa:rP.fa,ea:rP.ea,s:rP.s,ti:rP.ti,cr:rP.cr,c:rP.c,v:rP.v,pk:rP.plant&&rP.plant.k,hd:rHd,rate:rRate,follow,dur:anim&&anim.dur,cam:camIdx}),solo:on=>{ scene.children.forEach(o=>{ if(o!==riderM&&!o.isLight){ if(on){ o.userData.v0=o.visible; o.visible=false; } else if(o.userData.v0!==undefined) o.visible=o.userData.v0; } }); needDraw=true; },rider:()=>riderM.position.toArray().concat([riderM.rotation.y]),freeze:on=>{ window.__frz=on; },near:rM=>{ const out={}; for(const id in courseObj){ const sp=courseObj[id].sp; let n=0, np=0; const r=rM/M, r2=r*r;
       const d2=(x,y)=>{ let b=1e18; for(let k=0;k<sp.length-1;k++){ const ax=sp[k][0], ay=sp[k][1], dx=sp[k+1][0]-ax, dy=sp[k+1][1]-ay, l2=dx*dx+dy*dy||1e-9, t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)), ex=x-ax-t*dx, ey=y-ay-t*dy; b=Math.min(b,ex*ex+ey*ey); } return b; };
       for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; if(d2(AF.x[i],AF.y[i])<r2) n++; }
       for(let i=0;i+2<treeArr.length;i+=3) if(d2(treeArr[i],treeArr[i+1])<r2) np++;
@@ -4390,7 +4394,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     rhythm:(id,mult)=>{ const W=runPlan([id],mult); if(!W) return null; const A=along(courseObj[id].sp,2.5), lenM=A.len*M, D=Math.min(100000,Math.max(14000,lenM/24*1000))/1000/mult, ts=[]; let ph=0, last=0;
       for(let k=1;k<W.n;k++){ const p0=ph; ph+=2*Math.PI/W.lam[k]; if(Math.floor(ph/Math.PI)!==Math.floor(p0/Math.PI)){ const t=W.T[k]*D; ts.push(+(t-last).toFixed(2)); last=t; } } return {len:Math.round(lenM),dur:+D.toFixed(1),turns:ts}; },st:id=>{ const ab=G.lifts[id]; return ab&&[P3(...ab[0],0).toArray(),P3(...ab[1],0).toArray()]; },cam:(p,t)=>{ tw=null; endFollow(); camera.position.set(...p); if(!scene.children.some(o=>o.userData.v0!==undefined&&!o.visible)) camera.position.y=Math.max(camera.position.y,hAny(p[0],p[2])+1.2); controls.target.set(...t); camera.lookAt(controls.target); needDraw=true; },
     // 確かめ用：好きな 位置・大きさで 1枚 描いて 画像に する（clear：空を 消して すける 背景）
-    shot:o=>{ const pr0=renderer.getPixelRatio(), f0=camera.fov, n0=camera.near, u0=camera.up.clone(), sv=sky.visible, p0=camera.position.clone();
+    shot:o=>{ const pr0=renderer.getPixelRatio(), f0=camera.fov, n0=camera.near, u0=camera.up.clone(), sv=sky.visible, p0=camera.position.clone(); camera.clearViewOffset(); // 👐 の 表で ずらした 絵は 次の フレームで もどる
       renderer.setPixelRatio(1); renderer.setSize(o.w,o.h,false); camera.aspect=o.w/o.h; camera.fov=o.fov||f0; camera.near=o.near||n0; camera.updateProjectionMatrix();
       camera.position.set(...o.p); camera.up.set(0,1,0); camera.lookAt(...o.t); if(o.roll) camera.rotateZ(o.roll); sky.position.copy(camera.position); if(o.clear) sky.visible=false; const sh0=rSh.visible, bl0=rBlob.visible, sp0=spPts2.visible; if(o.noSh) rSh.visible=false; if(o.noBlob) rBlob.visible=false; if(o.noSpr) spPts2.visible=false;
       LK.value=2*Math.tan(camera.fov*Math.PI/360)/o.h; RES.value.set(o.w,o.h); moveChairs(); renderer.render(scene,camera); const url=renderer.domElement.toDataURL("image/png");
@@ -4477,24 +4481,33 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   { const g0=gearBtn.onclick; gearBtn.onclick=()=>{ g0(); armLabel(); }; } // スキー／スノボを かえたら 💪 の 中身も
   // 👐 腕の 位置（v739）：いまの 腕の 形（💪）を「0〜15 の 案」から えらぶ か、「自分で 調整」の スライダーで 二の腕（前後・開き）と ひじから 先（上下・内外）の 角度を かえる。
   //  押すと ボタンの 下に 小さな 表（かえると すぐ 体に 出る・形ごとに この 端末に 覚える）。スキーで 人が 見える とき（🎥 近く・🚁 遠く）だけ。● の 番号＝前に えらんだ 案
-  const armPBtn=$("#armPBtn"), armPk=$("#armPk"), armPkG=$("#armPkG"), armPkT=$("#armPkT"), armPkL=$("#armPkL"), armPkU=$("#armPkU"), armPkS=$("#armPkS"), armPkR=$("#armPkR"), armPkRs=$("#armPkRs"),
+  const armPBtn=$("#armPBtn"), armPk=$("#armPk"), armPkG=$("#armPkG"), armPkT=$("#armPkT"), armPkL=$("#armPkL"), armPkU=$("#armPkU"), armPkS=$("#armPkS"), armPkR=$("#armPkR"), armPkRs=$("#armPkRs"), armPkSp=$("#armPkSp"),
     armTabs=[$("#armTabP"),$("#armTabA")], armPanes=[$("#armPkP"),$("#armPkA")], armSl=[];
   let armTab=store.get("armTab",0)===1?1:0;
   const armPName=A=>{ const r=ARMP[A.no]&&ARMP[A.no][A.pos]; return r?r[12]:""; };
   const armDeg=(m,v)=>v===0?m.z:(v>0?m.p:m.m)+" "+Math.abs(v)+"°";
   const armPLabel=()=>{ const A=ARMS[armIdx], c=!!A.adj; icoLab(armPBtn,"👐 案"+A.pos+(c?"＋調整":"")); armPBtn.dataset.n=A.pos+(c?"✎":"");
-    armPBtn.title="スキーの 腕の 位置："+(c?"案"+A.pos+" を 自分で 調整した 形":"案"+A.pos+"（"+armPName(A)+"）")+"。押すと 案を えらんだり、角度を 調整 できます"; }; armPLabel();
+    armPBtn.title="スキーの 腕の 位置："+(c?"案"+A.pos+" を 自分で 調整した 形":"案"+A.pos+"（"+armPName(A)+"）")+(A.sp>0?"・ターンで 腕を 広げる 最大 "+Math.round(A.sp*100)+"cm":"")+"。押すと 案を えらんだり、角度を 調整 できます"; }; armPLabel();
   const armSave=()=>store.set("armSet",armSet);
   ARMA.forEach((m,i)=>{ if(!i||ARMA[i-1].g!==m.g){ const h=document.createElement("div"); h.className="armpk-gh"; h.textContent=m.g+(i?"（ひじ → 手）":"（肩 → ひじ）"); armPkS.appendChild(h); }
     const row=document.createElement("label"), sp=document.createElement("span"), r=document.createElement("input"), o=document.createElement("output");
     row.className="armpk-sl"; sp.textContent=m.n; r.type="range"; r.min=String(m.lo); r.max=String(m.hi); r.step="1"; r.setAttribute("aria-label",m.g+"の "+m.n); o.setAttribute("aria-hidden","true");
     r.addEventListener("input",()=>armSlide(i,+r.value)); r.addEventListener("change",armSave); row.append(sp,r,o); armPkS.appendChild(row); armSl.push([r,o]); });
+  const armSpR=document.createElement("input"), armSpO=document.createElement("output");
+  { const h=document.createElement("div"), row=document.createElement("label"), sp=document.createElement("span"); h.className="armpk-gh"; h.textContent="ターンで 腕を 広げる（0＝広げない）";
+    row.className="armpk-sl"; sp.textContent="広げる"; armSpR.type="range"; armSpR.min="0"; armSpR.max=String(ARM_SPX); armSpR.step="1"; armSpR.setAttribute("aria-label","ターンで 腕を 広げる 量"); armSpO.setAttribute("aria-hidden","true");
+    row.title="ターンで 体が かたむくほど 両手を 外へ（少し 上・前へ）開いて バランスを とる。まっすぐ・切りかえでは もとの 位置。0＝広げない";
+    armSpR.addEventListener("input",()=>armSpSet(+armSpR.value)); armSpR.addEventListener("change",armSave); row.append(sp,armSpR,armSpO); armPkSp.append(h,row); }
+  const armSpTxt=v=>v>0?"最大 "+v+"cm":"なし";
+  function armSpSet(v){ const A=ARMS[armIdx], S=armSet[A.no]||(armSet[A.no]={}); v=Math.max(0,Math.min(ARM_SPX,Math.round(v)||0)); if(v>0) S.s=v; else delete S.s; if(!Number.isInteger(S.p)) S.p=A.pos;
+    armApply(armIdx); armPLabel(); armSlFill(); armPkLab(); needDraw=true; }
   function armSlFill(){ const A=ARMS[armIdx], a=armNow(A); armSl.forEach(([r,o],i)=>{ const v=Math.round(a[i]), t=armDeg(ARMA[i],Math.max(ARMA[i].lo,Math.min(ARMA[i].hi,v))); r.value=String(v); o.textContent=t; r.setAttribute("aria-valuetext",t); });
     const n=armAng.info(a), cm=x=>Math.round(x*100); // ゆっくり すべる ときの 形（肩から）。両手の はば＝肩の はば＋左右の 手の 外へ
-    armPkR.textContent="手：前 "+cm(n.fz)+"cm・下 "+cm(n.dn)+"cm・両手の はば "+cm(2*(RIG.SB.shX+n.hx))+"cm\nひじ：肩より 外へ "+cm(n.ex)+"cm・ひじの 角度 "+Math.round(n.g)+"°";
-    armPkRs.textContent="↺ 案"+A.pos+" に もどす"; armPkRs.disabled=!A.adj; }
+    armPkR.textContent="手：前 "+cm(n.fz)+"・下 "+cm(n.dn)+"cm　はば "+cm(2*(RIG.SB.shX+n.hx))+"cm　ひじ "+Math.round(n.g)+"°"; armPkR.title="ゆっくり すべる ときの 形：手は 肩から 前へ "+cm(n.fz)+"cm・下へ "+cm(n.dn)+"cm、両手の はば "+cm(2*(RIG.SB.shX+n.hx))+"cm、ひじは 肩より 外へ "+cm(n.ex)+"cm、ひじの 角度 "+Math.round(n.g)+"°";
+    const sv=Math.round((A.sp||0)*100); armSpR.value=String(sv); armSpO.textContent=armSpTxt(sv); armSpR.setAttribute("aria-valuetext",sv>0?"外へ 最大 "+sv+"センチ":"広げない");
+    armPkRs.textContent="↺ 案"+A.pos+" に もどす"; armPkRs.disabled=!A.adj&&!(A.sp>0); }
   function armPkLab(){ const A=ARMS[armIdx], S=armSet[A.no]||{};
-    armPkL.textContent=A.adj?"案"+A.pos+" を もとに 自分で 調整した 形（「自分で 調整」で かえられます）":"案"+A.pos+"："+armPName(A)+(A.pos===ARMP0[A.no]?"（前に えらんだ 案）":"");
+    armPkL.textContent=(A.adj?"案"+A.pos+" を もとに 自分で 調整した 形（「自分で 調整」で かえられます）":"案"+A.pos+"："+armPName(A)+(A.pos===ARMP0[A.no]?"（前に えらんだ 案）":""))+(A.sp>0?"。ターンで 腕を 広げる：最大 "+Math.round(A.sp*100)+"cm":"");
     armPkU.hidden=!!A.adj||!armOk(S.a); }
   function armPkFill(){ const A=ARMS[armIdx], L=ARMP[A.no]||[]; armPkT.textContent="👐 腕の 位置（"+(armIdx+1)+" "+A.n.replace(/（.*$/,"")+"）"; armPkG.textContent="";
     L.forEach((r,i)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=String(i); b.setAttribute("aria-pressed",String(i===A.pos&&!A.adj)); if(i===ARMP0[A.no]) b.classList.add("pk0"); if(i===A.pos&&A.adj) b.classList.add("pkb");
@@ -4505,7 +4518,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function armSlide(i,v){ const A=ARMS[armIdx], S=armSet[A.no]||(armSet[A.no]={}), a=armNow(A).slice(); a[i]=v; S.b=S.p=A.pos; S.a=a.map(x=>Math.round(x*10)/10); S.u=1;
     armApply(armIdx); armPLabel(); armSlFill(); armPkLab(); [...armPkG.children].forEach((b,j)=>{ b.setAttribute("aria-pressed","false"); b.classList.toggle("pkb",j===A.pos); }); needDraw=true; } // 動かして いる 間は 表の ボタンを 作りなおさない
   armPkU.onclick=()=>{ const A=ARMS[armIdx], S=armSet[A.no]; if(!S||!armOk(S.a)) return; S.u=1; if(Number.isInteger(S.b)) S.p=S.b; armSave(); armDone(); };
-  armPkRs.onclick=()=>{ const A=ARMS[armIdx], S=armSet[A.no]; if(!S) return; S.p=A.pos; S.u=0; delete S.a; delete S.b; armSave(); armDone(); }; // 調整を やめて もとの 案へ
+  armPkRs.onclick=()=>{ const A=ARMS[armIdx], S=armSet[A.no]; if(!S) return; S.p=A.pos; S.u=0; delete S.a; delete S.b; delete S.s; armSave(); armDone(); }; // 調整を やめて もとの 案へ（ターンで 広げるのも 0 に）
   function armTabSet(t,save){ armTab=t; armTabs.forEach((b,i)=>{ b.setAttribute("aria-selected",String(i===t)); b.tabIndex=i===t?0:-1; }); armPanes.forEach((q,i)=>{ q.hidden=i!==t; }); if(save) store.set("armTab",t); if(!armPk.hidden) armPkPlace(); }
   armTabs.forEach((b,i)=>{ b.onclick=()=>armTabSet(i,true); b.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return; e.preventDefault(); e.stopPropagation(); armTabSet(1-i,true); armTabs[1-i].focus(); }); }); // ←→ は タブだけ（すべる 操作に しない）
   function armPkPlace(){ const pb=armPk.parentElement.getBoundingClientRect(), mb=box.parentElement.getBoundingClientRect(), w=armPk.offsetWidth; let x=0; if(pb.left+w>mb.right-8) x=mb.right-8-w-pb.left; if(pb.left+x<mb.left+8) x=mb.left+8-pb.left; armPk.style.left=Math.round(x)+"px";
@@ -4515,6 +4528,18 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   armPk.addEventListener("wheel",e=>e.stopPropagation(),{passive:true}); // 表の 上の ホイールで カメラを 動かさない
   addEventListener("keydown",e=>{ if(armPk.hidden||(e.key||"").toLowerCase()!=="escape") return; e.preventDefault(); e.stopImmediatePropagation(); armPkOpen(false); },true); // Esc は 表を 閉じるだけ（すべるのは 終わらない）
   addEventListener("resize",()=>{ if(!armPk.hidden) armPkPlace(); });
+  // v739：表が すべる 人に かぶる とき（スマホ）は、絵を 下へ ずらして 人を 表の 下に 見せる（カメラの 動きは そのまま・表を とじると もどる）。
+  //  ずらす 量＝表の 下の はし＋12px − 頭の 上（ずらす 前）。足もとは 画面の 下から 56px より 上・高さの 3割まで
+  let armVO=0; const armVOv=new THREE.Vector3();
+  function armViewOff(dt){ let tg=0, cv=null;
+    if(!armPk.hidden&&follow&&riderM.visible&&RIG.SB.headG){ cv=renderer.domElement.getBoundingClientRect(); const cb=armPk.getBoundingClientRect(), H=cv.height;
+      if(H>0&&cb.height>0){ const sy=v=>cv.top+(1-v.y)/2*H-armVO; camera.updateMatrixWorld(); RIG.SB.headG.getWorldPosition(armVOv); armVOv.y+=.22; armVOv.project(camera);
+        const hx=cv.left+(armVOv.x+1)/2*cv.width, hy=sy(armVOv), hz=armVOv.z; riderM.getWorldPosition(armVOv); armVOv.project(camera); const fy=sy(armVOv);
+        if(hz<1&&hx>cb.left-30&&hx<cb.right+30) tg=Math.max(0,Math.min(cb.bottom+12-hy,cv.bottom-56-fy,H*.3)); } }
+    if(!follow) tg=0; const o=armVO; armVO=reduce||!follow?tg:armVO+(tg-armVO)*(1-Math.exp(-dt*5)); if(Math.abs(tg-armVO)<.3) armVO=tg;
+    if(armVO>.3){ if(!cv) cv=renderer.domElement.getBoundingClientRect(); if(cv.width>0&&cv.height>0) camera.setViewOffset(cv.width,cv.height,0,-armVO,cv.width,cv.height); }
+    else if(camera.view&&camera.view.enabled){ armVO=0; camera.clearViewOffset(); needDraw=true; }
+    if(Math.abs(armVO-o)>.05) needDraw=true; }
   { const a0=armBtn.onclick; armBtn.onclick=()=>{ a0(); armPLabel(); if(!armPk.hidden) armPkFill(); }; } // 💪 で 腕の 形を かえたら 👐 も その 形の 案に
   { const g1=gearBtn.onclick; gearBtn.onclick=()=>{ g1(); armPLabel(); if(gear===1) armPkOpen(false); }; }
   // ===== 🎮 ゲームパッド（v734）：フリーラン・リプレイ・リフトを コントローラーで（毎フレーム 読む）=====
