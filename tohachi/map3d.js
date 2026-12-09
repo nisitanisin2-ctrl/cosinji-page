@@ -2041,7 +2041,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     let ph=0; for(let k=0;k<n;k++){ if(k) ph+=2*Math.PI/lam[k]; const ramp=Math.max(0,Math.min(1,k/20,(n-1-k)/30)), o=(cen[k]+amp[k]*Math.sin(ph))*ramp; x[k]=cx[k]+nx[k]*o/M; y[k]=cy[k]+ny[k]*o/M; }
     // 曲がり（1mごと。左が ＋）：前もって 計算して なめらかに（すべる 間に 1mごとに 値が とんで 手や 体が ピクピク しない）
     const K=F(n); if(n>7){ for(let k=3;k<n-3;k++){ const ax=x[k]-x[k-3], ay=y[k]-y[k-3], bx=x[k+3]-x[k], by=y[k+3]-y[k], d=Math.atan2(bx,by)-Math.atan2(ax,ay); K[k]=Math.atan2(Math.sin(d),Math.cos(d))/Math.max(.5,(Math.hypot(ax,ay)+Math.hypot(bx,by))/2*M); } for(let k=0;k<3;k++){ K[k]=K[3]; K[n-1-k]=K[n-4]; } }
-    return {n,x,y,cx,cy,T,v,tot,lam,K:sm(K,2)}; }
+    // v737：コースの 大きな 曲がり（まん中の 線。1mごと、左が ＋）：上から 見る 早送りでは 体の かたむきと 手を これだけで 決める（道の 小さな 切りかえで 左右に とばない）
+    const Kc=F(n); if(n>13){ for(let k=6;k<n-6;k++){ const ax=cx[k]-cx[k-6], ay=cy[k]-cy[k-6], bx=cx[k+6]-cx[k], by=cy[k+6]-cy[k], d=Math.atan2(bx,by)-Math.atan2(ax,ay); Kc[k]=Math.atan2(Math.sin(d),Math.cos(d))/Math.max(.5,(Math.hypot(ax,ay)+Math.hypot(bx,by))/2*M); } for(let k=0;k<6;k++){ Kc[k]=Kc[6]; Kc[n-1-k]=Kc[n-7]; } }
+    return {n,x,y,cx,cy,T,v,tot,lam,K:sm(K,2),Kc:sm(Kc,10)}; }
   function wIdx(W,u){ let lo=0, hi=W.n-1; if(u<=0) return 0; if(u>=1) return W.n-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(W.T[m]<u) lo=m; else hi=m; } return lo+Math.max(0,Math.min(1,(u-W.T[lo])/((W.T[hi]-W.T[lo])||1))); }
   function wAt(W,sM,X,Y){ const k=Math.max(0,Math.min(W.n-1.0001,sM)), i=Math.floor(k), t=k-i, a=Math.max(0,i-1), b=Math.min(W.n-1,i+1), c=Math.min(W.n-1,i+2), t2=t*t, t3=t2*t; // 点の 間は なめらかな 曲線で（向きが 1mごとに カクッと しない）
     const cr=(p0,p1,p2,p3)=>.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t2+(3*p1-p0-3*p2+p3)*t3); return [cr(X[a],X[i],X[b],X[c]), cr(Y[a],Y[i],Y[b],Y[c])]; }
@@ -2539,8 +2541,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 横の 力（左ターンが ＋）：フリーランは 実際の 曲がりと、円で たおした 向き（これから 曲がる）を まぜる＝体が 先に かたむく。コースは 少し 先の 道の 曲がり
     let acc=FR.on?(FR.air||crash||FR.jib?0:FR.v*(.45*FR.w+.55*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*12)); acc=rAccS; } else rAccS=acc;
     // v737：上から 見る 再生（すべる人を 見る）は 早送り（体の 計算では 時速 300km を こえる）で、道の 小さな 切りかえが 1秒に 4〜5回 来る。そのまま 体に 伝えると 0.2秒ごとに 左右の 手が 入れかわって とび、
-    //  ストックも つきっぱなしで 腕が いそがしい。早送りの 間は 横の 力を ゆっくりした 流れ（コースの 大きな 曲がり）だけに して、上体と 腕は しずかに 下を 向いた まま、板だけ 左右に ふる（上手な 人の 小回りの 形）
-    const ffW=!FR.on&&!follow&&anim&&anim.kind==="ski"?sst(1.5,3,v/16):0; if(dt>0) rAccW+=(acc-rAccW)*(1-Math.exp(-dt*1.2)); else rAccW=acc; if(ffW>0) acc+=(rAccW-acc)*ffW;
+    //  ストックも つきっぱなしで 腕が いそがしい。早送りの 間は 横の 力を コースの 大きな 曲がり（まん中の 線の 曲がり Kc に ふつうの 速さ 16m/秒）だけに して、上体と 腕は しずかに 下を 向いた まま、板だけ 左右に ふる（上手な 人の 小回りの 形）
+    const ffW=!FR.on&&!follow&&anim&&anim.kind==="ski"&&!anim.stop?sst(1.5,3,v/16):0; if(ffW>0){ const W=anim.W, vr=Math.min(v,16), aC=W&&W.Kc&&anim.sM!=null?vr*vr*wLin(W,W.Kc,anim.sM+8):0; if(dt>0) rAccW+=(aC-rAccW)*(1-Math.exp(-dt*6)); else rAccW=aC; acc+=(rAccW-acc)*ffW; } else rAccW=acc;
     const acc0=acc; acc=Math.max(-14,Math.min(14,acc)); // 横の 力は 少し なめらかに（1コマごとの ゆれを 体に 伝えない）
     // かたむき（v710 と あわせて）：強い 所でも ぴたっと 止めず やわらかく 頭打ち（小さな ターンで たおしすぎない）、体の 重さの ある ばねで 切りかえは 真ん中を なめらかに 通る
     // 深い カービング（スキーで 速く、横の 力＝遠心力が 強い とき）：体を もっと たおして（約50°まで）、腰を 落とす。rDC＝その 強さ（0〜1、なめらかに）
