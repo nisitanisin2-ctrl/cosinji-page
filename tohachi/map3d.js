@@ -922,20 +922,25 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       P.push([x0,y0]); T.push(T0); let lt=0;
       for(const t of ts){ if((t-lt)*gl<1e-3) continue; lt=t; P.push([x0+dx*t,y0+dy*t]); T.push([tx,ty]); } pd=[tx,ty]; }
     const e=sp[sp.length-1]; P.push([e[0],e[1]]); T.push(pd||[1,0]); return {P,T}; }
-  function guideGeo(sp){ const {P,T}=guideDrape(sp), L=P.length, pos=new Float32Array(L*6), prp=new Float32Array(L*6), sd=new Float32Array(L*2), ix=[];
-    for(let i=0;i<L;i++){ const x=P[i][0], y=P[i][1], X=(x-W2)*M, Y=(elevT(x,y)-hmin)*EX, Z=(y-H2)*M;
-      for(let o=0;o<2;o++){ const k=i*2+o; pos[k*3]=X; pos[k*3+1]=Y; pos[k*3+2]=Z; prp[k*3]=-T[i][1]; prp[k*3+2]=T[i][0]; sd[k]=o?1:-1; }
+  function guideGeo(sp){ const {P,T}=guideDrape(sp), L=P.length, pos=new Float32Array(L*6), prp=new Float32Array(L*6), sd=new Float32Array(L*2), au=new Float32Array(L*2), ix=[]; let dd=0; // au＝スタートからの きょり（m）：流れる 矢印・はしの ぼかし
+    for(let i=0;i<L;i++){ const x=P[i][0], y=P[i][1], X=(x-W2)*M, Y=(elevT(x,y)-hmin)*EX, Z=(y-H2)*M; if(i) dd+=Math.hypot(x-P[i-1][0],y-P[i-1][1])*M;
+      for(let o=0;o<2;o++){ const k=i*2+o; pos[k*3]=X; pos[k*3+1]=Y; pos[k*3+2]=Z; prp[k*3]=-T[i][1]; prp[k*3+2]=T[i][0]; sd[k]=o?1:-1; au[k]=dd; }
       if(i<L-1){ const q=i*2; ix.push(q,q+2,q+1, q+1,q+2,q+3); } }
-    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("perp",new THREE.BufferAttribute(prp,3)); g.setAttribute("side",new THREE.BufferAttribute(sd,1)); g.setIndex(ix); return g; }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("perp",new THREE.BufferAttribute(prp,3)); g.setAttribute("side",new THREE.BufferAttribute(sd,1)); g.setAttribute("au",new THREE.BufferAttribute(au,1)); g.userData.len=dd; g.setIndex(ix); return g; }
   //  太さ：遠くは 画面で halfPx（どこでも 細い 線）、近くは 雪の 上で minW m（近くで 糸のように 細く ならない）。
   //  遠い 所ほど 少し 上げる（画面で 約1.6px：斜面を 横切る 所や 遠くの 深さの あらさで 雪に うもれない）。足もと（2〜5m）は うすく
-  const guideMat=(color,halfPx,minW,op)=>new THREE.ShaderMaterial({
-    uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:halfPx},uMinW:{value:minW},uK:LK},
-    vertexShader:"attribute float side;\nattribute vec3 perp;\nuniform float uHalf;\nuniform float uMinW;\nuniform float uK;\nvarying float vD;\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float d=max(.2,-(viewMatrix*wp).z); wp.xyz+=perp*side*max(uHalf*uK*d,uMinW); wp.y+=.05+1.6*uK*d; vD=d; gl_Position=projectionMatrix*viewMatrix*wp; }",
-    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nvarying float vD;\nvoid main(){ float a=uOp*smoothstep(2.0,5.0,vD); if(a<.01) discard; gl_FragColor=vec4(uColor,a);\n#include <colorspace_fragment>\n}",
+  //  v744：半透明の 帯（ガイド）。gl＝1：はば 約2.5m の コースの 色の 帯（まん中ほど こく、ふちへ ぼかす）。流れる くの字は やめた（v745）。gl＝0：まん中の 細い 光の 線
+  //  足もと（2〜5m）は うすく、遠くは 少し うすく。スタート・ゴールの はしも ぼかす
+  const guideMat=(color,halfPx,minW,op,gl,len)=>new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:halfPx},uMinW:{value:minW},uK:LK,uLen:{value:len||1e4}},
+    vertexShader:"attribute float side;\nattribute vec3 perp;\nattribute float au;\nuniform float uHalf;\nuniform float uMinW;\nuniform float uK;\nvarying float vD;\nvarying float vS;\nvarying float vU;\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float d=max(.2,-(viewMatrix*wp).z); wp.xyz+=perp*side*max(uHalf*uK*d,uMinW); wp.y+=.05+1.6*uK*d; vD=d; vS=side; vU=au; gl_Position=projectionMatrix*viewMatrix*wp; }",
+    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nuniform float uLen;\nvarying float vD;\nvarying float vS;\nvarying float vU;\nvoid main(){ float e=1.0-abs(vS), f=uOp*smoothstep(2.0,5.0,vD)*(1.0-.45*smoothstep(60.0,260.0,vD))*smoothstep(0.0,6.0,vU)*smoothstep(0.0,6.0,uLen-vU);\n"
+      +(gl?" float a=f*.32*pow(e,1.3); vec3 col=uColor;\n"
+          :" float a=f*smoothstep(0.0,.7,e); vec3 col=mix(uColor,vec3(1.0),.45*e);\n")
+      +" if(a<.01) discard; gl_FragColor=vec4(col,a);\n#include <colorspace_fragment>\n}",
     transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
-  function guideLine(sp,col,ref,ro){ const g=guideGeo(sp), grp=new THREE.Group();
-    const cas=new THREE.Mesh(g,stencil(guideMat(0xffffff,1.6,.05,.55),ref)), ln=new THREE.Mesh(g,guideMat(col,.85,.025,.95));
+  function guideLine(sp,col,ref,ro){ const g=guideGeo(sp), grp=new THREE.Group(), L=g.userData.len;
+    const cas=new THREE.Mesh(g,stencil(guideMat(col,3.2,1.25,.9,1,L),ref)), ln=new THREE.Mesh(g,guideMat(col,.9,.06,.9,0,L)); // cas＝光の 帯（同じ コースが 重なっても こく ならない）、ln＝まん中の 線
     cas.frustumCulled=ln.frustumCulled=false; cas.renderOrder=ro; ln.renderOrder=ro+1; grp.add(cas,ln); grp.visible=false; return {grp,cas,ln}; }
   // ===== ゲレンデ（コースの まわりの 開けた帯）：林の地図で、線の 左右 それぞれ 林が はじまる所まで（8m より 小さな 木の島は こえる）=====
   const forAt=(x,y)=>{ if(!FOR) return 0; const gx=Math.max(0,Math.min(FW-1.001,x-.5)), gy=Math.max(0,Math.min(FH-1.001,y-.5)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*FW+i;
@@ -5137,7 +5142,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if((e.key||"").toLowerCase()==="m"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat) sndToggle(); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) SND.stop(); }); // iPhone：電話や ほかの アプリの あとで 止まった 音を、さわった ときに もどす
   // ===== はじめる・終わる =====
-  function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake();
+  function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake(); { const c=Math.max(0,Math.min(3,store.get("povCam",0)|0)); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
     anim=null; stopRide(); seq=null; replayFn=null; tw=null; controls.stop(); clearTimeout(rHide.t); spray.visible=false;
     let st=st0&&st0.x!=null?st0:null; if(!st){ if(PAGE.selected&&courseObj[PAGE.selected]) st=frCourseStart(PAGE.selected); else if(PAGE.selected&&liftObj[PAGE.selected]) st=frTopOf(liftObj[PAGE.selected]); else { const o=liftObj.lift2||lifts[0]; if(o) st=frTopOf(o); } }
     if(!st) return;
@@ -6897,7 +6902,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   lkBs.forEach(b=>b.onclick=()=>{ const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
     if(ed.on) snowKeep=v; else snowU.value=v; if(!v&&pwDepth.value)setPowder(0,true); snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
   snowLabel();
-  // 目線で すべる（カードの ボタン）。もう 目線なら 終わる
+  // v745：すべる人を 見る（コース）＝ 目線で すべると 同じ（ついて いく・ガイド線・速さの ボタン）。はじめの 見る 位置は 👀 目線の 次（🎥 近く）。覚えない（🎥 で えらぶと 覚える）
+  function watchGo(){ if(replayFn){ replayFn(); return; } if(!lastMove||FR.on) return; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
+  // 目線で すべる。もう 目線なら 終わる
   function povGo(){ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
     if(!lastMove){ toast("コースかリフトを選ぶと、その目線で見られます"); return; }
     follow=true; lookYaw=lookPitch=0; lookHome=false; baseOK=false; lastMove();
@@ -6926,7 +6933,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   for(const el of document.querySelectorAll(".snow-light,.snow-detail,.snow-camera"))el.onchange=setMountain;
   syncMountain();theme(); resize(); home(0); introPose();
   return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } } }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
-    select, unselect, areaView, pov:povGo, freeRun(k){ if(k) frGo(k); else frPkOpen(); }, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
+    select, unselect, areaView, pov:povGo, watch:watchGo, freeRun(k){ if(k) frGo(k); else frPkOpen(); }, home, theme, playSeq, replay(){ if(replayFn) replayFn(); else if(lastMove) lastMove(); }, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
 }
 return build3D;
 };
