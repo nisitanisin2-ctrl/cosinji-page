@@ -325,8 +325,32 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const pwW=1940,pwH=1000,pwField=new Uint8Array(pwW*pwH);
   const pwTex=new THREE.DataTexture(pwField,pwW,pwH,THREE.RedFormat);
   pwTex.minFilter=pwTex.magFilter=THREE.LinearFilter;
-  const pwDepth={value:0};
+  const pwDepth={value:0}, pwShow={value:0}; // pwShow：エディターの ❄ 新雪 で 新雪の 所を 青く 見せる
   let pwReady=false, pwT=0;
+  // v754：エディターで ぬった 新雪（1マス＝地図の 2（約7.8m）。128＝自動・255＝新雪に・0＝圧雪に。やわらかい ふち）。
+  //  自動で 作った 場（pwAuto）に 上から かさねて pwField に する（ぬった 所が 勝つ）
+  const PWU={w:485,h:250}, pwUcv=document.createElement("canvas"); pwUcv.width=PWU.w; pwUcv.height=PWU.h;
+  const pwUctx=pwUcv.getContext("2d",{willReadFrequently:true}); pwUctx.fillStyle="rgb(128,128,128)"; pwUctx.fillRect(0,0,PWU.w,PWU.h);
+  const pwAuto=new Uint8Array(pwW*pwH); let pwU=null; // pwU：ぬった 値（ぬって いなければ null）
+  function pwUserApply(i0,j0,i1,j1){ i0=Math.max(0,i0|0); j0=Math.max(0,j0|0); i1=Math.min(pwW,Math.ceil(i1)); j1=Math.min(pwH,Math.ceil(j1)); if(i1<=i0||j1<=j0) return;
+    const U=pwU, uw=PWU.w, uh=PWU.h, cl=(n,m)=>n<0?0:n>m?m:n;
+    for(let j=j0;j<j1;j++){ const row=j*pwW; if(!U){ pwField.set(pwAuto.subarray(row+i0,row+i1),row+i0); continue; }
+      const t=(j-2)/4, v0=Math.floor(t), fy=t-v0, r0=cl(v0,uh-1)*uw, r1=cl(v0+1,uh-1)*uw; // 絵の マスの まん中 u ↔ 場の i＝4u+2
+      for(let i=i0;i<i1;i++){ const s=(i-2)/4, u0=Math.floor(s), fx=s-u0, a0=cl(u0,uw-1), a1=cl(u0+1,uw-1);
+        const m=(U[r0+a0]*(1-fx)+U[r0+a1]*fx)*(1-fy)+(U[r1+a0]*(1-fx)+U[r1+a1]*fx)*fy, a=pwAuto[row+i];
+        pwField[row+i]=m>128.5?a+(255-a)*Math.min(1,(m-128)/127)+.5|0:m<127.5?a*(1-Math.min(1,(128-m)/128))+.5|0:a; } } }
+  function pwUread(x0=0,y0=0,x1=PWU.w,y1=PWU.h){ const w=x1-x0, d=pwUctx.getImageData(x0,y0,w,y1-y0).data; if(!pwU) pwU=new Uint8Array(PWU.w*PWU.h).fill(128);
+    for(let j=y0;j<y1;j++) for(let i=x0;i<x1;i++) pwU[j*PWU.w+i]=d[((j-y0)*w+i-x0)*4]; }
+  const pwUempty=()=>!pwU||pwU.every(v=>v===128);
+  function pwUapplyAll(){ if(!pwReady) return; pwUserApply(0,0,pwW,pwH); pwTex.needsUpdate=true; if(pwSheet) pwSheet.x=Infinity; needDraw=true; }
+  function pwUset(U){ pwU=U?U.slice():null; const id=pwUctx.createImageData(PWU.w,PWU.h), d=id.data; for(let i=0;i<PWU.w*PWU.h;i++){ const v=pwU?pwU[i]:128; d[i*4]=d[i*4+1]=d[i*4+2]=v; d[i*4+3]=255; } pwUctx.putImageData(id,0,0); pwUapplyAll(); }
+  let pwUjob=0; function pwUload(png){ const job=++pwUjob; pwUset(null); if(!png) return; const im=new Image();
+    im.onload=()=>{ if(job!==pwUjob) return; pwUctx.fillStyle="rgb(128,128,128)"; pwUctx.fillRect(0,0,PWU.w,PWU.h); pwUctx.drawImage(im,0,0,PWU.w,PWU.h); pwUread(); if(pwUempty()) pwU=null; pwUapplyAll(); }; im.src=png; }
+  // ぬる：X, Y は 地図の 座標、r は 半径（m）、v は 255 新雪・0 圧雪・128 自動
+  function pwStamp(X,Y,r,v){ const cx=(X+10)/2, cy=(Y+10)/2, R=Math.max(1.2,r/M/2), g=pwUctx.createRadialGradient(cx,cy,0,cx,cy,R), c=`rgba(${v},${v},${v},`;
+    g.addColorStop(0,c+"1)"); g.addColorStop(.6,c+".85)"); g.addColorStop(1,c+"0)"); pwUctx.fillStyle=g; pwUctx.beginPath(); pwUctx.arc(cx,cy,R,0,6.2832); pwUctx.fill();
+    const x0=Math.max(0,Math.floor(cx-R-1)), y0=Math.max(0,Math.floor(cy-R-1)), x1=Math.min(PWU.w,Math.ceil(cx+R+1)), y1=Math.min(PWU.h,Math.ceil(cy+R+1)); if(x1<=x0||y1<=y0) return;
+    pwUread(x0,y0,x1,y1); if(!pwReady) return; pwUserApply(x0*4-4,y0*4-4,x1*4+6,y1*4+6); pwTex.needsUpdate=true; if(pwSheet) pwSheet.x=Infinity; needDraw=true; }
   // 建物・パークを 変えた あと：ドラッグ中は 何度も 呼ばれるので、止まってから 1回だけ 作りなおす
   const pwLater=()=>{ if(!pwReady) return; clearTimeout(pwT); pwT=setTimeout(()=>{ pwBuild(); needDraw=true; },350); };
   function pwBuild(){
@@ -354,6 +378,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       }
     }
     pwClear();
+    pwAuto.set(pwField); if(pwU) pwUserApply(0,0,pwW,pwH); // エディターで ぬった 所が 勝つ
     if(pwSheet)pwSheet.x=Infinity;
     pwReady=true;pwTex.needsUpdate=true;
   }
@@ -751,10 +776,10 @@ function build3D(THREE,img,litImg,forImg,treImg){
     sh.uniforms.uHyoSun=hyoSun;
 
     sh.uniforms.uRelief=snowRelief;
-    sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth; Object.assign(sh.uniforms,this.userData.U);
+    sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.fragmentShader="uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
+    sh.fragmentShader="uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
       .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=mix(vLit.x,.82+.18*vLit.x,uSnow*uHyoSun)*(1.-(.86-.32*uHyoSun)*tShd);"))
       .replace("#include <lights_fragment_end>","#if defined( RE_IndirectDiffuse )\n irradiance*=mix(mix(.3,1.,vLit.y),1.12,snowAmt*.8);\n#endif\n#include <lights_fragment_end>")
       .replace("#include <tonemapping_fragment>","{ vec3 c=gl_FragColor.rgb; float m=max(max(c.r,c.g),c.b); if(m>.78){ gl_FragColor.rgb=c*((.78+.22*(1.-exp(-(m-.78)/.22)))/m); } float k=detailLight*snowAmt; gl_FragColor.rgb*=1.+clamp(k,-.56,.45)*vec3(.94,.85,.68); }")
@@ -878,7 +903,10 @@ function build3D(THREE,img,litImg,forImg,treImg){
       vec3 fo=mix(c,vec3(l)*vec3(1.12,.98,.88)*1.25,.6*(1.-sea)); fo=mix(fo,vec3(.72,.76,.82),(.05+.14*hi)*(1.-sea));
       fo=mix(fo,vec3(.6,.64,.7)*(.9+.1*smoothstep(.02,.2,l)),.62*lcF*smoothstep(2000.,1100.,length(vViewPosition)));
       vec3 w=mix(fo,snow,open);
-      diffuseColor.rgb=mix(c,w,uSnow); snowAmt=open*uSnow; }`); }
+      diffuseColor.rgb=mix(c,w,uSnow); snowAmt=open*uSnow;
+      if(uPwShow>.5){ vec2 gu=((vWxz/uPwM+uPwOrigin)*2.+20.5)/vec2(1940.,1000.);
+        if(all(greaterThan(gu,vec2(0.)))&&all(lessThan(gu,vec2(1.)))){ float pf=smoothstep(.19,.71,texture2D(pwMap,gu).r)*(1.-sea), eg=1.-smoothstep(0.,1.6*fwidth(pf)+1e-4,abs(pf-.5));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.56,1.),.5*pf); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.04,.28,.74),.85*eg); snowAmt*=1.-.6*pf; } } }`); }
   const winterMat=(map,U)=>{ const m=new THREE.MeshStandardMaterial({map,roughness:1,metalness:0}); m.userData.U=U; m.onBeforeCompile=winterOBC; return m; };
   const blankTex=new THREE.DataTexture(new Uint8Array([214,224,236,255]),1,1); blankTex.needsUpdate=true;
   const IX0=pos[0], IZ0=pos[2], IX1=pos[(gw-1)*3], IZ1=pos[(gh-1)*gw*3+2];
@@ -6523,18 +6551,18 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   edSnowBtn.onclick=()=>{ edPhoto=!edPhoto; store.set("edPhoto",edPhoto); edSnowShow(); snowApply(edPhoto?0:1); edSnowBtn.blur(); };
   function edStart(id,tool){ if(FR.on) frStop(true);
     if(!COURSE_IDS.has(id)&&!isMy(id)) id=COURSES[0].id; edBuild();
-    ed.on=true; if(!PAGE.full3d&&innerWidth<760){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; controls.tapZoom=false;
+    ed.on=true; if(!PAGE.full3d&&innerWidth<760){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; edToolsFit(); controls.tapZoom=false;
     anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null;
     Object.values(liftObj).forEach(o=>o.set(false));
     Object.values(courseObj).forEach(o=>{ o.grp.visible=true; o.set(.35); }); edGroup.visible=true; edOpen(id); edTool("course"); // 雪・木・リフトの道具は やめた（保存した 雪・木・リフトは そのまま 出る）
   }
   function edEnd(){
     if(!ed.on) return; edKeep(); ed.on=false; box.classList.remove("editing","edrow2"); $(".stage-map .map").classList.remove("editing3d"); edBox.hidden=true; edMeta.hidden=true; delSure(false); if(ed.autoFull){ ed.autoFull=false; if(PAGE.full3d) setFull3d(false); } edTrees=false; snowApply(snowKeep);
-    controls.paint=false; pst=null; pIds.clear(); showRing(null); oTap=null; obj.drag=null; obj.sel=null; selRing.visible=false; tSel=null; tTap=null; edFine.hidden=true; box.classList.remove("edrow3"); Object.values(liftObj).forEach(o=>o.set(false));
+    controls.paint=false; pst=null; pIds.clear(); showRing(null); pwShow.value=0; oTap=null; obj.drag=null; obj.sel=null; selRing.visible=false; tSel=null; tTap=null; edFine.hidden=true; box.classList.remove("edrow3"); Object.values(liftObj).forEach(o=>o.set(false));
     edGroup.visible=false; ed.pts=[]; ed.sel=-1; edDraw(); controls.enabled=true; controls.tapZoom=true;
     Object.values(courseObj).forEach(o=>{ o.set(1); o.grp.visible=false; });
     if(Object.keys(ed.drafts).length||Object.keys(ed.metas).some(k=>!PAGE.MY3D.some(c=>c.id===k))) toast("保存していない線は、下書きとして残してあります（「🛠 エディター」でつづけられます）");
-    if(env.dirty.snow||env.dirty.trees||env.dirty.lifts||env.dirty.blds||env.dirty.park) toast("保存していない 木・建物・パークの 変更が あります（「🛠 エディター」→「保存」）");
+    if(env.dirty.snow||env.dirty.trees||env.dirty.lifts||env.dirty.blds||env.dirty.park||env.dirty.powder) toast("保存していない 木・建物・パーク・新雪の 変更が あります（「🛠 エディター」→「保存」）");
     const id=ed.id; ed.id=null; if(id){ if(id!==PAGE.selected&&findItem(id)) pickCourse(id); else select(id,PAGE.curShow,true); }
   }
   // 押した所の地面
@@ -6586,12 +6614,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     b.disabled=false; };
   // ===== 編集の道具：雪をぬる・木を植える・リフトの支柱 =====
   const toolBtns=$$("#m3dEdit [data-tool]"), edPaint=$("#edPaint"), edLiftRow=$("#edLift"), edLiftSet=$("#edLiftSet"), edLiftSel=$("#edLiftSel"), edSize=$("#edSize"), edSizeV=$("#edSizeV"), edTreeN=$("#edTreeN");
-  const env={dirty:{snow:false,trees:false,lifts:false},hist:{snow:[],trees:[]},size:{snow:30,trees:20},mode:{snow:"add",trees:"add"}};
-  const isPaint=()=>ed.on&&(ed.tool==="snow"||(ed.tool==="tree"&&env.mode.trees!=="move")), tk=()=>ed.tool==="tree"?"trees":"snow";
+  const env={dirty:{snow:false,trees:false,lifts:false,powder:false},hist:{snow:[],trees:[],powder:[]},size:{snow:30,trees:20,powder:40},mode:{snow:"add",trees:"add",powder:"add"}};
+  const isPaint=()=>ed.on&&(ed.tool==="snow"||ed.tool==="powder"||(ed.tool==="tree"&&env.mode.trees!=="move")), tk=()=>ed.tool==="tree"?"trees":ed.tool==="powder"?"powder":"snow";
   // 筆の大きさの輪（地面の上）
   const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthTest:false,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.renderOrder=20; ring.visible=false; scene.add(ring);
   function showRing(g){ if(!g||!isPaint()){ if(ring.visible){ ring.visible=false; needDraw=true; } return; } const k=tk(), r=env.size[k]; ring.position.copy(P3(g[0],g[1],3)); ring.scale.set(r,r,r);
-    ring.material.color.set(env.mode[k]==="add"?(k==="trees"?0xa7f0a7:0xffffff):0xff8f8f); ring.visible=true; needDraw=true; }
+    ring.material.color.set(k==="powder"?(env.mode[k]==="add"?0x63c2ff:env.mode[k]==="del"?0xffb05c:0xffffff):env.mode[k]==="add"?(k==="trees"?0xa7f0a7:0xffffff):0xff8f8f); ring.visible=true; needDraw=true; }
   function stampSnow(X,Y,add){ const cx=X/G.step+.5, cy=Y/G.step+.5, r=Math.max(1.2,env.size.snow/(G.step*M)), g=mctx.createRadialGradient(cx,cy,0,cx,cy,r);
     g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.55,"rgba(255,255,255,.85)"); g.addColorStop(1,"rgba(255,255,255,0)");
     mctx.globalCompositeOperation=add?"source-over":"destination-out"; mctx.fillStyle=g; mctx.beginPath(); mctx.arc(cx,cy,r,0,6.2832); mctx.fill(); mctx.globalCompositeOperation="source-over"; maskDirty=true; }
@@ -6609,11 +6637,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const treeCount=()=>{ edTreeN.textContent=tSel&&ed.on&&ed.tool==="tree"&&env.mode.trees==="move"?(tSel.k==="af"?"林の 木":"植えた 木"):`${(treeArr.length/3).toLocaleString()}本`; };
   // なぞる（1本指・マウスの左）。2本目の指が来たら、いまの1回は取り消して 地図の操作へ
   let pst=null; const pIds=new Set();
-  function envSnap(){ const k=tk(), h=env.hist[k]; h.push(k==="snow"?mctx.getImageData(0,0,gw,gh):{t:treeArr.slice(),e:eraseA.slice()}); if(h.length>20) h.shift(); }
+  function envSnap(){ const k=tk(), h=env.hist[k]; h.push(k==="snow"?mctx.getImageData(0,0,gw,gh):k==="powder"?{u:pwU?pwU.slice():null}:{t:treeArr.slice(),e:eraseA.slice()}); if(h.length>20) h.shift(); }
   function envRestore(k,v){ if(k==="snow"){ mctx.putImageData(v,0,0); maskDirty=true; afAll(); }
+    else if(k==="powder") pwUset(v.u);
     else { treeArr=v.t; const id=ectx.createImageData(FW,FH); for(let i=0;i<v.e.length;i++) id.data[i*4+3]=v.e[i]; ectx.putImageData(id,0,0); eraseA=v.e.slice(); treesUpd(); treeCount(); afAll(); } }
   function paintAt(g){ const k=tk(), add=env.mode[k]==="add", step=Math.max(.8,env.size[k]/M*.35);
-    const go=(X,Y)=>{ if(k==="snow"){ stampSnow(X,Y,add); const r=env.size.snow/M; maskRect(X,Y,r); afArea(X,Y,r); } else if(add) plantAt(X,Y); else cutAt(X,Y); };
+    const go=(X,Y)=>{ if(k==="snow"){ stampSnow(X,Y,add); const r=env.size.snow/M; maskRect(X,Y,r); afArea(X,Y,r); } else if(k==="powder") pwStamp(X,Y,env.size.powder,add?255:env.mode.powder==="del"?0:128); else if(add) plantAt(X,Y); else cutAt(X,Y); };
     if(!pst.last){ go(g[0],g[1]); pst.last=g; }
     else { const [x0,y0]=pst.last, d=Math.hypot(g[0]-x0,g[1]-y0); if(d<step) return; const n=Math.ceil(d/step); for(let i=1;i<=n;i++) go(x0+(g[0]-x0)*i/n,y0+(g[1]-y0)*i/n); pst.last=g; }
     if(!env.dirty[k]){ env.dirty[k]=true; } edBar(); }
@@ -6631,6 +6660,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   async function envSave(){ const jobs=[];
     if(env.dirty.snow) jobs.push(["snow",{png:maskEmpty()?"":maskCv.toDataURL("image/png")}]);
     if(env.dirty.trees) jobs.push(["trees",{t:treeArr.slice(),em:eraseEmpty()?"":eraseCv.toDataURL("image/png")}]);
+    if(env.dirty.powder) jobs.push(["powder",{png:pwUempty()?"":pwUcv.toDataURL("image/png")}]);
     if(env.dirty.lifts) jobs.push(["lifts",{L:JSON.parse(JSON.stringify(LSET))}]);
     if(env.dirty.blds) jobs.push(["blds",{d:objWork("blds").d.slice(),a:objWork("blds").a.map(b=>b.slice())}]);
     if(env.dirty.park){ const p=objWork("park").p.map(b=>b.slice()); jobs.push(["park",{p}],["jumps",{j:p.filter(b=>!b[4]).map(b=>b.slice(0,4))}]); } // 前の アプリにも ジャンプ台は 出る よう、jumps にも
@@ -6639,7 +6669,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     try{ for(const [k,v] of jobs){ const w=await saveEnv(k,v); if(where!=="refused") where=w; env.dirty[k]=false; } toast(where==="db"?"保存しました。このアプリの3Dの地図に出ます":where==="refused"?"共有の データに 保存できなかったので、この端末だけに 保存しました":"この端末に保存しました"); }
     catch(err){ toast(err&&err.code==="quota_exceeded"?"保存できる量をこえました":"保存できませんでした。少し待ってからもう一度押してください"); }
     b.disabled=false; b.textContent="保存"; edBar(); }
-  function edBar(){ toolBtns.forEach(b=>{ const t=b.dataset.tool; b.classList.toggle("dirty",t==="snow"?env.dirty.snow:t==="tree"?env.dirty.trees:t==="lift"?env.dirty.lifts:t==="bld"?env.dirty.blds:t==="jump"?env.dirty.park:false); });
+  function edBar(){ toolBtns.forEach(b=>{ const t=b.dataset.tool; b.classList.toggle("dirty",t==="snow"?env.dirty.snow:t==="tree"?env.dirty.trees:t==="lift"?env.dirty.lifts:t==="bld"?env.dirty.blds:t==="jump"?env.dirty.park:t==="powder"?env.dirty.powder:false); });
     if(ed.tool==="course") $("#edUndo").disabled=!ed.hist.length; else if(ed.tool==="bld"||ed.tool==="jump") $("#edUndo").disabled=!env.hist[okey()].length; else if(ed.tool!=="lift") $("#edUndo").disabled=!env.hist[tk()].length; }
   // リフト：支柱の間隔・高さ
   LIFTS3D.forEach(Lf=>{ const o=document.createElement("option"); o.value=Lf.id; o.textContent=Lf.name||Lf.chip||Lf.id; edLiftSel.appendChild(o); });
@@ -6663,8 +6693,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const D=k=>envClean(k,(SEED3D.env3d||{})[k]); // 最初の 形＝アプリの はじめの データ（アーティファクトで 作った 形を 入れてある。なければ 航空写真の まま）
     if(isObj()){ const k=okey(), d=D(k); objSnap(k); if(k==="blds") bldEdit=d?{d:d.d.slice(),a:d.a.map(b=>b.slice())}:{d:[],a:[]}; else { const dj=D("jumps"); jmpEdit={p:d?d.p.map(b=>b.slice()):dj?dj.j.map(b=>[...b,0]):[]}; } obj.sel=null; objRebuild(k); }
     else if(ed.tool==="tree"){ const d=D("trees"); envSnap(); tSel=null; treeArr=d?d.t.slice():[]; treesUpd(); treeCount(); eraseLoad(d,afAll); afAll(); env.dirty.trees=true; edBar(); }
+    else if(ed.tool==="powder"){ const d=D("powder"); envSnap(); pwUload(d&&d.png); env.dirty.powder=true; edBar(); }
     else return;
-    toast(ed.tool==="bld"?"建物を 最初の 形に もどしました（「保存」で 決まります）":ed.tool==="jump"?"パークを 最初の 形に もどしました（「保存」で 決まります）":"木を 最初の 形に もどしました（「保存」で 決まります）"); };
+    toast(ed.tool==="bld"?"建物を 最初の 形に もどしました（「保存」で 決まります）":ed.tool==="jump"?"パークを 最初の 形に もどしました（「保存」で 決まります）":ed.tool==="powder"?"新雪を 最初の 形に もどしました（「保存」で 決まります）":"木を 最初の 形に もどしました（「保存」で 決まります）"); };
   $("#edLiftReset").onclick=()=>{ delete LSET[edLiftSel.value]; env.dirty.lifts=true; rebuildLifts(); liftUI(); edBar(); toast("支柱を写真の位置・ふつうの高さにもどしました（「保存」で決まります）"); };
   $$("#edPMode [data-m]").forEach(b=>b.onclick=()=>{ env.mode[tk()]=b.dataset.m; edTool(ed.tool); });
   edSize.oninput=()=>{ const k=tk(); env.size[k]=+edSize.value; edSizeV.textContent=edSize.value+"m"; if(ring.visible){ const r=env.size[k]; ring.scale.set(r,r,r); needDraw=true; } };
@@ -6673,6 +6704,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     tree:"🌲 植える：なぞった所に 木が 生えます（細く すると 1本ずつ）。🪓 消す：なぞった所の 木を とります（林の 木も）。✋ 動かす：1本 押して えらび、ドラッグか ← ↑ ↓ → で 1mずつ・🗑 で その 木だけ 消す。地図は 2本指で 動かせます",
     bld:"➕ 建てる：押した所に 建てます（小・中・大と 屋根の 色）。✋ 動かす：ドラッグで 動かし、えらぶと ⟲⟳ 15°・↺↻ 1°・長さ／はば 1m・← ↑ ↓ → 1m ずつ（右上に 大きさと 向き）。🗑 消す：押した 建物を 消します（元からの 建物も）",
     jump:"左の 一覧で 置く 物（ジャンプ台・ジブ 5種・ハーフパイプ）を えらび、➕ 置く：押した所に 下りの 向きで 置きます（小・中・大）。✋ 動かす：ドラッグで 動かし、えらぶと ⟲⟳ 15°・↺↻ 1°・← ↑ ↓ → 1m ずつ（種類・大きさも 変えられます）。🗑 消す：押した 物を 消します。⛷ フリーランで ジブに まっすぐ 乗ると すべり、◀▶ で 板を 横に。パイプは 壁へ 曲がって のぼると、ふちから とびます",
+    powder:"青い 所が 新雪です（フリーランで「コース外の新雪」を あり に した ときに 積もります）。❄ 新雪に：なぞった所に 新雪を 積もらせます。⛷ 圧雪に：なぞった所を 新雪の ない 圧雪に。↺ 自動に：ぬった所を もとの 自動の 新雪に もどします。地図は 2本指（パソコンは 右ドラッグ・ホイール）で 動かせます",
     lift:"支柱は、航空写真で見える位置に立てています（「📏 等間隔」で間隔を自分で決められます）。高さも変えられます。ワイヤーが地面に近い所の支柱は、自動で少し高くなります"};
   // ===== 🏠 建物・⛷ パーク（ジャンプ台・ジブ・ハーフパイプ）：➕ 建てる（置く）・✋ 動かす（ドラッグ。⟲⟳ で 回す、小・中・大）・🗑 消す。元から ある 建物も 消したり 動かしたり できる =====
   const OSZ=[[8,6],[14,10],[24,14]], ROOFS=["#8a3b2c","#5d6470","#2f5f8f","#3f6b4a","#b08a3c"], edObjN=$("#edObjN"), edObj=$("#edObj"), edObj2=$("#edObj2"), edRoof=$("#edRoof"), edKind=$("#edKind");
@@ -6797,15 +6829,16 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     box.classList.toggle("edrow3",on&&ob); if(t==="tree") box.classList.toggle("edrow2",on);
     if(ob) objCount(); else if(t==="tree") treeCount(); }
   function edTool(t){ ed.tool=t; ed.lastTool=t; toolBtns.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===t)));
-    const course=t==="course", paint=t==="snow"||t==="tree", lift=t==="lift", ob=t==="bld"||t==="jump";
+    const course=t==="course", paint=t==="snow"||t==="tree"||t==="powder", lift=t==="lift", ob=t==="bld"||t==="jump";
+    pwShow.value=t==="powder"?1:0; if(t==="powder"&&!pwReady){ pwBuild(); } // ❄ 新雪：新雪の 所を 青く 見せる（新雪が「なし」でも 場を 作る）
     $("#m3dEdit .ed-course").hidden=!course; edPaint.hidden=!paint; edLiftRow.hidden=!lift; edLiftSet.hidden=!lift; edObj.hidden=!ob; edObj2.hidden=!ob; edRoof.hidden=t!=="bld"; edKind.hidden=t!=="jump"; if(t==="jump") edKind.value=String(obj.kind);
     edGroup.visible=course; controls.paint=paint||(ob&&obj.mode[t]==="move"); pst=null; pIds.clear(); oTap=null; obj.drag=null; tSel=null; tTap=null; fineKey=""; if(!paint) showRing(null); edMetaShow();
     if(ob){ $$("#edOMode [data-m]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.m===obj.mode[t])); if(b.dataset.m==="add") b.textContent=t==="bld"?"➕ 建てる":"➕ 置く"; });
       $$("#edOSize [data-s]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===obj.size[t]))); objCount(); }
     selShow();
-    $("#edDel").hidden=!course; $("#edReset").hidden=!course||!PAGE.ovr3d[ed.id]; $("#edUndo").hidden=lift; $("#edLiftReset").hidden=!lift; edOrig.hidden=!(ob||t==="tree"); origSure(false);
-    if(paint){ const k=tk(); edSize.min=k==="snow"?10:6; edSize.max=k==="snow"?120:80; edSize.value=env.size[k]; edSizeV.textContent=env.size[k]+"m"; edTreeN.hidden=k!=="trees"; treeCount();
-      $$("#edPMode [data-m]").forEach(b=>{ const m=b.dataset.m; b.setAttribute("aria-pressed",String(m===env.mode[k])); b.textContent=m==="add"?(k==="snow"?"❄ ぬる":"🌲 植える"):m==="del"?(k==="snow"?"🧽 消す":"🪓 消す"):"✋ 動かす"; b.hidden=m==="move"&&k!=="trees"; });
+    $("#edDel").hidden=!course; $("#edReset").hidden=!course||!PAGE.ovr3d[ed.id]; $("#edUndo").hidden=lift; $("#edLiftReset").hidden=!lift; edOrig.hidden=!(ob||t==="tree"||t==="powder"); origSure(false);
+    if(paint){ const k=tk(); edSize.min=k==="trees"?6:10; edSize.max=k==="snow"?120:k==="powder"?150:80; edSize.value=env.size[k]; edSizeV.textContent=env.size[k]+"m"; edTreeN.hidden=k!=="trees"; treeCount();
+      $$("#edPMode [data-m]").forEach(b=>{ const m=b.dataset.m; b.setAttribute("aria-pressed",String(m===env.mode[k])); b.textContent=m==="add"?(k==="snow"?"❄ ぬる":k==="powder"?"❄ 新雪に":"🌲 植える"):m==="del"?(k==="snow"?"🧽 消す":k==="powder"?"⛷ 圧雪に":"🪓 消す"):m==="auto"?"↺ 自動に":"✋ 動かす"; b.hidden=(m==="move"&&k!=="trees")||(m==="auto"&&k!=="powder"); });
       edSize.closest(".ed-size").hidden=env.mode[k]==="move"; }
     if(lift){ if(!edLiftSel.value&&LIFTS3D.length) edLiftSel.value=LIFTS3D[0].id; liftUI(); const o=liftObj[edLiftSel.value]; if(o) liftView(o); }
     else Object.values(liftObj).forEach(o=>o.set(false));
@@ -6816,6 +6849,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   // 共有のデータが変わったら（編集中の変更は消さない）
   function envChanged(k){ const v=PAGE.ENV3D[k]; if(ed.on&&env.dirty[k]) return;
     if(k==="snow") loadMask(v&&v.png);
+    else if(k==="powder"){ env.hist.powder=[]; pwUload(v&&v.png); }
     else if(k==="trees"){ tSel=null; treeArr=v?v.t.slice():[]; treesUpd(); treeCount(); eraseLoad(v,afAll); afAll(); selShow(); }
     else if(k==="lifts"){ Object.keys(LSET).forEach(id=>{ delete LSET[id]; }); if(v) Object.assign(LSET,JSON.parse(JSON.stringify(v.L))); rebuildLifts(); if(ed.on&&ed.tool==="lift") liftUI(); }
     else if(k==="blds"||k==="jumps"||k==="park"){ const q=k==="blds"?k:"park"; if(ed.on&&env.dirty[q]) return; if(k==="jumps"&&PAGE.ENV3D.park) return; // パークの データが あれば 前の ジャンプ台だけの データは 使わない
@@ -6824,7 +6858,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function refreshCourse(id){ const c=course3d(id); if(!c) return; buildCourse(c); if(COURSE_IDS.has(id)) buildSigns(); needDraw=true; afLater();
     if(ed.on){ if(courseObj[id]){ courseObj[id].grp.visible=ed.id!==id; courseObj[id].set(.35); } if(ed.id===id&&!ed.dirty) edOpen(id,true); edOptions(); } }
   // 大きさ
-  function resize(){ const w=box.clientWidth, h=box.clientHeight; if(!w||!h) return; LABELS.concat([{d:selLab}]).forEach(L=>{ L.d._w=0; }); vw=w; vh=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/h; RES.value.set(w,h); [skier,rider,...ed.markers,...hereSp].forEach(sp=>pxSize(sp,sp.userData.px||16)); needDraw=true; }
+  function edToolsFit(){ const bar=edBox.querySelector(".ed-tools"); if(!bar||edBox.hidden) return; bar.classList.remove("tight"); if(toolBtns.some(b=>b.scrollWidth>b.clientWidth+1)) bar.classList.add("tight"); } // 道具の 字が 切れる ときは 絵文字を かくす
+  function resize(){ edToolsFit(); const w=box.clientWidth, h=box.clientHeight; if(!w||!h) return; LABELS.concat([{d:selLab}]).forEach(L=>{ L.d._w=0; }); vw=w; vh=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/h; RES.value.set(w,h); [skier,rider,...ed.markers,...hereSp].forEach(sp=>pxSize(sp,sp.userData.px||16)); needDraw=true; }
   new ResizeObserver(resize).observe(box);
   // アプリ内の演出のみ。空、雪面、空気遠近と雪煙を同じ光で統一。
   const looks15=[
@@ -6972,7 +7007,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     rt:id=>{ const o=courseObj[id]; return o&&{root:courseRoot.visible,grp:o.grp.visible,band:o.band.visible,flow:o.flow.visible,gates:o.gates.visible,half:o.L.ln.material.uniforms.uHalf.value,line:o.L.grp.visible,guide:o.Gd.grp.visible,gn:o.Gd.ln.geometry.attributes.position.count/2,rm:routeMode,ed:ed.on,key:routeKey}; },
     gd:(id,n)=>{ const o=courseObj[id]; if(!o) return null; const p=o.Gd.ln.geometry.attributes.position.array, L=p.length/6, rc=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), ms=chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)); let mx=0, cnt=0, miss=0; // ガイドの 点と 描いて いる 地形の 高さの ちがい（m）
       for(let i=0;i<L;i+=Math.max(1,Math.floor(L/(n||300)))){ rc.set(new THREE.Vector3(p[i*6],p[i*6+1]+60,p[i*6+2]),dn); const h=rc.intersectObjects(ms,false)[0]; if(!h){ miss++; continue; } mx=Math.max(mx,Math.abs(h.point.y-p[i*6+1])); cnt++; } return {L,cnt,miss,mx}; },
-    pwb:()=>{ const t=performance.now(); pwBuild(); return +(performance.now()-t).toFixed(1); }, // 新雪の 地図を 作る 時間（ms）
+    pwb:()=>{ const t=performance.now(); pwBuild(); return +(performance.now()-t).toFixed(1); },
+    pwf:(x,y)=>{ const k=Math.round(y*2+20)*pwW+Math.round(x*2+20); return {f:pwField[k],a:pwAuto[k],ready:pwReady,show:pwShow.value,painted:pwU?pwU.reduce((n,v)=>n+(v!==128),0):0}; }, // 新雪の 地図を 作る 時間（ms）
     step:(dt,n)=>{ const z=window.__frz, out=[]; window.__frz=false; for(let i=0;i<n;i++){ update(performance.now(),dt); if(anim&&anim.kind==="ski") out.push([anim.k,anim.sM,anim.v,bnkR,bankAcc(),camera.position.x,camera.position.z]); else if(anim&&anim.fp) out.push([camera.position.x,camera.position.y,camera.position.z]); } window.__frz=z; return out; },
     rhythm:(id,mult)=>{ const W=runPlan([id],mult); if(!W) return null; const A=along(courseObj[id].sp,2.5), lenM=A.len*M, D=Math.min(100000,Math.max(14000,lenM/24*1000))/1000/mult, ts=[]; let ph=0, last=0;
       for(let k=1;k<W.n;k++){ const p0=ph; ph+=2*Math.PI/W.lam[k]; if(Math.floor(ph/Math.PI)!==Math.floor(p0/Math.PI)){ const t=W.T[k]*D; ts.push(+(t-last).toFixed(2)); last=t; } } return {len:Math.round(lenM),dur:+D.toFixed(1),turns:ts}; },st:id=>{ const ab=G.lifts[id]; return ab&&[P3(...ab[0],0).toArray(),P3(...ab[1],0).toArray()]; },cam:(p,t)=>{ tw=null; endFollow(); camera.position.set(...p); if(!scene.children.some(o=>o.userData.v0!==undefined&&!o.visible)) camera.position.y=Math.max(camera.position.y,hAny(p[0],p[2])+1.2); controls.target.set(...t); camera.lookAt(controls.target); needDraw=true; },
@@ -7548,7 +7584,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function areaView(a,ms){ if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),ms==null?1100:ms,0,azSV()); return; } } home(ms); }
   if(PAGE.ENV3D.trees){ treeArr=PAGE.ENV3D.trees.t.slice(); treesUpd(); eraseLoad(PAGE.ENV3D.trees,afAll); }
-  genForest(); if(PAGE.ENV3D.snow) loadMask(PAGE.ENV3D.snow.png);
+  genForest(); if(PAGE.ENV3D.snow) loadMask(PAGE.ENV3D.snow.png); if(PAGE.ENV3D.powder) pwUload(PAGE.ENV3D.powder.png);
   for(const el of document.querySelectorAll(".snow-light,.snow-detail,.snow-camera"))el.onchange=setMountain;
   syncMountain();theme(); resize(); home(0); introPose();
   return { ready:outerReady, start(){ if(running) return; resize(); running=true; needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } } }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
