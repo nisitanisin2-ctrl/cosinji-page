@@ -1346,7 +1346,7 @@ small{ font-size:max(.75rem, .83em); }
   #map .stage{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; }
   #map .stage-map{ top:calc(var(--head) + env(safe-area-inset-top, 0px)); padding:4px 0 0; margin:0; }
   #map .stage-map::after{ display:none; }
-  #map .map3d, #map .map.pov3d .map3d{ height:max(140px, calc(100vh - var(--head) - var(--tabh) - 102px - env(safe-area-inset-bottom, 0px))); height:max(140px, calc(100svh - var(--head) - var(--tabh) - 102px - env(safe-area-inset-bottom, 0px))); }
+  #map .map3d, #map .map.pov3d .map3d{ height:max(140px, calc(100vh - var(--head) - var(--tabh) - 80px - env(safe-area-inset-bottom, 0px))); height:max(140px, calc(100svh - var(--head) - var(--tabh) - 80px - env(safe-area-inset-bottom, 0px))); }
   #map .map.pov3d .map3d, #map .map.editing3d .map3d, #map .map.rp .map3d{ height:max(200px, calc(100svh - var(--head) - var(--tabh) - 50px - env(safe-area-inset-bottom, 0px))); }
   #map .stage-side{ padding-top:4px; min-width:0; }
   #map .detail{ margin-top:14px; }
@@ -1554,6 +1554,20 @@ small{ font-size:max(.75rem, .83em); }
 #basic .stepbtn{padding-top:16px}
 @media(min-width:900px){.lessonChoices{display:flex;gap:18px;align-items:center;margin:0 0 12px}#basic #sportTabs{max-width:300px}#lessonTopics{flex:1;margin:0;gap:8px}}
 
+/* v747：スマホの 横持ち：上の 見出しを 低く、下の タブは 左に たて並び（地図を 大きく） */
+@media (orientation:landscape) and (max-height:600px) and (min-width:560px) and (max-width:999px){
+  :root{ --head:40px; --tabh:0px; }
+  body{ padding-bottom:0; padding-left:calc(64px + env(safe-area-inset-left, 0px)); }
+  header.top .wrap{ height:var(--head); }
+  header.top h1, header.top .ttl, header.top .title{ font-size:1.05rem; }
+  header.top .iconbtn{ width:36px; height:36px; }
+  .tabbar{ top:0; right:auto; bottom:0; width:calc(64px + env(safe-area-inset-left, 0px)); height:auto; display:grid; grid-template-columns:none; grid-auto-rows:minmax(0,58px); align-content:center; gap:2px;
+    padding:env(safe-area-inset-top, 0px) 6px env(safe-area-inset-bottom, 0px) calc(6px + env(safe-area-inset-left, 0px)); border-top:0; border-right:1px solid var(--tab-line, var(--line)); }
+  .tabbar button{ flex-direction:column; gap:2px; font-size:.66rem; border-radius:12px; }
+  .tabbar svg{ width:20px; height:20px; }
+  .tabbar button[aria-current="page"]::before{ inset:0; top:0; width:auto; height:auto; border-radius:12px; }
+  #map .stage-map{ padding-top:0; }
+}
 </style></head>
 <body data-tab="home">
 
