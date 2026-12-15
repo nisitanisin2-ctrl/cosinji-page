@@ -1047,29 +1047,6 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .dsg-list button[aria-busy="true"] .ok{ visibility:visible; animation:dsgBusy .7s ease-in-out infinite alternate; }
 @keyframes dsgBusy{ from{ opacity:.15; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .dsg-list button[aria-busy="true"] .ok{ animation:none; opacity:.5; } }
-/* ホームの 天気と 雪（v726〜）：山頂・ふもとを 2列、今日・あすを 2行 */
-#scr-home .wxsec{ padding-top:22px; }
-#wxCard.wxcard{ padding:14px 14px 12px; } /* A・C の 形でも 内側の すきまを 残す */
-.wx-msg{ margin:4px 2px; color:var(--sub); font-size:.88rem; }
-.wx-warn{ display:flex; gap:8px; align-items:flex-start; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #E8A100 16%, transparent); color:var(--text); font-size:.88rem; font-weight:700; line-height:1.5; }
-.wx-t{ width:100%; border-collapse:collapse; table-layout:fixed; }
-.wx-t th, .wx-t td{ padding:8px 4px; text-align:left; vertical-align:top; border-top:1px solid var(--line); }
-.wx-t thead th{ border-top:0; padding-top:0; font-size:.78rem; color:var(--sub); font-weight:700; }
-.wx-t thead th small{ display:block; font-weight:500; font-size:.75rem; }
-.wx-t tbody th{ width:4.6em; font-size:.88rem; font-weight:800; }
-.wx-t tbody th small{ display:block; font-weight:500; color:var(--sub); font-size:.75rem; }
-.wx-ic{ font-size:1.25rem; line-height:1; margin-right:4px; vertical-align:-2px; }
-.wx-hi{ font-family:var(--f-num); font-weight:800; font-size:1.15rem; }
-.wx-lo{ font-family:var(--f-num); color:var(--sub); font-size:.88rem; }
-.wx-sub{ display:block; margin-top:3px; font-size:.75rem; color:var(--sub); line-height:1.45; }
-.wx-sub b{ color:var(--text); font-weight:700; }
-.wx-nw{ white-space:nowrap; }
-.wx-sub .wx-strong{ color:#B42318; }
-:root[data-theme="dark"] .wx-sub .wx-strong{ color:#FF8A80; }
-.wx-now{ margin:8px 2px 0; font-size:.82rem; color:var(--sub); }
-.wx-links{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px; }
-.wx-src{ margin:4px 2px 0; font-size:.75rem; color:var(--sub); line-height:1.5; }
-.wx-src a{ color:inherit; }
 /* 情報 > このアプリ の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
 .pwaset{ margin:0 0 26px; }
 .pwaset .btn[hidden]{ display:none; }
@@ -1423,7 +1400,60 @@ small{ font-size:max(.75rem, .83em); }
 .gd-next{ border:0; background:var(--acc); color:var(--on-acc); }
 @media (prefers-reduced-motion:reduce){ .gd-hole, .gd-dots i, .set-sw, .set-sw i{ transition:none; } .m3d-gps.wait svg{ animation:none; opacity:.6; } }
 </style>
-</head>
+<style>
+.btabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.btabs button{flex:1 0 22%;min-height:31px;padding:7px 1px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;font:bold 12px sans-serif}
+.btabs button[aria-pressed=true]{background:#076963;color:white}
+.armpk-sl.brow{grid-template-columns:5em minmax(0,1fr) 4em;min-height:34px}
+</style><style>#studio{padding:0;border:0;border-radius:20px;width:min(680px,100vw);max-width:100vw;max-height:100dvh;background:#10263d;color:white;box-shadow:0 20px 70px #00142970}
+#studio::backdrop{background:#04182cd9}
+.stwrap{display:flex;flex-direction:column;gap:7px;padding:12px;height:min(850px,96dvh);box-sizing:border-box;overflow:auto}
+#studio header,.strow{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#studio header{padding-left:6px;letter-spacing:.04em}
+#studio .strow>*,#stExit{font:600 14px sans-serif;color:#f2f8ff;background:#213f5e;border:1px solid #45617b;border-radius:10px;padding:5px 8px;min-height:36px;min-width:0;cursor:pointer}
+#studio .strow>*{flex:auto}
+#studio #stExit,#studio #stPlay,#studio #stEdit{background:#93e6f8;color:#092b45;border-color:transparent;white-space:nowrap}
+#stView{flex:1 0 190px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#94c1e4,#eaf7ff 48%,#fafcff)}
+#stView canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+#stView span{position:absolute;z-index:1;left:8px;top:8px;background:#123352de;padding:4px 9px;border-radius:9px;font-size:12px;pointer-events:none}
+#stView #stPhase{left:auto;right:8px;top:auto;bottom:8px}
+#stTime{width:100%;margin:0;height:24px;accent-color:#8be4fc;touch-action:none}
+#map #stPanel .armpk{position:static;width:100%;height:100%;max-height:none!important;box-sizing:border-box;box-shadow:none;display:block}
+#map #stPanel .armpk[hidden]{display:none}
+#stPanel:empty,#stPanel:has(.armpk[hidden]){display:none}
+#stPanel{flex:1 0 220px;min-height:0}
+.stwrap:has(#armPk:not([hidden])) #stView{flex:0 0 clamp(145px,22dvh,205px)}
+#stPanel .armpk-sl.brow{grid-template-columns:6.2em minmax(0,1fr) 3.7em}
+#stPanel .armpk-hd{margin-bottom:4px}
+#stPanel .btabs button{padding:4px 1px;min-height:29px}
+#stPanel .btabs{margin-bottom:3px}
+#stView span{font-size:11px;padding:3px 6px}
+
+#map #studioStart{background:#14597c;min-height:38px}
+@media(max-width:540px){#studio{border-radius:0}.stwrap{height:100dvh;padding:8px;gap:5px}#studio .strow>*{font-size:13px;padding:4px}}
+</style><style>
+.pwLine{display:flex;align-items:center;justify-content:space-between;background:#def3ff;color:#124160;border-radius:10px;padding:3px 5px 3px 12px;font-size:14px;font-weight:700;gap:4px}
+.pwLine select{font:inherit;background:#fff;color:#124160;border:1px solid #b1d8ed;border-radius:8px;padding:6px;min-width:0}
+#pwNote{font-size:12px;padding:3px 2px 5px}
+#frPick .pwLine{margin:5px 0}
+</style><style>.fr-actions{display:none;position:absolute;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));gap:8px;touch-action:none}
+.map.free3d:not(.rp) #frStick:not([hidden]) + .fr-actions{display:flex}
+#map .fr-actions button{width:clamp(60px,17vw,78px);aspect-ratio:1;border-radius:50%;box-sizing:border-box;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;line-height:1;background:rgba(26,43,61,.52);color:white;box-shadow:0 2px 7px #061c3530,inset 0 0 0 2px #ffffff24;border:1.5px solid #ffffffd9;font-size:clamp(11px,3vw,13px);font-weight:750;text-shadow:0 1px 3px #10243c;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#map .fr-actions #jumpPad{background:rgba(15,86,139,.56)}
+#map .fr-actions button.held{background:rgba(174,56,30,.8);transform:scale(.94)}
+#map .fr-actions #jumpPad.held{background:rgba(0,115,184,.88)}
+.fr-actions svg{width:36%;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#map .map.free3d:not(.rp) .fr-gauge{bottom:calc(30px + clamp(60px,17vw,78px) + env(safe-area-inset-bottom,0px))}
+@media(max-width:350px){#map .fr-actions{gap:4px;left:7px}#map .fr-actions button{width:56px}#map #frStick{width:116px;height:116px;right:8px}}
+@media(max-height:450px){#map .fr-actions button{width:60px;font-size:11px}#map .map.free3d:not(.rp) .fr-gauge{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+</style><style>
+.snow-settings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin:5px 0 7px;font-size:11px;font-weight:600}
+.snow-settings label{min-width:0}
+.snow-settings select{display:block;width:100%;border:1px solid #8baaca77;color:inherit;background:#86bada1a;border-radius:9px;font-size:13px;font-weight:600;padding:6px 2px}
+.snow-settings option{color:#16354a;background:white}
+.snow-lens{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);mask-image:linear-gradient(black,transparent 26%,transparent 79%,#000b);-webkit-mask-image:linear-gradient(black,transparent 26%,transparent 79%,#000b)}
+@media(max-height:540px){#frPick .frp-card{overflow:auto;display:block}#frPick .frp-body{overflow:visible}}
+</style></head>
 <body data-tab="home">
 
 <header class="top">
@@ -1466,12 +1496,27 @@ small{ font-size:max(.75rem, .83em); }
   <button type="button" class="qa" id="qaFree"><span class="qen" aria-hidden="true">FREE RUN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5c7 2.5 7 6 1 9s-1 6.5 6 8"/><path d="M10.5 3.5c5 2 5 5 .5 7.5"/></svg><span class="qt"><b>フリーラン</b><small>自分で操作して滑る</small></span></button>
   <button type="button" class="qa" data-go="plan"><span class="qen" aria-hidden="true">PLAN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="qt"><b>1日のプラン</b><small>朝から夕方まで</small></span></button>
   <button type="button" class="qa" data-go="cost"><span class="qen" aria-hidden="true">COST</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 6 7.5L18 4M12 11.5V20M7.5 13h9M7.5 16.5h9"/></svg><span class="qt"><b>料金を計算</b><small>リフト券・レンタル</small></span></button>
-</nav>
-<!-- ============ WEATHER（山頂と ふもとの 天気・雪の 予報。Open-Meteo。v726〜）============ -->
-<section id="wx" class="wxsec" aria-labelledby="wxH">
-  <div class="sechead"><h2 id="wxH">天気と 雪</h2><span id="wxAt">予報</span></div>
-  <div class="card wxcard" id="wxCard" aria-live="polite" aria-busy="true"><p class="wx-msg">天気を 読みこんで います…</p></div>
-</section>
+</nav><style>#qrOpen{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto;padding:11px 20px;background:#e1f2fd;color:#104c6c;font:bold 14px system-ui;border:0;border-radius:22px;cursor:pointer}#qrSheet{padding:0;border:0;border-radius:20px;width:min(96vw,450px);max-width:none;max-height:none;overflow:hidden}#qrSheet::backdrop{background:#052239aa}#qrSheet iframe{display:block;border:0;width:100%;height:min(94dvh,680px)}#qrSheet button{position:absolute;top:8px;right:8px;border:none;background:white;color:#173c56;font-size:22px;border-radius:50%;width:38px;height:38px;cursor:pointer}</style>
+<button id="qrOpen" onclick="document.getElementById('qrSheet').showModal()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h5v5H1zM12 1h5v5h-5zM1 12h5v5H1zM10 9v5h4v3M17 9v3M9 17h2"/></svg>QRコードで共有</button>
+<dialog id="qrSheet" aria-label="東鉢ガイドを共有"><iframe title="共有用QRコード" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ja&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;東鉢ガイドを共有&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#d8edf9,#f4f8fc);color:#103956;text-align:center;font:15px system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(92vw,420px);padding:24px 0}
+small{font:bold 12px system-ui;letter-spacing:3px;color:#17678a}h1{margin:5px 0;font-size:28px}p{margin:6px 0 16px;font-size:14px}img{width:min(82vw,330px);border-radius:20px;box-shadow:0 9px 30px #10537a20;display:block;margin:auto}
+a{color:#12587e}#site{display:block;font-size:13px;margin:16px 0;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}button,nav a{font:bold 14px system-ui;border:none;background:white;color:#105375;text-decoration:none;border-radius:12px;padding:13px;cursor:pointer}#send{color:white;background:#10668d}output{display:block;margin-top:10px}
+@media print{nav,output{display:none}}
+&lt;/style&gt;&lt;main&gt;
+&lt;small&gt;TOHACHI GUIDE&lt;/small&gt;&lt;h1&gt;東鉢ガイド&lt;/h1&gt;
+&lt;p&gt;スマホのカメラで読み取ってください&lt;/p&gt;
+&lt;img alt=&quot;東鉢ガイドのQRコード&quot; src=&quot;data:image/png;base64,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&quot;&gt;
+&lt;a id=&quot;site&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;https://animated-bavarois-307791.netlify.app/&quot;&gt;https://animated-bavarois-307791.netlify.app/&lt;/a&gt;
+&lt;nav&gt;&lt;button id=&quot;send&quot; hidden&gt;共有する&lt;/button&gt;&lt;button id=&quot;copy&quot;&gt;URLをコピー&lt;/button&gt;&lt;a download=&quot;tohachi-qr.png&quot; id=&quot;save&quot;&gt;QR画像を保存&lt;/a&gt;&lt;/nav&gt;
+&lt;output aria-live=&quot;polite&quot;&gt;&lt;/output&gt;&lt;/main&gt;
+&lt;script&gt;
+const get=id=&gt;document.getElementById(id),url=get(&#x27;site&#x27;).href,msg=document.querySelector(&#x27;output&#x27;);
+get(&#x27;save&#x27;).href=document.querySelector(&#x27;img&#x27;).src;
+if(navigator.share){get(&#x27;send&#x27;).hidden=false;get(&#x27;send&#x27;).onclick=async()=&gt;{try{await navigator.share({title:&#x27;東鉢ガイド&#x27;,url})}catch(e){if(e.name!==&#x27;AbortError&#x27;)msg.textContent=&#x27;URLをコピーして共有してください&#x27;}}}
+get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeText(url);msg.textContent=&#x27;コピーしました&#x27;}catch{const r=document.createRange();r.selectNodeContents(get(&#x27;site&#x27;));getSelection().removeAllRanges();getSelection().addRange(r);msg.textContent=document.execCommand(&#x27;copy&#x27;)?&#x27;コピーしました&#x27;:&#x27;リンクを長押ししてコピーしてください&#x27;}}
+&lt;/script&gt;&lt;/html&gt;"></iframe><form method="dialog"><button aria-label="閉じる">×</button></form></dialog>
 <!-- ============ LEVEL（レベルと おすすめ）============ -->
 <section id="level" class="reveal">
   <p class="eyebrow" aria-hidden="true">Find your line</p>
@@ -1514,7 +1559,18 @@ small{ font-size:max(.75rem, .83em); }
 <div class="screen" data-tab="map" data-title="コースマップ" id="scr-map" hidden>
 <div class="wrap">
 <!-- ============ MAP ============ -->
-<section id="map">
+<section id="map"><dialog id="studio" aria-labelledby="studioTitle">
+ <div class="stwrap">
+ <header><strong id="studioTitle">板・フォーム詳細設定</strong><button id="stExit">完了</button></header>
+ <div class="strow"><select id="stGear" aria-label="種目"><option>🎿 スキー</option><option>🏂 ボード</option></select><select id="stDeck" aria-label="板の種類"></select></div>
+ <div class="strow"><select id="stStyle" aria-label="滑り方"></select><button id="stEdit" aria-controls="armPk" aria-expanded="false">フォーム調整</button></div>
+ <label class="pwLine"><span>❄ コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="50">あり ・ 50 cm</option></select></label><div id="stView"><span id="stInfo"></span><span id="stPhase"></span></div>
+ <input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0">
+ <div class="strow"><button id="stPlay">一時停止</button><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
+ <div id="stPanel"></div>
+ </div>
+</dialog>
+
   <div class="stage">
   <div class="stage-map">
     <div class="map is3d">
@@ -1529,11 +1585,11 @@ small{ font-size:max(.75rem, .83em); }
         <button type="button" class="m3d-menubtn" id="menuBtn" aria-label="メニュー" aria-haspopup="dialog" aria-expanded="false" aria-controls="m3dMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="tx" aria-hidden="true">メニュー</span></button>
         <p class="m3d-hint" id="m3dHint"><span></span></p>
         <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b></p>
-        <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終わる" title="終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="腕の 位置" aria-haspopup="dialog" aria-expanded="false" aria-controls="armPk" title="スキーの 腕の 位置（押すと 角度を 調整 できます）">👐 腕の 位置</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）">🔊 オン</button><div class="armpk" id="armPk" hidden role="dialog" aria-labelledby="armPkT"><div class="armpk-hd"><b id="armPkT">👐 腕の 位置</b><button type="button" class="armpk-x" id="armPkX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="armpk-s" id="armPkS"></div><p class="armpk-r" id="armPkR"></p><div class="armpk-s" id="armPkSp"></div><button type="button" class="armpk-b" id="armPkRs">↺ 基本に もどす</button></div></div>
+        <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終わる" title="終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="腕の 位置" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="スキーの 腕の 位置（押すと 角度を 調整 できます）">👐 腕の 位置</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）">🔊 オン</button><div class="armpk" id="armPk" hidden role="dialog" aria-labelledby="armPkT"><div class="armpk-hd"><b id="armPkT">👐 腕の 位置</b><button type="button" class="armpk-x" id="armPkX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="armpk-s" id="armPkS"></div><p class="armpk-r" id="armPkR"></p><div class="armpk-s" id="armPkSp"></div><button type="button" class="armpk-b" id="armPkRs">↺ 基本に もどす</button></div></div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
             <div class="frp-hd"><b id="frPickT">⛷ どこから すべる？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
-            <button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
+            <label class="pwLine"><span>❄ コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="50">あり ・ 50 cm</option></select></label><div hidden id="pwNote">コース内は圧雪、外は新雪。風紋や雪煙が目印です。現地の滑走可否を示すものではありません。</div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart">詳細設定（板・フォーム確認）</button><button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
             <div class="frp-body" id="frPickBody"></div>
           </div>
         </div>
@@ -1550,7 +1606,12 @@ small{ font-size:max(.75rem, .83em); }
         </div>
         <div class="rp-bar" id="rpBar" hidden role="group" aria-label="リプレイの 操作"><div class="rp-row"><button type="button" class="rp-play" id="rpPlay" aria-label="止める" title="止める（スペース）">⏸</button><input type="range" id="rpSeek" min="0" max="1000" step="1" value="0" aria-label="見る 所"><span class="rp-time" id="rpTime">0:00 / 0:00</span></div><div class="rp-row rp-row2"><button type="button" class="rp-b" id="rpSpd" aria-label="速さ ×1" title="速さ（×1 → ×0.5 → ×0.25 → ×2）">×1</button><button type="button" class="rp-b" id="rpCam" aria-label="カメラ：追いかけ" title="カメラ（押すたびに かわります。C キー）"><i class="ic" aria-hidden="true">🎥</i><span class="tx">追いかけ</span></button><button type="button" class="rp-b" id="rpSave" aria-label="この 端末に 保存" title="この 端末に 保存"><i class="ic" aria-hidden="true">💾</i><span class="tx">保存</span></button><button type="button" class="rp-b" id="rpVid" aria-label="動画に する" title="動画に する（mp4）"><i class="ic" aria-hidden="true">🎞</i><span class="tx">動画</span></button><button type="button" class="rp-b" id="rpX" aria-label="リプレイを 閉じる" title="リプレイを 閉じる（Esc）"><i class="ic" aria-hidden="true">✕</i><span class="tx">閉じる</span></button></div></div>
         <p class="rp-rec" id="rpRec" hidden role="status"><b>● 録画中</b> <span id="rpRecT">0:00</span> <button type="button" id="rpRecX">やめる</button></p>
-        <div class="fr-stick" id="frStick" hidden aria-label="すべる 操作：左右で ターン、上で 加速、下で ブレーキ、はなすと ジャンプ、空中で ふれると トリック。スノボは すばやく 2回 タップ か、円を クルッと 1回 なぞると その 向きに 回って スイッチ"><span class="fr-j">はなす＝ジャンプ</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
+        <div class="fr-stick" id="frStick" hidden aria-label="左右でターン、上で加速、下で減速"><span class="fr-j">ターン</span><span class="fr-u">▲ 加速</span><span class="fr-d">▼ 減速</span><span class="fr-l">◀</span><span class="fr-r">▶</span><i class="fr-knob"></i></div>
+        <div class="fr-actions" role="group" aria-label="滑走アクション">
+          <button id="brakePad" type="button" aria-label="ブレーキ（押している間）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9 6 9-6M3 13l9 6 9-6"/></svg>ブレーキ</button>
+          <button id="jumpPad" type="button" aria-label="ジャンプ・空中でトリック"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10l7-7 7 7M12 4v12M4 20h16"/></svg>ジャンプ</button>
+        </div>
+
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
         <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" class="fsbtn" id="fsBtn" aria-label="全画面を やめる" title="全画面を やめる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><span class="nav-g"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span><span class="nav-g"><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></span></div>
         <button type="button" class="m3d-gps" id="gpsBtn" aria-pressed="false" aria-label="いまここ（いる 所を 地図に 出す）" title="いまここ（いる 所）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle class="gc" cx="12" cy="12" r="2.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="tx" aria-hidden="true">いまここ</span></button>
@@ -1609,7 +1670,7 @@ small{ font-size:max(.75rem, .83em); }
       <section class="m3d-menu" id="m3dMenu" aria-labelledby="mmH" hidden>
         <div class="mm-hd"><h2 id="mmH">メニュー</h2><button type="button" class="mm-x" id="mmX" aria-label="メニューを 閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
         <p class="mm-lbl" id="mmLookL">地図の 見た目</p>
-        <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div>
+        <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div>
         <p class="mm-lbl" id="mmRouteL">えらんだ コースの 線</p>
         <div class="mm-seg" id="mmRoute" role="group" aria-labelledby="mmRouteL"><button type="button" data-v="0" aria-pressed="true">帯と 矢印</button><button type="button" data-v="1" aria-pressed="false">細い 線</button><button type="button" data-v="2" aria-pressed="false">出さない</button></div>
         <div class="mm-sep"></div>
@@ -1639,7 +1700,7 @@ small{ font-size:max(.75rem, .83em); }
           <textarea id="edJson" readonly rows="4" aria-label="描いた線のデータ"></textarea>
           <div class="btnrow"><button class="btn ghost" id="edCopy" type="button">コピー</button></div>
         </div>
-      <p class="note" id="note3d">※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）、写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（約0.5m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p>
+      <p class="note" id="note3d">※ カフェテリア周辺の林間道・初心者コース・スカイバレイの下山コース・ワカバコースは国土地理院の航空写真と標高から道筋・道幅・路面を推定し、滑走用に補正しています。実地の通行判断には現地の案内をご確認ください。<br>※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）、写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（約0.5m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p>
     </div>
     <p class="sr" id="msLive" aria-live="polite"></p>
   </div>
@@ -1961,7 +2022,6 @@ small{ font-size:max(.75rem, .83em); }
     <li>ハイパーボウル東鉢 公式：<a href="https://tohachi.jp/area" target="_blank" rel="noopener">ゲレンデ案内・ゲレンデマップ</a>／<a href="https://tohachi.jp/lift" target="_blank" rel="noopener">リフト料金</a>／<a href="https://tohachi.jp/facility" target="_blank" rel="noopener">施設</a>／<a href="https://tohachi.jp/rental" target="_blank" rel="noopener">レンタル</a>／<a href="https://tohachi.jp/school" target="_blank" rel="noopener">スクール</a>／<a href="https://tohachi.jp/access" target="_blank" rel="noopener">アクセス</a>／<a href="https://tohachi.jp/parking" target="_blank" rel="noopener">駐車場</a>／<a href="https://tohachi.jp/safety" target="_blank" rel="noopener">安全対策</a></li>
     <li><a href="https://skyvalley.jp/area" target="_blank" rel="noopener">スカイバレイ 公式 ゲレンデ案内</a></li>
     <li>3D地形：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院 地理院タイル</a>（数値標高モデル・全国最新写真（シームレス）・電子国土基本図（オルソ画像）・標準地図・ベクトルタイル）を加工して作成／描画 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></li>
-    <li>天気と 雪の 予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。山頂は 第2リフトの 上の 標高 約1,030m、ふもとは 標高 約670mで 計算）</li>
     <li>ICからのルート：Googleマップのルート（経由地あり）と同じ点を通るように計算。道路データ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（経路計算 OSRM）</li>
     <li>口コミ・旅行サイト：<a href="https://snoway.jp/gelande/10466/" target="_blank" rel="noopener">Snoway</a>／<a href="https://surfsnow.jp/guide/htm/r0897s.htm" target="_blank" rel="noopener">SURF&amp;SNOW</a>／<a href="https://www.jalan.net/kankou/spt_28604ca3470058256/" target="_blank" rel="noopener">じゃらんnet</a>／<a href="https://tenki.jp/season/ski/6/31/16503/access.html" target="_blank" rel="noopener">tenki.jp</a>／<a href="https://rurubu.jp/andmore/spot/80030752" target="_blank" rel="noopener">るるぶ&amp;more.</a></li>
   </ol>
@@ -2049,11 +2109,11 @@ small{ font-size:max(.75rem, .83em); }
             <li><span class="ht-n">3</span><span>すべって いる コースの 名前</span></li>
           </ol>
           <dl class="ht-dl">
-            <dt><span class="ht-b">👀</span></dt><dd><b>見る位置</b>：👀 目線 → 🎥 近く → 🚁 遠く</dd>
+            <dt><span class="ht-b">👀</span></dt><dd><b>見る位置</b>：👀 目線 → 🎥 近く → 🚁 遠く → 🏔 ジオラマ</dd>
             <dt><span class="ht-b">🎿</span></dt><dd><b>道具</b>：🎿 スキー ⇄ 🏂 スノーボード</dd>
             <dt><span class="ht-b">⛷</span></dt><dd><b>速さ</b>：🐢 ゆっくり → ⛷ ふつう → 🐇 はやい</dd>
-            <dt><span class="ht-b">💪</span></dt><dd><b>腕の 形</b>（スノーボードは <b>滑り方</b>）：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く の ときに 出ます</dd>
-            <dt><span class="ht-b">👐</span></dt><dd><b>腕の 位置</b>（スキー）：押すと 小さな 表。スライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入り（初動）で 腰を 落として 外の 板に 荷重を かけ、ターンが 終わると もどって 切りかえでは ニュートラルの 姿勢に なります（板も 少し たわむ。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。すねは スキー靴が 曲がる はんいまでしか 前へ たおれないので、深く しても 腰が 少し うしろへ 下がり、こえる ぶんは 浅く なります。0＝落とさない）。<b>ターンで 足を 開く 最大</b>（20〜60cm。雪の 上の 両足の 間）で、ターンで 体が かたむいた ときの 足の 開きを 決めます（基本 36cm。広く すると 体が たおれるほど その はばまで 開く）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量・足の 開きに もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く の ときに 出ます</dd>
+            <dt><span class="ht-b">💪</span></dt><dd><b>腕の 形</b>（スノーボードは <b>滑り方</b>）：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く・🏔 ジオラマ の ときに 出ます</dd>
+            <dt><span class="ht-b">👐</span></dt><dd><b>詳細設定（板・フォーム確認）</b>　板を選び、動きを見ながらフォームを調整できます。スノーボードは「ヒール別」「トゥ別」で5段階の動きを設定できます。ヒール・トゥ別に山側と谷側の手を調整できます。「山手だけ上げる」で山側の腕だけを上げます。端末に自動保存されます。</dd><dt>👐</dt><dd><b>フォーム</b>（スキー）：「連動」で視線・起伏吸収、「左ターン」「右ターン」で5段階ごとの姿勢を設定できます。「基本」で低いカービングと抱え込み切替を選べます。「深回り」で内傾や両腕、「切り替え」で脚の伸縮を調整できます。「基本」タブのスライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入り（初動）で 腰を 落として 外の 板に 荷重を かけ、ターンが 終わると もどって 切りかえでは ニュートラルの 姿勢に なります（板も 少し たわむ。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。すねは スキー靴が 曲がる はんいまでしか 前へ たおれないので、深く しても 腰が 少し うしろへ 下がり、こえる ぶんは 浅く なります。0＝落とさない）。<b>ターンで 足を 開く 最大</b>（20〜60cm。雪の 上の 両足の 間）で、ターンで 体が かたむいた ときの 足の 開きを 決めます（基本 36cm。広く すると 体が たおれるほど その はばまで 開く）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量・足の 開きに もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く・🏔 ジオラマ の ときに 出ます</dd>
             <dt><span class="ht-b">🔊</span></dt><dd><b>音</b>：すべる 音の オン・オフ（はじめは オフ。パソコンは <kbd>M</kbd> キーでも）</dd>
             <dt><span class="ht-b">🧭</span></dt><dd><b>向き</b>：見回した あとに 出ます。押すと 正面に もどる</dd>
           </dl>
@@ -2084,7 +2144,7 @@ small{ font-size:max(.75rem, .83em); }
         <figure class="ht-fig ht-tall"><img src="img/howto/free2.webp" width="560" height="1087" loading="lazy" decoding="async" alt="フリーランの 画面。①終わる・場所・リプレイ、②見る位置・道具・音、③小さな 地図、④速さ、⑤円、⑥円と 傾きの 切りかえ"></figure>
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>終わる</b>（<kbd>Esc</kbd>）・<b>場所</b>：スタート地点を えらびなおす（<kbd>P</kbd>）・<b>リプレイ</b>：いま すべった ところを 見る（<kbd>R</kbd>。下の「🎬 リプレイ」）</span></li>
-          <li><span class="ht-n">2</span><span><b>見る位置</b>・<b>道具</b>・<b>音</b>（<kbd>M</kbd>）。🎥 近く・🚁 遠く では <b>腕の 形</b>（スノーボードは 滑り方）・<b>腕の 位置</b>（スキー）も</span></li>
+          <li><span class="ht-n">2</span><span><b>見る位置</b>・<b>道具</b>・<b>音</b>（<kbd>M</kbd>）。🎥 近く・🚁 遠く・🏔 ジオラマ では <b>腕の 形</b>（スノーボードは 滑り方）・<b>フォーム</b>も調整できます。</span></li>
           <li><span class="ht-n">3</span><span><b>小さな 地図</b>：赤い 矢印が いる 所。押すと 近く／全体</span></li>
           <li><span class="ht-n">4</span><span>速さ（km/h）と いる コース</span></li>
           <li><span class="ht-n">5</span><span><b>円</b>：ここで すべる（下の 表）</span></li>
@@ -2096,14 +2156,15 @@ small{ font-size:max(.75rem, .83em); }
         <tbody>
           <tr><th scope="row">ターン</th><td>円を 左右へ</td><td>スマホを 左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd>（<kbd>A</kbd> <kbd>D</kbd>）</td></tr>
           <tr><th scope="row">加速<br><small>まっすぐの とき</small></th><td>円を 上へ（大きく 曲がって いる 間は こがない）</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
-          <tr><th scope="row">ブレーキ</th><td>円を 下へ</td><td>手前へ 傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
-          <tr><th scope="row">ジャンプ</th><td>円から 指を はなす</td><td>円を タップ</td><td><kbd>スペース</kbd></td></tr>
-          <tr><th scope="row">トリック</th><td>空中で 円に ふれる</td><td>空中で もう一度 タップ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
-          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td>円を すばやく 2回 タップ、または 円を クルッと 1回 なぞる（なぞった 向きに 回る）</td><td>円を すばやく 2回 タップ</td><td><kbd>スペース</kbd>を すばやく 2回、または 円を マウスで クルッと 1回</td></tr>
+          <tr><th scope="row">ブレーキ</th><td>左下のブレーキを長押し、または円を下へ</td><td>左下のブレーキ、または手前へ傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
+          <tr><th scope="row">ジャンプ</th><td>左下のジャンプ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">空中姿勢</th><td>円を上に倒すほど膝を引きつける</td><td>奥に傾けるほど深くかがむ</td><td>空中で <kbd>↑</kbd> または <kbd>W</kbd> を押す</td></tr>
+          <tr><th scope="row">トリック</th><td>空中でもう一度ジャンプ</td><td>空中でもう一度ジャンプ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td>ジャンプを素早く2回で空中180°。操作円を1周で雪面のまま回転</td><td>ジャンプを素早く2回で空中180°</td><td><kbd>スペース</kbd>を素早く2回で空中180°。マウスで円を1周すると雪面で回転</td></tr>
         </tbody>
       </table></div>
       <div class="ht-tw"><table class="ht-tbl">
-        <thead><tr><th scope="col">🎥 近く・🚁 遠く の カメラ</th><th scope="col">📱 スマホ・タブレット</th><th scope="col">🖱 パソコン</th></tr></thead>
+        <thead><tr><th scope="col">🎥 近く・🚁 遠く・🏔 ジオラマ の カメラ</th><th scope="col">📱 スマホ・タブレット</th><th scope="col">🖱 パソコン</th></tr></thead>
         <tbody>
           <tr><th scope="row">角度（上から・低く）</th><td>1本指で たてに なぞる（その まま）</td><td>たてに ドラッグ</td></tr>
           <tr><th scope="row">見回す</th><td>1本指で よこに なぞる（はなすと もどる）</td><td>よこに ドラッグ</td></tr>
@@ -2112,7 +2173,7 @@ small{ font-size:max(.75rem, .83em); }
           <tr><th scope="row">もとに もどす</th><td>2回 タップ</td><td>ダブルクリック</td></tr>
         </tbody>
       </table></div>
-      <p class="ht-note">角度・きょり・見える はばは 見る 位置（🎥 近く・🚁 遠く）ごとに この 端末に 覚えます。👀 目線 では 上の「目線で すべる」と 同じ（たてに なぞると 上・下、2本指で 見える はば）。</p>
+      <p class="ht-note">角度・きょり・見える はばは 見る 位置（🎥 近く・🚁 遠く・🏔 ジオラマ）ごとに この 端末に 覚えます。👀 目線 では 上の「目線で すべる」と 同じ（たてに なぞると 上・下、2本指で 見える はば）。</p>
       <div class="ht-tw"><table class="ht-tbl">
         <thead><tr><th scope="col">🎮 ゲームパッド</th><th scope="col">ボタン・スティック</th></tr></thead>
         <tbody>
@@ -2120,7 +2181,7 @@ small{ font-size:max(.75rem, .83em); }
           <tr><th scope="row">ターン・加速・ブレーキ</th><td><b>左スティック</b>（たおした 強さの まま）・十字キー</td></tr>
           <tr><th scope="row">加速・ブレーキ</th><td><b>RT</b>（R2）で 加速・<b>LT</b>（L2）で ブレーキ（押す 深さの まま）。<b>Ⓑ</b> でも ブレーキ</td></tr>
           <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック</td></tr>
-          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td><b>Ⓧ</b>、<b>Ⓐ</b> を すばやく 2回、または <b>左スティック</b>を クルッと 1周（回した 向きに 回る）</td></tr>
+          <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td><b>Ⓐ</b>を素早く2回で空中180°。<b>Ⓧ</b>または左スティック1周で雪面で回転</td></tr>
           <tr><th scope="row">見る 位置</th><td><b>Ⓨ</b></td></tr>
           <tr><th scope="row">見回す・上下</th><td><b>右スティック</b>（よこは はなすと もどる）。<b>R3</b>（右スティックを 押す）で もとに</td></tr>
           <tr><th scope="row">リプレイ・終わる</th><td><b>START</b> で リプレイ・<b>BACK</b> で 終わる</td></tr>
@@ -2133,7 +2194,7 @@ small{ font-size:max(.75rem, .83em); }
         <li>🌲 木に ぶつかると 転びます。ジャンプ台では とべます。</li>
         <li>🪂 とても 速い ときに 雪が 急に 下へ 折れる 所（急に なる 所・こぶの 上）を 通ると、勢いで 宙に うきます（滑る 人は 60kg。重力と 空気の 抵抗で 計算）。坂に そって おりれば 速さは そのまま。高い 所から 落ちても、ひざで 受けて 転びません（平らな 所に おりると 少し 遅く なります）。</li>
         <li>🏔 東鉢・スカイバレイの まわりの <b>ハチ北・ハチ高原・氷ノ山国際・氷ノ山</b> まで つづけて すべれます（リフトは ないので、上から 下へ。地形の はしでは 止まります）。</li>
-        <li>🛹 ジブ（ボックス・レール）は、入口の 坂から まっすぐ 乗ると すべります。<b>◀ ▶</b>（円を 左右）で 板を 横に（スライド）、指を はなすと とびおりる。ハーフパイプは <b>◀ ▶</b> で 壁の ほうへ 曲がるほど 高く のぼり、速ければ 上の ふち（リップ）から まっすぐ とんで、同じ 壁に もどります。</li>
+        <li>🛹 ジブ（ボックス・レール）は、入口の 坂から まっすぐ 乗ると すべります。<b>◀ ▶</b>（円を 左右）で 板を 横に（スライド）、ジャンプボタンで とびおりる。ハーフパイプは <b>◀ ▶</b> で 壁の ほうへ 曲がるほど 高く のぼり、速ければ 上の ふち（リップ）から まっすぐ とんで、同じ 壁に もどります。</li>
         <li>🚡 リフトの 乗り場に 入ると、リフトに 乗れます（<b>⏩ 上まで とばす</b> で すぐ 上へ）。</li>
         <li>⬆️ チビッコパークの <b>サンキッド</b>（動く ベルト）は、下の 乗り場に 上り向きで 入ると 乗れて、上まで 運んで くれます。</li>
       </ul>
@@ -2405,9 +2466,9 @@ const SVSEG={
 };
 const SV_COURSES=[
   {id:"sv_wakaba", name:"ワカバコース", short:"ワカバ", lv:"初級", len:550, avg:10, max:12,  d:SVSEG.wakaba, w:5,
-   txt:"ゆるやかな林間コース。滑る楽しさがわかり始めた人におすすめ。", tip:"スタートは、東鉢のカフェテリアのあたり（境の看板）のすぐ先。下りたらラビットペアリフトで戻れます。", src:"スカイバレイ公式"},
+   txt:"公称550mの林間コース。3Dでは貯水池の脇から林間道を通り、下部で折り返す約605mの道筋を再現しています。", tip:"スタートは、東鉢のカフェテリアのあたり（境の看板）のすぐ先。下りたらラビットペアリフトで戻れます。", src:"スカイバレイ公式"},
   {id:"sv_gezan", name:"下山コース", short:"下山", lv:"中級", len:2000, avg:10, max:12,  d:SVSEG.gezan, w:5,
-   txt:"全長2,000m、平均10°のロングコース。スカイバレイのふもと（スキーセンター）まで下りる。", tip:"東鉢へ戻るには、ふもとから登降リフト → ラビットペアリフトで上がって、境の看板のあたりへ。夕方は混むので早めに。", src:"スカイバレイ公式"},
+   txt:"公称2,000m、平均10°。3Dは航空写真から推定した約1.79kmの道筋です。スカイバレイのふもと（スキーセンター）まで下りる。", tip:"東鉢へ戻るには、ふもとから登降リフト → ラビットペアリフトで上がって、境の看板のあたりへ。夕方は混むので早めに。", src:"スカイバレイ公式"},
   {id:"sv_bear", name:"ベアコース", short:"ベア", lv:"中級", len:770, avg:13, max:22,  d:SVSEG.bear, w:5,
    txt:"スカイバレイのメインコース。中級を中心に、幅広いレベル向けのコース。", tip:"下りた先は、東鉢との境（カフェテリアのあたり）の近く。", src:"スカイバレイ公式"},
   {id:"sv_dia", name:"ディアコース", short:"ディア", lv:"中級", len:710, avg:14, max:23,  d:SVSEG.dia, w:5,
@@ -2533,7 +2594,7 @@ function findItem(id){
 
 /* ---------- 3D 地形図（国土地理院：数値標高モデル5mメッシュ・全国最新写真・標準地図の索道） ----------
    リフト：地理院地図の索道の線（5mメッシュでの標高差は公式とほぼ同じ）。コース：航空写真のゲレンデの形と公式の説明から合わせた おおよその位置 */
-const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[545,252.8],[589.7,280],[612.6,297],[628.7,301.9],[641.4,302],[648.1,304],[655.2,305.2],[664.3,311.3],[667.8,314.2],[677.6,325.4],[680.4,328.1],[690.2,332.9],[704.9,341.4],[720.6,359.9],[724.6,366.4],[731.8,371.3]],"centerC":[[616.6,234.8],[619,239.4],[628.1,245.7],[642.8,257],[662.3,255.5],[691.3,272.8],[709.7,286.5],[720.2,301.2],[727.8,312.8],[740.6,323.9],[745.5,327.2],[753.4,329.5],[772.3,331.6],[782.3,335.8],[789.7,340.6],[794.7,347.9]],"centerD":[[545.2,249],[588.2,233.9],[598.9,227.9],[614,217.2],[621.1,203.6],[630.9,201.6],[634.6,200.4],[639.6,203.2],[641.8,209.1],[643.4,218],[646.2,225.3],[640.5,243],[640.7,254],[639.8,264.1],[642.7,272.2],[645,276.8],[647.5,285],[646.4,290.2],[644.9,295.2],[645,300.2],[656,292.8],[660.5,305],[672.3,318.4],[676.8,324.6],[681.4,329.8],[692,336.7],[699.3,334.8],[703.6,344],[716.3,352.8],[721.6,364.4],[730.8,371.1]],"champion":[[620.7,228.8],[629.2,220],[650.6,222.4],[672.9,243.6],[692.9,270.8],[713.5,292.9],[723.5,305.6],[727.5,311.3],[736.4,320.9],[744.9,326.7],[755.3,332.6],[773.9,331.4],[787.7,338.9],[794.7,347.3]],"beginner":[[501.1,223.5],[507.5,210],[526.1,202.4],[541.5,208.6],[559.8,228.8],[574.9,236.4],[593.3,228.5],[617.6,202.8],[629.7,199.3],[634.8,203.4],[639,211.4],[636,217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[480.4,140.9],[491.6,134],[494.3,132.7],[504.2,131.1],[509.5,129.5],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[583,106.4],[593.6,115.7],[607.9,113.5],[621.5,104.8],[637.5,95.3],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[676.8,148.2],[685.2,144.2],[688.7,143.4],[693.6,139.8],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[629,228],[651.7,199.8],[657.8,193.7],[665.2,188.2]],"sv_wakaba":[[659.2,186.5],[667.8,175.8],[678.7,164.9],[696.8,161.4],[707.5,156.4],[713.5,152.7],[724,139.7],[730.6,132.8],[733.8,125],[737.4,117.3],[744.3,109.5],[751,99.6],[743.2,102.4],[730.4,102.5]],"sv_gezan":[[709.7,155.1],[723.9,143.4],[731,150.1],[741.5,157.4],[747,160.1],[755,161.3],[764.8,155.4],[773.1,158.8],[787,155.8],[799.4,155.2],[809.4,145.3],[822,141.2],[831.1,136.3],[841.6,133.5],[853.2,132.9],[863.7,123.1],[865.1,117.6],[867.7,110.4],[875.9,101.8],[890.2,107.1],[900.2,108.5],[908.5,109],[912.7,103.7],[917.9,101.8],[919.8,94.8],[911.1,83.8],[906.8,68.3],[905.1,54.9],[901.6,61.8],[899.2,73],[891.3,68],[898.4,63.5],[895.4,58.3],[889.2,63],[862.1,59.8],[852.6,58.1],[852,55.6],[872,47.8],[877.6,42]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
+const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[545,252.8],[589.7,280],[612.6,297],[628.7,301.9],[641.4,302],[648.1,304],[655.2,305.2],[664.3,311.3],[667.8,314.2],[677.6,325.4],[680.4,328.1],[690.2,332.9],[704.9,341.4],[720.6,359.9],[724.6,366.4],[731.8,371.3]],"centerC":[[616.6, 234.8], [617.8, 238.3], [623.0, 242.8], [631.0, 249.4], [636.8, 254.8], [642.0, 256.7], [650.0, 256.2], [661.0, 255.9], [670.0, 260.6], [681.0, 267.7], [692.0, 274.0], [702.0, 280.2], [709.7, 286.5], [720.2, 301.2], [727.8, 312.8], [740.6, 323.9], [745.5, 327.2], [753.4, 329.5], [772.3, 331.6], [782.3, 335.8], [789.7, 340.6], [794.7, 347.9]],"centerD":[[545.2, 249.0], [561.0, 243.5], [577.0, 238.0], [589.0, 233.4], [600.0, 227.5], [610.0, 219.0], [615.3, 213.0], [619.5, 206.0], [623.0, 203.0], [630.0, 201.0], [635.0, 201.5], [638.5, 204.0], [640.6, 209.0], [642.4, 214.0], [644.8, 221.0], [644.8, 227.0], [642.2, 235.0], [639.7, 241.0], [637.8, 247.0], [636.8, 254.8], [637.6, 262.0], [639.8, 268.0], [643.0, 274.0], [646.5, 281.0], [647.8, 285.7], [646.6, 292.0], [644.9, 297.8], [645.5, 300.3], [647.5, 300.7], [652.6, 296.3], [655.6, 293.8], [657.0, 293.4], [657.8, 294.7], [656.4, 299.8], [655.9, 303.6], [657.5, 307.0], [664.0, 313.0], [673.4, 320.2], [681.4, 329.3], [689.0, 333.2], [696.0, 336.2], [701.0, 339.0], [706.0, 345.0], [715.6, 352.1], [722.0, 363.8], [730.8, 371.1]],"champion":[[620.7, 228.8], [629.2, 220], [650.6, 222.4], [672.9, 243.6], [692.9, 270.8], [705.2, 280.4], [711.4, 286.8], [717, 293.8], [721.9, 301.1], [725.5, 306.6], [727.5, 311.3], [736.4, 320.9], [744.9, 326.7], [755.3, 332.6], [773.9, 331.4], [787.7, 338.9], [794.7, 347.3]],"beginner":[[501.1, 223.5], [507.5, 210.0], [526.1, 202.4], [541.5, 208.6], [550.0, 224.6], [555.5, 229.4], [564.0, 233.8], [573.2, 232.4], [585.0, 226.0], [595.0, 221.8], [605.0, 214.0], [611.0, 206.8], [618.0, 201.2], [627.0, 199.8], [633.3, 200.3], [637.2, 203.8], [639.4, 211.0], [636.0, 217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[480.4,140.9],[491.6,134],[494.3,132.7],[504.2,131.1],[509.5,129.5],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[583,106.4],[593.6,115.7],[607.9,113.5],[621.5,104.8],[637.5,95.3],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[676.8,148.2],[685.2,144.2],[688.7,143.4],[693.6,139.8],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[630.6, 224.0], [635.0, 221.0], [641.5, 215.0], [646.6, 208.0], [652.0, 201.7], [658.2, 195.1], [665.2, 188.2]],"sv_wakaba":[[659.2,186.5],[662.4,183.9],[666.4,181.25],[671.0,179.15],[675.5,176.5],[680.7,171.0],[684.4,166.1],[687.6,162.1],[690.7,161.4],[694.5,162.4],[698.2,161.0],[702.2,158.7],[706.8,156.4],[709.7,155.1],[711.5,151.7],[713.2,147.4],[715.7,142.7],[718.6,137.8],[721.1,134.2],[724.2,130.7],[728.4,127.7],[732.7,125.1],[736.2,123.2],[738.5,120.4],[740.0,116.8],[742.1,112.5],[745.2,108.0],[748.2,104.6],[751.2,101.9],[751.7,100.5],[750.8,99.6],[748.0,99.7],[744.8,100.4],[741.6,102.0],[738.1,102.7],[735.2,102.8],[732.9,102.1],[730.4,101.7]],"sv_gezan":[[709.7, 155.1], [715.0, 151.8], [718.0, 148.0], [720.8, 144.8], [724.0, 144.0], [728.0, 147.6], [732.0, 151.2], [739.0, 155.6], [745.0, 159.0], [750.0, 161.0], [754.0, 161.6], [758.0, 160.2], [761.0, 156.8], [764.0, 155.4], [767.0, 155.6], [772.4, 158.4], [779.0, 156.6], [790.0, 156.2], [798.0, 155.0], [803.0, 152.5], [808.0, 147.5], [810.5, 144.8], [816.0, 143.6], [820.0, 141.2], [826.0, 139.6], [832.0, 135.6], [840.0, 133.8], [848.0, 132.9], [853.0, 132.4], [857.0, 129.0], [862.8, 124.5], [864.0, 121.0], [865.0, 117.0], [868.0, 112.4], [869.4, 107.0], [871.0, 103.8], [875.0, 102.4], [880.0, 102.0], [885.0, 103.4], [894.0, 106.6], [901.0, 109.0], [907.0, 110.8], [910.0, 109.8], [913.0, 105.0], [915.6, 103.7], [916.9, 105.3], [916.0, 108.6], [916.6, 111.0], [919.0, 111.8], [923.0, 110.3], [927.8, 106.4], [929.0, 103.3], [928.8, 98.0], [927.5, 96.1], [922.8, 95.0], [919.5, 93.2], [916.2, 88.6], [913.5, 82.0], [911.4, 75.0], [909.0, 67.0], [908.6, 61.5], [908.8, 56.4], [907.0, 55.0], [904.0, 55.8], [902.1, 58.5], [902.5, 64.0], [902.4, 68.0], [900.0, 72.2], [896.8, 73.4], [893.2, 71.7], [891.4, 68.3], [893.0, 66.4], [897.3, 65.5], [898.6, 63.8], [897.5, 60.5], [895.7, 59.2], [893.7, 60.0], [891.0, 62.0], [887.0, 62.7], [880.0, 61.6], [869.0, 60.0], [860.0, 59.0], [855, 58.6], [851, 58.4], [849.6, 57.5], [849.8, 56.1], [851.3, 55.1], [854.4, 54.1], [862.0, 52.0], [869.0, 49.4], [873.0, 47.1], [877.6, 42.0]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
 const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a00"};
 // v731：3Dの 人の 色（設定で かえる。スキー・スノボ べつ。map3d の 人に わたす）
 const RC3D={def:{ski:{helmet:"#3b3e44",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
@@ -2563,13 +2624,17 @@ function load3D(){
   t3dLoading=(async()=>{
     // 3D の プログラム（three.js と map3d.js）と、地形の 絵を いっしょに 読む（v726〜。前は three.js の あとで 絵を 読んで いた）
     const G=GEO3D, litP=img3D("img/terrain_l.png",G.gw,G.gh), forP=img3D("img/forest.png",G.w,G.h), imgP=img3D("img/terrain.png",G.gw,G.gh), treP=img3D("img/trees.png",G.w,G.h);
-    const [THREE,build3D]=await Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),map3dJs()]);
+    const [THREE,build3D]=await Promise.all([import("./three.module.js?v=160"),map3dJs()]);
     const img=await imgP.then(im=>{ if(!im) throw new Error("terrain"); return im; });
     T3D=build3D(THREE,img,await litP,await forP,await treP);
     await Promise.race([T3D.ready,new Promise(r=>setTimeout(r,6000))]); // まわりの山がそろうまで（遅いときは先に出す）
-    msg.hidden=true; return T3D;
+    msg.hidden=true; msg.classList.remove("fb"); $(".stage-map .map").classList.remove("nogl"); $("#mapFallback")?.remove(); return T3D;
   })();
-  t3dLoading.catch(e=>{ console.error("3D:",e); t3dLoading=null; msg.hidden=false; msg.classList.add("fb"); msg.textContent="この端末・ブラウザでは3Dを表示できませんでした。下はゲレンデマップの絵です。";
+  t3dLoading.catch(e=>{ console.error("3D:",e); t3dLoading=null; msg.hidden=false; msg.classList.add("fb"); const why=String(e?.message||e);
+    msg.textContent=why==="terrain"?"地形画像（img/terrain.png）を読み込めません。公開フォルダと通信状態をご確認ください。":
+      /webgl|context creation/i.test(why)?"WebGLを開始できません。ブラウザのグラフィックアクセラレーション設定をご確認ください。":
+      /map3d.js|module|import/i.test(why)?"3D用ファイルを読み込めません。map3d.js と three.module.js の配置をご確認ください。":
+      "3Dマップを開始できません。ページを再読み込みしてください。";
     $(".stage-map .map").classList.add("nogl");
     if(!$("#mapFallback")){ const im=new Image(); im.id="mapFallback"; im.className="mapfb"; im.alt="ゲレンデマップ（東鉢・スカイバレイ）"; im.src=imgV("img/map.jpg"); $("#map3d").prepend(im); } });
   return t3dLoading;
@@ -2582,7 +2647,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=3832210f"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=b4139750"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -2619,7 +2684,7 @@ async function deleteMy3d(id){ const drop=()=>applyMy(MY3D.filter(x=>x.id!==id))
   const o=store.get("my3d",{})||{}; delete o[id]; store.set("my3d",o); db3d=null; drop(); showEdData(); return "local"; }
 function okPts(flat){ // [x0,y0,x1,y1,...] → [[x,y],...]（形がおかしいものは使わない）
   if(!Array.isArray(flat)||flat.length<4||flat.length>1200||flat.length%2) return null; const out=[];
-  for(let i=0;i<flat.length;i+=2){ const x=Number(flat[i]), y=Number(flat[i+1]); if(!isFinite(x)||!isFinite(y)||x<0||y<0||x>GEO3D.w||y>GEO3D.h) return null; out.push([x,y]); }
+  for(let i=0;i<flat.length;i+=2){ const x=Number(flat[i]), y=Number(flat[i+1]); if(!isFinite(x)||!isFinite(y)||x<0||y<0||x>(y>=48&&y<=158?940:GEO3D.w)||y>GEO3D.h) return null; out.push([x,y]); }
   return out; }
 function applyOvr(next){ const ids=new Set([...Object.keys(ovr3d),...Object.keys(next)]); ovr3d=next;
   ids.forEach(id=>{ if(!COURSE_IDS.has(id)) return; GEO3D.courses[id]=next[id]||DEF3D[id]; if(T3D) T3D.refreshCourse(id); }); }
@@ -3437,59 +3502,6 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 renderHome();
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
 
-/* ---------- v726：天気と 雪の 予報（ホーム）。Open-Meteo（無料・登録なし）から 山頂と ふもとの 今日・あすを 1回で 取る ----------
-   山頂＝第2リフトの 上（標高 約1,030m）、ふもと＝第1・第4リフトの 下（約670m）。位置は 3Dの 地形を 国土地理院の 標高と 照らして 求めた。
-   この 端末に 30分 覚えて おく（電波が なくても 前の 予報を 出す）。読めなければ 公式と tenki.jp へ */
-{ const WX_API="https://api.open-meteo.com/v1/forecast?latitude=35.3914,35.3866&longitude=134.5533,134.5677&elevation=1026,672"
-    +"&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m"
-    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,wind_speed_10m_max,wind_gusts_10m_max"
-    +"&timezone=Asia%2FTokyo&forecast_days=2&wind_speed_unit=ms";
-  const OFFICIAL="https://tohachi.jp/", TENKI="https://tenki.jp/season/ski/6/31/16503/";
-  const card=$("#wxCard"), at=$("#wxAt"), FRESH=30*60e3;
-  const WMO=c=>c===0?["☀","晴れ"]:c<=1?["🌤","晴れ"]:c===2?["⛅","晴れ時々くもり"]:c===3?["☁","くもり"]:c===45||c===48?["🌫","きり"]:c>=51&&c<=57?["🌦","きりさめ"]
-    :(c>=61&&c<=65)||(c>=80&&c<=82)?["🌧","雨"]:c===66||c===67?["🌧","冷たい雨"]:(c>=71&&c<=77)||c===85||c===86?["🌨","雪"]:c>=95?["⛈","かみなり"]:["・","―"];
-  const n=v=>typeof v==="number"&&isFinite(v)?v:null, deg=v=>n(v)==null?"―":Math.round(v)+"°", ms=v=>n(v)==null?"―":Math.round(v);
-  const jst=k=>new Date(Date.now()+9*3600e3+k*864e5).toISOString().slice(0,10); // 日本の 今日・あす（"2026-12-03"）
-  const day=s=>{ const [y,m,d]=s.split("-").map(Number), w=new Date(Date.UTC(y,m-1,d)).getUTCDay(), lb=s===jst(0)?"今日":s===jst(1)?"あす":"";
-    return (lb||`${m}/${d}`)+`<small>${lb?m+"/"+d:""}（${"日月火水木金土"[w]}）</small>`; };
-  const hhmm=t=>{ const d=new Date(t), j=new Date(t+9*3600e3).toISOString().slice(0,10); return (j===jst(0)?"":(+j.slice(5,7))+"/"+(+j.slice(8))+" ")+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); };
-  function cell(D,i){ const sn=n(D.snowfall_sum&&D.snowfall_sum[i]), rn=n(D.rain_sum&&D.rain_sum[i]), g=n(D.wind_gusts_10m_max&&D.wind_gusts_10m_max[i]), w=n(D.wind_speed_10m_max&&D.wind_speed_10m_max[i]), [ic,tx]=WMO(D.weather_code&&D.weather_code[i]);
-    const bits=[]; if(sn!=null&&sn>=.5) bits.push(`新雪 <b>${Math.round(sn)}cm</b>`); else if(sn) bits.push("新雪 少し");
-    if(rn!=null&&rn>=1) bits.push(`雨 <b>${Math.round(rn)}mm</b>`);
-    const wind=g!=null?g:w; if(wind!=null) bits.push(`風 最大<b class="${wind>=15?"wx-strong":""}">${ms(wind)}m/s</b>`);
-    return `<td><span class="wx-ic" role="img" aria-label="${tx}">${ic}</span><span class="wx-hi">${deg(D.temperature_2m_max&&D.temperature_2m_max[i])}</span><span class="wx-lo"> / ${deg(D.temperature_2m_min&&D.temperature_2m_min[i])}</span><span class="wx-sub">${[tx,...bits].map(x=>`<span class="wx-nw">${x}</span>`).join("・")}</span></td>`; }
-  function warn(top,I){ const D=top.daily||{}, out=[];
-    for(const i of I){ const g=n(D.wind_gusts_10m_max&&D.wind_gusts_10m_max[i]), w=n(D.wind_speed_10m_max&&D.wind_speed_10m_max[i]), c=D.weather_code&&D.weather_code[i], t=D.time[i], when=t===jst(0)?"今日":t===jst(1)?"あす":+t.slice(5,7)+"/"+(+t.slice(8))+"";
-      if((g!=null&&g>=15)||(w!=null&&w>=10)) out.push(`${when}の 山頂は 風が 強い 予報（最大 ${ms(g!=null?g:w)}m/s）。上の リフトが 止まるかも`);
-      else if(c>=95) out.push(`${when}は かみなりの 予報。リフトが 止まるかも`); }
-    return out.length?`<p class="wx-warn" role="note"><span aria-hidden="true">⚠</span><span>${out.join("<br>")}</span></p>`:""; }
-  function render(o,note){ const L=Array.isArray(o.d)?o.d:[o.d], top=L[0], base=L[1]||L[0]; if(!top||!top.daily||!top.daily.time) throw new Error("wx");
-    const I=top.daily.time.map((t,i)=>t>=jst(0)?i:-1).filter(i=>i>=0).slice(0,2); if(!I.length) throw new Error("old");
-    const fresh=Date.now()-o.t<3*3600e3, cur=fresh?(top.current||{}):{}, cb=(base&&base.current)||{}; // 「いま」は 3時間 以内の 予報だけ
-    card.innerHTML=warn(top,I)
-      +`<table class="wx-t"><thead><tr><th scope="col"><span class="sr">日</span></th><th scope="col">山頂<small>標高 約1,030m</small></th><th scope="col">ふもと<small>約670m</small></th></tr></thead><tbody>`
-      +I.map(i=>`<tr><th scope="row">${day(top.daily.time[i])}</th>${cell(top.daily,i)}${cell(base.daily,i)}</tr>`).join("")+`</tbody></table>`
-      +(n(cur.temperature_2m)!=null?`<p class="wx-now">いま：山頂 <b>${deg(cur.temperature_2m)}</b>（風 ${ms(n(cur.wind_gusts_10m)!=null?cur.wind_gusts_10m:cur.wind_speed_10m)}m/s）・ふもと <b>${deg(cb.temperature_2m)}</b></p>`:"")
-      +`<div class="wx-links"><a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`
-      +`<p class="wx-src">予報：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>。山の 天気は 外れる ことも あります。${note||""}</p>`;
-    card.removeAttribute("aria-busy"); at.textContent=hhmm(o.t)+" の 予報"; }
-  function fail(){ card.removeAttribute("aria-busy"); at.textContent="予報";
-    card.innerHTML=`<p class="wx-msg">天気を 読みこめませんでした（電波が 弱い・プレビューの 画面では 読めない ことが あります）。</p><div class="wx-links">${inPreview?`<a class="golink" href="${SITE_URL}" target="_blank" rel="noopener">公開ページで 見る</a>`:""}<a class="golink" href="${OFFICIAL}" target="_blank" rel="noopener">リフトの 運行・滑走状況（公式）</a><a class="golink" href="${TENKI}" target="_blank" rel="noopener">くわしい 天気（tenki.jp）</a></div>`; }
-  let busy=false;
-  async function load(force){ const old=store.get("wx",null); let have=!!(old&&old.t&&old.d);
-    if(have){ try{ render(old,Date.now()-old.t>FRESH?`（${hhmm(old.t)}に とった 予報）`:""); }catch(e){ have=false; } } // 古すぎる（今日より 前だけ）予報は 出さない
-    if(busy||(have&&!force&&Date.now()-old.t<FRESH)) return;
-    if(!navigator.onLine){ if(!have) fail(); return; }
-    busy=true; const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),9000);
-    try{ const r=await fetch(WX_API,{signal:ac.signal}); if(!r.ok) throw new Error("http "+r.status); const d=await r.json(); const o={t:Date.now(),d}; render(o,""); store.set("wx",o); }
-    catch(e){ if(have){ try{ render(old,`（${hhmm(old.t)}に とった 予報。新しく 読めませんでした）`); }catch(err){ fail(); } } else fail(); }
-    finally{ clearTimeout(tm); busy=false; } }
-  if(card){ let seen=false; const go=()=>{ if(!seen){ seen=true; load(); } };
-    if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); go(); } },{rootMargin:"200px"}); io.observe(card); } else go();
-    document.addEventListener("visibilitychange",()=>{ if(seen&&document.visibilityState==="visible") load(); });
-    addEventListener("online",()=>{ if(seen) load(); }); }
-}
-
 /* ---------- v726：いまここ（GPS）。3Dマップに 青い 点・いる コース・近い リフト乗り場。コースを 上から 下まで すべると、コース制覇の スタンプを 自動で ----------
    位置は この 端末の 中だけで 使う（どこにも 送らない・残さない）。画面が ついて いる 間だけ 動く */
 { const btn=$("#gpsBtn"), card=$("#gpsCard"), mapEl=$(".stage-map .map");
@@ -3499,7 +3511,7 @@ renderHome();
   const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
   const px2ll=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(y+Y0)/Z15)))*R2D,(x+X0)/Z15*360-180];
   const kmTo=(a1,o1,a2,o2)=>{ const r=v=>v/R2D, h=Math.sin(r(a2-a1)/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(r(o2-o1)/2)**2; return 12742*Math.asin(Math.min(1,Math.sqrt(h))); };
-  const inMap=q=>q[0]>=0&&q[1]>=0&&q[0]<=GEO3D.w&&q[1]<=GEO3D.h;
+  const inMap=q=>q[0]>=0&&q[1]>=0&&q[0]<=(q[1]>=48&&q[1]<=158?940:GEO3D.w)&&q[1]<=GEO3D.h;
   // 点 q から 折れ線 P（地図の px）まで：d＝きょり（m）、s＝線の 上の 位置（はじめから m）、L＝線の 長さ（m）
   function onLine(P,q){ let best=1e18, at=0, acc=0;
     for(let i=1;i<P.length;i++){ const ax=P[i-1][0], ay=P[i-1][1], dx=P[i][0]-ax, dy=P[i][1]-ay, l2=dx*dx+dy*dy, l=Math.sqrt(l2); let t=l2?((q[0]-ax)*dx+(q[1]-ay)*dy)/l2:0; t=Math.max(0,Math.min(1,t));
