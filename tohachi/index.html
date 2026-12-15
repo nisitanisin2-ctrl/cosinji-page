@@ -1180,9 +1180,10 @@ small{ font-size:max(.75rem, .83em); }
 #map .map.hasacts .m3d-hint, #map .map.hasacts .gps-card{ bottom:62px; }
 #map .map.pov3d .m3d-hint{ bottom:46px; }
 
-/* 地図の 下の ボタン：すべる人を 見る（青）・目線で すべる・自分で すべる */
+/* 地図の 下の ボタン：すべる人を 見る（青）・自分で すべる（リフトは 乗る人を 見る・目線で 乗る・上から すべる） */
 .mc-acts{ position:absolute; z-index:5; left:10px; right:10px; bottom:10px; display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:6px; }
 .mc-acts.one{ grid-template-columns:1fr; }
+.mc-acts.two{ grid-template-columns:1.3fr 1fr; }
 .mc-acts[hidden], .map.pov3d .mc-acts, .map.editing3d .mc-acts, .map.rp .mc-acts, .map.nogl .mc-acts{ display:none; }
 .mc-act{ position:relative; display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; height:42px; padding:0 5px; border:0; border-radius:12px; background:var(--mb); color:var(--mt); box-shadow:var(--msd); font-size:.66rem; font-weight:700; line-height:1.15; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .mc-act::before{ content:""; position:absolute; inset:-1px; }
@@ -2130,7 +2131,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <div class="ht-hd"><h2 id="htT">3Dマップの 使い方</h2><button type="button" class="ht-x" id="htX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
   <nav class="ht-toc" id="htToc" aria-label="もくじ"><button type="button" data-ht="move">🖐 動かす</button><button type="button" data-ht="pick">🎯 えらぶ</button><button type="button" data-ht="gps">📍 いまここ</button><button type="button" data-ht="eye">👀 目線</button><button type="button" data-ht="free">⛷ フリーラン</button><button type="button" data-ht="replay">🎬 リプレイ</button><button type="button" data-ht="btn">☰ メニュー</button><button type="button" data-ht="edit">🛠 エディター</button><button type="button" data-ht="faq">❓ こまったら</button></nav>
   <div class="ht-body" id="htBody"><div class="ht-in">
-    <p class="ht-lead">本物の 地形（国土地理院の 標高と 航空写真）の 上に、コース・リフト・木・建物を のせた 地図です。地図の 下（パソコンは 右）の <b>初級・中級・上級</b> を 押して コースを えらぶと 光って、地図の 下の ボタンで <b>すべる 人を 見る</b>・<b>目線で すべる</b>・<b>自分で すべる</b> が できます。ほかの 機能は 右上の <b>メニュー</b> に あります。</p>
+    <p class="ht-lead">本物の 地形（国土地理院の 標高と 航空写真）の 上に、コース・リフト・木・建物を のせた 地図です。地図の 下（パソコンは 右）の <b>初級・中級・上級</b> を 押して コースを えらぶと 光って、地図の 下の ボタンで <b>すべる 人を 見る</b>・<b>自分で すべる</b> が できます。ほかの 機能は 右上の <b>メニュー</b> に あります。</p>
 
     <section class="ht-sec" id="ht-move" aria-labelledby="ht-move-h">
       <h3 id="ht-move-h"><span aria-hidden="true">🖐</span>地図を 動かす</h3>
@@ -2160,15 +2161,14 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <section class="ht-sec" id="ht-pick" aria-labelledby="ht-pick-h">
       <h3 id="ht-pick-h"><span aria-hidden="true">🎯</span>コースや リフトを えらぶ</h3>
       <div class="ht-row">
-        <figure class="ht-fig ht-tall"><img src="img/howto/card.webp" width="560" height="571" loading="lazy" decoding="async" alt="コースを えらんだ ところ。①上の 帯（名前・長さ・最大の 角度）、②すべる人を 見る、③目線で すべる、④自分で すべる、⑤えらぶのを やめる"></figure>
+        <figure class="ht-fig ht-tall"><img src="img/howto/card.webp" width="560" height="571" loading="lazy" decoding="async" alt="コースを えらんだ ところ。①上の 帯（名前・長さ・最大の 角度）、②すべる人を 見る、③自分で すべる、④えらぶのを やめる"></figure>
         <div>
           <p>地図の 下（パソコンは 右）の <b>初級・中級・上級</b> を 押すと、その レベルの コースの ボタンが 出ます。コースを 押すと その コースが 光って、地図の 上の 帯に 名前、地図の 下に ボタンが 出ます。</p>
           <ol class="ht-list">
             <li><span class="ht-n">1</span><span><b>上の 帯</b>：えらんだ コースの 名前・長さ・最大の 角度</span></li>
-            <li><span class="ht-n">2</span><span><b>▶ すべる人を 見る</b>：スタートから ゴールまで すべる 人を 地図で 見る</span></li>
-            <li><span class="ht-n">3</span><span><b>目線で すべる</b>：すべる 人の 目線で いっしょに すべる（<button type="button" class="ht-link" data-ht="eye">👀 目線</button>）</span></li>
-            <li><span class="ht-n">4</span><span><b>自分で すべる</b>：この コースの スタートから 自由に すべる（<button type="button" class="ht-link" data-ht="free">⛷ フリーラン</button>）</span></li>
-            <li><span class="ht-n">5</span><span><b>✕</b>：えらぶのを やめる</span></li>
+            <li><span class="ht-n">2</span><span><b>▶ すべる人を 見る</b>：スタートから ゴールまで すべる 人に ついて いく（はじめは 🎥 近く。🎥 で 👀 目線 にも。<button type="button" class="ht-link" data-ht="eye">👀 目線</button>）</span></li>
+            <li><span class="ht-n">3</span><span><b>自分で すべる</b>：この コースの スタートから 自由に すべる（<button type="button" class="ht-link" data-ht="free">⛷ フリーラン</button>）</span></li>
+            <li><span class="ht-n">4</span><span><b>✕</b>：えらぶのを やめる</span></li>
           </ol>
           <p>コースの ボタンの 下に、くわしい 説明（長さ・角度・ヒント・スタンプ）と <b>送る</b>（この コースが 開く リンクを LINE などで 送る）が 出ます。</p>
         </div>
@@ -2193,8 +2193,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       </ul>
     </section>
     <section class="ht-sec" id="ht-eye" aria-labelledby="ht-eye-h">
-      <h3 id="ht-eye-h"><span aria-hidden="true">👀</span>目線で すべる</h3>
-      <p>コースか リフトを えらんで、地図の 下の <b>目線で すべる</b>（リフトは <b>目線で 乗る</b>）を 押すと、すべる 人（リフトなら 乗る 人）の 目線に なります。左上の <b>✕</b> で 地図に もどります。</p>
+      <h3 id="ht-eye-h"><span aria-hidden="true">👀</span>すべる人を 見る・目線</h3>
+      <p>コースを えらんで、地図の 下の <b>すべる人を 見る</b> を 押すと、すべる 人に ついて いきます。はじめは <b>🎥 近く</b>（うしろから）。<b>🎥</b> の ボタンで <b>👀 目線</b>（すべる 人の 目線）・🚁 遠く・🏔 ジオラマ に かわります。ルート表示が オンなら、雪の 上に コースの 色の 半透明の 帯が 出ます。リフトは <b>目線で 乗る</b> で 乗る 人の 目線に なります。左上の <b>✕</b> で 地図に もどります。</p>
       <div class="ht-row">
         <figure class="ht-fig ht-tall"><img src="img/howto/eye2.webp" width="560" height="747" loading="lazy" decoding="async" alt="目線の 画面。①✕ 終わる、②ボタン（見る位置・道具・速さ・音）、③コースの 名前"></figure>
         <div>
@@ -2268,7 +2268,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <tr><th scope="row">もとに もどす</th><td>2回 タップ</td><td>ダブルクリック</td></tr>
         </tbody>
       </table></div>
-      <p class="ht-note">角度・きょり・見える はばは 見る 位置（🎥 近く・🚁 遠く・🏔 ジオラマ）ごとに この 端末に 覚えます。👀 目線 では 上の「目線で すべる」と 同じ（たてに なぞると 上・下、2本指で 見える はば）。</p>
+      <p class="ht-note">角度・きょり・見える はばは 見る 位置（🎥 近く・🚁 遠く・🏔 ジオラマ）ごとに この 端末に 覚えます。👀 目線 では 上の「すべる人を 見る・目線」と 同じ（たてに なぞると 上・下、2本指で 見える はば）。</p>
       <div class="ht-tw"><table class="ht-tbl">
         <thead><tr><th scope="col">🎮 ゲームパッド</th><th scope="col">ボタン・スティック</th></tr></thead>
         <tbody>
@@ -2742,7 +2742,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=d7c28ede"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=02d8ad45"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -2903,7 +2903,7 @@ const MM=(()=>{ const btn=$("#menuBtn"), pop=$("#m3dMenu"), scrim=$("#mmScrim");
 const GUIDE=(()=>{ let ov=null, i=0, back=null, tm=0;
   const S=[
     {h:"まず コースを えらぶ", p:()=>(innerWidth>=900?"右の":"下の")+" 初級・中級・上級を 押すと、その レベルの コースが 出ます。コースを 押すと 地図で 光って、すべる 人が 出ます。", el:()=>$("#lvDock"), pre(){ if(selected) closeCard(true); }},
-    {h:"すべる 人を 見る", p:"地図の 下の ボタンで「すべる人を 見る」「目線で すべる」「自分で すべる」を えらべます。目線の 間は 左上の ✕ で 終わります。", el:()=>$("#mcActs"),
+    {h:"すべる 人を 見る", p:"地図の 下の ボタンで「すべる人を 見る」「自分で すべる」を えらべます。見て いる 間は 左上の ✕ で 終わります。", el:()=>$("#mcActs"),
      pre(){ const L=LEVELS.find(x=>x.id===level)||LEVELS[0], id=L.rec.concat(["centerB"]).find(x=>{ const f=findItem(x); return f&&f.kind==="course"&&has3D(x); })||"centerB"; if(selected!==id) select(id,false); }},
     {h:"ほかの 機能は メニューに", p:()=>"地図の 見た目・全画面・自由に すべる・リプレイ・使い方は ここ。"+(edOn?"":"木や 建物を 作る エディターは「情報 → このアプリ」で ON に できます。"), el:()=>$("#menuBtn")}
   ];
@@ -2992,7 +2992,7 @@ function courseViz(c){
     <div class="cv-row"><span class="cv-k">斜度</span>${angleGlyph(c.avg,c.max)}<span class="cv-v">${c.avg}°<small>平均</small> <span class="t-3">${c.max}°</span><small>最大</small></span></div>
   </div>`;
 }
-// えらんだ とき：上の 帯（●名前・長さ・✕）・地図の 下の ボタン（すべる人を 見る／目線で すべる／自分で すべる）・コースの ボタンの 下に くわしく
+// えらんだ とき：上の 帯（●名前・長さ・✕）・地図の 下の ボタン（すべる人を 見る／自分で すべる）・コースの ボタンの 下に くわしく
 const IC3={play:'<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
   ski:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="m4 20 16-5"/><path d="M12 7.5 8.5 12l4 2.5-1 4.5"/><path d="m12.5 9 3 2.5 3-.5"/></svg>',
@@ -3004,10 +3004,10 @@ function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kin
   $("#mcName").textContent=it.name;
   $("#mcMeta").textContent=c?(c.route||!c.len?tagOf(c):`${c.custom?"約":""}${c.len.toLocaleString()}m・最大${c.max}°`):L?`${L.len.toLocaleString()}m・${L.seats||2}人乗り`:(a&&a.lv)||"";
   $("#mstHint").hidden=true; $("#mstSel").hidden=false;
-  const acts=$("#mcActs"), W=L?["乗る人を 見る","目線で 乗る","上から すべる"]:["すべる人を 見る","目線で すべる","自分で すべる"];
-  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="watch">${IC3.play}<span>${W[0]}</span></button><button type="button" class="mc-act" data-act="pov">${IC3.eye}<span>${W[1]}</span></button><button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[2]}</span></button>`
+  const acts=$("#mcActs"), W=L?["乗る人を 見る","目線で 乗る","上から すべる"]:["すべる人を 見る","","自分で すべる"]; // v745：コースの「目線で すべる」は なくした（すべる人を 見る が その 動き）
+  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="watch">${IC3.play}<span>${W[0]}</span></button>${L?`<button type="button" class="mc-act" data-act="pov">${IC3.eye}<span>${W[1]}</span></button>`:""}<button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[2]}</span></button>`
     :a&&a.goMap?`<button type="button" class="mc-act pri" data-act="go"><span>${esc(a.goLabel)}</span></button>`:"";
-  acts.classList.toggle("one",!(c||L)); acts.hidden=!acts.innerHTML; actsInset();
+  acts.classList.toggle("one",!(c||L)); acts.classList.toggle("two",!!c); acts.hidden=!acts.innerHTML; actsInset();
   // くわしく：名前・送る・タグ・ひとこと・長さと 斜度・ヒント・スタンプ
   const T=[]; // [文字, 色つき（レベル）, 色]
   if(c){ T.push([tagOf(c),1,LVC[c.lv]]); if(!c.route&&c.len){ T.push([(c.custom?"約":"")+c.len.toLocaleString()+"m"]); if(c.avg) T.push(["平均 "+c.avg+"°"]); T.push(["最大 "+c.max+"°"]); } }
@@ -3059,7 +3059,7 @@ function closeCard(silent){ const was=selected; selected=null; curShow=[]; if(T3
 $("#mcX").onclick=()=>closeCard();
 $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b||!selected) return; const id=selected, f=findItem(id), k=b.dataset.act;
   if(k==="go"){ const a=f&&f.item; if(a&&a.goMap) select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false); return; }
-  load3D().then(T=>{ if(selected!==id) return; if(k==="watch") T.replay(); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
+  load3D().then(T=>{ if(selected!==id) return; if(k==="watch") (f&&f.kind==="course"?T.watch():T.replay()); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
 // 設定の ボタン（情報 → このアプリ）
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
