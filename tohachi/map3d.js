@@ -5225,15 +5225,17 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   frPkB.addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; if(b.dataset.k==="tap") frTapStart(); else frGo(b.dataset.k); });
   addEventListener("keydown",e=>{ const k=(e.key||"").toLowerCase(); if(studio.open)return; if(frPkOn&&k==="escape"){ e.preventDefault(); e.stopImmediatePropagation(); frPkClose(true); return; } if(frTapOn&&k==="escape"){ e.preventDefault(); e.stopImmediatePropagation(); frTapEnd(true); return; }
     if(FR.on&&!RPL.on&&!frPkOn&&k==="p"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat){ const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return; e.preventDefault(); e.stopImmediatePropagation(); frPkOpen(); } },true);
+  { const fb=$("#frFold"), fset=f=>{ frBox.classList.toggle("frfold",f); fb.setAttribute("aria-expanded",String(!f)); fb.title=f?"ボタンを 出す":"ボタンを たたむ"; fb.setAttribute("aria-label",fb.title); };
+    fset(!!store.get("frFold",false)); fb.onclick=()=>{ const f=!frBox.classList.contains("frfold"); store.set("frFold",f); fset(f); fb.blur(); }; } // 上の ボタンを たたむ・出す
   $("#frBtn").onclick=()=>frPkOpen(); frPinBtn.onclick=()=>frPkOpen(); $("#frExit").onclick=()=>frStop();
   const frCoarse=matchMedia("(pointer: coarse)").matches;
-  function frHelpShow(){ frHelp.innerHTML=GP.seen&&gpGet()?GPHELP:frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>左下の <b>ジャンプ</b> を空中でもう一度押すとトリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
+  function frHelpShow(again){ if(!again){ const n=store.get("frHelpN",0)|0; if(n>=3) return; store.set("frHelpN",n+1); } /* 説明は はじめの 3回だけ */ frHelp.innerHTML=GP.seen&&gpGet()?GPHELP:frCoarse&&frCtl==="tilt"?"スマホを <b>左右</b>に 傾けて ターン・<b>奥へ</b> 傾けて 加速・<b>手前へ</b> ブレーキ<br>左下の <b>ジャンプ</b> を空中でもう一度押すとトリック。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
       :frCoarse?"右下の 円で <b>左右</b> ターン・<b>上</b> 加速・<b>下</b> ブレーキ<br>左下の <b>ジャンプ</b> を空中でもう一度押すとトリック。<b>ブレーキ</b>は押している間だけ減速。🌲 木に ぶつかると 転びます<br>🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図。🎬 で リプレイ"
       :"<b>← →</b> ターン・<b>↑</b> 加速・<b>↓</b> ブレーキ・<b>スペース</b> ジャンプ（空中で もう一度 押すと トリック）・<b>M</b> 音・<b>R</b> リプレイ・<b>Esc</b> 終わる<br>🌲 木に ぶつかると 転びます。🚡 リフトの 乗り場に 入ると 乗れます。🗺 右上は 小さな 地図（押すと 全体）";
     frHelp.innerHTML+="<br>空中で加速を強めるほど、膝を引きつけて低い姿勢に。";
     if(gear===1)frHelp.innerHTML+="<br>🏂 素早く2回で空中スイッチ・少し待って空中で押すとトリック"+(frCtl==="tilt"?"":"・円を1周で雪面スイッチ");
-    frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),10000); }
-  function frHelpGone(){ if(frHelp.classList.contains("gone")||frHelp.soon) return; frHelp.soon=true; clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>{ frHelp.classList.add("gone"); frHelp.soon=false; },2500); }
+    frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),5000); }
+  function frHelpGone(){ if(frHelp.classList.contains("gone")||frHelp.soon) return; frHelp.soon=true; clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>{ frHelp.classList.add("gone"); frHelp.soon=false; },1250); }
   // 右下の 円（指・マウス）
   const jumpPad=$("#jumpPad"), brakePad=$("#brakePad");
   const padIds=new Map();
@@ -5313,7 +5315,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const t=c==="tilt"; frStick.classList.toggle("tilt",t); frStick.querySelector(".fr-j").textContent=t?"傾き操作":"ターン";
     frStick.querySelector(".fr-u").textContent=t?"▲ 奥へ 加速":"▲ 加速"; frStick.querySelector(".fr-d").textContent=t?"▼ 手前で 減速":"▼ 減速";
     frStick.setAttribute("aria-label",t?"傾きでターン、加速、減速":"左右でターン、上で加速、下で減速。スノボは一周なぞって雪面でスイッチ");
-    if(t) tiltEnable(); if(FR.on) frHelpShow(); frPlT=0; }
+    if(t) tiltEnable(); if(FR.on&&!frHelp.classList.contains("gone")) frHelpShow(1); frPlT=0; }
   frCtlBox.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ if(b.dataset.c!==frCtl) setCtl(b.dataset.c); b.blur(); });
   frCal.onclick=()=>{ TL.p0=null; toast("いまの 持ち方を まっすぐに しました"); frCal.blur(); };
   addEventListener("orientationchange",()=>{ TL.p0=null; }); if(screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener("change",()=>{ TL.p0=null; });
