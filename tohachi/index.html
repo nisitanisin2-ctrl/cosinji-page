@@ -1341,6 +1341,16 @@ small{ font-size:max(.75rem, .83em); }
   #map .detail{ margin-top:20px; }
 }
 
+/* v746：スマホの 横持ち：左に 地図（画面に 止まる）、右の 列で レベル・コースを えらぶ */
+@media (orientation:landscape) and (max-height:600px) and (min-width:560px){
+  #map .stage{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; }
+  #map .stage-map{ top:calc(var(--head) + env(safe-area-inset-top, 0px)); padding:4px 0 0; margin:0; }
+  #map .stage-map::after{ display:none; }
+  #map .map3d, #map .map.pov3d .map3d{ height:max(140px, calc(100vh - var(--head) - var(--tabh) - 102px - env(safe-area-inset-bottom, 0px))); height:max(140px, calc(100svh - var(--head) - var(--tabh) - 102px - env(safe-area-inset-bottom, 0px))); }
+  #map .map.pov3d .map3d, #map .map.editing3d .map3d, #map .map.rp .map3d{ height:max(200px, calc(100svh - var(--head) - var(--tabh) - 50px - env(safe-area-inset-bottom, 0px))); }
+  #map .stage-side{ padding-top:4px; min-width:0; }
+  #map .detail{ margin-top:14px; }
+}
 /* 設定（情報 → このアプリ）：エディター・ボタンの 名前・はじめての 案内 */
 .m3dset{ padding-block:20px 4px; }
 .set-list{ margin-top:10px; border-radius:16px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
