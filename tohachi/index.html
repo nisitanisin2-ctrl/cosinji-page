@@ -1568,6 +1568,15 @@ small{ font-size:max(.75rem, .83em); }
   .tabbar button[aria-current="page"]::before{ inset:0; top:0; width:auto; height:auto; border-radius:12px; }
   #map .stage-map{ padding-top:0; }
 }
+
+/* フリーラン：上の ボタンを たたむ（✕ と ‹ だけ 残す） */
+#map .fr-top .fr-x.fr-fold, #map .map.full .fr-top .fr-x.fr-fold{ width:24px; border-radius:12px; }
+#map .fr-top .fr-fold svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
+#map .map.frfold .fr-top .fr-fold svg{ transform:rotate(180deg); }
+#map .map.free3d:not(.rp) .povbar{ left:156px; max-width:calc(100% - 256px); }
+#map .map.full.free3d:not(.rp) .povbar{ left:calc(156px + env(safe-area-inset-left, 0px)); }
+@media (min-width:700px){ #map .map.free3d:not(.rp) .povbar{ max-width:calc(100% - 290px); } }
+#map .map.free3d.frfold .povbar, #map .map.free3d.frfold .fr-top .fr-pin, #map .map.free3d.frfold .fr-top .fr-rp{ display:none !important; }
 </style></head>
 <body data-tab="home">
 
@@ -1716,7 +1725,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <p class="frp-tap" id="frTapHint" hidden><span>👆 スタートする 所を タップ</span><button type="button" id="frTapX">やめる</button></p>
         <div class="fr-hud" id="frHud" hidden>
           <div class="fr-flash" id="frFlash"></div>
-          <div class="fr-top"><button type="button" class="fr-x" id="frExit" aria-label="フリーランを 終わる" title="フリーランを 終わる（Esc）"><i class="ic" aria-hidden="true">✕</i><span class="tx">終わる</span></button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="スタート地点を かえる" title="スタート地点を かえる（P キー）"><i class="ic" aria-hidden="true">📍</i><span class="tx">場所</span></button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを 見る" title="リプレイを 見る（R キー）"><i class="ic" aria-hidden="true">🎬</i><span class="tx">リプレイ</span></button></div>
+          <div class="fr-top"><button type="button" class="fr-x" id="frExit" aria-label="フリーランを 終わる" title="フリーランを 終わる（Esc）"><i class="ic" aria-hidden="true">✕</i><span class="tx">終わる</span></button><button type="button" class="fr-x fr-fold" id="frFold" aria-expanded="true" aria-controls="povBar" aria-label="ボタンを たたむ" title="ボタンを たたむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="スタート地点を かえる" title="スタート地点を かえる（P キー）"><i class="ic" aria-hidden="true">📍</i><span class="tx">場所</span></button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを 見る" title="リプレイを 見る（R キー）"><i class="ic" aria-hidden="true">🎬</i><span class="tx">リプレイ</span></button></div>
           <p class="fr-help gone" id="frHelp"></p>
           <div class="fr-gauge"><div class="fr-spd" aria-label="速さ"><b id="frV">0</b><small>km/h</small></div><p class="fr-where" id="frWhere" hidden></p></div>
           <button type="button" class="fr-skip" id="frSkip" hidden>⏩ 上まで とばす</button>
@@ -2766,7 +2775,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=02d8ad45"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=09fc97df"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
