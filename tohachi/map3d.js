@@ -7327,7 +7327,6 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     if(cm&&manual&&!snowU.value){look3d="snow";store.set("look3d","snow");snowApply(1);snowLabel()}
     if(pwSheet){pwSheet.x=Infinity;pwSheet.mesh.visible=false}
     pwDepth.value=cm/100;pwPick.value=pwStudio.value=String(cm);
-    $("#pwNote").hidden=!cm;
     if(manual){store.set("powder12",cm);if(frPkOn)frPkBuild(frPkKey)}
     needDraw=true;
   }

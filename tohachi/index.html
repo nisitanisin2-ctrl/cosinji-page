@@ -1331,6 +1331,17 @@ small{ font-size:max(.75rem, .83em); }
 .mm-ed0{ color:var(--sub); }
 .mm-pill{ flex:none; margin-left:auto; padding:3px 9px; border-radius:99px; background:var(--panel2); color:var(--sub); font-size:.66rem; font-weight:700; white-space:nowrap; }
 .map.edoff #drawBtn, .map:not(.edoff) #mmEdOff{ display:none; }
+/* v753：メニューは 見えて いる 所（下の タブの 上）までに おさめ、中で スクロール（高さは 開く ときに JS で はかる）。
+   下に つづきが ある 間は 下を うすく ぼかして ⌄ を 出す。行は 少し つめる（押せる 高さは 44px） */
+.mm-row{ min-height:44px; padding:2px 16px; }
+.mm-seg button{ min-height:36px; }
+.mm-lbl{ margin:6px 16px 5px; }
+.mm-sep{ margin:6px 0 2px; }
+#m3dMenu .snow-settings{ margin:7px 12px 0; padding:0 4px; gap:6px; }
+.mm-more{ position:sticky; bottom:0; display:block; height:0; pointer-events:none; }
+.mm-more::before{ content:""; position:absolute; left:0; right:0; bottom:-8px; height:46px; background:linear-gradient(color-mix(in srgb, var(--panel) 0%, transparent), var(--panel) 80%); opacity:0; transition:opacity .18s; }
+.mm-more::after{ content:""; position:absolute; left:50%; bottom:3px; width:9px; height:9px; margin-left:-6px; border:solid var(--sub); border-width:0 2.2px 2.2px 0; transform:rotate(45deg); opacity:0; transition:opacity .18s; }
+.m3d-menu.more .mm-more::before, .m3d-menu.more .mm-more::after{ opacity:1; }
 
 /* 広い 画面：地図の カードは 左（画面に 止まる）、右の 列に レベルと コース */
 @media (min-width:900px){
@@ -1445,7 +1456,6 @@ small{ font-size:max(.75rem, .83em); }
 </style><style>
 .pwLine{display:flex;align-items:center;justify-content:space-between;background:#def3ff;color:#124160;border-radius:10px;padding:3px 5px 3px 12px;font-size:14px;font-weight:700;gap:4px}
 .pwLine select{font:inherit;background:#fff;color:#124160;border:1px solid #b1d8ed;border-radius:8px;padding:6px;min-width:0}
-#pwNote{font-size:12px;padding:3px 2px 5px}
 #frPick .pwLine{margin:5px 0}
 </style><style>.fr-actions{display:none;position:absolute;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));gap:8px;touch-action:none}
 .map.free3d:not(.rp) #frStick:not([hidden]) + .fr-actions{display:flex}
@@ -1458,9 +1468,9 @@ small{ font-size:max(.75rem, .83em); }
 @media(max-width:350px){#map .fr-actions{gap:4px;left:7px}#map .fr-actions button{width:56px}#map #frStick{width:116px;height:116px;right:8px}}
 @media(max-height:450px){#map .fr-actions button{width:60px;font-size:11px}#map .map.free3d:not(.rp) .fr-gauge{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 </style><style>
-.snow-settings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin:5px 0 7px;font-size:11px;font-weight:600}
+.snow-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;margin:5px 0 7px;font-size:11px;font-weight:600}
 .snow-settings label{min-width:0}
-.snow-settings select{display:block;width:100%;border:1px solid #8baaca77;color:inherit;background:#86bada1a;border-radius:9px;font-size:13px;font-weight:600;padding:6px 2px}
+.snow-settings select{display:block;width:100%;min-width:0;max-width:100%;border:1px solid #8baaca77;color:inherit;background:#86bada1a;border-radius:9px;font-size:13px;font-weight:600;padding:6px 2px}
 .snow-settings option{color:#16354a;background:white}
 .snow-lens{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);mask-image:linear-gradient(black,transparent 26%,transparent 79%,#000b);-webkit-mask-image:linear-gradient(black,transparent 26%,transparent 79%,#000b)}
 @media(max-height:540px){#frPick .frp-card{overflow:auto;display:block}#frPick .frp-body{overflow:visible}}
@@ -1724,7 +1734,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
             <div class="frp-hd"><b id="frPickT">⛷ どこから すべる？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
-            <label class="pwLine"><span>❄ コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="40">あり ・ 40 cm</option><option value="50">あり ・ 50 cm</option></select></label><div hidden id="pwNote">深い新雪では、速度が上がると板が浮きます。詳細設定の「パウダーワイド」は低い速度から浮きやすい板です。緩斜面で埋まったらジャンプで少し前へ。軽量画質では滑走跡を色で表示します。現地の滑走可否を示すものではありません。</div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart">詳細設定（板・フォーム確認）</button><button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
+            <label class="pwLine"><span>❄ コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="40">あり ・ 40 cm</option><option value="50">あり ・ 50 cm</option></select></label><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart">詳細設定（板・フォーム確認）</button><button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
             <div class="frp-body" id="frPickBody"></div>
           </div>
         </div>
@@ -2275,6 +2285,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <li>場所の ボタンを 押すか、上の 赤い ボタン（<b>▶ ○○から すべる</b>）で すべりはじめ。</li>
         </ol>
       </div>
+      <p class="ht-note">❄ <b>コース外の新雪</b>（15〜50 cm）を 「あり」に すると、コースの 外に 深い 雪が 積もります。速く すべると 板が 浮き、ゆるい 斜面で 埋まったら ジャンプで 少し 前へ。新雪は 体験用で、現地の 滑走可否を しめす ものでは ありません。</p>
       <div class="ht-row">
         <figure class="ht-fig ht-tall"><img src="img/howto/free2.webp" width="560" height="1087" loading="lazy" decoding="async" alt="フリーランの 画面。①終わる・場所・リプレイ、②見る位置・道具・音、③小さな 地図、④速さ、⑤円、⑥円と 傾きの 切りかえ"></figure>
         <ol class="ht-list">
@@ -2782,7 +2793,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=632f66e9"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=fdd4b17e"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -2925,7 +2936,17 @@ function actsInset(){ const a=$("#mcActs"), on=!!(a&&!a.hidden); viewInset.b=on?
 
 // 右上の「メニュー」：見た目・線・全体・全画面・自由に すべる・リプレイ・使い方・エディター。外を 押す・Esc・✕ で 閉じる
 const MM=(()=>{ const btn=$("#menuBtn"), pop=$("#m3dMenu"), scrim=$("#mmScrim");
-  function open(){ if(!pop.hidden) return; pop.hidden=scrim.hidden=false; btn.setAttribute("aria-expanded","true"); btn.classList.add("on");
+  // v753：見えて いる 所（下の タブの 上。全画面では 画面の 下）までに おさめる。下に つづきが ある 間は .more（うすい ぼかしと ⌄）
+  const more=document.createElement("div"); more.className="mm-more"; more.setAttribute("aria-hidden","true"); pop.append(more);
+  const cue=()=>pop.classList.toggle("more",pop.scrollTop+pop.clientHeight<pop.scrollHeight-6);
+  let sabEl=null; const sab=()=>{ if(!sabEl){ sabEl=document.createElement("i"); sabEl.style.cssText="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none"; document.body.append(sabEl); } return sabEl.offsetHeight||0; };
+  function fit(){ if(pop.hidden) return; pop.style.maxHeight=""; const top=pop.getBoundingClientRect().top, vv=window.visualViewport; let bot=vv?vv.offsetTop+vv.height:innerHeight;
+    const tb=$(".tabbar"); if(tb&&!document.body.classList.contains("fs3d")){ const t=tb.getBoundingClientRect(); if(t.height>0&&t.top>innerHeight*.5) bot=Math.min(bot,t.top); }
+    else bot-=sab(); // 全画面：iPhone の 下の 線の 分
+    pop.style.maxHeight=Math.max(160,Math.min(600,Math.floor(bot-10-top)))+"px"; cue(); }
+  pop.addEventListener("scroll",cue,{passive:true});
+  addEventListener("resize",fit); addEventListener("scroll",fit,{passive:true}); if(window.visualViewport) visualViewport.addEventListener("resize",fit);
+  function open(){ if(!pop.hidden) return; pop.hidden=scrim.hidden=false; btn.setAttribute("aria-expanded","true"); btn.classList.add("on"); pop.scrollTop=0; fit();
     setTimeout(()=>{ try{ $("#mmX").focus({preventScroll:true}); }catch(e){} },20); }
   function close(focus){ if(pop.hidden) return; pop.hidden=scrim.hidden=true; btn.setAttribute("aria-expanded","false"); btn.classList.remove("on"); if(focus) try{ btn.focus({preventScroll:true}); }catch(e){} }
   btn.onclick=()=>pop.hidden?open():close(true);
@@ -2936,7 +2957,7 @@ const MM=(()=>{ const btn=$("#menuBtn"), pop=$("#m3dMenu"), scrim=$("#mmScrim");
   document.addEventListener("pointerdown",e=>{ if(!pop.hidden&&!pop.contains(e.target)&&!btn.contains(e.target)&&e.target!==scrim) close(); },true);
   $("#mmFull").onclick=()=>setFull3d(!full3d);
   $("#mmEdOff").onclick=()=>{ goTo("m3dSet"); setTimeout(()=>{ const s=$("#setEd"); if(!s) return; s.classList.add("flash"); try{ s.focus({preventScroll:true}); }catch(e){} setTimeout(()=>s.classList.remove("flash"),1800); },reduce?60:520); };
-  return {open,close};
+  return {open,close,fit};
 })();
 
 // はじめての 案内（3つ）：① コースを えらぶ ② すべる人を 見る ③ メニュー。スキップ・Esc で やめる（もう 出ない。設定から もう一度）
