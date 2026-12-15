@@ -922,20 +922,25 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       P.push([x0,y0]); T.push(T0); let lt=0;
       for(const t of ts){ if((t-lt)*gl<1e-3) continue; lt=t; P.push([x0+dx*t,y0+dy*t]); T.push([tx,ty]); } pd=[tx,ty]; }
     const e=sp[sp.length-1]; P.push([e[0],e[1]]); T.push(pd||[1,0]); return {P,T}; }
-  function guideGeo(sp){ const {P,T}=guideDrape(sp), L=P.length, pos=new Float32Array(L*6), prp=new Float32Array(L*6), sd=new Float32Array(L*2), ix=[];
-    for(let i=0;i<L;i++){ const x=P[i][0], y=P[i][1], X=(x-W2)*M, Y=(elevT(x,y)-hmin)*EX, Z=(y-H2)*M;
-      for(let o=0;o<2;o++){ const k=i*2+o; pos[k*3]=X; pos[k*3+1]=Y; pos[k*3+2]=Z; prp[k*3]=-T[i][1]; prp[k*3+2]=T[i][0]; sd[k]=o?1:-1; }
+  function guideGeo(sp){ const {P,T}=guideDrape(sp), L=P.length, pos=new Float32Array(L*6), prp=new Float32Array(L*6), sd=new Float32Array(L*2), au=new Float32Array(L*2), ix=[]; let dd=0; // au＝スタートからの きょり（m）：流れる 矢印・はしの ぼかし
+    for(let i=0;i<L;i++){ const x=P[i][0], y=P[i][1], X=(x-W2)*M, Y=(elevT(x,y)-hmin)*EX, Z=(y-H2)*M; if(i) dd+=Math.hypot(x-P[i-1][0],y-P[i-1][1])*M;
+      for(let o=0;o<2;o++){ const k=i*2+o; pos[k*3]=X; pos[k*3+1]=Y; pos[k*3+2]=Z; prp[k*3]=-T[i][1]; prp[k*3+2]=T[i][0]; sd[k]=o?1:-1; au[k]=dd; }
       if(i<L-1){ const q=i*2; ix.push(q,q+2,q+1, q+1,q+2,q+3); } }
-    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("perp",new THREE.BufferAttribute(prp,3)); g.setAttribute("side",new THREE.BufferAttribute(sd,1)); g.setIndex(ix); return g; }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("perp",new THREE.BufferAttribute(prp,3)); g.setAttribute("side",new THREE.BufferAttribute(sd,1)); g.setAttribute("au",new THREE.BufferAttribute(au,1)); g.userData.len=dd; g.setIndex(ix); return g; }
   //  太さ：遠くは 画面で halfPx（どこでも 細い 線）、近くは 雪の 上で minW m（近くで 糸のように 細く ならない）。
   //  遠い 所ほど 少し 上げる（画面で 約1.6px：斜面を 横切る 所や 遠くの 深さの あらさで 雪に うもれない）。足もと（2〜5m）は うすく
-  const guideMat=(color,halfPx,minW,op)=>new THREE.ShaderMaterial({
-    uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:halfPx},uMinW:{value:minW},uK:LK},
-    vertexShader:"attribute float side;\nattribute vec3 perp;\nuniform float uHalf;\nuniform float uMinW;\nuniform float uK;\nvarying float vD;\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float d=max(.2,-(viewMatrix*wp).z); wp.xyz+=perp*side*max(uHalf*uK*d,uMinW); wp.y+=.05+1.6*uK*d; vD=d; gl_Position=projectionMatrix*viewMatrix*wp; }",
-    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nvarying float vD;\nvoid main(){ float a=uOp*smoothstep(2.0,5.0,vD); if(a<.01) discard; gl_FragColor=vec4(uColor,a);\n#include <colorspace_fragment>\n}",
+  //  v744：半透明の 帯（ガイド）。gl＝1：はば 約2.5m の コースの 色の 帯（まん中ほど こく、ふちへ ぼかす）に 下りへ 流れる 明るい くの字。gl＝0：まん中の 細い 光の 線
+  //  足もと（2〜5m）は うすく、遠くは 少し うすく。スタート・ゴールの はしも ぼかす
+  const guideMat=(color,halfPx,minW,op,gl,len)=>new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:halfPx},uMinW:{value:minW},uK:LK,uT:flowT,uLen:{value:len||1e4}},
+    vertexShader:"attribute float side;\nattribute vec3 perp;\nattribute float au;\nuniform float uHalf;\nuniform float uMinW;\nuniform float uK;\nvarying float vD;\nvarying float vS;\nvarying float vU;\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float d=max(.2,-(viewMatrix*wp).z); wp.xyz+=perp*side*max(uHalf*uK*d,uMinW); wp.y+=.05+1.6*uK*d; vD=d; vS=side; vU=au; gl_Position=projectionMatrix*viewMatrix*wp; }",
+    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nuniform float uT;\nuniform float uLen;\nvarying float vD;\nvarying float vS;\nvarying float vU;\nvoid main(){ float e=1.0-abs(vS), f=uOp*smoothstep(2.0,5.0,vD)*(1.0-.45*smoothstep(60.0,260.0,vD))*smoothstep(0.0,6.0,vU)*smoothstep(0.0,6.0,uLen-vU);\n"
+      +(gl?" float t=fract(vU/8.0-uT*.5), c=.6-abs(vS)*.32, m=(1.0-smoothstep(.03,.07,abs(t-c)))*smoothstep(.08,.35,e)*(1.0-smoothstep(30.0,110.0,vD)); float a=f*(.3*pow(e,1.3)+.74*m); vec3 col=mix(uColor,mix(uColor,vec3(1.0),.5),m);\n"
+          :" float a=f*smoothstep(0.0,.7,e); vec3 col=mix(uColor,vec3(1.0),.45*e);\n")
+      +" if(a<.01) discard; gl_FragColor=vec4(col,a);\n#include <colorspace_fragment>\n}",
     transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
-  function guideLine(sp,col,ref,ro){ const g=guideGeo(sp), grp=new THREE.Group();
-    const cas=new THREE.Mesh(g,stencil(guideMat(0xffffff,1.6,.05,.55),ref)), ln=new THREE.Mesh(g,guideMat(col,.85,.025,.95));
+  function guideLine(sp,col,ref,ro){ const g=guideGeo(sp), grp=new THREE.Group(), L=g.userData.len;
+    const cas=new THREE.Mesh(g,stencil(guideMat(col,3.2,1.25,.9,1,L),ref)), ln=new THREE.Mesh(g,guideMat(col,.9,.06,.9,0,L)); // cas＝光の 帯（同じ コースが 重なっても こく ならない）、ln＝まん中の 線
     cas.frustumCulled=ln.frustumCulled=false; cas.renderOrder=ro; ln.renderOrder=ro+1; grp.add(cas,ln); grp.visible=false; return {grp,cas,ln}; }
   // ===== ゲレンデ（コースの まわりの 開けた帯）：林の地図で、線の 左右 それぞれ 林が はじまる所まで（8m より 小さな 木の島は こえる）=====
   const forAt=(x,y)=>{ if(!FOR) return 0; const gx=Math.max(0,Math.min(FW-1.001,x-.5)), gy=Math.max(0,Math.min(FH-1.001,y-.5)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*FW+i;
