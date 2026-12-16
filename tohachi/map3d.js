@@ -917,11 +917,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
       open=max(open,hyo*(1.-sea)*(.92-.21*lcF));
       pst*=1.-fresh;
       snow*=1.+.032*pst;
-      open=max(open,max(groom,fresh*.82));
+      float dist=length(vViewPosition);
+      // v765：新雪で 白く するのは 近く だけ。遠くの 山は 新雪「なし」と 同じ 林の 濃淡（まっ白に しない）
+      //  名前に 注意：新雪の 層の シェーダーは pwNear（vec4 の uniform）を 使うので、ここでは 別の 名前（freshReach）に する
+      float freshReach=1.-smoothstep(500.,1400.,dist);
+      open=max(open,max(groom,fresh*.82*freshReach));
       // 近くの林床は雪で覆い、遠景には林の濃淡を残す。
       float cover=(1.-sea)*smoothstep(.47,.83,vNy)*(1.-smoothstep(70.,250.,length(vViewPosition)));
       open=max(open,cover*(.54+.32*uHyoSun));
-      float dist=length(vViewPosition);
       // 山の 遠くまで 新雪で やさしく 包む。木の かげは 残す。
       if(fresh>0.){
         float blanket=fresh*(1.-smoothstep(160.,650.,dist));
@@ -929,7 +932,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
         open=max(open,blanket);
       }
       // 新雪を のぞいた 所（集落・駅・建物の まわり）は ふみかためた 雪で おおう。写真の 地面は 出さない（新雪の 所は 前と 同じ）
-      if(pwDepth>0.) open=max(open,(1.-sea)*max(.82,1.-smoothstep(160.,650.,dist)));
+      if(pwDepth>0.) open=max(open,(1.-sea)*max(.82*freshReach,1.-smoothstep(160.,650.,dist)));
       float shade=smoothstep(.02,.48,dot(vNxz,uAway));
       snow*=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
       // 木の影の青みと圧雪の縁。コース外の吹きだまりへ連続的につなぐ。
