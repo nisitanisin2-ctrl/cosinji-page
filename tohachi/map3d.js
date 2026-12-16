@@ -490,29 +490,57 @@ function build3D(THREE,img,litImg,forImg,treImg){
   function pwDip(P){
     return (P.powder||0)*sst(1,5,P.v||0)*sst(.05,.38,Math.abs(P.lean||0)+Math.abs(P.cr||0))*(1-sst(.15,.75,P.ti||0));
   }
-  // v756：新雪の 沈み込みと 浮き上がり。ターンの 入りで 雪に 重さ（荷重）を かけると 一時的に 沈み、
-  //  荷重が ぬける 後半に 雪の 反発で 浮き上がる（ばねの 遅れと 行き過ぎ）。浮き上がる 間は 板の 先を 上げる。
-  const PWD={z:0,vz:0,t:0};
-  function pwDynStep(p,v,ti,dt){
+  // v756：新雪の 沈み込みと 浮き上がり（ばねで ならす）。浮き上がる 間は 板の 先を 上げる。
+  // v757：ターンの 始まり（曲がる 向きが かわった とき）から、入りの 間は 雪に 重さを かけて 深く 沈み、
+  //  後半〜切りかえは 雪の 反発で 浮いて 板の 先が 雪から 出る。次の ターンに 入ると すぐ また 沈む。
+  //  入りと 後半の 長さは その人の ターンの リズム（前の ターンの 長さ）に あわせる。長い ターンの 終わりは ふつうの 深さへ もどる
+  const PWD={z:0,vz:0,S:0,side:0,tt:9,zero:0,T:1.2};
+  function pwDynStep(p,v,ti,s,dt){
     if(!(dt>0))return;
-    if(!p){const k=Math.exp(-dt*5);PWD.z*=k;PWD.vz*=k;PWD.t=0;return;}
-    const tg=sst(2,7,v)*Math.min(1,ti||0),d=Math.max(-3,Math.min(3,(tg-PWD.t)/dt));PWD.t=tg;
-    const target=Math.min(1.25,tg+.2*d),W=6.2,Z=.4,m=Math.max(1,Math.ceil(dt/.02)),h=dt/m; // 荷重が ふえはじめる 所で 先に 沈む
-    for(let i=0;i<m;i++){const a=W*W*(target-PWD.z)-2*Z*W*PWD.vz;PWD.vz+=a*h;PWD.z+=PWD.vz*h;}
-    PWD.z=Math.max(-.7,Math.min(1.3,PWD.z));PWD.vz=Math.max(-6,Math.min(6,PWD.vz));
+    if(!p){const k=Math.exp(-dt*5);PWD.z*=k;PWD.vz*=k;PWD.S*=k;return;}
+    // ターンの 始まり：曲がる 向きの しるし（s）が かわった とき。しばらく まっすぐなら 次は 新しい ターン
+    if(s&&s!==PWD.side){if(PWD.side)PWD.T+=(Math.max(.6,Math.min(3,PWD.tt))-PWD.T)*.5;PWD.side=s;PWD.tt=0;}else PWD.tt+=dt;
+    if(s)PWD.zero=0;else if((PWD.zero+=dt)>.45)PWD.side=0;
+    const tg=sst(2,7,v)*Math.min(1,ti||0);
+    PWD.S=Math.max(tg,PWD.S*Math.exp(-dt/1.1)); // ターンの 強さ（切りかえの 間も すぐには へらない）
+    const a=Math.max(.32,Math.min(.8,.32*PWD.T)),b=Math.max(.62,Math.min(1.4,.6*PWD.T)),t=PWD.tt;
+    const target=PWD.S*(1-1.7*sst(a,b,t)+.7*sst(b+1.2,b+2.2,t)),W=7,Zt=.5,m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
+    for(let i=0;i<m;i++){const q=W*W*(target-PWD.z)-2*Zt*W*PWD.vz;PWD.vz+=q*h;PWD.z+=PWD.vz*h;}
+    PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-7,Math.min(7,PWD.vz));
   }
-  // 見た目の 沈み：速さで 浮いた 分の うち、ターンの 荷重で 沈み、ぬけで 浮く（遅い ときは もともと 深い）
+  // 見た目の 沈み：速さで 浮いた 分の うち、ターンの 入りで 沈み、後半で 浮く（遅い ときは もともと 深い）。
+  //  v757：速くても 浮く ときでも 板は 雪の 中に 残る（深さの 26% 以上。50cm の 新雪で 約13cm）
   function pwSinkDyn(p,v,ti){
-    if(!p)return 0;const r=pwRise(v,p);
-    return p*Math.max(.14,Math.min(.98,.982-.83*(.04+.64*r)+.05*ti+r*.46*PWD.z));
+    if(!p)return 0;const r=pwRise(v,p),z=PWD.z,rr=.35+.65*r; // rr：まだ 浮ききらない 速さでも 沈みと 浮きの 差を 見せる
+    return p*Math.max(.26,Math.min(.98,.982-.83*(.04+.64*r)+.04*ti+rr*(z>0?.6*z:.32*z)));
   }
   // 浮き上がる 速さ（＋）と 沈む 速さ（−）。板の 先の 上げ下げに 使う
   function pwHeave(){return -PWD.vz;}
   function pwTouch(dt){
-    const p=rP.powder||0;pwDynStep(p,rP.v||0,rP.ti||0,dt);if(!p)return;
-    const v=rP.v,ti=rP.ti;
-    riderM.position.y+=p-pwSinkDyn(p,v,ti);riderM.updateMatrixWorld(true);
+    const p=rP.powder||0;pwDynStep(p,rP.v||0,rP.ti||0,rP.s||0,dt);if(!p)return;
+    // v757：板の 角が 地面に とどく ほど 沈む ときだけ 角の ぶん 持ち上げる（gLift）。新雪の 中では 角も テールも 雪に うまって よい
+    //  急な 横の 斜面を 横切る ときも、板の 先（進む 側の 端）の ほかは 雪の 中に 残す（谷がわの 縁が 雪から 出ない）。足りない ぶんは 12cm まで 深く 沈める
+    let up=p-pwSinkDyn(p,rP.v,rP.ti);up=Math.min(up,Math.max(up-.12,pwCover()));
+    riderM.position.y+=Math.max(0,up-gLift);riderM.updateMatrixWorld(true);
     pwSpray(rP,dt);
+  }
+  // 雪の みぞの しるし（−.5〜.5、0 が 雪面）
+  function pwCutAt(x,z){const st=3/32,i=Math.floor(x/st),j=Math.floor(z/st),pg=pwBook&&pwBook.get(pwKey(i>>5,j>>5));return ((pg?pg.data[(j&31)*32+(i&31)]:128)-128)/255;}
+  // 人を どこまで 上げても 板（先を のぞく）の 上の 面が 雪面より 2cm 下に のこるか。地面に 立たせた ときの 高さから 数える
+  const pwFw=new THREE.Vector3(),pwAx=new THREE.Vector3();
+  function pwCover(){
+    let c=1e9;const rx=riderM.position.x,rz=riderM.position.z;pwFw.setFromMatrixColumn(riderM.matrixWorld,2);
+    for(const m of RIG.gear()){
+      if(!m||!m.visible)continue;const cs=gearCorners(m);if(cs.length<6)continue;
+      const fr=pwAx.setFromMatrixColumn(m.matrixWorld,2).dot(pwFw)>0?2:0;
+      for(let k=0;k<6;k++){
+        if((k>>1)===fr)continue;gcV.copy(cs[k]).applyMatrix4(m.matrixWorld);
+        const x=gcV.x,z=gcV.z,d=pwAt(x,z);if(!(d>.02))continue;
+        const t0=pwCutAt(x,z),t=t0<0?t0*(1-.85*(1-sst(.45,1.7,Math.hypot(x-rx,z-rz)))):t0;
+        c=Math.min(c,hMesh(x,z)+d+d*t*(t<0?1.21:.74)-gcV.y);
+      }
+    }
+    return c-.04;
   }
 
   // 3 m ごとに すべった 所だけ 残す。描く ときは 192 m 四方を くり返し 使う。
@@ -646,13 +674,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const tex=new THREE.DataTexture(new Uint8Array(2048*2048).fill(128),2048,2048,THREE.RedFormat);
     tex.minFilter=tex.magFilter=THREE.LinearFilter;
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
-    const mat=winterMat(blankTex,innerU),center=new THREE.Vector2();
+    const mat=winterMat(blankTex,innerU),center=new THREE.Vector2(),near=new THREE.Vector4(0,0,0,1.7);
     mat.onBeforeCompile=function(sh){
       winterOBC.call(this,sh);
-      sh.uniforms.pwCut={value:tex};sh.uniforms.pwCenter={value:center};
+      sh.uniforms.pwCut={value:tex};sh.uniforms.pwCenter={value:center};sh.uniforms.pwNear={value:near};
       sh.vertexShader=`uniform sampler2D pwCut;
         uniform float uDetail;
         uniform vec2 pwCenter;
+        uniform vec4 pwNear;
         attribute float layer;
         varying float thickness;
       `+sh.vertexShader.replace("vLit=lit;",`
@@ -663,12 +692,15 @@ function build3D(THREE,img,litImg,forImg,treImg){
           vec2 uv=position.xz/192.,px=vec2(.54/2048.,0.);
           float trench=.5*texture2D(pwCut,uv).r+.125*(texture2D(pwCut,uv+px).r+texture2D(pwCut,uv-px).r+
                      texture2D(pwCut,uv+px.yx).r+texture2D(pwCut,uv-px.yx).r)-128./255.;
+          // v757：人の 足もとの みぞは まわりの 雪が もどって うまる（後ろへ 1.7m で もとの みぞ）
+          if(trench<0.)trench*=1.-pwNear.z*(1.-smoothstep(.45,pwNear.w,distance(position.xz,pwNear.xy)));
           transformed.y+=layer*trench*(trench<0.?1.21:.74)*fine;
         }
         vLit=lit;`);
       // 新雪の 上には、もとの 地面の こまかい まだらや 圧雪の すじを 描かない。
       sh.fragmentShader=sh.fragmentShader.replace(/float reliefEnd=[\s\S]*?float hi=smoothstep\(450\./,"float hi=smoothstep(450.");
       sh.fragmentShader=`uniform sampler2D pwCut;
+        uniform vec4 pwNear;
         varying float thickness;
       `+sh.fragmentShader.replace("float snowAmt=0.",`
         if(thickness<.008)discard;
@@ -676,6 +708,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
         // みぞの 左右の 高さの 差で 雪の 面の 向きを かえる。
         vec2 uvCut=vWxz/192.;
         float cut=texture2D(pwCut,uvCut).r-128./255.;
+        float nearFill=pwNear.z*(1.-smoothstep(.45,pwNear.w,distance(vWxz,pwNear.xy)));
+        if(cut<0.)cut*=1.-nearFill;
         float weight=smoothstep(.008,.10,thickness);
         float sunlit=clamp(vLit.x*(1.-tShd),0.,1.);
         if(fresh<.001)discard;
@@ -685,7 +719,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
         if(uDetail>.5&&nearSnow>.001){
           vec2 px=vec2(1./2048.,0.);
           vec2 slope=vec2(texture2D(pwCut,uvCut+px).r-texture2D(pwCut,uvCut-px).r,
-                          texture2D(pwCut,uvCut+px.yx).r-texture2D(pwCut,uvCut-px.yx).r);
+                          texture2D(pwCut,uvCut+px.yx).r-texture2D(pwCut,uvCut-px.yx).r)*(1.-nearFill);
           vec3 n=normalize(vec3(-slope.x*6.08*thickness,1.,-slope.y*6.08*thickness));
           vec2 windUV=vec2(dot(vWxz,vec2(.72,.69)),dot(vWxz,vec2(-.69,.72)));
           vec4 soft=texture2D(uRelief,windUV*vec2(.045,.17)/(1.+pwDepth));
@@ -709,7 +743,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     };
     const mesh=new THREE.Mesh(new THREE.BufferGeometry(),mat);
     mesh.frustumCulled=false;mesh.renderOrder=-1;scene.add(mesh);
-    return {mesh,tex,center,x:Infinity,roots:new Float32Array(288*288),slots:new Array(4096),
+    return {mesh,tex,center,near,x:Infinity,roots:new Float32Array(288*288),slots:new Array(4096),
       at:new THREE.Vector2(),empty:new Uint8Array(1024).fill(128),
       tile:new THREE.DataTexture(null,32,32,THREE.RedFormat)};
   }
@@ -778,6 +812,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const x=riderM.position.x,z=riderM.position.z,q=snowDetail.value;
     const S=pwSheet||(pwSheet=pwCreate());
     pwUpload(S,Math.floor(x/3),Math.floor(z/3));
+    S.near.set(x,z,rP.powder?.85:0,1.7);
     if(S.quality===q&&S.depth===pwDepth.value&&Math.abs(x-S.x)<2.7&&Math.abs(z-S.z)<2.7){S.mesh.visible=S.any;return}
     if(S.quality!==q)pwGrid(S,q);
     S.x=3*Math.round(x/3);S.z=3*Math.round(z/3);S.depth=pwDepth.value;
@@ -4821,10 +4856,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const depth=P.powder*(1-.64*pwFloat(P.v,P.powder));
         P.motion.y-=depth*(.31+.063*P.ti)+.18*pwDip(P);
         // 浮きはじめに 板の 先を 上げる。ボードは 後ろ足で 支える。
-        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z;
+        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z,sk=sst(.15,.85,zl),fl=Math.max(sst(.05,.6,-zl),.6*sst(.1,1.8,hv));
         // v756：ターンの 入りは ひざを まげて 雪に 重さを かけ、後半は 板の 先を 上げて 浮き上がる
-        P.motion.y-=P.powder*lift*(.26*Math.max(0,zl)-.08*Math.max(0,-zl));
-        P.nose=P.powder*sst(1,5,P.v)*((bd?.186:.12)*(.62+1.42*lift*(1-lift))*(1-.45*sst(0,2.2,-hv))+(bd?.34:.26)*lift*sst(.05,2,hv))*(1-.64*P.bk);
+        // v757：沈む ときは もっと ひざを まげて 先も 雪に 入れ、浮く 間（後半〜切りかえ）は のびて 板の 先を はっきり 雪から 出す
+        P.motion.y-=P.powder*lift*(.32*Math.max(0,zl)-.12*Math.max(0,-zl));
+        P.nose=P.powder*sst(1,5,P.v)*((bd?.186:.12)*(.62+1.42*lift*(1-lift))*(1-.75*sk)+.46*lift*fl)*(1-.64*P.bk);
         P.motion.z-=depth*(bd?.215:.142);
         P.motion.pitch-=depth*.16;
       }
@@ -7103,7 +7139,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       LK.value=2*Math.tan(camera.fov*Math.PI/360)/o.h; RES.value.set(o.w,o.h); moveChairs(); setsUpdate(); renderer.render(scene,camera); const url=renderer.domElement.toDataURL("image/png");
       sky.visible=sv; rSh.visible=sh0; rBlob.visible=bl0; spPts2.visible=sp0; camera.fov=f0; camera.near=n0; camera.up.copy(u0); camera.position.copy(p0); camera.lookAt(controls.target); renderer.setPixelRatio(pr0); resize(); moveChairs(); setsUpdate(); return url; },
     gear:n=>{ if(n!==gear) gearBtn.onclick(); return gear; }, arm:i=>{ if(i!=null){ armIdx=i; armLabel(); } return armIdx; }, bstyle:i=>{ if(i!=null){ bdIdx=i; bdApply(); armLabel(); } return bdIdx; },
-    trk0:()=>frTrackReset(), spr:dt=>{ sprayTick(dt); pwFxTick(dt); }, pwq:()=>{ const kn=[0,0,0]; for(let o=0;o<PWN*PWZ;o+=PWZ) if(pwQ[o+6]<pwQ[o+7]) kn[pwQ[o+12]]++; return {n:kn[0]+kn[1]+kn[2],kn,out:PWS.out,w:PWS.w,st:PWS.st,ramp:PWS.ramp,inst:pwFx?pwFx.geometry.instanceCount:-1}; }, pw:(x,z)=>pwAt(x,z), pwr:h=>{ const r=[], c=Math.cos(h), sn=Math.sin(h), p=riderM.position; for(let o=0;o<PWN*PWZ;o+=PWZ){ if(pwQ[o+6]>=pwQ[o+7]) continue; const dx=pwQ[o]-p.x, dz=pwQ[o+2]-p.z; r.push([pwQ[o+12],+pwQ[o+6].toFixed(2),+(dx*sn+dz*c).toFixed(2),+(dx*c-dz*sn).toFixed(2),+(pwQ[o+1]-pwQ[o+15]).toFixed(2)]); } return r; }, pwk:()=>({lx:PWS.lx,ts:PWS.ts,sh:PWS.sh,n:pwNw.toArray()}), pwv:()=>{ if(!pwFx) return null; const g=pwFx.geometry, P=g.attributes.iPos.array, D=g.attributes.iDat.array, o=[], v=new THREE.Vector3(); camera.updateMatrixWorld(); for(let j=0;j<g.instanceCount;j++){ v.set(P[j*3],P[j*3+1],P[j*3+2]).applyMatrix4(camera.matrixWorldInverse); o.push([v.x,v.y,-v.z,D[j*4],D[j*4+1],D[j*4+3]>=1?1:0].map(x=>+x.toFixed(2))); } return {fov:camera.fov,asp:+camera.aspect.toFixed(2),rider:riderM.position.clone().applyMatrix4(camera.matrixWorldInverse).toArray().map(x=>+x.toFixed(2)),o}; }, pwd:()=>{ if(!pwFx) return null; const g=pwFx.geometry, P=g.attributes.iPos.array, D=g.attributes.iDat.array, o=[]; for(let j=0;j<g.instanceCount;j++) o.push([P[j*3]-riderM.position.x,P[j*3+1]-riderM.position.y,P[j*3+2]-riderM.position.z,D[j*4],D[j*4+1],D[j*4+3]].map(v=>+v.toFixed(2))); return {vis:pwFx.visible,cam:camera.position.distanceTo(riderM.position).toFixed(1),o}; },
+    trk0:()=>frTrackReset(), spr:dt=>{ sprayTick(dt); pwFxTick(dt); }, pwq:()=>{ const kn=[0,0,0]; for(let o=0;o<PWN*PWZ;o+=PWZ) if(pwQ[o+6]<pwQ[o+7]) kn[pwQ[o+12]]++; return {n:kn[0]+kn[1]+kn[2],kn,out:PWS.out,w:PWS.w,st:PWS.st,ramp:PWS.ramp,inst:pwFx?pwFx.geometry.instanceCount:-1}; }, pw:(x,z)=>pwAt(x,z), pwdraw:()=>{ if(pwDepth.value) pwDraw(); }, pwc:(x,z)=>{ const d=pwAt(x,z), t0=pwCutAt(x,z), nf=pwSheet?pwSheet.near.z*(1-sst(.45,pwSheet.near.w,Math.hypot(x-pwSheet.near.x,z-pwSheet.near.y))):0, t=t0<0?t0*(1-nf):t0; return {d,t,t0,h:hMesh(x,z),top:hMesh(x,z)+d+d*t*(t<0?1.21:.74),z:PWD.z,vz:PWD.vz,ph:PWD.T,S:PWD.S,tt:PWD.tt,r:rP.powder?pwRise(rP.v,rP.powder):0,gl:gLift,sd:rP.powder?pwSinkDyn(rP.powder,rP.v,rP.ti):0,sv:pwSheet?pwSheet.mesh.visible:null,sx:pwSheet?pwSheet.x:null,sz:pwSheet?pwSheet.z:null,q:pwSheet?pwSheet.quality:null}; }, // しらべ用：その 場所の みぞ（t）と 見える 雪面（top）
+    pwr:h=>{ const r=[], c=Math.cos(h), sn=Math.sin(h), p=riderM.position; for(let o=0;o<PWN*PWZ;o+=PWZ){ if(pwQ[o+6]>=pwQ[o+7]) continue; const dx=pwQ[o]-p.x, dz=pwQ[o+2]-p.z; r.push([pwQ[o+12],+pwQ[o+6].toFixed(2),+(dx*sn+dz*c).toFixed(2),+(dx*c-dz*sn).toFixed(2),+(pwQ[o+1]-pwQ[o+15]).toFixed(2)]); } return r; }, pwk:()=>({lx:PWS.lx,ts:PWS.ts,sh:PWS.sh,n:pwNw.toArray()}), pwv:()=>{ if(!pwFx) return null; const g=pwFx.geometry, P=g.attributes.iPos.array, D=g.attributes.iDat.array, o=[], v=new THREE.Vector3(); camera.updateMatrixWorld(); for(let j=0;j<g.instanceCount;j++){ v.set(P[j*3],P[j*3+1],P[j*3+2]).applyMatrix4(camera.matrixWorldInverse); o.push([v.x,v.y,-v.z,D[j*4],D[j*4+1],D[j*4+3]>=1?1:0].map(x=>+x.toFixed(2))); } return {fov:camera.fov,asp:+camera.aspect.toFixed(2),rider:riderM.position.clone().applyMatrix4(camera.matrixWorldInverse).toArray().map(x=>+x.toFixed(2)),o}; }, pwd:()=>{ if(!pwFx) return null; const g=pwFx.geometry, P=g.attributes.iPos.array, D=g.attributes.iDat.array, o=[]; for(let j=0;j<g.instanceCount;j++) o.push([P[j*3]-riderM.position.x,P[j*3+1]-riderM.position.y,P[j*3+2]-riderM.position.z,D[j*4],D[j*4+1],D[j*4+3]].map(v=>+v.toFixed(2))); return {vis:pwFx.visible,cam:camera.position.distanceTo(riderM.position).toFixed(1),o}; },
     // 人の すがたを じかに 決める（P：かがみ・かたむき・ブレーキ など。sit：すわる）。normal：雪の 面に そろえる
     pose:o=>{ const x=o.x, z=o.z, y=hAt(x,z)+(o.dy||0); riderM.visible=true; riderM.position.set(x,y,z);
       if(o.normal){ const e=1.2, n=new THREE.Vector3((hAt(x-e,z)-hAt(x+e,z))/(2*e),1,(hAt(x,z-e)-hAt(x,z+e))/(2*e)).normalize(); riderM.quaternion.setFromUnitVectors(UPV,n).multiply(new THREE.Quaternion().setFromAxisAngle(UPV,o.h)); }
