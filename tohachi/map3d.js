@@ -506,28 +506,42 @@ function build3D(THREE,img,litImg,forImg,treImg){
     if(s)PWD.zero=0;else if((PWD.zero+=dt)>.45)PWD.side=0;
     const tg=sst(2,7,v)*Math.min(1,ti||0);
     PWD.S=Math.max(tg,PWD.S*Math.exp(-dt/1.1)); // ターンの 強さ（切りかえの 間も すぐには へらない）
-    const a=Math.max(.32,Math.min(.8,.32*PWD.T)),b=Math.max(.62,Math.min(1.4,.6*PWD.T)),t=PWD.tt;
-    const target=PWD.S*(1-1.7*sst(a,b,t)+.7*sst(b+1.2,b+2.2,t)),W=7,Zt=.5,m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
+    // v766：ボードは 沈んだ あと ターンの 残りを 使って ジワッと 浮く（浮きはじめが 早く、浮く 時間が 約2倍。ばねも ゆっくり 止まる）。
+    //  スキーは すばやく しっかり 沈んで ターンの 後半まで 深い まま、終わりで スイッと 浮く（浮く 時間が 短く、ばねも 速い）
+    const T=PWD.T,t=PWD.tt,bd=gear===1;
+    //  ボードの 浮きは 一定の 速さで（はじめも 速く ならない）。かどは ばねで まるめる
+    const a=bd?Math.max(.14,Math.min(.5,.15*T)):Math.max(.32,Math.min(.95,.5*T)),b=bd?Math.max(.62,Math.min(1.7,.85*T)):Math.max(.5,Math.min(1.2,.7*T));
+    const u=bd?Math.max(0,Math.min(1,(t-a)/(b-a))):sst(a,b,t),target=PWD.S*(1-1.7*u+.7*sst(b+1.2,b+2.2,t)),rise=target<PWD.z;
+    // v768：スキーの 浮きを ほんの 少し ゆっくりに（ばね 12→10、ゆれを おさえて .55→.7）。浮く 速さは 約 2.4→1.9 m/秒、浮く 時間は 約 1.3 倍
+    const W=bd?(rise?10:7):(rise?10:10),Zt=bd?(rise?.9:.5):(rise?.7:.75),m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
     for(let i=0;i<m;i++){const q=W*W*(target-PWD.z)-2*Zt*W*PWD.vz;PWD.vz+=q*h;PWD.z+=PWD.vz*h;}
-    PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-7,Math.min(7,PWD.vz));
+    PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-10,Math.min(10,PWD.vz));
   }
   // 見た目の 沈み：速さで 浮いた 分の うち、ターンの 入りで 沈み、後半で 浮く（遅い ときは もともと 深い）。
   //  v757：速くても 浮く ときでも 板は 雪の 中に 残る（深さの 26% 以上。50cm の 新雪で 約13cm）
   function pwSinkDyn(p,v,ti){
     if(!p)return 0;const r=pwRise(v,p),z=PWD.z,rr=.35+.65*r; // rr：まだ 浮ききらない 速さでも 沈みと 浮きの 差を 見せる
     // v760：写真（新雪の スキー）に あわせて メリハリを 大きく。スキーは 沈む ときは ひざ近くまで、切りかえでは ブーツと 板の 先が 雪から 出る（深さの 12%）。ボードも 少し 大きく
-    const sk=gear!==1;
-    return p*Math.max(sk?.12:.2,Math.min(.98,.982-.83*(.04+.64*r)+.04*ti+rr*(z>0?(sk?.75:.66)*z:(sk?.95:.48)*z)));
+    const sk=gear!==1,f=Math.min(.98,.982-.83*(.04+.64*r)+.04*ti+rr*(z>0?(sk?.75:.66)*z:(sk?.95:.48)*z));
+    if(!sk)return p*Math.max(.2,f);
+    // v768：スキーは 浮いた 先（深さの 12%）で ピタッと 止めず、雪面へ 浮かび 上がる ように ゆっくり 止める（深さの 2〜22% の 間を なめらかに）
+    return p*(f>=.22?f:f<=.02?.12:.12+(f-.02)*(f-.02)/.4);
   }
   // 浮き上がる 速さ（＋）と 沈む 速さ（−）。板の 先の 上げ下げに 使う
   function pwHeave(){return -PWD.vz;}
+  // なめらかな 大きい方・小さい方（k：まるめる はば m）
+  const pwSmax=(a,b,k)=>(a+b+Math.sqrt((a-b)*(a-b)+k*k))/2,pwSmin=(a,b,k)=>(a+b-Math.sqrt((a-b)*(a-b)+k*k))/2;
   function pwTouch(dt){
     const p=rP.powder||0;pwDynStep(p,rP.v||0,rP.ti||0,rP.s||0,dt);if(!p)return;
     // v757：板の 角が 地面に とどく ほど 沈む ときだけ 角の ぶん 持ち上げる（gLift）。新雪の 中では 角も テールも 雪に うまって よい
     //  急な 横の 斜面を 横切る ときも、板の 先（進む 側の 端）の ほかは 雪の 中に 残す（谷がわの 縁が 雪から 出ない）。足りない ぶんは 12cm まで 深く 沈める
     // v760：浮き上がる 間（切りかえ）は 板が 雪から 出て よいので、深く 沈める ぶんを へらす
-    let up=p-pwSinkDyn(p,rP.v,rP.ti);up=Math.min(up,Math.max(up-.12*(1-sst(.05,.5,-PWD.z)),pwCover()));
-    riderM.position.y+=Math.max(0,up-gLift);riderM.updateMatrixWorld(true);
+    let up=p-pwSinkDyn(p,rP.v,rP.ti);const lim=up-.12*(1-sst(.05,.5,-PWD.z)),cv=pwCover();
+    // v768：スキーは この 2つの 決まりの いれかわりを まるく する（浮く 途中で 1〜2 フレーム 止まって カクッと しない）。ボードは 前の まま
+    up=gear===1?Math.min(up,Math.max(lim,cv)):pwSmin(up,pwSmax(lim,cv,.04),.02);
+    // v766：エッジを 立てた スキーは 角が 地面に とどいて 持ち上がり（gLift 約18cm）、ターンの 後半に 30cm ほどしか 沈まなかった。
+    //  新雪の 下の 地面は 見えないので、深さの 45% までは 角が 地面より 下に 入って よい（しっかり 沈む）
+    riderM.position.y+=Math.max(up-gLift,-Math.min(.45*p,gLift));riderM.updateMatrixWorld(true);
     pwSpray(rP,dt);
   }
   // 雪の みぞの しるし（−.5〜.5、0 が 雪面）
@@ -4882,7 +4896,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const depth=P.powder*(1-.64*pwFloat(P.v,P.powder));
         P.motion.y-=depth*(.31+.063*P.ti)+.18*pwDip(P);
         // 浮きはじめに 板の 先を 上げる。ボードは 後ろ足で 支える。
-        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z,sk=sst(.15,.85,zl),fl=Math.max(sst(.05,.6,-zl),.6*sst(.1,1.8,hv));
+        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z,sk=sst(.15,.85,zl),fl=Math.max(sst(.05,.6,-zl),.6*(bd?sst(.3,4.5,hv):sst(.1,1.8,hv))); // v766：ボードは 浮く 速さが ゆっくり なので、板の 先も 浮いた 高さに あわせて ジワッと 上げる
         // v756：ターンの 入りは ひざを まげて 雪に 重さを かけ、後半は 板の 先を 上げて 浮き上がる
         // v757：沈む ときは もっと ひざを まげて 先も 雪に 入れ、浮く 間（後半〜切りかえ）は のびて 板の 先を はっきり 雪から 出す
         // v760：スキーは 沈む ときに もっと ひざを まげ、浮く ときに もっと のびる（写真の ように 体が 上下に 大きく 動く）。板の 先も もっと 上げる
@@ -6245,8 +6259,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function rpEnd(){ if(!RPL.on) return; if(RPV.on) rpvCancel(true); RPL.on=false; RPL.R=null; RPL.fov=0; RPL.drag=false; rpPkClose(); frBox.classList.remove("rp","rpv","rphide"); RPL.hide=false; if(RPL.fp0){ fpTilt=RPL.fp0[0]; fpWide=RPL.fp0[1]; RPL.fp0=null; } RPL.adj={}; chTw=null; rpBar.hidden=true; rpRecE.hidden=true; SND.stop();
     replayDeck=null;
     if(pwSaved){
-      pwBook=pwSaved.book;pwDepth.value=pwSaved.depth;pwSaved=null;pwLast=-1;
-      if(pwSheet){pwSheet.mesh.visible=false;pwSheet.x=Infinity}
+      // v767：リプレイの 間に 見た目（雪・写真）や 新雪を かえても、終わると いまの 見た目と えらんだ 深さに あわせる（かえて いなければ 前と 同じ）
+      pwBook=pwSaved.book;pwSaved=null;pwLast=-1;
+      setPowder(snowU.value?+store.get("powder12",0):0,false);
     }
     const g=RPL.g0; if(g){ rpStyle(g.gear,g.arm,g.bd); camIdx=g.cam; camLabel(); gearLabel(); armLabel(); } RPL.g0=null; lookYaw=lookPitch=0; lookHome=false; baseOK=false; RPL.tv=null; }
   function rpClose(){ if(!RPL.on) return; const live=RPL.live, S=RPL.snap, V=RPL.view; rpEnd();
@@ -7708,7 +7723,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const lkBs=$$("#mmLook [data-v]");
   const snowLabel=()=>{ const cur=LOOKS.some(r=>r[0]===look3d)?look3d:"snow"; lkBs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cur))); };
   lkBs.forEach(b=>b.onclick=()=>{ const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
-    if(ed.on) snowKeep=v; else snowU.value=v; if(!v&&pwDepth.value)setPowder(0,true); snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
+    if(ed.on) snowKeep=v; else snowU.value=v;
+    // v767：写真に すると 新雪は 消すが、えらんだ 深さ（powder12）は 覚えた まま。雪に もどすと その 深さに もどる（前は「なし」に なった）
+    const d0=pwDepth.value; setPowder(v?+store.get("powder12",0):0,false); if(frPkOn&&pwDepth.value!==d0) frPkBuild(frPkKey);
+    snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
   snowLabel();
   // v745：すべる人を 見る（コース）＝ 目線で すべると 同じ（ついて いく・ガイド線・速さの ボタン）。はじめの 見る 位置は 👀 目線の 次（🎥 近く）。覚えない（🎥 で えらぶと 覚える）
   function watchGo(){ if(replayFn){ replayFn(); return; } if(!lastMove||FR.on) return; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
