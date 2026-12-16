@@ -549,7 +549,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
   // 3 m ごとに すべった 所だけ 残す。描く ときは 192 m 四方を くり返し 使う。
   // 128 が 雪面。小さい 値は みぞ、大きい 値は 押しのけた 雪。
   // 前の 記録の 15・30・50 cm は 同じ しるしの まま。空いていた 32 を 40 cm に 使う。
-  const pwLevels=[0,.15,.30,.40,.50],pwTags=[0,64,128,32,192];
+  // v761：45 cm を 足す。空いていた 96 を 使う（前の 記録は そのまま 読める。前の 版で 45 cm の 記録を 見ると 新雪なしで 再生される）
+  const pwLevels=[0,.15,.30,.40,.50,.45],pwTags=[0,64,128,32,192,96];
   const pwRecorded=arm=>pwLevels[pwTags.indexOf(arm&224)]||0;
   let pwSheet=null,pwBook=null,pwSaved=null,pwLast=-1;
   const pwKey=(i,j)=>j*65536+i;
