@@ -6252,8 +6252,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function rpEnd(){ if(!RPL.on) return; if(RPV.on) rpvCancel(true); RPL.on=false; RPL.R=null; RPL.fov=0; RPL.drag=false; rpPkClose(); frBox.classList.remove("rp","rpv","rphide"); RPL.hide=false; if(RPL.fp0){ fpTilt=RPL.fp0[0]; fpWide=RPL.fp0[1]; RPL.fp0=null; } RPL.adj={}; chTw=null; rpBar.hidden=true; rpRecE.hidden=true; SND.stop();
     replayDeck=null;
     if(pwSaved){
-      pwBook=pwSaved.book;pwDepth.value=pwSaved.depth;pwSaved=null;pwLast=-1;
-      if(pwSheet){pwSheet.mesh.visible=false;pwSheet.x=Infinity}
+      // v767：リプレイの 間に 見た目（雪・写真）や 新雪を かえても、終わると いまの 見た目と えらんだ 深さに あわせる（かえて いなければ 前と 同じ）
+      pwBook=pwSaved.book;pwSaved=null;pwLast=-1;
+      setPowder(snowU.value?+store.get("powder12",0):0,false);
     }
     const g=RPL.g0; if(g){ rpStyle(g.gear,g.arm,g.bd); camIdx=g.cam; camLabel(); gearLabel(); armLabel(); } RPL.g0=null; lookYaw=lookPitch=0; lookHome=false; baseOK=false; RPL.tv=null; }
   function rpClose(){ if(!RPL.on) return; const live=RPL.live, S=RPL.snap, V=RPL.view; rpEnd();
@@ -7715,7 +7716,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const lkBs=$$("#mmLook [data-v]");
   const snowLabel=()=>{ const cur=LOOKS.some(r=>r[0]===look3d)?look3d:"snow"; lkBs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cur))); };
   lkBs.forEach(b=>b.onclick=()=>{ const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
-    if(ed.on) snowKeep=v; else snowU.value=v; if(!v&&pwDepth.value)setPowder(0,true); snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
+    if(ed.on) snowKeep=v; else snowU.value=v;
+    // v767：写真に すると 新雪は 消すが、えらんだ 深さ（powder12）は 覚えた まま。雪に もどすと その 深さに もどる（前は「なし」に なった）
+    const d0=pwDepth.value; setPowder(v?+store.get("powder12",0):0,false); if(frPkOn&&pwDepth.value!==d0) frPkBuild(frPkKey);
+    snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
   snowLabel();
   // v745：すべる人を 見る（コース）＝ 目線で すべると 同じ（ついて いく・ガイド線・速さの ボタン）。はじめの 見る 位置は 👀 目線の 次（🎥 近く）。覚えない（🎥 で えらぶと 覚える）
   function watchGo(){ if(replayFn){ replayFn(); return; } if(!lastMove||FR.on) return; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
