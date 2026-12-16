@@ -506,10 +506,15 @@ function build3D(THREE,img,litImg,forImg,treImg){
     if(s)PWD.zero=0;else if((PWD.zero+=dt)>.45)PWD.side=0;
     const tg=sst(2,7,v)*Math.min(1,ti||0);
     PWD.S=Math.max(tg,PWD.S*Math.exp(-dt/1.1)); // ターンの 強さ（切りかえの 間も すぐには へらない）
-    const a=Math.max(.32,Math.min(.8,.32*PWD.T)),b=Math.max(.62,Math.min(1.4,.6*PWD.T)),t=PWD.tt;
-    const target=PWD.S*(1-1.7*sst(a,b,t)+.7*sst(b+1.2,b+2.2,t)),W=7,Zt=.5,m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
+    // v766：ボードは 沈んだ あと ターンの 残りを 使って ジワッと 浮く（浮きはじめが 早く、浮く 時間が 約2倍。ばねも ゆっくり 止まる）。
+    //  スキーは すばやく しっかり 沈んで ターンの 後半まで 深い まま、終わりで スイッと 浮く（浮く 時間が 短く、ばねも 速い）
+    const T=PWD.T,t=PWD.tt,bd=gear===1;
+    //  ボードの 浮きは 一定の 速さで（はじめも 速く ならない）。かどは ばねで まるめる
+    const a=bd?Math.max(.14,Math.min(.5,.15*T)):Math.max(.32,Math.min(.95,.5*T)),b=bd?Math.max(.62,Math.min(1.7,.85*T)):Math.max(.5,Math.min(1.2,.7*T));
+    const u=bd?Math.max(0,Math.min(1,(t-a)/(b-a))):sst(a,b,t),target=PWD.S*(1-1.7*u+.7*sst(b+1.2,b+2.2,t)),rise=target<PWD.z;
+    const W=bd?(rise?10:7):(rise?12:10),Zt=bd?(rise?.9:.5):(rise?.55:.75),m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
     for(let i=0;i<m;i++){const q=W*W*(target-PWD.z)-2*Zt*W*PWD.vz;PWD.vz+=q*h;PWD.z+=PWD.vz*h;}
-    PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-7,Math.min(7,PWD.vz));
+    PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-10,Math.min(10,PWD.vz));
   }
   // 見た目の 沈み：速さで 浮いた 分の うち、ターンの 入りで 沈み、後半で 浮く（遅い ときは もともと 深い）。
   //  v757：速くても 浮く ときでも 板は 雪の 中に 残る（深さの 26% 以上。50cm の 新雪で 約13cm）
@@ -527,7 +532,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
     //  急な 横の 斜面を 横切る ときも、板の 先（進む 側の 端）の ほかは 雪の 中に 残す（谷がわの 縁が 雪から 出ない）。足りない ぶんは 12cm まで 深く 沈める
     // v760：浮き上がる 間（切りかえ）は 板が 雪から 出て よいので、深く 沈める ぶんを へらす
     let up=p-pwSinkDyn(p,rP.v,rP.ti);up=Math.min(up,Math.max(up-.12*(1-sst(.05,.5,-PWD.z)),pwCover()));
-    riderM.position.y+=Math.max(0,up-gLift);riderM.updateMatrixWorld(true);
+    // v766：エッジを 立てた スキーは 角が 地面に とどいて 持ち上がり（gLift 約18cm）、ターンの 後半に 30cm ほどしか 沈まなかった。
+    //  新雪の 下の 地面は 見えないので、深さの 45% までは 角が 地面より 下に 入って よい（しっかり 沈む）
+    riderM.position.y+=Math.max(up-gLift,-Math.min(.45*p,gLift));riderM.updateMatrixWorld(true);
     pwSpray(rP,dt);
   }
   // 雪の みぞの しるし（−.5〜.5、0 が 雪面）
@@ -4882,7 +4889,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const depth=P.powder*(1-.64*pwFloat(P.v,P.powder));
         P.motion.y-=depth*(.31+.063*P.ti)+.18*pwDip(P);
         // 浮きはじめに 板の 先を 上げる。ボードは 後ろ足で 支える。
-        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z,sk=sst(.15,.85,zl),fl=Math.max(sst(.05,.6,-zl),.6*sst(.1,1.8,hv));
+        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z,sk=sst(.15,.85,zl),fl=Math.max(sst(.05,.6,-zl),.6*(bd?sst(.3,4.5,hv):sst(.1,1.8,hv))); // v766：ボードは 浮く 速さが ゆっくり なので、板の 先も 浮いた 高さに あわせて ジワッと 上げる
         // v756：ターンの 入りは ひざを まげて 雪に 重さを かけ、後半は 板の 先を 上げて 浮き上がる
         // v757：沈む ときは もっと ひざを まげて 先も 雪に 入れ、浮く 間（後半〜切りかえ）は のびて 板の 先を はっきり 雪から 出す
         // v760：スキーは 沈む ときに もっと ひざを まげ、浮く ときに もっと のびる（写真の ように 体が 上下に 大きく 動く）。板の 先も もっと 上げる
