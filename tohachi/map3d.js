@@ -512,7 +512,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
     //  ボードの 浮きは 一定の 速さで（はじめも 速く ならない）。かどは ばねで まるめる
     const a=bd?Math.max(.14,Math.min(.5,.15*T)):Math.max(.32,Math.min(.95,.5*T)),b=bd?Math.max(.62,Math.min(1.7,.85*T)):Math.max(.5,Math.min(1.2,.7*T));
     const u=bd?Math.max(0,Math.min(1,(t-a)/(b-a))):sst(a,b,t),target=PWD.S*(1-1.7*u+.7*sst(b+1.2,b+2.2,t)),rise=target<PWD.z;
-    const W=bd?(rise?10:7):(rise?12:10),Zt=bd?(rise?.9:.5):(rise?.55:.75),m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
+    // v768：スキーの 浮きを ほんの 少し ゆっくりに（ばね 12→10、ゆれを おさえて .55→.7）。浮く 速さは 約 2.4→1.9 m/秒、浮く 時間は 約 1.3 倍
+    const W=bd?(rise?10:7):(rise?10:10),Zt=bd?(rise?.9:.5):(rise?.7:.75),m=Math.max(1,Math.ceil(dt/.02)),h=dt/m;
     for(let i=0;i<m;i++){const q=W*W*(target-PWD.z)-2*Zt*W*PWD.vz;PWD.vz+=q*h;PWD.z+=PWD.vz*h;}
     PWD.z=Math.max(-.8,Math.min(1.2,PWD.z));PWD.vz=Math.max(-10,Math.min(10,PWD.vz));
   }
@@ -521,17 +522,23 @@ function build3D(THREE,img,litImg,forImg,treImg){
   function pwSinkDyn(p,v,ti){
     if(!p)return 0;const r=pwRise(v,p),z=PWD.z,rr=.35+.65*r; // rr：まだ 浮ききらない 速さでも 沈みと 浮きの 差を 見せる
     // v760：写真（新雪の スキー）に あわせて メリハリを 大きく。スキーは 沈む ときは ひざ近くまで、切りかえでは ブーツと 板の 先が 雪から 出る（深さの 12%）。ボードも 少し 大きく
-    const sk=gear!==1;
-    return p*Math.max(sk?.12:.2,Math.min(.98,.982-.83*(.04+.64*r)+.04*ti+rr*(z>0?(sk?.75:.66)*z:(sk?.95:.48)*z)));
+    const sk=gear!==1,f=Math.min(.98,.982-.83*(.04+.64*r)+.04*ti+rr*(z>0?(sk?.75:.66)*z:(sk?.95:.48)*z));
+    if(!sk)return p*Math.max(.2,f);
+    // v768：スキーは 浮いた 先（深さの 12%）で ピタッと 止めず、雪面へ 浮かび 上がる ように ゆっくり 止める（深さの 2〜22% の 間を なめらかに）
+    return p*(f>=.22?f:f<=.02?.12:.12+(f-.02)*(f-.02)/.4);
   }
   // 浮き上がる 速さ（＋）と 沈む 速さ（−）。板の 先の 上げ下げに 使う
   function pwHeave(){return -PWD.vz;}
+  // なめらかな 大きい方・小さい方（k：まるめる はば m）
+  const pwSmax=(a,b,k)=>(a+b+Math.sqrt((a-b)*(a-b)+k*k))/2,pwSmin=(a,b,k)=>(a+b-Math.sqrt((a-b)*(a-b)+k*k))/2;
   function pwTouch(dt){
     const p=rP.powder||0;pwDynStep(p,rP.v||0,rP.ti||0,rP.s||0,dt);if(!p)return;
     // v757：板の 角が 地面に とどく ほど 沈む ときだけ 角の ぶん 持ち上げる（gLift）。新雪の 中では 角も テールも 雪に うまって よい
     //  急な 横の 斜面を 横切る ときも、板の 先（進む 側の 端）の ほかは 雪の 中に 残す（谷がわの 縁が 雪から 出ない）。足りない ぶんは 12cm まで 深く 沈める
     // v760：浮き上がる 間（切りかえ）は 板が 雪から 出て よいので、深く 沈める ぶんを へらす
-    let up=p-pwSinkDyn(p,rP.v,rP.ti);up=Math.min(up,Math.max(up-.12*(1-sst(.05,.5,-PWD.z)),pwCover()));
+    let up=p-pwSinkDyn(p,rP.v,rP.ti);const lim=up-.12*(1-sst(.05,.5,-PWD.z)),cv=pwCover();
+    // v768：スキーは この 2つの 決まりの いれかわりを まるく する（浮く 途中で 1〜2 フレーム 止まって カクッと しない）。ボードは 前の まま
+    up=gear===1?Math.min(up,Math.max(lim,cv)):pwSmin(up,pwSmax(lim,cv,.04),.02);
     // v766：エッジを 立てた スキーは 角が 地面に とどいて 持ち上がり（gLift 約18cm）、ターンの 後半に 30cm ほどしか 沈まなかった。
     //  新雪の 下の 地面は 見えないので、深さの 45% までは 角が 地面より 下に 入って よい（しっかり 沈む）
     riderM.position.y+=Math.max(up-gLift,-Math.min(.45*p,gLift));riderM.updateMatrixWorld(true);
