@@ -490,10 +490,28 @@ function build3D(THREE,img,litImg,forImg,treImg){
   function pwDip(P){
     return (P.powder||0)*sst(1,5,P.v||0)*sst(.05,.38,Math.abs(P.lean||0)+Math.abs(P.cr||0))*(1-sst(.15,.75,P.ti||0));
   }
+  // v756：新雪の 沈み込みと 浮き上がり。ターンの 入りで 雪に 重さ（荷重）を かけると 一時的に 沈み、
+  //  荷重が ぬける 後半に 雪の 反発で 浮き上がる（ばねの 遅れと 行き過ぎ）。浮き上がる 間は 板の 先を 上げる。
+  const PWD={z:0,vz:0,t:0};
+  function pwDynStep(p,v,ti,dt){
+    if(!(dt>0))return;
+    if(!p){const k=Math.exp(-dt*5);PWD.z*=k;PWD.vz*=k;PWD.t=0;return;}
+    const tg=sst(2,7,v)*Math.min(1,ti||0),d=Math.max(-3,Math.min(3,(tg-PWD.t)/dt));PWD.t=tg;
+    const target=Math.min(1.25,tg+.2*d),W=6.2,Z=.4,m=Math.max(1,Math.ceil(dt/.02)),h=dt/m; // 荷重が ふえはじめる 所で 先に 沈む
+    for(let i=0;i<m;i++){const a=W*W*(target-PWD.z)-2*Z*W*PWD.vz;PWD.vz+=a*h;PWD.z+=PWD.vz*h;}
+    PWD.z=Math.max(-.7,Math.min(1.3,PWD.z));PWD.vz=Math.max(-6,Math.min(6,PWD.vz));
+  }
+  // 見た目の 沈み：速さで 浮いた 分の うち、ターンの 荷重で 沈み、ぬけで 浮く（遅い ときは もともと 深い）
+  function pwSinkDyn(p,v,ti){
+    if(!p)return 0;const r=pwRise(v,p);
+    return p*Math.max(.14,Math.min(.98,.982-.83*(.04+.64*r)+.05*ti+r*.46*PWD.z));
+  }
+  // 浮き上がる 速さ（＋）と 沈む 速さ（−）。板の 先の 上げ下げに 使う
+  function pwHeave(){return -PWD.vz;}
   function pwTouch(dt){
-    const p=rP.powder||0;if(!p)return;
+    const p=rP.powder||0;pwDynStep(p,rP.v||0,rP.ti||0,dt);if(!p)return;
     const v=rP.v,ti=rP.ti;
-    riderM.position.y+=p-pwSinkV(p,v,ti);riderM.updateMatrixWorld(true);
+    riderM.position.y+=p-pwSinkDyn(p,v,ti);riderM.updateMatrixWorld(true);
     pwSpray(rP,dt);
   }
 
@@ -4803,8 +4821,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         const depth=P.powder*(1-.64*pwFloat(P.v,P.powder));
         P.motion.y-=depth*(.31+.063*P.ti)+.18*pwDip(P);
         // 浮きはじめに 板の 先を 上げる。ボードは 後ろ足で 支える。
-        const lift=pwRise(P.v,P.powder);
-        P.nose=P.powder*sst(1,5,P.v)*(bd?.186:.12)*(.62+1.42*lift*(1-lift))*(1-.64*P.bk);
+        const lift=pwRise(P.v,P.powder),hv=pwHeave(),zl=PWD.z;
+        // v756：ターンの 入りは ひざを まげて 雪に 重さを かけ、後半は 板の 先を 上げて 浮き上がる
+        P.motion.y-=P.powder*lift*(.26*Math.max(0,zl)-.08*Math.max(0,-zl));
+        P.nose=P.powder*sst(1,5,P.v)*((bd?.186:.12)*(.62+1.42*lift*(1-lift))*(1-.45*sst(0,2.2,-hv))+(bd?.34:.26)*lift*sst(.05,2,hv))*(1-.64*P.bk);
         P.motion.z-=depth*(bd?.215:.142);
         P.motion.pitch-=depth*.16;
       }
