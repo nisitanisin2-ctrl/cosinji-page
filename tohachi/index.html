@@ -480,7 +480,6 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .ed-reset{ position:absolute; right:8px; bottom:56px; height:30px; font-size:.75rem; box-shadow:var(--shadow); }
 .map3d.editing .m3d-hint, .map3d.editing .m3d-compass{ display:none; }
 .map3d.editing .m3d-canvas{ cursor:crosshair; }
-.eddata textarea{ width:100%; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.75rem; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:8px; resize:vertical; }
 
 /* ===== 3D：全画面 ===== */
 .fsbtn{ position:absolute; z-index:4; top:9px; right:66px; width:40px; height:38px; border-radius:11px; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--text); font-size:1.05rem; font-weight:700; cursor:pointer; box-shadow:var(--shadow); }
@@ -2186,12 +2185,6 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <div class="ms-foot">
       <p class="ms-legend"><span><i class="lvdot c" style="--c:var(--lv1)" aria-hidden="true"></i>初級</span><span><i class="lvdot s" style="--c:var(--lv2)" aria-hidden="true"></i>中級</span><span><i class="lvdot d" style="--c:var(--lv3)" aria-hidden="true"></i>上級</span><span><i class="lvdot c" style="--c:var(--lv0)" aria-hidden="true"></i>初心者コース・道</span><span><i class="mr-lift" aria-hidden="true">1</i>数字＝リフト</span></p>
       <button type="button" class="howbtn" data-howto=""><b aria-hidden="true">?</b>3Dマップの 使い方を 見る</button>
-        <div class="card eddata" id="edDataBox" hidden>
-          <h3>描いた線のデータ</h3>
-          <p class="note">この端末だけに保存されています。下のデータをコピーして Claude に送ると、アプリ本体のコースに反映できます。</p>
-          <textarea id="edJson" readonly rows="4" aria-label="描いた線のデータ"></textarea>
-          <div class="btnrow"><button class="btn ghost" id="edCopy" type="button">コピー</button></div>
-        </div>
       <p class="note" id="note3d">※ カフェテリア周辺の林間道・初心者コース・スカイバレイの下山コース・ワカバコースは国土地理院の航空写真と標高から道筋・道幅・路面を推定し、滑走用に補正しています。実地の通行判断には現地の案内をご確認ください。<br>※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）、写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（約0.5m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p>
     </div>
     <p class="sr" id="msLive" aria-live="polite"></p>
@@ -3186,8 +3179,7 @@ function applyOvr(next){ const ids=new Set([...Object.keys(ovr3d),...Object.keys
   ids.forEach(id=>{ if(!COURSE_IDS.has(id)) return; GEO3D.courses[id]=next[id]||DEF3D[id]; if(T3D) T3D.refreshCourse(id); }); }
 function localOvr(){ const o=store.get("courses3d",{})||{}, out={}; Object.entries(o).forEach(([k,v])=>{ const p=okPts(v); if(p&&COURSE_IDS.has(k)) out[k]=p; }); return out; }
 const flat3d=pts=>[].concat(...pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]));
-function showEdData(){ const o=store.get("courses3d",{})||{}, m=store.get("my3d",{})||{}, keys=Object.keys(o), mk=Object.keys(m); $("#edDataBox").hidden=!(keys.length||mk.length)||!!db3d;
-  $("#edJson").value=keys.length||mk.length?JSON.stringify(mk.length?{courses3d:o,my3d:m}:{courses3d:o}):""; }
+function showEdData(){}
 /* ---------- 雪をぬった所・植えた木・リフトの支柱（共有のデータ courses3d の env_ 文書。なければ この端末） ---------- */
 const MAXTREE=4000, MAXBLD=200, MAXJUMP=60, MAXPARK=80, ENV_IDS={snow:"env_snow",trees:"env_trees",lifts:"env_lifts",blds:"env_blds",jumps:"env_jumps",park:"env_park",powder:"env_powder"};
 var ENV3D={snow:null,trees:null,lifts:null,powder:null};
@@ -3229,7 +3221,6 @@ async function saveEnv(k,val){ const doc=Object.assign({},val,{at:new Date().toI
 applyOvr(localOvr()); MY3D=localMy(); Object.entries(SEED3D.my3d||{}).forEach(([id,v])=>{ const c=myItem(id,v); if(c&&!MY3D.some(x=>x.id===id)) MY3D.push(c); }); MY3D.sort((a,b)=>a.id<b.id?-1:1);
 MY3D.forEach(c=>{ GEO3D.courses[c.id]=c.pts; }); showEdData();
 { const o=store.get("env3d",{})||{}, sd=SEED3D.env3d||{}; Object.keys(ENV_IDS).forEach(k=>{ const v=envClean(k,o[k])||envClean(k,sd[k]); if(v) ENV3D[k]=v; }); }
-$("#edCopy").onclick=async()=>{ const t=$("#edJson"); try{ await navigator.clipboard.writeText(t.value); toast("コピーしました"); }catch(e){ t.focus(); t.select(); toast("選んだので、コピーしてください"); } };
 (async()=>{ try{
   const C=window.claude; if(!C||typeof C.use!=="function") return;
   const db=await C.use("db"); if(!db) return;
