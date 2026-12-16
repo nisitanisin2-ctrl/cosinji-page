@@ -1029,7 +1029,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 #infobasic .card{ margin-top:0; }
 
 /* ===== デザインの 切りかえ（v718〜）：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド =====
-   <html data-design="a|b|c|d">（<head> の 小さな スクリプトが はじめに つける。情報 > このアプリ で えらび、この端末に 覚える）。
+   <html data-design="a|b|c|d">（<head> の 小さな スクリプトが はじめに つける。情報 > 設定 で えらび、この端末に 覚える）。
    A・C・D の 決まりは skins.css（えらんで いる ときだけ 読みこむ）。ここには B と、どの デザインでも 使う 部品だけ
    部品（HTML）は どれも 同じで、見た目だけ かえる。どの デザインも 明るい版と 夜の 版が ある（data-theme）。3Dマップの 画面は そのまま。
    文字の データ：B・C は Inter、D は Barlow Condensed（英字と 数字だけ）を、その デザインの ときだけ 読みこむ。
@@ -1041,7 +1041,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .brand-en, .hero-en, .qen, .chead{ display:none; }
 .brand-en .en-d{ display:none; }
 /* デザインを えらぶ 窓（ヘッダーの 右上から 出る） */
-/* 情報 > このアプリ の「見た目（デザイン）」（v726〜。前は 右上の パレットの 窓）。読みこむ あいだは 印が 点めつ */
+/* 情報 > 設定 の「見た目（デザイン）」（v726〜。前は 右上の パレットの 窓）。読みこむ あいだは 印が 点めつ */
 #about-app .dsgset, #about-app .pwaset{ padding-block:0; } /* 画面の 節（section）の 上下の すきまは つけない（A・C の 形でも） */
 .dsgset{ margin:24px 0 26px; }
 .dsg-h{ margin:0 0 10px; }
@@ -1049,7 +1049,7 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .dsg-list button[aria-busy="true"] .ok{ visibility:visible; animation:dsgBusy .7s ease-in-out infinite alternate; }
 @keyframes dsgBusy{ from{ opacity:.15; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .dsg-list button[aria-busy="true"] .ok{ animation:none; opacity:.5; } }
-/* 情報 > このアプリ の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
+/* 情報 > 設定 の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
 .pwaset{ margin:0 0 26px; }
 .pwaset .btn[hidden]{ display:none; }
 .pwa-state{ margin:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--text); line-height:1.6; }
@@ -1364,7 +1364,7 @@ small{ font-size:max(.75rem, .83em); }
   #map .stage-side{ padding-top:4px; min-width:0; }
   #map .detail{ margin-top:14px; }
 }
-/* 設定（情報 → このアプリ）：エディター・ボタンの 名前・はじめての 案内 */
+/* 設定（情報 → 設定）：エディター・ボタンの 名前・はじめての 案内 */
 .m3dset{ padding-block:20px 4px; }
 .set-list{ margin-top:10px; border-radius:16px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
 .set-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:66px; padding:12px 16px; border:0; background:none; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -1508,7 +1508,6 @@ small{ font-size:max(.75rem, .83em); }
 :root[data-design=b] .qa-main{color:white;background:linear-gradient(115deg,#005599,#0086bb);border-color:transparent}
 :root[data-design=b] .qa-main .qic{stroke:white}
 :root[data-design=b] .qa-main small{opacity:1;color:#e3f5ff}
-:root[data-design=b] #qrOpen{background:transparent;color:var(--acc);font-size:.82rem;margin:6px auto 0}
 @media(min-width:720px){
  :root[data-design=b] .hero-pic:after{background:linear-gradient(63deg,#001d39f2 0%,#0628496b 44%,transparent 76%),linear-gradient(160deg,#005aa355,transparent)}
  :root[data-design=b] .hero-tag{top:28px;left:36px}
@@ -1596,55 +1595,399 @@ html body .toast{ background:rgba(12,24,40,.48) !important; color:#fff !importan
   padding:9px 16px; font-weight:700; letter-spacing:.02em; text-shadow:0 1px 3px rgba(0,0,0,.4); white-space:normal; text-align:center; max-width:min(92vw,560px); width:max-content; box-sizing:border-box; line-height:1.5; }
 html body .frp-tap, html body .rp-rec{ background:rgba(12,24,40,.48); border:1px solid rgba(255,255,255,.16); -webkit-backdrop-filter:blur(10px) saturate(1.3); backdrop-filter:blur(10px) saturate(1.3); box-shadow:0 10px 28px -12px rgba(8,20,36,.55); }
 .fr-help{ border:1px solid rgba(255,255,255,.12); text-shadow:0 1px 3px rgba(0,0,0,.4); -webkit-backdrop-filter:blur(8px) saturate(1.2); backdrop-filter:blur(8px) saturate(1.2); }
-</style></head>
+</style><style id="guide37">
+/* 画面の 上から 共有・設定へ。全画面の 地図では いままで どおり かくす。 */
+button.brand{background:none;border:none;padding:0;cursor:pointer}
+.crest,.winterArt,#sceneSwap,#qrOpen span{display:none}
+header.top .wrap{gap:4px}
+header.top .iconbtn:not(:last-child){margin:0}
+#qrOpen{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
+#guideSettings svg,#qrOpen svg{overflow:visible}
+#hero .hero-loc svg,#sceneSwap svg,.rideBtns svg,.smallLink svg,#frPickT svg,#studioStart svg{
+ width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#hero .hero-loc{display:flex;align-items:center;gap:.4em}
+.hero-loc span{border-left:1px solid currentColor;margin-left:.45em;padding-left:.8em;line-height:1.1}
+.rideBtns{display:flex;gap:10px;margin-top:20px;max-width:410px}
+.rideBtns button,.smallLink{display:inline-flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;font-weight:750}
+.rideBtns button{font-size:1rem;min-height:52px;flex:1;white-space:nowrap;padding:8px 6px;border:0;border-radius:11px;color:#073658;background:white;box-shadow:0 3px 10px #03214530}
+.rideBtns #qaFree{background:#e64521;color:#fff}
+.rideBtns button:active{transform:translateY(1px)}
+.rideBtns button:focus-visible,#sceneSwap:focus-visible{outline:3px solid #f7c853;outline-offset:3px}
+.smallLink{background:none;color:var(--acc);padding:4px 0;min-height:40px;border:none;font-size:.85rem;gap:3px}
+.smallLink svg{width:15px}
+#level .sechead,#clist-sec .sechead{align-items:center}
+.sortCourse,.planChoice{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--sub)}
+.sortCourse select,.planChoice select{font:inherit;color:var(--text);font-weight:700;border:1px solid var(--line2);padding:8px 10px;background:var(--panel);border-radius:10px;min-height:42px;cursor:pointer}
+.planChoice{margin:12px 0 16px;flex-wrap:wrap;row-gap:6px}
+.planChoice label{font-weight:650;color:var(--text)}
+.planChoice small{font-size:.78rem}
+#about-app h2{color:var(--text);font-size:1.4rem}
+#frPickT,#studioStart{display:flex;gap:8px;align-items:center;justify-content:center}
+@media(max-width:720px){
+ .rideBtns{margin-top:14px;gap:8px}
+ .rideBtns button{font-size:clamp(.78rem,3.65vw,1rem);min-height:46px;gap:6px}
+ .sortCourse{font-size:0;gap:0}.sortCourse select{font-size:.82rem;padding-inline:6px}
+ .planChoice small{flex-basis:100%}
+ .smallLink{font-size:.78rem}
+}
+@media(max-width:365px){
+ .rideBtns button{font-size:.74rem;gap:4px}
+ #level .sechead{gap:3px}
+ #level .sechead h2{font-size:1rem}
+ .tabbar{gap:0;padding-inline:2px}
+ .tabbar span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* リゾートの 画面。広い ときは 上、スマホでは 親指の とどく 下に タブを 並べる。 */
+:root[data-design=b][data-theme=light]{
+ --bg:#f4f8fc;--text:#102d46;--sub:#50677c;--sub2:#405971;--panel2:#e8f1f8;
+ --line:#dce7f0;--line2:#c8dae7;--acc:#0366a9;--acc2:#004e88;--tab-on:#e5f4ff;--seg-off:#405c73;--lift37:#213b56}
+:root[data-design=b][data-theme=dark]{--sub2:#c6d6e3;--tab-bg:#0f2337;--lift37:#93dcff}
+:root[data-design=b] header.top{background:var(--tab-bg);box-shadow:0 1px 0 var(--line);backdrop-filter:none}
+:root[data-design=b] .wrap{max-width:1192px}
+:root[data-design=b] .brand{gap:8px}
+:root[data-design=b] .brand .logo{display:none}
+:root[data-design=b] .brand .crest{display:block;width:42px;height:38px;color:var(--text)}
+:root[data-design=b] .brand b{font-size:1.18rem;letter-spacing:.03em}
+:root[data-design=b] header.top .iconbtn{display:grid;place-items:center;color:var(--lift37);border-radius:50%}
+:root[data-design=b] header.top .iconbtn:hover{background:var(--panel2)}
+:root[data-design=b] header.top #qrOpen{display:flex}
+:root[data-design=b] #tabbar button{font-weight:650}
+:root[data-design=b] #tabbar button[aria-current=page]{font-weight:850}
+:root[data-design=b] #tabbar button[aria-current=page]:before{border-radius:10px}
+:root[data-design=b] #tabbar button:hover{color:var(--acc)}
+@media(min-width:1000px){
+ :root[data-design=b]{--head:72px;--tabh:0px}
+ :root[data-design=b] body{padding-left:0;padding-bottom:20px}
+ :root[data-design=b] body:not([data-tab=home]) .brand{display:flex}
+ :root[data-design=b] #appTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :root[data-design=b] #tabbar{top:env(safe-area-inset-top,0px);left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:clamp(544px,48vw,610px);height:var(--head);border:0;box-shadow:none;background:transparent;padding:0;grid-template-columns:repeat(5,1fr);grid-auto-rows:100%;gap:0}
+ :root[data-design=b] #tabbar button{font-size:.925rem;flex-direction:row;gap:7px;border-radius:0;padding:0}
+ :root[data-design=b] #tabbar button svg{width:20px;height:20px}
+ :root[data-design=b] #tabbar button[aria-current=page]:before{background:var(--acc);height:3px;inset:auto 9px 0;border-radius:3px 3px 0 0}
+ :root[data-design=b] #qrOpen{width:auto;padding:9px 16px;height:38px;border-radius:22px;background:var(--panel2);color:var(--text);font-size:.86rem;font-weight:700;margin-right:6px}
+ :root[data-design=b] #qrOpen span{display:block}
+ :root[data-design=b] #qrOpen svg{width:16px;height:16px}
+ :root[data-design=b] body:has(#backHyo:not([hidden])) .brand b{display:none}
+}
+@media(max-width:999px){
+ :root[data-design=b] header.top .wrap{gap:0}
+ :root[data-design=b] .brand .crest{width:36px;height:32px}
+ :root[data-design=b] .brand b{font-size:1.07rem}
+ :root[data-design=b] header.top #backHyo:not([hidden])+.brand .crest{display:none}
+ :root[data-design=b] header.top #backHyo:not([hidden])+.brand b{font-size:.9rem}
+}
+@media(min-width:560px) and (max-width:999px) and (max-height:600px) and (orientation:landscape){
+ :root[data-design=b] #tabbar button{padding:0}
+ :root[data-design=b] #tabbar span{font-size:10px}
+}
+
+/* スキー場の 絵から 実際の 写真へ 切りかえられる。 */
+:root[data-design=b] #scr-home #hero{margin:22px 0 0;border-radius:22px 22px 0 0;background:#07355c;box-shadow:none;isolation:isolate}
+:root[data-design=b] #scr-home .hero-pic{height:clamp(318px,32vw,386px)}
+:root[data-design=b] #hero:not(.photo) .scene,:root[data-design=b] #hero.photo .winterArt{display:none}
+:root[data-design=b] #hero .winterArt{display:block;width:100%;height:100%;object-fit:cover;object-position:84% 50%}
+:root[data-design=b] #hero .hero-pic::after{background:linear-gradient(90deg,#05284ada 0%,#04325cad 28%,#05375a44 48%,transparent 65%)}
+:root[data-design=b] #hero .hero-tag,:root[data-design=b] #sceneSwap{top:24px;line-height:1.35;border:0;display:inline-flex;align-items:center;gap:7px;font-weight:650;border-radius:20px;font-size:.805rem}
+:root[data-design=b] #hero .hero-tag{left:clamp(28px,4vw,52px);background:#082f53ab;color:#fff;height:auto;padding:7px 13px;box-shadow:none;max-width:calc(100% - 142px)}
+:root[data-design=b] #hero .hero-tag svg{stroke:#a1e9ff}
+:root[data-design=b] #sceneSwap{position:absolute;right:22px;background:#fffef9f5;z-index:4;color:#0e3e60;box-shadow:0 1px 8px #01223f26;padding:9px 15px;cursor:pointer}
+:root[data-design=b] #sceneSwap svg{width:17px;height:17px}
+:root[data-design=b] #sceneSwap:hover{background:#fff}
+:root[data-design=b] #scr-home #hero .hero-band{inset:auto auto 0 0;padding:0 clamp(28px,4vw,52px) clamp(28px,3.6vw,46px);text-shadow:0 2px 14px #041f4460;z-index:3}
+:root[data-design=b] #hero .hero-loc{font-size:.82rem;letter-spacing:.06em;color:#f2fbff}
+:root[data-design=b] #hero .hero-band h1{font-size:clamp(2.1rem,3.95vw,3.25rem);font-weight:900;letter-spacing:-.025em;margin:9px 0}
+:root[data-design=b] #hero .hero-band .tagline{font-size:clamp(.89rem,1.38vw,1.03rem);color:white;letter-spacing:.03em;margin:0}
+:root[data-design=b] #hero .rideBtns{margin-top:23px;gap:12px}
+:root[data-design=b] #hero .rideBtns button{transition:transform .18s,background .18s;letter-spacing:.015em}
+:root[data-design=b] #hero .rideBtns button:first-child{flex:1.12}
+:root[data-design=b] #hero #qaFree{background:#d83c18}
+:root[data-design=b] #hero .rideBtns button:hover{transform:translateY(-2px);background:#d7f3ff}
+:root[data-design=b] #hero #qaFree:hover{background:#bb3515}
+:root[data-design=b] #scr-home .spec{margin:0;border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:18px 0;box-shadow:0 6px 16px #213e5807}
+:root[data-design=b] .spec small{margin-inline:3px}
+:root[data-design=b] .spec dd{font-size:clamp(1.2rem,2.3vw,1.65rem);letter-spacing:-.025em}
+:root[data-design=b] .spec dt{letter-spacing:.035em;font-weight:500}
+@media(min-width:880px){
+ :root[data-design=b] #scr-home .spec>div{flex-direction:row;align-items:baseline;gap:12px;justify-content:center}
+ :root[data-design=b] #scr-home .spec dt{font-size:.84rem}
+}
+@media(max-width:719px){
+ :root[data-design=b] #scr-home #hero{margin-top:14px;border-radius:16px 16px 0 0}
+ :root[data-design=b] #scr-home #hero .hero-pic{height:clamp(245px,65vw,327px);background:#07395f}
+ :root[data-design=b] #hero .winterArt{height:82%;object-position:85% 50%}
+ :root[data-design=b] #hero .hero-pic::after{background:linear-gradient(0deg,#07395f 17%,transparent 35%),linear-gradient(90deg,#042646dd,#06396780 41%,transparent 71%)}
+ :root[data-design=b] #hero .hero-tag,:root[data-design=b] #sceneSwap{font-size:.695rem;top:13px;gap:5px;padding:7px 10px}
+ :root[data-design=b] #hero .hero-tag{left:14px;max-width:calc(100% - 103px);background:#042846bb}
+ :root[data-design=b] #sceneSwap{right:13px;padding:7px 9px}
+ :root[data-design=b] #sceneSwap:after{position:absolute;content:"";inset:-6px}
+ :root[data-design=b] #sceneSwap svg{width:14px;height:14px}
+ :root[data-design=b] #scr-home #hero .hero-band{padding:0 16px 15px;right:0}
+ :root[data-design=b] #hero .hero-loc{font-size:.72rem;gap:4px}
+ :root[data-design=b] #hero .hero-loc span,:root[data-design=b] #hero .hero-band .tagline{display:none}
+ :root[data-design=b] #hero .hero-band h1{margin:7px 0;font-size:clamp(1.2rem,5.1vw,1.8rem);letter-spacing:.015em}
+ :root[data-design=b] #hero .hero-band h1 span{display:block}
+ :root[data-design=b] #hero .hero-band h1 span+span{font-size:2.14em;letter-spacing:.035em;margin-top:2px;line-height:1.1}
+ :root[data-design=b] #hero .rideBtns{margin-top:clamp(18px,6vw,36px);gap:9px;max-width:none}
+ :root[data-design=b] #hero .rideBtns button{min-height:47px;border-radius:10px}
+ :root[data-design=b] #scr-home .spec{padding:14px 0;border-radius:0 0 16px 16px}
+ :root[data-design=b] .spec dt{font-size:clamp(.62rem,2.83vw,.8rem);letter-spacing:0}
+ :root[data-design=b] .spec small{font-size:.65rem;margin-inline:1px}
+}
+/* ホームから 目的別に 選ぶ。コース名は 長くても 途中で 切らない。 */
+@media(max-width:719px),(max-height:600px) and (max-width:999px){
+ #tabbar .navLong{display:none}
+ #tabbar button{padding-inline:0;white-space:nowrap}
+ .sortCourse span{display:none}
+}
+@media(max-width:365px){
+ :root[data-design=b] #sceneSwap span{display:none}
+ :root[data-design=b] #hero .hero-tag{max-width:calc(100% - 75px)}
+ :root[data-design=b] #hero .hero-band h1{font-size:1.08rem}
+}
+:root[data-design=b] #scr-home .quick4{gap:14px;margin-top:18px}
+:root[data-design=b] #scr-home .qa{flex-direction:row;align-items:center;justify-content:flex-start;padding:16px;gap:13px;min-height:88px;border-radius:15px;border:1px solid var(--line)}
+:root[data-design=b] #scr-home .qa:after{position:static;flex:none;align-self:center;margin-left:auto;border-color:var(--sub)}
+:root[data-design=b] #scr-home .qa .qic{padding:10px;width:46px;height:46px;border-radius:14px;background:#e1f2ff;stroke:#0568ac}
+:root[data-design=b] #scr-home .qa[data-go=basic] .qic{background:#ffebe2;stroke:#c33c19}
+:root[data-design=b] #scr-home .qa[data-go=cost] .qic{background:#e1f6ef;stroke:#007259}
+:root[data-design=b] #scr-home .qa[data-go=access] .qic{background:#eeebff;stroke:#664db0}
+:root[data-design=b] #scr-home .qa b{font-size:1rem;line-height:1.5}
+:root[data-design=b] #scr-home .qa small{margin-top:3px;font-size:.795rem}
+:root[data-design=b] #scr-home .qa:hover,:root[data-design=b] #scr-home .reccard:hover{border-color:var(--acc);transform:translateY(-2px)}
+:root[data-design=b] #scr-home .sechead{margin:0 0 10px}
+:root[data-design=b] #scr-home .sechead h2{margin:0}
+:root[data-design=b] #scr-home #level{padding-top:28px}
+:root[data-design=b] #scr-home .levels .lv[aria-pressed=true]{background:var(--acc);color:var(--on-acc);box-shadow:none}
+:root[data-design=b] #scr-home .levels .lv{min-height:42px}
+:root[data-design=b] #scr-home .levels .lv b{font-size:.9rem}
+:root[data-design=b] .screen:not(#scr-map) .eyebrow{font-size:.68rem;margin:0 0 3px;letter-spacing:.13em}
+:root[data-design=b] .eyebrow:before{height:4px;width:17px;background:#f15b30}
+:root[data-design=b] .eyebrow:after{display:none}
+:root[data-design=b] #recCards{margin-top:9px;padding-bottom:4px}
+:root[data-design=b] #recCards .reccard{border:1px solid var(--line);border-radius:16px;transition:transform .18s,border-color .18s;overflow:hidden}
+:root[data-design=b] #recCards .rband{gap:6px;padding:12px}
+:root[data-design=b] #recCards .rtx b{white-space:normal;overflow:visible}
+:root[data-design=b] #recCards .rgo{padding:0 9px;border:0;background:var(--panel2);color:var(--acc);font-weight:700}
+:root[data-design=b] .tile .tph{object-fit:cover}
+:root[data-design=b] #lvpanel .btn{min-height:44px}
+:root[data-design=b] #clist-sec .crow{min-height:66px}
+@media(min-width:720px){
+ :root[data-design=b] #recCards{margin-inline:0;padding-inline:0;scroll-padding:0}
+ :root[data-design=b] #recCards .reccard{flex:1 0 220px}
+ :root[data-design=b] #recCards .rph{height:clamp(140px,15vw,200px)}
+ :root[data-design=b] #recCards:has(:nth-child(4)) .rph{height:138px}
+ :root[data-design=b] #recCards:has(:nth-child(4)) .rband{flex-wrap:wrap}
+ :root[data-design=b] #recCards:has(:nth-child(4)) .rgo{font-size:.72rem}
+ :root[data-design=b] #scr-home :is(#clist-sec,#stamps) .note{font-size:.88rem}
+}
+@media(min-width:720px) and (max-width:950px){
+ :root[data-design=b] #scr-home .quick4{grid-template-columns:1fr 1fr}
+ :root[data-design=b] #scr-home .qa{min-height:76px;padding:13px 16px}
+}
+@media(min-width:951px) and (max-width:1120px){
+ :root[data-design=b] #scr-home .qa{gap:8px;padding:12px}
+ :root[data-design=b] #scr-home .qa .qic{width:38px;height:38px;padding:7px}
+ :root[data-design=b] #scr-home .qa small{font-size:.74rem}
+}
+@media(max-width:719px){
+ :root[data-design=b] #scr-home .quick4{gap:10px;margin-top:12px}
+ :root[data-design=b] #scr-home .qa{padding:12px 9px;gap:8px;min-height:73px;border-radius:13px}
+ :root[data-design=b] #scr-home .qa .qic{padding:6px;width:34px;height:35px;border-radius:10px}
+ :root[data-design=b] #scr-home .qa:after{display:none}
+ :root[data-design=b] #scr-home .qa b{font-size:.89rem}
+ :root[data-design=b] #scr-home .qa small{font-size:clamp(.655rem,2.8vw,.76rem)}
+ :root[data-design=b] #scr-home .levels .lv b{font-size:.83rem}
+ :root[data-design=b] #scr-home .eyebrow{margin-bottom:0}
+ :root[data-design=b] #scr-home #level{padding-top:21px}
+}
+@media(max-width:370px){
+ :root[data-design=b] #scr-home .qa{padding:10px 8px;gap:6px;min-height:64px}
+ :root[data-design=b] #scr-home .qa .qic{width:27px;height:29px;padding:4px}
+ :root[data-design=b] #scr-home .qa b{font-size:.79rem}
+ :root[data-design=b] #scr-home .qa small{font-size:.62rem}
+ :root[data-design=b] #scr-home #level h2{font-size:1.04rem}
+}
+
+/* 目次と 見出しを そろえる。料金の 目安は 人数を 変える 場所にも 出す。 */
+:root[data-design=b] .subnav{margin:0;top:calc(var(--head) + env(safe-area-inset-top,0px));padding:12px 0 10px;gap:0;border-radius:0;background:var(--bg);box-shadow:none!important}
+:root[data-design=b] .subnav button{min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:0;border-right:0;font-size:.9rem;font-weight:600}
+:root[data-design=b] .subnav button:first-child{border-radius:12px 0 0 12px}
+:root[data-design=b] .subnav button:last-child{border-radius:0 12px 12px 0;border-right:1px solid var(--line)}
+:root[data-design=b] .subnav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:750}
+:root[data-design=b] .subnav button:not([aria-current=true]):hover{background:var(--panel2)}
+:root[data-design=b] .subnav button:focus-visible{z-index:1}
+:root[data-design=b] :is(#scr-plan,#scr-info,#scr-play) section:not(.m3dset,.dsgset,.pwaset){padding-top:22px}
+:root[data-design=b] :is(#scr-plan,#scr-info,#scr-play) .subnav+section{padding-top:12px}
+:root[data-design=b] .screen:not(#scr-home) section>h2{margin:4px 0 10px}
+:root[data-design=b] #about-app{padding-top:20px}
+:root[data-design=b] #about-app h2{margin:0 0 10px}
+:root[data-design=b] #about-app .dsg-h{font-size:.9rem;color:var(--text)}
+:root[data-design=b] #about-app :is(.dsg-list,.set-list) button{background:var(--panel)}
+:root[data-design=b] #about-app .dsg-list button[aria-pressed=true]{background:var(--panel2)}
+:root[data-design=b] .lead{line-height:1.75;font-size:.945rem}
+:root[data-design=b] .keyfacts>div{border-radius:14px}
+:root[data-design=b] .keyfacts>div svg{color:var(--acc)}
+:root[data-design=b] .sunbar{height:52px;border-radius:14px;background:linear-gradient(0deg,#001d4e88,transparent 65%),linear-gradient(90deg,#263955,#ea925e 12%,#75c1eb 36%,#75c1eb 64%,#ea925e 88%,#263955)}
+:root[data-design=b] .tl .it{display:grid;grid-template-columns:3.1em 1fr;gap:12px;padding:11px 12px;line-height:1.65;color:var(--sub2)}
+:root[data-design=b] .tl .it .time{font-weight:800;color:var(--acc)}
+:root[data-design=b] .tl .it.now{background:var(--tab-on);color:var(--text)}
+:root[data-design=b] .tl .it::before{top:19px}
+:root[data-design=b] #cost #total{color:var(--acc);margin:7px 0 14px}
+:root[data-design=b] #calc .seg [aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+:root[data-design=b] #calc .stepper button{display:grid;place-content:center;background:var(--panel2);border:0;color:var(--acc);font-size:1.2rem}
+.calcWatch{display:none}
+@media(min-width:900px){
+ :root[data-design=b] .screen:not(#scr-home,#scr-map)>.wrap{max-width:1040px}
+ :root[data-design=b] #about-app .dsg-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ :root[data-design=b] #scr-info #access .card{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center}
+ :root[data-design=b] #access .card>:not(.route,.routesteps){grid-column:1/-1}
+ :root[data-design=b] #access #routeSteps{margin:0}
+}
+@media(max-width:719px){
+ :root[data-design=b] .subnav button{font-size:clamp(.74rem,3.4vw,.86rem);padding:0 2px}
+ :root[data-design=b] .tl{padding-left:22px}
+ :root[data-design=b] .tl .it{font-size:.91rem;padding:9px;gap:7px;margin-bottom:5px}
+ :root[data-design=b] .tl .it::before{left:-18px;top:16px}
+ :root[data-design=b] #plan .card{padding:14px 12px}
+ :root[data-design=b] #calc{padding:12px}
+ :root[data-design=b] .calcWatch{display:flex;position:sticky;top:calc(var(--head) + env(safe-area-inset-top,0px) + 66px);z-index:2;background:var(--text);color:var(--bg);align-items:center;justify-content:space-between;padding:9px 14px;border-radius:10px;font-size:.86rem;font-weight:650}
+ :root[data-design=b] .calcWatch b{font-size:1.18rem}
+ :root[data-design=b] #calc .row{font-size:.85rem;gap:5px;flex-wrap:wrap}
+ :root[data-design=b] #calc .row .seg{margin-left:auto}
+ :root[data-design=b] #calc .row .stepper{margin-left:auto}
+ :root[data-design=b] #calc .row button{font-size:.78rem}
+ :root[data-design=b] #calc .row{scroll-margin-top:calc(var(--head) + 122px)}
+}
+
+/* 地図と フリーラン。雪や 板を 変える 所と、すぐに 出発する 所を 分ける。 */
+:root[data-design=b] #map .stage-side .lvtabs{background:var(--panel2);padding:4px}
+:root[data-design=b] #map .stage-side .lvtabs button[aria-pressed=true]{font-weight:800;background:var(--panel);color:var(--text)}
+:root[data-design=b] #map .stage-side .lv-sub{font-size:.83rem;margin:14px 2px 7px}
+:root[data-design=b] #map .stage-side .chip{min-height:43px;border-radius:11px}
+:root[data-design=b] #map .stage-side .chip[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+:root[data-design=b] #map .stage-side .c-rec{font-weight:700}
+#map .map.full:has(#frPick:not([hidden])) :is(.lvdock,.mstrip){display:none}
+#frPick{align-items:center;background:#031e38a1;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#frPick .frp-card{padding:16px;max-height:min(100%,790px);margin:0;width:min(100%,536px);border-radius:21px;box-shadow:0 10px 60px #021c394d}
+#frPick .frp-hd{margin:0 0 10px}
+#frPick .frp-x{width:38px;height:38px;border:0}
+#frPickT{font-size:1.08rem;letter-spacing:.012em}
+#frPickT svg{color:var(--acc)}
+#frPick .pwLine{background:var(--panel2);color:var(--text);padding:5px 6px 5px 13px;margin:0}
+#frPick .pwLine select,#frPick .snow-settings select{background:var(--panel);color:var(--text);border:1px solid var(--line2);cursor:pointer;min-height:40px}
+#frPick .snow-settings{margin:9px 0 13px;gap:9px;font-size:.765rem;color:var(--sub)}
+#frPick .snow-settings select{margin-top:3px}
+#map #studioStart{border:1px solid var(--line2);background:var(--panel);color:var(--acc);font-size:.87rem;min-height:42px;border-radius:11px}
+#map #frPickGo{margin:10px 0 4px;background:#d83c18;min-height:48px}
+#frPickBody{padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#frPickBody .frp-sec{font-size:.825rem;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin:14px 0 9px}
+#frPickBody .frp-sec:first-child{border-top:0;padding-top:2px}
+#frPickBody .frp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#frPickBody .frp-row button{min-height:42px;line-height:1.4;padding:7px 10px;border-radius:10px;text-align:left;background:var(--bg);border-color:var(--line);font-size:.82rem;overflow-wrap:anywhere}
+#frPickBody .frp-row button[data-k=side]{background:var(--tab-on);color:var(--acc)}
+#frPickBody .frp-row button[aria-pressed=true]{border-color:#d83c18;box-shadow:inset 0 0 0 1px #d83c18}
+#frPickBody .frp-row button:hover,#map #studioStart:hover{border-color:var(--acc)}
+@media(max-width:370px){
+ #frPick .frp-card{padding:12px}
+ #frPickBody .frp-row button{padding:5px 6px;font-size:.77rem}
+ #frPick .snow-settings{gap:5px}
+ #frPick .snow-settings select{font-size:.76rem;padding-inline:4px}
+}
+@media(min-width:820px),(orientation:landscape) and (min-width:560px) and (max-height:600px){
+ #frPick .frp-card{width:min(100%,905px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto auto auto 1fr;gap:0 24px;padding:22px;height:min(100%,530px);overflow:auto}
+ #frPick .frp-hd{grid-column:1/-1;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+ #frPick #frPickBody{grid-column:2;grid-row:2/-1;min-height:0;margin-top:0;overflow:auto;border-left:1px solid var(--line);padding-inline:22px 4px}
+ #frPickBody .frp-sec:first-child{margin-top:0}
+ #frPick .snow-settings{margin:14px 0 20px}
+ #map #frPickGo{margin-top:14px}
+}
+@media(max-height:600px) and (min-width:560px){
+ #frPick .frp-card{column-gap:12px;padding:10px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
+ #frPick .frp-hd{padding-bottom:4px;margin-bottom:7px}
+ #frPick .pwLine{padding:2px 4px 2px 9px;font-size:.77rem}
+ #frPick .pwLine select,#frPick .snow-settings select{min-height:34px;padding:3px;font-size:.76rem}
+ #frPick .snow-settings{margin:4px 0 7px;gap:5px}
+ #map #studioStart{min-height:36px}#map #frPickGo{margin-top:7px;min-height:40px;font-size:.85rem}
+ #frPick #frPickBody{padding-left:10px;min-height:164px}
+ #frPickBody .frp-row button{font-size:.76rem;padding-inline:6px}
+}
+@media(max-height:600px) and (max-width:559px){#frPick .frp-card{display:block;overflow:auto}#frPick #frPickBody{overflow:visible}}
+#frPick .startHint{display:none}
+#frPickBody button[data-k=side],#frPickBody button[data-k=tap]:only-child{grid-column:1/-1}
+#frPickBody button[data-k=side]::after{content:"新雪を試す";margin-left:auto;font-size:.74rem;font-weight:550}
+@media(min-width:820px) and (min-height:600px){
+ #frPick .startHint{display:block;font-size:.86rem;line-height:1.78;color:var(--sub);margin:14px 0 0}
+}
+@media(max-height:380px) and (min-width:560px){
+ #frPick .frp-card{grid-template-rows:auto auto auto auto auto auto}
+ #frPick #frPickBody{min-height:176px}
+}
+#tabbar span{white-space:nowrap}
+@media(max-width:370px){
+ :root[data-design=b] #scr-home .qa small{font-size:.68rem}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-design=b] #hero .rideBtns button,:root[data-design=b] #scr-home .qa,:root[data-design=b] #recCards .reccard{transition:none}
+}
+
+</style>
+</head>
 <body data-tab="home">
 
 <header class="top">
   <div class="wrap">
     <button type="button" class="backhyo" id="backHyo" hidden title="表電卓の画面へ">← 表電卓</button>
-    <div class="brand" aria-label="東鉢ガイド"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg></span><b aria-hidden="true">東鉢ガイド</b><small class="brand-en" aria-hidden="true"><span class="en-a">HYPER BOWL TOHACHI</span><span class="en-d">TOHACHI GUIDE</span></small></div>
+    <button type="button" class="brand" aria-label="東鉢ガイド　ホームへ"><svg class="crest" viewBox="0 0 48 42" aria-hidden="true"><circle fill="#ff693d" cx="34" cy="8" r="6"/><path fill="#009cd9" d="M1 36 19 3l7 13 4-6 17 26z"/><path fill="#f4fbff" d="m9 27 10-18 7 13-7-5-3 5-1-2zm16 0 5-12 9 13-9-7z"/><path fill="currentColor" d="m1 36 14-13 3 5 2-4 7 6 4-6 16 12C29 32 18 43 1 36z"/></svg><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg></span><b aria-hidden="true">東鉢ガイド</b><small class="brand-en" aria-hidden="true"><span class="en-a">HYPER BOWL TOHACHI</span><span class="en-d">TOHACHI GUIDE</span></small></button>
     <div class="apptitle" id="appTitle" aria-live="polite">ホーム</div>
+    <button type="button" class="iconbtn" id="qrOpen" title="QRコードで共有" aria-label="QRコードで共有" onclick="document.getElementById('qrSheet').showModal()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h5v5H1zM12 1h5v5h-5zM1 12h5v5H1zM10 9v5h4v3M17 9v3M9 17h2"/></svg><span>共有</span></button>
+    <button type="button" class="iconbtn gobtn" id="guideSettings" data-go="about-app" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h8m4 0h4M18 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg></button>
     <button type="button" class="iconbtn" id="themeBtn" aria-label="表示の明るさを切りかえる" title="表示の明るさを切りかえる"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
   </div>
 </header>
 
 
 <div class="app">
-<nav class="tabbar" id="tabbar" aria-label="画面の切りかえ"><button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20.5h13V9.5"/></svg><span>ホーム</span></button><button type="button" data-tab="map" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg><span>マップ</span></button><button type="button" data-tab="play" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg><span>あそぶ</span></button><button type="button" data-tab="plan" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>プラン</span></button><button type="button" data-tab="info" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span>情報</span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="画面の切りかえ"><button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20.5h13V9.5"/></svg><span>ホーム</span></button><button type="button" data-tab="map" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5 8.7 3 15.3 5.5 22 3v15.5L15.3 21l-6.6-2.5L2 21zM8.7 3v15.5M15.3 5.5V21"/></svg><span>マップ</span></button><button type="button" data-tab="play" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg><span>練習<span class="navLong">・診断</span></span></button><button type="button" data-tab="plan" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>プラン</span></button><button type="button" data-tab="info" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span>情報</span></button></nav>
 <main id="screens">
 <div class="screen" data-tab="home" data-title="ホーム" id="scr-home">
 <div class="wrap">
-<!-- ============ HERO（ゲレンデの 写真の カード。全体が 見えるように 名前は 写真の 下）============ -->
+<!-- スキー場の 絵と 実際の 写真 -->
 <div class="hero" id="hero">
   <figure class="hero-pic">
-    <img class="scene" src="img/hero.webp" alt="ハイパーボウル東鉢の山頂から見下ろしたゲレンデの全景。リフトと、ふもとの村、雪の山なみ" decoding="async" fetchpriority="high">
+    <img class="scene" src="img/hero.webp" alt="東鉢の山頂から見下ろした実際のゲレンデとふもとの村" decoding="async" loading="lazy">
+    <img class="winterArt" src="img/tohachi-winter.webp" alt="雪山のリフトを背に、ターンするスキーヤーのイラスト" width="2172" height="724" fetchpriority="high">
     <canvas id="snow" aria-hidden="true"></canvas>
     <p class="hero-tag" id="heroTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span id="seasonNow">シーズン <span data-fact="text:season.usual">12月下旬〜3月上旬ごろ</span></span></p>
   </figure>
+  <button type="button" id="sceneSwap" aria-label="実景写真を見る" title="実景写真を見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg><span>実景写真</span></button>
   <div class="hero-band">
     <p class="hero-en" aria-hidden="true">Hyper<br>Bowl</p>
-    <p class="hero-loc">兵庫県養父市・鉢伏山の東側</p>
+    <p class="hero-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM14.7 10a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0"/></svg>兵庫県 養父市<span>鉢伏山の東側</span></p>
     <h1><span>ハイパーボウル</span><span>東鉢</span></h1>
     <p class="tagline">はじめての1本から、43°の急斜面まで。</p>
+    <nav class="rideBtns" aria-label="ゲレンデを体験する">
+      <button type="button" data-go3d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5 8.7 3 15.3 5.5 22 3v15.5L15.3 21l-6.6-2.5L2 21zM8.7 3v15.5M15.3 5.5V21"/></svg>3Dマップを見る</button>
+      <button type="button" id="qaFree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16.5 18.5 22q1 .3 3-1M12 18.8l2-4-6-4 4-4 4.5 4h4M3 6l8 2M17.6 4.3a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0"/></svg>フリーラン</button>
+    </nav>
   </div>
 </div>
 <dl class="spec">
-  <div><dt>東尾根</dt><dd>1,800<small>m</small></dd></div>
+  <div><dt>東尾根コース</dt><dd>1,800<small>m</small></dd></div>
   <div><dt>最大斜度</dt><dd>43<small>°</small></dd></div>
   <div><dt>コース</dt><dd>6<small>本</small></dd></div>
-  <div><dt>大阪・神戸発</dt><dd>120<small>分</small></dd></div>
+  <div><dt>大阪・神戸発</dt><dd><small>約</small>120<small>分</small></dd></div>
 </dl>
-<nav class="quick4" aria-label="すぐに使う">
-  <button type="button" class="qa qa-main" data-go3d="1"><span class="qen" aria-hidden="true">3D MAP</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="qt"><b>3Dマップ</b><small>地形と全コース</small></span></button>
-  <button type="button" class="qa" id="qaFree"><span class="qen" aria-hidden="true">FREE RUN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5c7 2.5 7 6 1 9s-1 6.5 6 8"/><path d="M10.5 3.5c5 2 5 5 .5 7.5"/></svg><span class="qt"><b>フリーラン</b><small>自分で操作して滑る</small></span></button>
-  <button type="button" class="qa" data-go="plan"><span class="qen" aria-hidden="true">PLAN</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="qt"><b>1日のプラン</b><small>朝から夕方まで</small></span></button>
-  <button type="button" class="qa" data-go="cost"><span class="qen" aria-hidden="true">COST</span><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 6 7.5L18 4M12 11.5V20M7.5 13h9M7.5 16.5h9"/></svg><span class="qt"><b>料金を計算</b><small>リフト券・レンタル</small></span></button>
+<nav class="quick4" aria-label="目的から探す">
+  <button type="button" class="qa" data-go="basic"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM10 8l6 4-6 4z"/></svg><span class="qt"><b>はじめての方へ</b><small>3Dで基本を学ぶ</small></span></button>
+  <button type="button" class="qa" data-go="plan"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4m8-4v4m-8 8 2.5 2.5L16 13"/></svg><span class="qt"><b>1日のプラン</b><small>レベル別に選ぶ</small></span></button>
+  <button type="button" class="qa" data-go="cost"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v4a2 2 0 0 0 0 4v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a2 2 0 0 0 0-4ZM9 8l3 4 3-4m-3 4v4m-2.5-2.5h5"/></svg><span class="qt"><b>料金を計算</b><small>券・レンタル代</small></span></button>
+  <button type="button" class="qa" data-go="access"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM14.7 10a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0"/></svg><span class="qt"><b>アクセス</b><small>ICからの道順</small></span></button>
 </nav>
-<button type="button" class="introLesson gobtn" data-go="basic">
-<img src="img/real/demo32-ski-turn.webp" alt="" width="720" height="480" decoding="async">
-<span><small>FIRST LESSON</small><b>はじめての人へ</b><span class="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20l16-10z"/></svg>基本の動きを3Dで見る</span></span>
-</button><style>#qrOpen{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto;padding:11px 20px;background:#e1f2fd;color:#104c6c;font:bold 14px system-ui;border:0;border-radius:22px;cursor:pointer}#qrSheet{padding:0;border:0;border-radius:20px;width:min(96vw,450px);max-width:none;max-height:none;overflow:hidden}#qrSheet::backdrop{background:#052239aa}#qrSheet iframe{display:block;border:0;width:100%;height:min(94dvh,680px)}#qrSheet button{position:absolute;top:8px;right:8px;border:none;background:white;color:#173c56;font-size:22px;border-radius:50%;width:38px;height:38px;cursor:pointer}</style>
-<button id="qrOpen" onclick="document.getElementById('qrSheet').showModal()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h5v5H1zM12 1h5v5h-5zM1 12h5v5H1zM10 9v5h4v3M17 9v3M9 17h2"/></svg>QRコードで共有</button>
+<style>#qrSheet{padding:0;border:0;border-radius:20px;width:min(96vw,450px);max-width:none;max-height:none;overflow:hidden}#qrSheet::backdrop{background:#052239aa}#qrSheet iframe{display:block;border:0;width:100%;height:min(94dvh,680px)}#qrSheet button{position:absolute;top:8px;right:8px;border:none;background:white;color:#173c56;font-size:22px;border-radius:50%;width:38px;height:38px;cursor:pointer}</style>
+
 <dialog id="qrSheet" aria-label="東鉢ガイドを共有"><iframe title="共有用QRコード" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ja&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;東鉢ガイドを共有&lt;/title&gt;
 &lt;style&gt;
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(#d8edf9,#f4f8fc);color:#103956;text-align:center;font:15px system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(92vw,420px);padding:24px 0}
@@ -1666,8 +2009,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 &lt;/script&gt;&lt;/html&gt;"></iframe><form method="dialog"><button aria-label="閉じる">×</button></form></dialog>
 <!-- ============ LEVEL（レベルと おすすめ）============ -->
 <section id="level" class="reveal">
-  <p class="eyebrow" aria-hidden="true">Find your line</p>
-  <div class="sechead"><h2>あなたのレベル</h2><span>おすすめが変わります</span></div>
+  <p class="eyebrow" aria-hidden="true">Course guide</p>
+  <div class="sechead"><h2>レベル別のおすすめ</h2><button type="button" class="gobtn smallLink" data-go="quiz">30秒で診断<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
   <div class="levels" id="levels" role="group" aria-label="レベル"></div>
   <p class="recfor sr"><span id="recFor"></span>のおすすめ</p>
   <div class="hscroll" id="recCards"></div>
@@ -1676,10 +2019,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 <!-- ============ COURSES（コースを ひと目で くらべる）============ -->
 <section id="clist-sec">
   <p class="eyebrow" aria-hidden="true">Courses</p>
-  <div class="sechead"><h2>コース</h2><span>最大斜度</span></div>
+  <div class="sechead"><h2>コースを比較</h2><label class="sortCourse"><span>並べ替え</span><select id="courseSort" aria-label="コースを並べ替え"><option value="default">標準</option><option value="angle">緩やかな順</option><option value="length">長い順</option></select></label></div>
   <div class="chead" aria-hidden="true"><span>コース</span><span>最大斜度</span></div>
   <div class="clist" id="courseList"></div>
-  <p class="note">棒と数字は最大斜度（いちばん急な43°で棒がいっぱい）。押すと、3Dマップでそのコースを見られます。</p>
+  <p class="note">バーは最大斜度を表します。コースを選ぶと3Dマップが開きます。</p>
 </section>
 <!-- ============ 体験する ============ -->
 <section id="quick">
@@ -1688,7 +2031,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <div class="tiles">
     <button type="button" class="tile" data-go="slope"><img class="tph" src="img/real/t-slope.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>斜度を体感</b><span>43°ってどのくらい？</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <button type="button" class="tile" data-go="quiz"><img class="tph" src="img/real/t-quiz.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>30秒診断</b><span>4つの質問で合うコースがわかる</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button type="button" class="tile" data-go="basic"><img class="tph" src="img/real/t-basic.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>はじめての人へ</b><span>止まる・曲がる・転び方</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" class="tile" data-go="basic"><img class="tph" src="img/real/demo32-ski-turn.webp" width="720" height="480" loading="lazy" decoding="async" alt=""><span class="ttx"><b>はじめての人へ</b><span>止まる・曲がる・転び方</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
 </section>
 <!-- ============ コース制覇 ============ -->
@@ -1735,9 +2078,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終わる" title="終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true">🧭</i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）">👀 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）">🎿 スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）">⛷ ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）">💪 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="腕の 位置" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="スキーの 腕の 位置（押すと 角度を 調整 できます）">👐 腕の 位置</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）">🔊 オン</button><div class="armpk" id="armPk" hidden role="dialog" aria-labelledby="armPkT"><div class="armpk-hd"><b id="armPkT">👐 腕の 位置</b><button type="button" class="armpk-x" id="armPkX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="armpk-s" id="armPkS"></div><p class="armpk-r" id="armPkR"></p><div class="armpk-s" id="armPkSp"></div><button type="button" class="armpk-b" id="armPkRs">↺ 基本に もどす</button></div></div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
-            <div class="frp-hd"><b id="frPickT">⛷ どこから すべる？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
-            <label class="pwLine"><span>❄ コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="40">あり ・ 40 cm</option><option value="50">あり ・ 50 cm</option></select></label><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart">詳細設定（板・フォーム確認）</button><button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
-            <div class="frp-body" id="frPickBody"></div>
+            <div class="frp-hd"><b id="frPickT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16.5 18.5 22q1 .3 3-1M12 18.8l2-4-6-4 4-4 4.5 4h4M3 6l8 2M17.6 4.3a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0"/></svg>どこから滑りますか？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div>
+            <label class="pwLine"><span>コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">あり ・ 15 cm</option><option value="30">あり ・ 30 cm</option><option value="40">あり ・ 40 cm</option><option value="50">あり ・ 50 cm</option></select></label><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h8m4 0h4M18 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>板・フォームの設定</button><button type="button" class="frp-go" id="frPickGo">▶ スタート</button>
+            <p class="startHint">スタート地点を選ぶと、すぐにその場所から滑れます。場所を自由に決めたいときは「地図でタップしてえらぶ」を使ってください。</p>
+            <div class="frp-body" id="frPickBody" tabindex="0" aria-label="スタート地点の一覧"></div>
           </div>
         </div>
         <div class="frpick" id="rpPick" hidden role="dialog" aria-labelledby="rpPickT"><div class="frp-card"><div class="frp-hd"><b id="rpPickT">🎬 リプレイ</b><button type="button" class="frp-x" id="rpPickX" aria-label="閉じる" title="閉じる（Esc）">✕</button></div><div class="frp-body" id="rpPickBody"></div></div></div>
@@ -1856,9 +2200,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 </section>
 </div>
 </div>
-<div class="screen" data-tab="play" data-title="あそぶ・練習" id="scr-play" hidden>
+<div class="screen" data-tab="play" data-title="練習・診断" id="scr-play" hidden>
 <div class="wrap">
-<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="slope">斜度</button><button type="button" data-go="quiz">診断</button><button type="button" data-go="basic">はじめて</button></nav>
+<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="slope">斜度体験</button><button type="button" data-go="quiz">レベル診断</button><button type="button" data-go="basic">3Dレッスン</button></nav>
 <!-- ============ SLOPE ============ -->
 <section id="slope" class="reveal">
   <p class="eyebrow" aria-hidden="true">Slope</p>
@@ -1948,12 +2292,12 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 </div>
 <div class="screen" data-tab="plan" data-title="1日のプラン" id="scr-plan" hidden>
 <div class="wrap">
-<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="plan">1日のプラン</button><button type="button" data-go="cost">料金</button></nav>
+<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="plan">1日のプラン</button><button type="button" data-go="cost">料金・計算</button></nav>
 <!-- ============ PLAN ============ -->
 <section id="plan" class="reveal">
-  <p class="eyebrow" aria-hidden="true">One day</p>
+  <p class="eyebrow" aria-hidden="true">Day plan</p>
   <h2>1日のモデルプラン</h2>
-  <p class="lead">いま選んでいるレベル：<b id="planLv"></b>（ホームの「あなたのレベル」で変えられます）</p>
+  <div class="planChoice"><label for="planLevel">レベルを選ぶ</label><select id="planLevel"></select><small>ホームのおすすめにも反映</small></div>
   <div class="sunbar" id="sunbar"><div class="sun" id="sun"></div><div class="hrs"><span>6時</span><span>9時</span><span>12時</span><span>15時</span><span>18時</span></div></div>
   <div class="card"><div class="tl" id="timeline"></div></div>
 </section>
@@ -1965,6 +2309,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <p class="fresh" data-fresh="price" hidden></p>
   <div class="grid g2">
     <div class="card calc" id="calc">
+      <div class="calcWatch" aria-hidden="true"><span>合計の目安</span><b id="watchTotal"></b></div>
       <div class="row">日にち <span class="seg" id="dayType"><button aria-pressed="true" data-v="wd">平日</button><button aria-pressed="false" data-v="hd">土日祝・1/1〜3</button></span></div>
       <div class="row">リフト券 <span class="seg" id="ticketType"><button aria-pressed="true" data-v="day">1日</button><button aria-pressed="false" data-v="half">午前・午後</button><button aria-pressed="false" data-v="pack">食事券付</button></span></div>
       <div class="row">大人 <span class="stepper" data-k="adult"></span></div>
@@ -1977,7 +2322,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     </div>
     <div class="card">
       <div class="note">合計の目安</div>
-      <div class="total" id="total">¥0</div>
+      <div class="total" id="total">¥0</div><span id="totalLive" class="sr" role="status"></span>
       <div class="breakdown" id="breakdown"></div>
       <p class="warn" style="margin-top:12px">食事券付きは大人だけの券です（シニア・小学生は1日券で計算）。小学生未満はリフト無料。<b>毎週金曜はレディースデイ</b>で、女性の1日券が<span data-fact="yen:ladies">1,000円</span>引き（この計算には入れていません）。レンタル料金は店ごとにちがうので、ここでは旅行サイトの目安（一式<span data-fact="yen:guess.rent">3,500円</span>・ウェア<span data-fact="yen:guess.wear">2,000円</span>）で計算しています。</p>
     </div>
@@ -1999,7 +2344,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 </div>
 <div class="screen" data-tab="info" data-title="情報" id="scr-info" hidden>
 <div class="wrap">
-<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="infobasic">基本</button><button type="button" data-go="access">アクセス</button><button type="button" data-go="tips">知っ得</button><button type="button" data-go="about-app">このアプリ</button></nav>
+<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="infobasic">基本</button><button type="button" data-go="access">アクセス</button><button type="button" data-go="tips">知っ得</button><button type="button" data-go="about-app">設定</button></nav>
 <!-- ============ BASICS（いちばん 知りたい ことを 先に）============ -->
 <section id="infobasic" class="reveal">
   <p class="eyebrow" aria-hidden="true">Basics</p>
@@ -2118,7 +2463,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   </div>
 </section>
 <footer id="about-app">
-  <p><b>このページについて</b>：ハイパーボウル東鉢の公式サイトではありません。コース・リフト・料金・施設は<a href="https://tohachi.jp/" rel="noopener" target="_blank">公式サイト（tohachi.jp）</a>と公式ゲレンデマップ（SEASON2027）で<span data-fact="date:checked">2026年12月3日</span>に確認した内容を、口コミや旅行サイトの情報はそうとわかるように書いています。3Dマップのコースの線は、公式マップと航空写真をもとにした おおよその位置です。料金や営業時間は変わることがあるので、お出かけ前に公式サイトで確認してください。</p>
+  <h2>ガイドの設定</h2>
   <section class="dsgset" aria-labelledby="dsgH">
     <p class="dsg-h" id="dsgH"><b>見た目（デザイン）</b>：中身は 同じで、見た目だけ かわります。この 端末に 覚えます。</p>
     <div class="dsg-list" id="designList" role="group" aria-labelledby="dsgH">
@@ -2174,6 +2519,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <li>ICからのルート：Googleマップのルート（経由地あり）と同じ点を通るように計算。道路データ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（経路計算 OSRM）</li>
     <li>口コミ・旅行サイト：<a href="https://snoway.jp/gelande/10466/" target="_blank" rel="noopener">Snoway</a>／<a href="https://surfsnow.jp/guide/htm/r0897s.htm" target="_blank" rel="noopener">SURF&amp;SNOW</a>／<a href="https://www.jalan.net/kankou/spt_28604ca3470058256/" target="_blank" rel="noopener">じゃらんnet</a>／<a href="https://tenki.jp/season/ski/6/31/16503/access.html" target="_blank" rel="noopener">tenki.jp</a>／<a href="https://rurubu.jp/andmore/spot/80030752" target="_blank" rel="noopener">るるぶ&amp;more.</a></li>
   </ol>
+  <p><b>このページについて</b>：ハイパーボウル東鉢の公式サイトではありません。コース・リフト・料金・施設は<a href="https://tohachi.jp/" rel="noopener" target="_blank">公式サイト（tohachi.jp）</a>と公式ゲレンデマップ（SEASON2027）で<span data-fact="date:checked">2026年12月3日</span>に確認した内容を、口コミや旅行サイトの情報はそうとわかるように書いています。3Dマップのコースの線は、公式マップと航空写真をもとにした おおよその位置です。料金や営業時間は変わることがあるので、お出かけ前に公式サイトで確認してください。</p>
 </footer>
 </div>
 </div>
@@ -2261,7 +2607,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <dt><span class="ht-b">🎿</span></dt><dd><b>道具</b>：🎿 スキー ⇄ 🏂 スノーボード</dd>
             <dt><span class="ht-b">⛷</span></dt><dd><b>速さ</b>：🐢 ゆっくり → ⛷ ふつう → 🐇 はやい</dd>
             <dt><span class="ht-b">💪</span></dt><dd><b>腕の 形</b>（スノーボードは <b>滑り方</b>）：スキー 6つ（腕の 形 5つ と ボーゲン）・スノーボード 5つ（フリー 4つ と スラローム）。🎥 近く・🚁 遠く・🏔 ジオラマ の ときに 出ます</dd>
-            <dt><span class="ht-b">👐</span></dt><dd><b>詳細設定（板・フォーム確認）</b>　板を選び、動きを見ながらフォームを調整できます。スノーボードは「ヒール別」「トゥ別」で5段階の動きを設定できます。ヒール・トゥ別に山側と谷側の手を調整できます。「山手だけ上げる」で山側の腕だけを上げます。端末に自動保存されます。</dd><dt>👐</dt><dd><b>フォーム</b>（スキー）：「連動」で視線・起伏吸収、「左ターン」「右ターン」で5段階ごとの姿勢を設定できます。「基本」で低いカービングと抱え込み切替を選べます。「深回り」で内傾や両腕、「切り替え」で脚の伸縮を調整できます。「基本」タブのスライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入り（初動）で 腰を 落として 外の 板に 荷重を かけ、ターンが 終わると もどって 切りかえでは ニュートラルの 姿勢に なります（板も 少し たわむ。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。すねは スキー靴が 曲がる はんいまでしか 前へ たおれないので、深く しても 腰が 少し うしろへ 下がり、こえる ぶんは 浅く なります。0＝落とさない）。<b>ターンで 足を 開く 最大</b>（20〜60cm。雪の 上の 両足の 間）で、ターンで 体が かたむいた ときの 足の 開きを 決めます（基本 36cm。広く すると 体が たおれるほど その はばまで 開く）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量・足の 開きに もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く・🏔 ジオラマ の ときに 出ます</dd>
+            <dt><span class="ht-b">👐</span></dt><dd><b>板・フォームの設定</b>　板を選び、動きを見ながらフォームを調整できます。スノーボードは「ヒール別」「トゥ別」で5段階の動きを設定できます。ヒール・トゥ別に山側と谷側の手を調整できます。「山手だけ上げる」で山側の腕だけを上げます。端末に自動保存されます。</dd><dt>👐</dt><dd><b>フォーム</b>（スキー）：「連動」で視線・起伏吸収、「左ターン」「右ターン」で5段階ごとの姿勢を設定できます。「基本」で低いカービングと抱え込み切替を選べます。「深回り」で内傾や両腕、「切り替え」で脚の伸縮を調整できます。「基本」タブのスライダーで <b>二の腕</b>（前後・開き）と <b>ひじから 先</b>（上下・内外）の 角度を かえられます（手の 位置・両手の はば・ひじの 角度も 出ます）。<b>ターンで 腕を 広げる</b>（0〜25cm）を 上げると、ターンで 体が かたむくほど 両手が 外へ（少し 上・前へ）開いて バランスを とります（まっすぐ・切りかえでは もとの 位置。0＝広げない）。<b>ターンで 腰を 落として 荷重</b>（沈む 0〜25cm）を 上げると、ターンの 入り（初動）で 腰を 落として 外の 板に 荷重を かけ、ターンが 終わると もどって 切りかえでは ニュートラルの 姿勢に なります（板も 少し たわむ。深さは 速い とき＝時速 60km〜の 値で、おそいほど 浅く、時速 30km で 約半分。すねは スキー靴が 曲がる はんいまでしか 前へ たおれないので、深く しても 腰が 少し うしろへ 下がり、こえる ぶんは 浅く なります。0＝落とさない）。<b>ターンで 足を 開く 最大</b>（20〜60cm。雪の 上の 両足の 間）で、ターンで 体が かたむいた ときの 足の 開きを 決めます（基本 36cm。広く すると 体が たおれるほど その はばまで 開く）。はじめは 💪 の 形ごとの 基本の 値。かえると すぐ すべって いる 人に 出て、形ごとに この 端末に 覚えます（ボタンに ✎）。「↺ 基本に もどす」で 基本の 角度・広げる 量・沈む 量・足の 開きに もどります。表が すべる 人に かぶる ときは、表を 閉じるまで 絵を 少し 下へ ずらして 人を 見せます。🎥 近く・🚁 遠く・🏔 ジオラマ の ときに 出ます</dd>
             <dt><span class="ht-b">🔊</span></dt><dd><b>音</b>：すべる 音の オン・オフ（はじめは オフ。パソコンは <kbd>M</kbd> キーでも）</dd>
             <dt><span class="ht-b">🧭</span></dt><dd><b>向き</b>：見回した あとに 出ます。押すと 正面に もどる</dd>
           </dl>
@@ -2418,14 +2764,14 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <li><span class="ht-n">5</span><span><b>自由に すべる</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free">⛷ フリーラン</button>）</span></li>
           <li><span class="ht-n">6</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay">🎬 リプレイ</button>）</span></li>
           <li><span class="ht-n">7</span><span><b>使い方</b>：この ページ</span></li>
-          <li><span class="ht-n">8</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → このアプリ</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit">🛠 エディター</button>）</span></li>
+          <li><span class="ht-n">8</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit">🛠 エディター</button>）</span></li>
         </ol>
       </div>
     </section>
 
     <section class="ht-sec" id="ht-edit" aria-labelledby="ht-edit-h">
       <h3 id="ht-edit-h"><span aria-hidden="true">🛠</span>エディター（コース・木・建物・パーク・新雪を 変える）</h3>
-      <p>エディターは はじめは OFF です。<b>情報 → このアプリ</b> の <b>エディターを 使う</b> を ON に すると、メニューの <b>エディター</b> から 開けます（OFF の 間は メニューの「設定で ON に する」から その 設定へ。OFF に しても、作った コースや 木・建物は 消えません）。</p>
+      <p>エディターは はじめは OFF です。<b>情報 → 設定</b> の <b>エディターを 使う</b> を ON に すると、メニューの <b>エディター</b> から 開けます（OFF の 間は メニューの「設定で ON に する」から その 設定へ。OFF に しても、作った コースや 木・建物は 消えません）。</p>
       <div class="ht-row">
         <figure class="ht-fig ht-tall"><img src="img/howto/edit2.webp" width="560" height="1087" loading="lazy" decoding="async" alt="エディターの 画面。①編集する もの、②コースを えらぶ・名前、③下の ボタン（戻す・点を消す・真上から・写真・保存）、④縮小と 終わる"></figure>
         <ol class="ht-list">
@@ -2453,10 +2799,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <div class="accs">
       <details class="acc"><summary>どこを 見て いるか わからなく なった</summary><div class="accb">メニューの <b>全体を 見る</b> で 全体に もどります。<b>方位</b> を 押すと 北が 上に。目線では 左上の <b>向き</b>（🧭）か、2回 タップ で もとに もどります。</div></details>
       <details class="acc"><summary>ボタンが 消えた</summary><div class="accb">目線・フリーラン・リプレイ・エディターの 間は、上の 帯・メニュー・地図の 下の ボタンが かくれます（左上の <b>✕</b> で もどります）。</div></details>
-      <details class="acc"><summary>はじめの 案内を もう一度 見たい</summary><div class="accb"><b>情報 → このアプリ</b> の <b>はじめての 案内を もう一度 見る</b> を 押すと、地図で 3つの ステップを もう一度 見られます。</div></details>
+      <details class="acc"><summary>はじめの 案内を もう一度 見たい</summary><div class="accb"><b>情報 → 設定</b> の <b>はじめての 案内を もう一度 見る</b> を 押すと、地図で 3つの ステップを もう一度 見られます。</div></details>
       <details class="acc"><summary>音が 出ない</summary><div class="accb"><b>音</b> の ボタンを <b>オン</b> に して ください（はじめは オフ）。スマホの 音量や、消音（マナー）モードも 見て ください。</div></details>
       <details class="acc"><summary>📱 傾きで 動かない</summary><div class="accb">iPhone などでは、はじめに 出る「動きと 向き」の 許可で <b>許可</b> を 押します。だめな ときは <b>🕹 円</b> に もどして ください。</div></details>
-      <details class="acc"><summary>作った コースが 消えた</summary><div class="accb">保存して いない 線は 下書きとして 残って います。メニューの <b>エディター</b> を 開くと つづけられます（OFF の ときは、<b>情報 → このアプリ</b> の <b>エディターを 使う</b> を ON に）。</div></details>
+      <details class="acc"><summary>作った コースが 消えた</summary><div class="accb">保存して いない 線は 下書きとして 残って います。メニューの <b>エディター</b> を 開くと つづけられます（OFF の ときは、<b>情報 → 設定</b> の <b>エディターを 使う</b> を ON に）。</div></details>
       <details class="acc"><summary>📍 いまここが 出ない</summary><div class="accb">ブラウザの 設定で、この サイトの <b>位置情報</b> を「許可」に して ください。空が 見える 所の 方が 早く わかります。プレビューの 枠の 中など、使えない 画面も あります（公開ページや ホーム画面の アプリで 開いて ください）。</div></details>
       <details class="acc"><summary>動きが 重い</summary><div class="accb">ほかの アプリや タブを 閉じると 軽く なります。</div></details>
       </div>
@@ -2483,7 +2829,7 @@ const smooth=()=>reduce?"auto":"smooth";
 /* ---------- テーマ・デザイン ---------- */
 const root=document.documentElement;
 // 明るさ：ふだんは 明るい版（白地）。右上の 太陽／月で 夜の 版に して、えらんだ ほうを 覚える
-// デザイン：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド。情報 > このアプリ で えらび、この端末に 覚える
+// デザイン：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド。情報 > 設定 で えらび、この端末に 覚える
 const DSG=["a","b","c","d"], DSG_TC={a:["#FAFAF8","#13161C"],b:["#F4F6F8","#0B1320"],c:["#FDFDFC","#0D0D0D"],d:["#15171A","#08090A"]};
 const themeMeta=()=>{ const m=document.querySelector('meta[name="theme-color"]'), t=DSG_TC[root.dataset.design]||DSG_TC.b; if(m) m.content=t[root.dataset.theme==="light"?0:1]; };
 root.dataset.theme=store.get("themeB",null)==="dark"?"dark":"light";
@@ -2932,7 +3278,7 @@ async function resetCourse3d(id){
 
 // ===== 3Dマップ（v727 案F）：地図は カード。上の 帯に えらんだ コース、地図の 下に レベルの ボタンと コース。ほかの 機能は 右上の「メニュー」 =====
 var viewInset={b:0}; // 地図の 下に かさなる ボタン（すべる人を 見る など）の 高さ（px）。コースを えらぶと、その 上の まん中に 映す
-// 設定（情報 → このアプリ）：エディターを 使う（ふだんは OFF。作った ことが ある 人・アプリの 中では ON）
+// 設定（情報 → 設定）：エディターを 使う（ふだんは OFF。作った ことが ある 人・アプリの 中では ON）
 function hasEdData(){ return ["courses3d","my3d","env3d","draft3d","names3d","draftMeta3d"].some(k=>{ const v=store.get(k,null); return !!v&&typeof v==="object"&&Object.keys(v).length>0; }); }
 let edOn=(()=>{ const v=store.get("edOn3d",null); return v===true||v===false?v:(inPreview||hasEdData()); })();
 function edApply(){ const m=$(".stage-map .map"); m.classList.toggle("edoff",!edOn); const a=$("#setEd"); if(a) a.setAttribute("aria-checked",String(edOn)); }
@@ -2972,7 +3318,7 @@ const GUIDE=(()=>{ let ov=null, i=0, back=null, tm=0;
     {h:"まず コースを えらぶ", p:()=>(innerWidth>=900?"右の":"下の")+" 初級・中級・上級を 押すと、その レベルの コースが 出ます。コースを 押すと 地図で 光って、すべる 人が 出ます。", el:()=>$("#lvDock"), pre(){ if(selected) closeCard(true); }},
     {h:"すべる 人を 見る", p:"地図の 下の ボタンで「すべる人を 見る」「自分で すべる」を えらべます。見て いる 間は 左上の ✕ で 終わります。", el:()=>$("#mcActs"),
      pre(){ const L=LEVELS.find(x=>x.id===level)||LEVELS[0], id=L.rec.concat(["centerB"]).find(x=>{ const f=findItem(x); return f&&f.kind==="course"&&has3D(x); })||"centerB"; if(selected!==id) select(id,false); }},
-    {h:"ほかの 機能は メニューに", p:()=>"地図の 見た目・全画面・自由に すべる・リプレイ・使い方は ここ。"+(edOn?"":"木や 建物を 作る エディターは「情報 → このアプリ」で ON に できます。"), el:()=>$("#menuBtn")}
+    {h:"ほかの 機能は メニューに", p:()=>"地図の 見た目・全画面・自由に すべる・リプレイ・使い方は ここ。"+(edOn?"":"木や 建物を 作る エディターは「情報 → 設定」で ON に できます。"), el:()=>$("#menuBtn")}
   ];
   function build(){ ov=document.createElement("div"); ov.className="guide3d";
     ov.innerHTML='<div class="gd-hole" aria-hidden="true"></div><section class="gd-card" role="dialog" aria-modal="true" aria-labelledby="gdH" aria-describedby="gdP"><span class="gd-arr" aria-hidden="true"></span><div class="gd-top"><span class="gd-k">はじめての 案内</span><span class="gd-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="gd-n" id="gdN"></span></div><h2 id="gdH"></h2><p id="gdP"></p><div class="gd-btns"><button type="button" class="gd-skip">スキップ</button><button type="button" class="gd-next">次へ</button></div></section>';
@@ -3127,7 +3473,7 @@ $("#mcX").onclick=()=>closeCard();
 $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b||!selected) return; const id=selected, f=findItem(id), k=b.dataset.act;
   if(k==="go"){ const a=f&&f.item; if(a&&a.goMap) select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false); return; }
   load3D().then(T=>{ if(selected!==id) return; if(k==="watch") (f&&f.kind==="course"?T.watch():T.replay()); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
-// 設定の ボタン（情報 → このアプリ）
+// 設定の ボタン（情報 → 設定）
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
 $("#setGuide").onclick=()=>{ showTab("map"); setTimeout(()=>GUIDE.start(true),reduce?80:450); };
@@ -3164,7 +3510,7 @@ function revealMap(cb){ if(curTab!=="map"){ showTab("map"); setTimeout(cb, reduc
 /* ---------- アプリの画面（下のタブで切りかえ） ---------- */
 const TAB_IDS=["home","map","play","plan","info"], tabScroll={};
 let curTab="home"; document.body.dataset.tab=curTab; // ヘッダーの 出し分け（ホームは ロゴ、ほかは 画面の 名前）
-function showTab(t,keep){
+function showTab(t,keep,free=false){
   if(!TAB_IDS.includes(t)) return;
   if(t!=="map"&&full3d) setFull3d(false);
   if(t===curTab){ if(!keep) scrollTo({top:0,behavior:smooth()}); return; }
@@ -3175,7 +3521,7 @@ function showTab(t,keep){
   curTab=t; document.body.dataset.tab=t; document.documentElement.style.scrollBehavior="auto"; scrollTo(0,keep?(tabScroll[t]||0):0); document.documentElement.style.scrollBehavior="";
   try{ history.replaceState(null,"","#"+(t==="map"&&selected?"map/"+encodeURIComponent(selected):t)); }catch(e){}
   if(t==="home") requestAnimationFrame(()=>{ paintScene(); if(reduce) heroFrame(3500); });
-  if(t==="map"){ requestAnimationFrame(()=>open3D()); GUIDE.maybe(); } else if(GUIDE.on()) GUIDE.end();
+  if(t==="map"){ requestAnimationFrame(()=>open3D()); if(!free) GUIDE.maybe(); } else if(GUIDE.on()) GUIDE.end();
   spySub();
 }
 // 目次（あそぶ・プラン・情報）：いま 読んでいる 節の ボタンを 白い 板に（いちばん 下まで 来たら 最後の ボタン）
@@ -3190,12 +3536,24 @@ addEventListener("scroll",()=>{ if(!spyT) spyT=requestAnimationFrame(spySub); },
 function goTo(id){
   const el=document.getElementById(id); if(!el) return;
   const sc=el.closest(".screen"); if(sc&&sc.dataset.tab!==curTab) showTab(sc.dataset.tab);
-  requestAnimationFrame(()=>{ const head=$("header.top").getBoundingClientRect().bottom; const sn=el.closest(".screen")&&el.closest(".screen").querySelector(".subnav"); scrollTo({top:el.getBoundingClientRect().top+scrollY-head-(sn?sn.offsetHeight+16:0)-8, behavior:smooth()}); });
+  requestAnimationFrame(()=>{
+    if(sc&&sc.hidden)return;
+    const title=!el.contains(document.activeElement)&&el.querySelector("h2");
+    if(title){ title.tabIndex=-1; title.focus({preventScroll:true}); }
+    const head=$("header.top").getBoundingClientRect().bottom; const sn=el.closest(".screen")&&el.closest(".screen").querySelector(".subnav"); scrollTo({top:el.getBoundingClientRect().top+scrollY-head-(sn?sn.offsetHeight+6:0)-5, behavior:smooth()}); });
 }
-$$("#tabbar button").forEach(b=>b.onclick=()=>{ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} showTab(b.dataset.tab,true); });
+$$("#tabbar button").forEach(b=>b.onclick=()=>{ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} showTab(b.dataset.tab,b.dataset.tab!==curTab); });
 $$(".tile[data-go], .subnav [data-go], .qa[data-go], .gobtn[data-go]").forEach(b=>b.onclick=()=>goTo(b.dataset.go));
 $$("[data-go3d]").forEach(b=>b.onclick=()=>showTab("map"));
-$("#qaFree").onclick=()=>{ showTab("map"); load3D().then(T=>T.ready).then(()=>setTimeout(()=>{ const f=$("#frBtn"); if(f&&curTab==="map") f.click(); },reduce?0:450)).catch(()=>{}); }; // フリーラン：マップを 開いて、用意が できたら はじめる
+$(".brand").onclick=()=>showTab("home");
+$("#sceneSwap").onclick=()=>{
+  const photo=$("#hero").classList.toggle("photo");
+  $("#sceneSwap span").textContent=photo?"イラスト":"実景写真";
+  const name=photo?"イラストに戻す":"実景写真を見る";
+  $("#sceneSwap").setAttribute("aria-label",name);$("#sceneSwap").title=name;
+};
+// 自分で すべる ときは 地図の 案内と 重ならない ように する。
+$("#qaFree").onclick=()=>{ showTab("map",false,true); load3D().then(T=>T.ready).then(()=>setTimeout(()=>{ const f=$("#frBtn"); if(f&&curTab==="map") f.click(); },reduce?0:450)).catch(()=>{}); }; // フリーラン：マップを 開いて、用意が できたら はじめる
 function toast(msg){ const t=$("#toast"), host=document.fullscreenElement||document.body; if(t.parentNode!==host) host.appendChild(t); t.textContent=msg; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove("on"),2400); }
 
 /* ---------- コース制覇スタンプ ---------- */
@@ -3250,8 +3608,12 @@ function renderHome(){
   $$("#recCards .reccard").forEach(b=>b.onclick=()=>revealMap(()=>select(b.dataset.id,false)));
   renderStamps(); renderCourseList();
 }
+$("#courseSort").onchange=renderCourseList;
 function renderCourseList(){ const box=$("#courseList"); if(!box) return;
   const list=COURSES.filter(c=>c.len&&c.max&&!c.route&&!c.tag), top=Math.max(...list.map(c=>c.max));
+  const sort=$("#courseSort").value;
+  if(sort==="angle")list.sort((a,b)=>a.max-b.max);
+  if(sort==="length")list.sort((a,b)=>b.len-a.len);
   box.innerHTML=list.map(c=>{ const done=stamps.includes(c.id), w=Math.round(c.max/top*100);
     return `<button type="button" class="crow${c.max===top?" top":""}" data-id="${c.id}" style="--c:${LVC[c.lv]}"><i class="lvdot ${LVSH[c.lv]||"c"}" aria-hidden="true"></i><span class="cn"><b>${esc(c.short)}${done?" ✓":""}</b><small>${esc(c.lv)}・${c.len.toLocaleString()}m</small></span><span class="cbar" aria-hidden="true"><i style="width:${w}%"></i></span><span class="cmax"><span class="sr">最大斜度 </span>${c.max}°</span></button>`; }).join("");
   $$("#courseList .crow").forEach(b=>b.onclick=()=>revealMap(()=>select(b.dataset.id,false)));
@@ -3322,7 +3684,7 @@ function setLevel(id){
   const L=LEVELS.find(x=>x.id===id);
   $$("#levels .lv").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===id)));
   $("#lvpanel").innerHTML=`<h3><span class="mk mk-${L.id}">${L.e}</span>${L.n}の楽しみ方</h3><p class="note">${esc(L.d)}。おすすめ：${L.rec.map(r=>esc(itemName(r))).join("・")}</p><details class="acc lvsteps"><summary>楽しみ方の手順（${L.steps.length}ステップ）</summary><div class="steps">${L.steps.map((s,i)=>`<div class="step" style="animation-delay:${i*.09}s"><div>${esc(s)}</div></div>`).join("")}</div></details>
-    <div class="btnrow"><button class="btn" id="lvMapBtn">おすすめを3Dマップで見る</button></div>`;
+    <div class="btnrow"><button class="btn" id="lvMapBtn">おすすめの場所を3Dで見る</button></div>`;
   $("#lvMapBtn").onclick=()=>revealMap(()=>select(L.rec[0],false));
   // v727：マップは レベルの ボタンから はじめる（おすすめは コースの ボタンの 札。はじめから えらんで おかない）
   renderPlan(); renderHome();
@@ -3577,10 +3939,13 @@ function moveSun(t){
   const s=$("#sun"); s.style.left=(4+k*92)+"%"; s.style.top=(30-Math.sin(k*Math.PI)*22)+"px";
 }
 function focusIt(it){ $$("#timeline .it").forEach(x=>x.classList.toggle("now",x===it)); moveSun(it.dataset.t); }
+const planLevel=$("#planLevel");
+LEVELS.forEach(l=>planLevel.add(new Option(l.n,l.id)));
+planLevel.onchange=()=>setLevel(planLevel.value);
 function renderPlan(){
   const L=LEVELS.find(x=>x.id===level), P=PLANS[level];
-  $("#planLv").textContent=L.n;
-  $("#timeline").innerHTML=P.map(([t,ico,s])=>`<div class="it" data-ico="${ico}" data-t="${t}"><span class="time">${t}</span>　${esc(s)}</div>`).join("");
+  $("#planLevel").value=level;
+  $("#timeline").innerHTML=P.map(([t,ico,s])=>`<div class="it" data-ico="${ico}" data-t="${t}"><span class="time">${t}</span><span>${esc(s)}</span></div>`).join("");
   if(tlIo) tlIo.disconnect();
   tlIo=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) focusIt(e.target); }),{rootMargin:"-40% 0px -45% 0px"});
   $$("#timeline .it").forEach(it=>{ tlIo.observe(it); it.onmouseenter=()=>focusIt(it); it.onclick=()=>focusIt(it); });
@@ -3593,7 +3958,8 @@ const cnt=Object.assign({adult:2,senior:0,child:0,kids:0,rent:0,wear:0,car:1},st
 let day="wd", ticket="day";
 $$(".stepper").forEach(sp=>{ const k=sp.dataset.k;
   sp.innerHTML=`<button aria-label="へらす">−</button><output>${cnt[k]||0}</output><button aria-label="ふやす">＋</button>`;
-  const [minus,out,plus]=sp.children;
+  const [minus,out,plus]=sp.children, item=sp.parentElement.firstChild.textContent.trim();
+  minus.setAttribute("aria-label",item+"をへらす");plus.setAttribute("aria-label",item+"をふやす");
   minus.onclick=()=>{ cnt[k]=Math.max(0,(cnt[k]||0)-1); out.textContent=cnt[k]; calc(); };
   plus.onclick=()=>{ cnt[k]=Math.min(20,(cnt[k]||0)+1); out.textContent=cnt[k]; calc(); };
 });
@@ -3616,6 +3982,8 @@ function calc(){
   ].filter(r=>r[1]>0);
   const total=rows.reduce((a,r)=>a+r[1],0), people=cnt.adult+cnt.senior+cnt.child;
   $("#breakdown").innerHTML=rows.map(([n,v])=>`<div><span>${esc(n)}</span><span>¥${v.toLocaleString()}</span></div>`).join("")+(people>0?`<div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>小学生以上 1人あたり</span><span>約¥${Math.round(total/people).toLocaleString()}</span></div>`:"");
+  $("#watchTotal").textContent="¥"+total.toLocaleString();
+  $("#totalLive").textContent="合計の目安 "+total.toLocaleString()+"円";
   const from=shown, to=total, t0=performance.now();
   const tick=tt=>{ const k=reduce?1:Math.min(1,(tt-t0)/450); shown=Math.round(from+(to-from)*(1-Math.pow(1-k,3))); $("#total").textContent="¥"+shown.toLocaleString(); if(k<1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
@@ -3698,7 +4066,7 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 // 表電卓から開いたとき（#from=hyo）は、左上に「← 表電卓」を出す（iPhone には画面に「戻る」がないため）
 { let fromHyo=false; try{ if(/from=hyo/.test(location.hash)){ sessionStorage.setItem("tohachi_from_hyo","1"); history.replaceState(history.state,"",location.pathname+location.search); } fromHyo=sessionStorage.getItem("tohachi_from_hyo")==="1"; }catch(e){}
   const b=$("#backHyo"); b.hidden=!fromHyo; b.onclick=()=>{ location.href="../"+(location.protocol==="file:"?"index.html":""); }; }
-{ const h=(location.hash||"").slice(1); if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
+{ const h=(location.hash||"").slice(1); if(h==="free"){ $("#qaFree").click(); } else if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
 renderHome();
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
 
