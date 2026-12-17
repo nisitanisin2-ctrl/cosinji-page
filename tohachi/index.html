@@ -2530,8 +2530,6 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="mm-seg" id="mmRoute" role="group" aria-labelledby="mmRouteL"><button type="button" data-v="0" aria-pressed="true">帯と矢印</button><button type="button" data-v="1" aria-pressed="false">細線</button><button type="button" data-v="2" aria-pressed="false">非表示</button></div>
         <p class="mm-lbl" id="mmRelJL">フリーラン：操作の円から指を離すと</p>
         <div class="mm-seg" id="mmRelJ" role="group" aria-labelledby="mmRelJL"><button type="button" data-v="0" aria-pressed="true">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div>
-        <p class="mm-lbl" id="mmWideL">スキー場の広さ</p>
-        <div class="mm-seg" id="mmWide" role="group" aria-labelledby="mmWideL"><button type="button" data-v="0" aria-pressed="true">実際の大きさ</button><button type="button" data-v="1" aria-pressed="false">広く見せる</button></div>
         <div class="mm-sep"></div>
         <button type="button" class="mm-row" id="homeBtn3d"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg><span class="mm-t">ゲレンデ全体を表示</span></button>
         <button type="button" class="mm-row" id="mmFull"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg><span class="mm-t" id="mmFullT">全画面で 見る</span></button>
@@ -3096,13 +3094,12 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <li><span class="ht-n">1</span><span><b>地図の表示</b>：<b>雪</b>（雪の 冬）／<b>写真</b>（航空写真 そのまま。木・ジブ なし）／<b>写真＋木</b>（航空写真に 木・ジブ・ジャンプ台・建物）</span></li>
           <li><span class="ht-n">2</span><span><b>選んだコースの表示</b>：<b>帯と矢印</b>／<b>細線</b>／<b>非表示</b></span></li>
           <li><span class="ht-n">3</span><span><b>フリーラン：操作の円から指を離すと</b>：<b>何もしない</b>（ジャンプは 左下の ボタン）／<b>ジャンプ</b>（円から 指を 離しても とぶ。ジャンプボタンも 使えます）</span></li>
-          <li><span class="ht-n">4</span><span><b>スキー場の広さ</b>：<b>実際の大きさ</b>／<b>広く見せる</b>（人・リフト・建物・パーク・木を 約0.74倍に。山の 形と 坂の きつさは そのまま なので、ゲレンデが 広く 感じます。人に くらべると 速く 見えます）</span></li>
-          <li><span class="ht-n">5</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
-          <li><span class="ht-n">6</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
-          <li><span class="ht-n">7</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
-          <li><span class="ht-n">8</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
-          <li><span class="ht-n">9</span><span><b>使い方</b>：この ページ</span></li>
-          <li><span class="ht-n">10</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
+          <li><span class="ht-n">4</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
+          <li><span class="ht-n">5</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
+          <li><span class="ht-n">6</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
+          <li><span class="ht-n">7</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
+          <li><span class="ht-n">8</span><span><b>使い方</b>：この ページ</span></li>
+          <li><span class="ht-n">9</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
         </ol>
       </div>
     </section>
@@ -3498,7 +3495,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=af95d6df"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=ad5ab308"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
