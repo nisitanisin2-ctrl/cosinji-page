@@ -2528,6 +2528,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>太陽の向き<select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div>
         <p class="mm-lbl" id="mmRouteL">選んだコースの表示</p>
         <div class="mm-seg" id="mmRoute" role="group" aria-labelledby="mmRouteL"><button type="button" data-v="0" aria-pressed="true">帯と矢印</button><button type="button" data-v="1" aria-pressed="false">細線</button><button type="button" data-v="2" aria-pressed="false">非表示</button></div>
+        <p class="mm-lbl" id="mmRelJL">フリーラン：操作の円から指を離すと</p>
+        <div class="mm-seg" id="mmRelJ" role="group" aria-labelledby="mmRelJL"><button type="button" data-v="0" aria-pressed="true">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div>
         <div class="mm-sep"></div>
         <button type="button" class="mm-row" id="homeBtn3d"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg><span class="mm-t">ゲレンデ全体を表示</span></button>
         <button type="button" class="mm-row" id="mmFull"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg><span class="mm-t" id="mmFullT">全画面で 見る</span></button>
@@ -2983,8 +2985,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <tr><th scope="row">ターン</th><td>円を 左右へ</td><td>スマホを 左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd>（<kbd>A</kbd> <kbd>D</kbd>）</td></tr>
           <tr><th scope="row">加速<br><small>まっすぐの とき</small></th><td>円を 上へ（大きく 曲がって いる 間は こがない）</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
           <tr><th scope="row">ブレーキ</th><td>左下のブレーキを長押し、または円を下へ</td><td>左下のブレーキ、または手前へ傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
-          <tr><th scope="row">ジャンプ</th><td>左下のジャンプ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">ジャンプ</th><td>左下のジャンプ。メニューで「円から指を離すと：ジャンプ」に すると、円から 指を 離しても とぶ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
           <tr><th scope="row">空中姿勢</th><td>円を上に倒すほど膝を引きつける</td><td>奥に傾けるほど深くかがむ</td><td>空中で <kbd>↑</kbd> または <kbd>W</kbd> を押す</td></tr>
+          <tr><th scope="row">空中で 左右</th><td>円を 左右へ（少しだけ 曲がる）</td><td>左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
           <tr><th scope="row">トリック</th><td>空中でもう一度ジャンプ</td><td>空中でもう一度ジャンプ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
           <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td>ジャンプを素早く2回で空中180°。操作円を1周で雪面のまま回転</td><td>ジャンプを素早く2回で空中180°</td><td><kbd>スペース</kbd>を素早く2回で空中180°。マウスで円を1周すると雪面で回転</td></tr>
         </tbody>
@@ -3006,7 +3009,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <tr><th scope="row">はじめる</th><td>地図で <b>START</b> → 十字キーで えらんで <b>Ⓐ</b>（<b>Ⓑ</b> で 閉じる）</td></tr>
           <tr><th scope="row">ターン・加速・ブレーキ</th><td><b>左スティック</b>（たおした 強さの まま）・十字キー</td></tr>
           <tr><th scope="row">加速・ブレーキ</th><td><b>RT</b>（R2）で 加速・<b>LT</b>（L2）で ブレーキ（押す 深さの まま）。<b>Ⓑ</b> でも ブレーキ</td></tr>
-          <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック</td></tr>
+          <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック。空中で 左スティックを 左右に たおすと 少しだけ 曲がる</td></tr>
           <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td><b>Ⓐ</b>を素早く2回で空中180°。<b>Ⓧ</b>または左スティック1周で雪面で回転</td></tr>
           <tr><th scope="row">見る 位置</th><td><b>Ⓨ</b></td></tr>
           <tr><th scope="row">見回す・上下</th><td><b>右スティック</b>（よこは はなすと もどる）。<b>R3</b>（右スティックを 押す）で もとに</td></tr>
@@ -3090,12 +3093,13 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>地図の表示</b>：<b>雪</b>（雪の 冬）／<b>写真</b>（航空写真 そのまま。木・ジブ なし）／<b>写真＋木</b>（航空写真に 木・ジブ・ジャンプ台・建物）</span></li>
           <li><span class="ht-n">2</span><span><b>選んだコースの表示</b>：<b>帯と矢印</b>／<b>細線</b>／<b>非表示</b></span></li>
-          <li><span class="ht-n">3</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
-          <li><span class="ht-n">4</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
-          <li><span class="ht-n">5</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
-          <li><span class="ht-n">6</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
-          <li><span class="ht-n">7</span><span><b>使い方</b>：この ページ</span></li>
-          <li><span class="ht-n">8</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
+          <li><span class="ht-n">3</span><span><b>フリーラン：操作の円から指を離すと</b>：<b>何もしない</b>（ジャンプは 左下の ボタン）／<b>ジャンプ</b>（円から 指を 離しても とぶ。ジャンプボタンも 使えます）</span></li>
+          <li><span class="ht-n">4</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
+          <li><span class="ht-n">5</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
+          <li><span class="ht-n">6</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
+          <li><span class="ht-n">7</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
+          <li><span class="ht-n">8</span><span><b>使い方</b>：この ページ</span></li>
+          <li><span class="ht-n">9</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
         </ol>
       </div>
     </section>
@@ -3491,7 +3495,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=4996cf91"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=fa482dc5"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 

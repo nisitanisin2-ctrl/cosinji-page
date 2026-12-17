@@ -4990,7 +4990,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 新雪では 進路が 変わるのを 待ってから 体を たおす。
     const snow=!pwDepth.value||crash||FR.on&&(FR.air||FR.ramp||FR.jib||FR.pipe||FR.sk)?0:pwAt(riderM.position.x,riderM.position.z);
     const ahead=(gear!==1&&!bog?.4:.55)*(1-1.24*snow);
-    let acc=FR.on?(FR.air||crash||FR.jib?0:FR.v*((1-ahead)*FR.w+ahead*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*12)); acc=rAccS; } else rAccS=acc;
+    let acc=FR.on?(crash||FR.jib||FR.air&&FR.pa?0:FR.air?.6*FR.v*FR.w:FR.v*((1-ahead)*FR.w+ahead*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*12)); acc=rAccS; } else rAccS=acc;
     // v737：上から 見る 再生（すべる人を 見る）は 早送り（体の 計算では 時速 300km を こえる）で、道の 小さな 切りかえが 1秒に 4〜5回 来る。そのまま 体に 伝えると 0.2秒ごとに 左右の 手が 入れかわって とび、
     //  ストックも つきっぱなしで 腕が いそがしい。早送りの 間は 横の 力を コースの 大きな 曲がり（まん中の 線の 曲がり Kc に ふつうの 速さ 16m/秒）だけに して、上体と 腕は しずかに 下を 向いた まま、板だけ 左右に ふる（上手な 人の 小回りの 形）
     const ffW=!FR.on&&!follow&&anim&&anim.kind==="ski"&&!anim.stop?sst(1.5,3,v/16):0; if(ffW>0){ const W=anim.W, vr=Math.min(v,16), aC=W&&W.Kc&&anim.sM!=null?vr*vr*wLin(W,W.Kc,anim.sM+8):0; if(dt>0) rAccW+=(aC-rAccW)*(1-Math.exp(-dt*6)); else rAccW=aC; acc+=(rAccW-acc)*ffW; } else rAccW=acc;
@@ -5441,9 +5441,18 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 低速で板だけを回した瞬間も、追加抵抗はグリップの半分まで。
     return Math.min(extra,plow,.5*grip)*sst(.005,.20,s)*sst(.02,.75,FR.v*slip);
   }
+  // v771：空中で 左右に 少し 動ける：左右の 入力で 進む 向きを ゆっくり 曲げる（横の 加速は 約 0.35G まで、1回の 空中で 約 20° まで。
+  //  効きはじめは 約 0.13 秒）。とび出した ときは まっすぐ から（地上の ターンは 空中に もちこまない）。パイプから とんだ ときは パイプの 動きの まま
+  const AIRT={a:3.5,cap:.35,k:8};
+  function frAirTurn(dt,sx){ if(FR.pa){ FR.ah=0; return 0; }
+    if(FR.ah==null){ FR.ah=0; FR.w=0; }
+    const hv=Math.max(3,FR.avh!=null?FR.avh:FR.v), used=FR.ah; let tgt=-sx*Math.min(.7,AIRT.a/hv);
+    if(tgt*used>0&&Math.abs(used)>=AIRT.cap-1e-4) tgt=0; // もう いっぱい 曲がった 向きには それ以上 曲がらない
+    let w=FR.w+(tgt-FR.w)*(1-Math.exp(-dt*AIRT.k));
+    const nu=Math.max(-AIRT.cap,Math.min(AIRT.cap,used+w*dt)); if(dt>0) w=(nu-used)/dt; FR.ah=nu; return w; }
   function frPhys(dt){ const slip=FR.pivotSlip||0, sx=FR.sx*(1-slip), sy=FR.sy;
     if(FR.air||FR.jib||FR.sk)clearEdge();
-    if(!FR.air){ FR.avh=null; FR.vt=null; FR.flightTime=0;FR.fold=0; } // とんで いる 間の 横の 速さ（とび出した ときの まま。空気で 少し へる）と 本当の 上下の 速さ
+    if(!FR.air){ FR.avh=null; FR.vt=null; FR.flightTime=0;FR.fold=0; FR.ah=null; } // とんで いる 間の 横の 速さ（とび出した ときの まま。空気で 少し へる）と 本当の 上下の 速さ
     if(FR.jib){ frJibStep(dt); return; } // ジブの 上
     if(FR.sk){ frSkStep(dt); return; } // サンキッドの 上
     if(!FR.air){
@@ -5474,8 +5483,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       const drift=-FRG*cross/Math.max(3,FR.v)*weight*.42;
       turn+=Math.max(-.31,Math.min(.31,drift))*sst(.6,4,FR.v);
     }
-    FR.w+=(turn-FR.w)*(1-Math.exp(-dt*response));
-    if(FR.air||(!inP&&sy<-.1&&FR.v<.12))FR.w=0;
+    if(FR.air) FR.w=frAirTurn(dt,sx); // v771：空中は 左右で 少しだけ 曲がる（パイプから とんだ ときは 0）
+    else { FR.w+=(turn-FR.w)*(1-Math.exp(-dt*response)); if(!inP&&sy<-.1&&FR.v<.12) FR.w=0; }
     if(!FR.air&&FR.v>1&&Math.abs(FR.w)>.09)FR.lastTurn=Math.sign(FR.w);
     // 横すべり（FR.skid 0〜1）：カービングの 板は 半径 CVR より 急に 曲がる ぶん（おそい ときの 小回り）、ほかは 食いつきを こえる ぶん
     const cvX=cvG?Math.max(0,Math.abs(FR.w)-FR.v/(CVR*deck().period))*FR.v:0; FR.skid=cvG?(cvX>.05?cvX/Math.max(.5,Math.abs(FR.w)*FR.v):0):(dem>ag?1-ag/dem:0);
@@ -5489,7 +5498,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     let le=0; if(cv&&!FR.air){ const al=Math.abs(FR.w*FR.v); le=al*(CVL[0]+CVL[1]*Math.min(1.5,al/12.3)**2*sst(5,11,FR.v))+.35*cvX; }
     FR.pv=null; FR.pipe=FR.pa?FR.pa.o:null;
     if(FR.pa){ const P=FR.pa; P.t+=dt; FR.h=wrapA(P.h0+wrapA(P.h1-P.h0)*ss3((P.t/P.T-.1)/.75)); } // パイプから とんだ：空中で 向きを かえて 壁へ もどる
-    else if(!FR.air) FR.h=wrapA(FR.h+FR.w*dt); // 空中で回せるのは体と板。重心の水平進路は維持
+    else FR.h=wrapA(FR.h+FR.w*dt); // 空中は frAirTurn の 少しの 曲がりだけ（v771。それまでは 進路を そのまま 保った）
     let fx=Math.sin(FR.h), fz=Math.cos(FR.h), sW, s;
     if(pp){ const o=pp.o, ca=o.ax*fx+o.az*fz, cc=o.cx*fx+o.cz*fz; sW=ca*pp.gu+cc*pp.gv; s=ca*pp.gu/EX+cc*pp.gv; } // パイプの 外がわの 雪の 坂（本当の 大きさ）
     else { sW=frSlope(FR.x,FR.z,fx,fz); const rp0=FR.air?null:rampAt(FR.x,FR.z); s=sW/EX+(rp0?rp0.k*Math.cos(FR.h-rp0.r.h):0); } // ジャンプ台の 上は 台の 坂も
@@ -6040,7 +6049,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   $("#frBtn").onclick=()=>frPkOpen(); frPinBtn.onclick=()=>frPkOpen(); $("#frExit").onclick=()=>frStop();
   const frCoarse=matchMedia("(pointer: coarse)").matches;
   function frHelpShow(again){ if(!again){ const n=store.get("frHelpN",0)|0; if(n>=3) return; store.set("frHelpN",n+1); } /* 説明は はじめの 3回だけ */ frHelp.innerHTML=GP.seen&&gpGet()?"<b>左スティック</b>でターン・加速　<b>A</b> ジャンプ":frCoarse&&frCtl==="tilt"?"<b>左右</b>に傾けてターン　<b>奥</b>で加速・<b>手前</b>で減速"
-      :frCoarse?"右下の円を <b>上へ</b> 動かして加速<br><b>左右</b> でターン　<b>下</b> で減速"
+      :frCoarse?"右下の円を <b>上へ</b> 動かして加速<br><b>左右</b> でターン　<b>下</b> で減速"+(frRelJ?"<br>円から <b>指を離すと</b> ジャンプ":"")
       :"<b>↑</b> 加速　<b>↓</b> 減速　<b>← →</b> ターン<br><b>スペース</b> ジャンプ　<b>Esc</b> 終了";
     frHelp.classList.remove("gone"); clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>frHelp.classList.add("gone"),5000); }
   function frHelpGone(){ if(frHelp.classList.contains("gone")||frHelp.soon) return; frHelp.soon=true; clearTimeout(frHelp.tm); frHelp.tm=setTimeout(()=>{ frHelp.classList.add("gone"); frHelp.soon=false; },1250); }
@@ -6096,10 +6105,18 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const d=Math.atan2(Math.sin(a-frCir.a),Math.cos(a-frCir.a)); frCir.a=a; frCir.tl=now;
     if((d*frCir.acc<0&&Math.abs(d)>.12)||now-frCir.t0>1600){ frCir.acc=d; frCir.t0=now; return; }
     frCir.acc+=d; if(Math.abs(frCir.acc)>=5.76){ const dir=frCir.acc>0?1:-1; frCir.done=true; frCir.acc=0; if(frSpinSw(dir)) frCir.used=true; } } // dir：画面で 左回りに なぞる＝上から 見て 左回り
+  // v771：メニューの「操作の円から指を離すと」＝ジャンプ のとき、円から 指を はなすと ジャンプ（左下の ジャンプボタンも そのまま 使える）。
+  //  短く ふれて はなす（0.28秒 未満）と すばやい ジャンプ（つづけて ジャンプボタンで スイッチ）。空中で ふれた 指・クルッと 回した 指は、はなしても ジャンプしない
+  let frRelJ=store.get("frRelJ",0)===1, frDownT=0, frAirTap=false;
+  const rjBs=$$("#mmRelJ [data-v]");
+  function relJShow(){ rjBs.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===(frRelJ?1:0)))); }
+  relJShow(); rjBs.forEach(b=>b.onclick=()=>{ const on=b.dataset.v==="1"; if(on===frRelJ) return; frRelJ=on; store.set("frRelJ",on?1:0); relJShow(); });
+  function frRelJump(quick){ if(!FR.on||FR.lift||FR.sk||FR.crash||FR.air||TRK.on||RPL.on||frPkOn||studio.open) return; SND.wake(); frJump(quick); frHelpGone(); }
   frStick.addEventListener("pointerdown",e=>{ if(!FR.on||FR.lift||frCtl==="tilt"||frSid!==null)return;
-    e.preventDefault();e.stopPropagation();frCir.a=null; frCir.acc=0; frCir.done=frCir.used=false; frSid=e.pointerId; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
+    e.preventDefault();e.stopPropagation();frCir.a=null; frCir.acc=0; frCir.done=frCir.used=false; frSid=e.pointerId; frDownT=performance.now(); frAirTap=!!FR.air; frStick.classList.add("on"); try{ frStick.setPointerCapture(e.pointerId); }catch(_){} frStickAt(e); frHelpGone(); });
   frStick.addEventListener("pointermove",e=>{ if(e.pointerId!==frSid) return; e.preventDefault(); frStickAt(e); });
-  for(const evt of ["pointerup","pointercancel","lostpointercapture"])frStick.addEventListener(evt,e=>{
+  frStick.addEventListener("pointerup",e=>{ if(e.pointerId!==frSid) return; const j=frRelJ&&!frAirTap&&!frCir.used; frStickUp(true); if(j) frRelJump(performance.now()-frDownT<280); });
+  for(const evt of ["pointercancel","lostpointercapture"])frStick.addEventListener(evt,e=>{
     if(e.pointerId===frSid)frStickUp(true);
   });
   frStick.addEventListener("contextmenu",e=>e.preventDefault());
