@@ -5109,7 +5109,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const vpUpd=(c,v,dt)=>c<0||!(dt>0)?v:c+(v-c)*(1-Math.exp(-dt*(v>c?3:.5)));
   // v742：沈み込みの 深さは 速さでも かわる（👐 の「沈む」は 速い とき（時速 60km〜）の 深さ）：おそいほど 浅く（時速 30km で 約5割・10km で 約3割）。速さは 形を 決める 速さ（落ちても ゆっくり もどす）
   const snV=v=>.3+.7*sst(3,16.7,v);
-  let rSurf=null, rHd=null, rRate=0, rC=.3, rCr=0, rPrev=0, rS=0, rGx=0, rGz=0, rGOK=false, rEAs=0, rTk=0, rBk=0, rBS=1, rAir=0, rSkid=0, rLn=0, rLnV=0, rTSk=0, rTSkP=0, rAccS=0, rAccW=0, rTiS=0, rLd=0, rTH=0, rDC=0, rPh=0, rPhV=0, rAn=0, rFA=0, rAT=0, rVp=-1, rPs=0, rXo=0, rFw=0, rSn=0, rVP=-1; const rE=new THREE.Euler(), rHide={t:0}, rPlant={side:0,t:9,k:0}, rTmp=new THREE.Vector3(), rP={};
+  let rSurf=null, rHd=null, rRate=0, rC=.3, rCr=0, rPrev=0, rS=0, rGx=0, rGz=0, rGOK=false, rEAs=0, rTk=0, rBk=0, rBS=1, rAir=0, rSkid=0, rLn=0, rLnV=0, rTSk=0, rTSkP=0, rAccS=0, rAccW=0, rTiS=0, rLd=0, rTH=0, rDC=0, rPh=0, rPhV=0, rAn=0, rFA=0, rAT=0, rVp=-1, rPs=0, rXo=0, rFw=0, rSn=0, rVP=-1, rTT=0, rTs=0, rTL=1.2; const rE=new THREE.Euler(), rHide={t:0}, rPlant={side:0,t:9,k:0}, rTmp=new THREE.Vector3(), rP={};
   // 板（スキー）の 食いつき：エッジが 雪を つかんで 曲がれる 横の 力の 上限（m/s²）。スノボ 1G（スラロームは 1.2G）、スキー 1.1G（写真の 上手な 人の 深い ターンで 約45°）。こえる ぶんは 横すべり
   function frGrip(){ const T=BDST[bdIdx]||BDST[0]; return 9.8*(gear===1?(T.g||(T.sl?1.2:1)):frCv()?1.3:1.1); } // カービングは 少し 強く、スラロームは もっと
   // v732：カービングの 板（スキー。ボーゲン いがい）：エッジが 弧を 切って 進む（1.3G まで つかむ）
@@ -5140,7 +5140,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 横の 力（左ターンが ＋）：フリーランは 実際の 曲がりと、円で たおした 向き（これから 曲がる）を まぜる＝体が 先に かたむく（v740：スキーは 実際の 曲がりを 6割に：エッジが 立つ 前に 体だけ 内へ たおれこまない）。コースは 少し 先の 道の 曲がり
     // 新雪では 進路が 変わるのを 待ってから 体を たおす。
     const snow=!pwDepth.value||crash||FR.on&&(FR.air||FR.ramp||FR.jib||FR.pipe||FR.sk)?0:pwAt(riderM.position.x,riderM.position.z);
-    const ahead=(gear!==1&&!bog?.4:.55)*(1-1.24*snow);
+    const ahead=(gear===1?.4:bog?.55:.4)*(1-1.24*snow); // v778：スノボは 先に たおす ぶんを 少し へらす（.55 → .4）
     let acc=FR.on?(crash||FR.jib||FR.air&&FR.pa?0:FR.air?.6*FR.v*FR.w:FR.v*((1-ahead)*FR.w+ahead*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*12)); acc=rAccS; } else rAccS=acc;
     // v737：上から 見る 再生（すべる人を 見る）は 早送り（体の 計算では 時速 300km を こえる）で、道の 小さな 切りかえが 1秒に 4〜5回 来る。そのまま 体に 伝えると 0.2秒ごとに 左右の 手が 入れかわって とび、
     //  ストックも つきっぱなしで 腕が いそがしい。早送りの 間は 横の 力を コースの 大きな 曲がり（まん中の 線の 曲がり Kc に ふつうの 速さ 16m/秒）だけに して、上体と 腕は しずかに 下を 向いた まま、板だけ 左右に ふる（上手な 人の 小回りの 形）
@@ -5162,7 +5162,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     //  板の かたむき＝重心の かたむき＋アンギュレーション（rAn）：上手な 人は ひざ・腰を 曲げて 板だけを 深く たおし、上体は 起こす（ヒールは とくに。写真の ように 体を 起こし、ひざで 遠心力を おさえる）
     let ti, s, rEA=0;
     if(brd){ const phT=crash?0:(thC-cs)*(1-(rBS>0?.55:.7)*rBk)+rBS*Math.atan((rBS>0?.66:.42)*rBk*sst(.15,2.5,v)); // トゥで 止まる ときは 少し 浅く（体は 山がわへ 約23°）
-      if(dt>0){ const W=7.2, Z=.8, m=Math.max(1,Math.ceil(dt/.02)), h=dt/m; for(let i=0;i<m;i++){ rEA=W*W*(phT-rPh)-2*Z*W*rPhV; rPhV+=rEA*h; rPh+=rPhV*h; }
+      // v778：フリーランの 体の 切りかえ：まっすぐに もどる ところは 今までどおり、新しい がわへ たおれこむ 速さ（rPhV）だけに 上限（cap）。前の ターンの 長さ（rTL）に 合わせて、
+      //  かたむきが 前の がわの 8割 → 新しい がわの 8割 まで ターンの 長さの 約4割（0.35〜0.8秒）。上限を こえた ぶんは すぐに なめらかに おさえる（板が 平らに なる 一瞬で 体が 少し 止まる）。ブレーキの 姿勢（rBk）には かけない
+      let cap=0; if(FR.on&&!crash&&!FR.air&&!FR.jib&&!FR.sk&&!FR.pipe&&dt>0){ const sg=phT>.1?1:phT<-.1?-1:0; rTT+=dt; if(sg&&sg!==rTs){ if(rTs) rTL=Math.min(3,rTT); rTs=sg; rTT=0; }
+        const Ts=Math.max(.35,Math.min(.8,.4*rTL)); if(rBk<.05) cap=Math.max(.1,.8*Math.abs(phT)-.13)/Math.max(.1,1.85*Ts-.7); }
+      if(dt>0){ const W=7.2, Z=.8, m=Math.max(1,Math.ceil(dt/.02)), h=dt/m; for(let i=0;i<m;i++){ rEA=W*W*(phT-rPh)-2*Z*W*rPhV; rPhV+=rEA*h; if(cap&&rPh*rPhV>0&&Math.abs(rPhV)>cap) rPhV=Math.sign(rPhV)*(cap+(Math.abs(rPhV)-cap)*Math.exp(-h*25)); rPh+=rPhV*h; }
         const es=rPh+cs, u=Math.min(1,Math.abs(es)/thM), anT=es>=0?(.06+.04*rDC)*u:-(.16+.08*rDC)*u; rAn+=(anT*bST.u.edge/100-rAn)*(1-Math.exp(-dt*9));
         rFA+=(Math.max(-1,Math.min(1,.4*Math.tanh(rPh/.06)*rPhV))-rFA)*(1-Math.exp(-dt*6)); rEAs+=(rEA-rEAs)*(1-Math.exp(-dt*10)); } // 体重の 前後：ターンの 入り（かたむきが 深く なる）は 前足、ぬけは 後ろ足
       const es=rPh+cs; ti=Math.min(1,1.09*Math.tan(Math.min(1.2,Math.abs(es)))); s=es>(rS>0?.015:.045)?1:(es<-(rS<0?.015:.045)?-1:0); }
@@ -5628,7 +5632,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     // 横にずれたまま進路だけが反転しないよう、エッジ解放中は旋回速度をゼロへ近づける。
     const release=FR.edgeRelease>0&&sy<0&&!inP&&!FR.ramp;
     let turn=release?0:-sx*wC*(FR.air||inP?1:Math.pow(deck().period,-.65));
-    let response=release?18:cvG?9-4.5*sst(6,14,FR.v):9;
+    // v778：スノボの 切りかえ：曲がる 向きが 逆に なる ときは 板が 平らを 通る ぶん、曲がりの 入れかわりを 少し ゆっくり。終わる ターンが 長いほど ゆっくり（新しい 向きの 8割 まで 約0.3〜0.4秒。前は いつも 約0.25秒）。
+    //  FR.tl＝今の ターンが 続いた 時間、FR.revT＝この 入れかわりの 時間（切りかえ 始めに 決める）
+    { const ls=!FR.air&&FR.v>1&&Math.abs(FR.w)>.09?Math.sign(FR.w):0; if(ls!==FR.ts){ FR.ts=ls; if(ls) FR.tl=0; } if(!FR.air) FR.tl=(FR.tl||0)+dt; }
+    if(gear===1&&!FR.air&&!inP&&!release&&turn*FR.w<0&&Math.abs(FR.w)>.1){ if(!FR.flip) FR.revT=Math.max(.3,Math.min(.4,.1+.2*(FR.tl||1))); FR.flip=true; }
+    else if(FR.flip&&(gear!==1||FR.air||inP||release||!turn||turn*FR.w>0&&Math.abs(FR.w)>=.8*Math.abs(turn))) FR.flip=false;
+    let response=release?18:cvG?9-4.5*sst(6,14,FR.v):FR.flip?2.3/FR.revT:9;
     const depth=soft?Math.min(1,2*soft):0;
     if(!soft&&FR.pw)FR.pw=null;
     // v776：新雪では、曲がる 向きと 同じ がわの 斜め下（右ターンなら 右下）で 板の 後ろに 乗る（先が 浮きやすい 形）。まっすぐ 下は ブレーキの まま
