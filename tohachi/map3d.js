@@ -484,12 +484,12 @@ function build3D(THREE,img,litImg,forImg,treImg){
   function pwSlip(yaw){return sst(.055,.78,Math.abs(Math.sin(yaw)))}
   // 板の 前で 雪を 押し固める 分と、面を 横に ずらして かき分ける 分。
   function pwDrag(p,v,w,skid,load,q=null,cut=0){
-    const sub=q?q.sink:pwSinkV(p,v,load),side=Math.min(10,v*Math.abs(w));
+    const sub=q?.6*q.front+.4*q.rear:pwSinkV(p,v,load),side=Math.min(10,v*Math.abs(w)); // v776：雪を 押すのは おもに 板の 先
     // 板が 横に なる ほど、先で 押す 雪は へる。同じ 雪を 二度 数えない。
     const press=p*p*sub*(9.6+.75*v+3.2*load)*(1-cut*cut);
     const sweep=(.5*p+sub)*(.119*side+.105*v*skid);
     // 雪を 深く 押す ほど 減速。抜ける ときも 板を 進める 力は 足さない。
-    const glide=q?1-.22*q.up:1;
+    const glide=q?1-.4*q.up:1; // v776：浮いた 間は 雪の 抵抗が はっきり へる
     return pwSnow[pwKind].drag*((press+sweep)*sst(0,1.35,v)+glide*p*(.63+.054*v)*sst(0,.65,v));
   }
   // 進路が まっすぐでも、横に 向けた 板は 雪を 押す。力は 進む 向きに もどして 数える。
@@ -534,14 +534,15 @@ function build3D(THREE,img,litImg,forImg,treImg){
     q.liftV=-.5*p*(q.df+q.dr);
   }
   // 沈みは 深さに 対する 割合で 持つ。ふちで 雪が 浅くなっても 地面を つきぬけない。
-  function pwStep(o,dt,p,v,w,load,brake,bend,x,z,normal=0){
-    const bd=gear===1, d=deck(), snow=pwSnow[pwKind], rise=pwRise(v,p,bd,d);
+  function pwStep(o,dt,p,v,w,load,brake,bend,x,z,normal=0,tail=0){
+    // v776：tail＝板の 後ろに 乗る 量（新雪で 曲がる 向きと 同じ がわの 斜め下）。先が 上がり、少し 遅い 速さから 浮く
+    const bd=gear===1, d=deck(), snow=pwSnow[pwKind], tl=tail*sst(.4,2.5,v), rise0=pwRise(v,p,bd,d), rise=rise0+(1-rise0)*.4*tl;
     const move=sst(.7,5,v), flow=move*(.27+.73*rise), low=.949-.548*rise;
     const rock=(bd?.073:.052)*flow*(1-.65*brake);
     let q=o.pw;
     if(!q||q.bd!==bd||q.d!==d||q.kind!==pwKind||Math.abs(x-q.x)+Math.abs(z-q.z)>10){
       q=o.pw={bd,d,kind:pwKind,f:low-rock,r:low+rock,df:0,dr:0,roll:0,
-        pad:0,charge:0,hit:0,rebound:0,press:0,up:0,flex:0,flexV:0,x,z};
+        pad:0,charge:0,hit:0,rebound:0,press:0,up:0,flex:0,flexV:0,tl:0,store:0,pop:0,x,z};
     }
     q.x=x;q.z=z;
     // 荷重が 増すと まず 沈み、押し固めた 雪が 遅れて 支える。
@@ -557,7 +558,16 @@ function build3D(THREE,img,litImg,forImg,treImg){
     q.hit+=(press-q.hit)*(1-Math.exp(-dt*soft*14));
     q.charge+=(q.hit-q.charge)*(1-Math.exp(-dt*soft*4.2));
     const release=Math.min(1,Math.max(0,2.86*q.charge-1.89*q.hit)+.84*Math.max(0,support-stress));
-    q.rebound+=(flow*release*(pwKind===3?.82:1)*(1-.88*brake)*(1-.54*stress)-q.rebound)*(1-Math.exp(-dt*soft*12));
+    const rbT=flow*release*(pwKind===3?.82:1)*(1-.88*brake)*(1-.54*stress)*(1-.7*tl);
+    // v776：浮く ときは 速く、浮いた 上では 次に 雪を 押すまで ゆっくり おりる（ふわっと 止まる 間）
+    q.rebound+=(rbT-q.rebound)*(1-Math.exp(-dt*soft*(rbT>q.rebound?12:2.4+9.6*q.hit)));
+    // v776：後ろに 乗って 雪を 押すと 力が たまり、ゆるめた 分だけ 先から 大きく 浮く（ブランコを こぐ ように）。
+    //  雪を 押して いない とき（ターンの 切りかえ）に ゆるめると 長く 浮き、ターンの 途中で 押されて いると すぐ おりる
+    const drop=Math.max(0,q.tl-tl);
+    q.pop=Math.min(1,q.pop+drop*q.store*2.3*(pwKind===3?.8:1));
+    q.store+=(tl*move-q.store)*(1-Math.exp(-dt*(tl*move>q.store?4:6)));
+    q.tl=tl;
+    q.pop*=Math.exp(-dt*soft*(1.3+8*q.hit));
 
     // 地形の くぼみでは 重く、丸い 山を こえると 軽く なる。雪の しまりは 場所ごとに 少し ちがう。
     // 板が 進んだ 場所の 雪で 決めるので、止まると 同じ 圧に 落ちつく。
@@ -572,10 +582,11 @@ function build3D(THREE,img,litImg,forImg,treImg){
       q.flex+=q.flexV*h;
     }
     q.press=q.hit+(1-q.hit)*Math.min(.24,Math.max(0,q.flex));
-    q.up=q.rebound+(1-q.rebound)*Math.min(.26,Math.max(0,-1.14*q.flex));
+    const rb=Math.max(q.rebound,q.pop*move*.95);
+    q.up=rb+(1-rb)*Math.min(.26,Math.max(0,-1.14*q.flex));
     // 踏み込みで たわんだ 分、後半は 板の 先から 抜け、少し おくれて 後ろも 浮く。
-    const mid=low+flow*((bd?.57:.615)*q.press+.064*stress)-(bd?.418:.436)*q.up;
-    const trim=rock*(1-.76*q.press)+(bd?.196:.213)*q.up;
+    const mid=low+flow*((bd?.57:.615)*q.press+.064*stress+.05*tl)-(bd?.418:.436)*q.up;
+    const trim=rock*(1-.76*q.press)+(bd?.196:.213)*q.up+(bd?.15:.18)*tl*(1-.5*q.up); // v776：後ろに 乗ると 後ろが 沈み 先が 上がる
     const f=Math.max(.007,Math.min(.99,mid-trim)), r=Math.max(.025,Math.min(.99,mid+trim));
     // スキーは すばやく、ボードは 大きな 面で ゆったり もどす。
     const wf=soft*(f<q.f?21:17), wr=soft*(r<q.r?12.6:15.5), damp=1.85*snow.damp;
@@ -5536,7 +5547,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   }
   const brakeAngle=()=>gear===1?1.25:1.2, edgeRate=4.6;
   function snowBrake(dt,fx,fz,s,load,soft){
-    const input=FR.v>.12||FR.edgeSide?Math.max(0,-FR.sy):0, board=gear===1;
+    const input=(FR.v>.12||FR.edgeSide?Math.max(0,-FR.sy):0)*(1-(soft?FR.tailMix||0:0)), board=gear===1; // v776：新雪の 斜め下は 後ろに 乗る（板を 横に 向けない）
     if(!board&&ARMS[armIdx].bogen){ clearEdge(); return 0; }
     const pressure=FR.edgePressure||0, yaw=FR.edgeYaw||0;
     const cross=s>0&&(input||yaw||FR.edgeTail)?frSlope(FR.x,FR.z,fz,-fx)*KA:0;
@@ -5619,6 +5630,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     let response=release?18:cvG?9-4.5*sst(6,14,FR.v):9;
     const depth=soft?Math.min(1,2*soft):0;
     if(!soft&&FR.pw)FR.pw=null;
+    // v776：新雪では、曲がる 向きと 同じ がわの 斜め下（右ターンなら 右下）で 板の 後ろに 乗る（先が 浮きやすい 形）。まっすぐ 下は ブレーキの まま
+    const tailMix=soft&&!FR.air&&!(gear!==1&&ARMS[armIdx].bogen)?sst(.2,.6,Math.abs(sx)):0, tailIn=Math.max(0,-sy)*tailMix;
+    FR.tailMix=tailMix; FR.tail=(FR.tail||0)+(tailIn-(FR.tail||0))*(1-Math.exp(-dt*(tailIn>(FR.tail||0)?7:10)));
     let buried=0;
     if(soft){
       // 板を 先に 向けても、雪を 押すまで 進路は すぐに 変わらない。
@@ -5667,16 +5681,16 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
       a-=slip*slip*Math.min(4.2,.52*FR.v)+FR.cutDrag+.82*compression+KD*deck().drag*(CDA.up-CDA.tuck)*Math.max(0,sy)*.85*FR.climb*FR.v*FR.v;
       if(soft){
         const load=pwLoad(FR.v,FR.w,FR.edgePressure,FR.skid,FR.land);
-        const q=pwStep(FR,dt,soft,FR.v,FR.w,load,FR.edgePressure||0,compression,FR.x,FR.z,normalLoad);
+        const q=pwStep(FR,dt,soft,FR.v,FR.w,load,FR.edgePressure||0,compression,FR.x,FR.z,normalLoad,FR.tail);
         // 浅い 所だけ 下の 圧雪に かどが 届く。新雪では 板が 回るに つれて 雪の 抵抗が 増す。
-        const input=Math.max(0,-sy),bogen=gear!==1&&ARMS[armIdx].bogen;
+        const input=Math.max(0,-sy)*(1-tailMix),bogen=gear!==1&&ARMS[armIdx].bogen; // v776：斜め下は 後ろに 乗る 分だけ ブレーキに しない
         const cut=pwAcross(FR.v,input,FR.edgeYaw,bogen);
         a-=pwDrag(soft,FR.v,FR.w,FR.skid,load,q,cut);
         a-=6.5*(1-depth)*input+pwPlow(soft,FR.v,q,cut);
         // 深い 雪で 勢いを なくすと、ゆるい 坂では 板が 埋まる。
         if(FR.v<1.6&&s>-.18&&soft>.18){
           const stuck=sst(.18,.46,soft)*(1-sst(.38,1.6,FR.v))*(1-sst(.07,.18,-s));
-          a-=stuck*2.85;
+          a-=stuck*2.85*(1-.4*FR.tail);
         }
       }
       if(sy>0){
