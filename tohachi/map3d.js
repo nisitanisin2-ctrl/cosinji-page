@@ -5633,9 +5633,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const release=FR.edgeRelease>0&&sy<0&&!inP&&!FR.ramp;
     let turn=release?0:-sx*wC*(FR.air||inP?1:Math.pow(deck().period,-.65));
     // v778：スノボの 切りかえ：曲がる 向きが 逆に なる ときは 板が 平らを 通る ぶん、曲がりの 入れかわりを 少し ゆっくり。終わる ターンが 長いほど ゆっくり（新しい 向きの 8割 まで 約0.3〜0.4秒。前は いつも 約0.25秒）。
-    //  FR.tl＝今の ターンが 続いた 時間、FR.revT＝この 入れかわりの 時間（切りかえ 始めに 決める）
-    { const ls=!FR.air&&FR.v>1&&Math.abs(FR.w)>.09?Math.sign(FR.w):0; if(ls!==FR.ts){ FR.ts=ls; if(ls) FR.tl=0; } if(!FR.air) FR.tl=(FR.tl||0)+dt; }
-    if(gear===1&&!FR.air&&!inP&&!release&&turn*FR.w<0&&Math.abs(FR.w)>.1){ if(!FR.flip) FR.revT=Math.max(.3,Math.min(.4,.1+.2*(FR.tl||1))); FR.flip=true; }
+    //  FR.trnT＝今の ターンが 続いた 時間、FR.trnS＝その 向き（v779：シュプールの 前の 位置 FR.tl とは 別の 名前に）、FR.revT＝この 入れかわりの 時間（切りかえ 始めに 決める）
+    { const ls=!FR.air&&FR.v>1&&Math.abs(FR.w)>.09?Math.sign(FR.w):0; if(ls!==FR.trnS){ FR.trnS=ls; if(ls) FR.trnT=0; } if(!FR.air) FR.trnT=(FR.trnT||0)+dt; }
+    if(gear===1&&!FR.air&&!inP&&!release&&turn*FR.w<0&&Math.abs(FR.w)>.1){ if(!FR.flip) FR.revT=Math.max(.3,Math.min(.4,.1+.2*(FR.trnT||1))); FR.flip=true; }
     else if(FR.flip&&(gear!==1||FR.air||inP||release||!turn||turn*FR.w>0&&Math.abs(FR.w)>=.8*Math.abs(turn))) FR.flip=false;
     let response=release?18:cvG?9-4.5*sst(6,14,FR.v):FR.flip?2.3/FR.revT:9;
     const depth=soft?Math.min(1,2*soft):0;
@@ -6533,7 +6533,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function rpToggle(){ const R=RPL.R; if(!R||RPV.on) return; if(!RPL.play&&RPL.T>=R.dur-.05) rpSeekTo(R.live?rpStartT(R):0,true); RPL.play=!RPL.play; rpUi(); }
   // フリーランの 間に 見る ときは、いまの すべりを とっておいて、閉じたら その まま つづける
   function frSnap(){ const c=o=>o&&typeof o==="object"?Object.assign({},o):o;
-    return {F:Object.assign({},FR,{crash:c(FR.crash),jib:c(FR.jib),sk:c(FR.sk),pv:c(FR.pv),pa:c(FR.pa),ramp:c(FR.ramp),hist:FR.hist.map(p=>p.slice()),tl:FR.tl&&FR.tl.slice()}),K:Object.assign({},TRK),skS:frSkS,py:frPy,tp:frTP.slice(),th:frTHead,tc:frTG.drawRange.count,point:frPoint,tpr:frTPrev&&frTPrev.map(r=>r.slice()),tv:frTMesh.visible,cpP:frCpP,cpd:frCpd}; }
+    return {F:Object.assign({},FR,{crash:c(FR.crash),jib:c(FR.jib),sk:c(FR.sk),pv:c(FR.pv),pa:c(FR.pa),ramp:c(FR.ramp),hist:FR.hist.map(p=>p.slice()),tl:Array.isArray(FR.tl)?FR.tl.slice():null}),K:Object.assign({},TRK),skS:frSkS,py:frPy,tp:frTP.slice(),th:frTHead,tc:frTG.drawRange.count,point:frPoint,tpr:frTPrev&&frTPrev.map(r=>r.slice()),tv:frTMesh.visible,cpP:frCpP,cpd:frCpd}; }
   function frRestore(S){ Object.assign(FR,S.F); FR.sx=FR.sy=0; Object.assign(TRK,S.K); frSkS=S.skS; frPy=S.py; frTP.set(S.tp); frTHead=S.th;frTG.setDrawRange(0,S.tc);frPoint=S.point; frTPrev=S.tpr; frTA.clearUpdateRanges(); frTA.needsUpdate=true; frTAll=true; frTMesh.visible=S.tv; frCpP=S.cpP; frCpd=S.cpd;
     baseOK=false; lookYaw=lookPitch=0; lookHome=false; frStick.hidden=!!FR.sk; frSkip.hidden=!FR.sk; frCtlBox.hidden=!frTiltOK; frMini.hidden=false; miniT=0; frPlT=0; frWhereS=""; needDraw=true; }
   function rpOpen(R,o){ if(RPL.on||!R||R.n<2) return false; o=o||{}; if(FR.on&&(FR.lift||frPkOn)) return false; frTapEnd(true); if(ed.on) edEnd();
