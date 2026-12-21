@@ -12,7 +12,7 @@ const FILES = ['terrain.png', 'terrain_l.png', 'forest.png', 'trees.png', 'sat3d
   'near3d.jpg', 'near3d_h.png', 'near3d_l.png', 'mid3d.jpg', 'mid3d_h.png', 'mid3d_l.png', 'far3d.jpg', 'far3d_h.png', 'far3d_l.png',
   'ext/ext_h.png', 'ext/ext_l.png', 'ext/ext_f.png', 'ext/ext_t.png'];
 // フォルダごとに 1つの しるし（中の 絵 ぜんぶ。細かい 写真の かたまり。大きさは まちまち）→ "しるし"
-const DIRS = ['d18/', 'ext/d17/'];
+const DIRS = ['d18/', 'ext/d17/', 'ext/relief/'];  // ext/relief：氷ノ山側の 1m 標高（v780）
 const RE = /const IMGV=\{[^}]*\};/;
 
 // PNG・JPEG の 横・縦を 見出しから 読む

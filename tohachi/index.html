@@ -1439,6 +1439,18 @@ small{ font-size:max(.75rem, .83em); }
 #stView{flex:1 0 190px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#94c1e4,#eaf7ff 48%,#fafcff)}
 #stView canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
 #stView span{position:absolute;z-index:1;left:8px;top:8px;background:#123352de;padding:4px 9px;border-radius:9px;font-size:12px;pointer-events:none}
+#stView #stTarget:not([hidden]){display:inline-flex;align-items:center;gap:6px;background:#07364b;color:white;font-weight:700}
+#stTarget:not([hidden]) + #stInfo{display:none}
+#stTarget::before{content:"";width:9px;height:9px;background:#13dcff;border-radius:50%;box-shadow:0 0 0 2px #ffffff30}
+#studio #armPk .armpk-sl.st-mark{background:#d7f7ff;color:#07405a;border-radius:7px;box-shadow:inset 3px 0 #00abd0}
+#studio #armPk .st-mark input{accent-color:#007eaa}
+#studio #armPk .st-mark>span:first-child{padding-left:5px}
+.form-track{display:flex;align-items:center;min-width:0;min-height:30px}
+@media(any-pointer:coarse){
+  #studio .form-track{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:pointer}
+  #studio .form-track input{pointer-events:none}
+}
+#studio #armPk .st-mark output{color:#07516c}
 #stView #stPhase{left:auto;right:8px;top:auto;bottom:8px}
 #stTime{width:100%;margin:0;height:24px;accent-color:#8be4fc;touch-action:none}
 #map #stPanel .armpk{position:static;width:100%;height:100%;max-height:none!important;box-sizing:border-box;box-shadow:none;display:block}
@@ -2418,7 +2430,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  <header><strong id="studioTitle">板・フォーム詳細設定</strong><button id="stExit">完了</button></header>
  <div class="strow"><select id="stGear" aria-label="種目"><option>スキー</option><option>ボード</option></select><select id="stDeck" aria-label="板の種類"></select></div>
  <div class="strow"><select id="stStyle" aria-label="滑り方"></select><button id="stEdit" aria-controls="armPk" aria-expanded="false">フォーム調整</button></div>
- <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><div id="stView"><span id="stInfo"></span><span id="stPhase"></span></div>
+ <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
  <input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0">
  <div class="strow"><button id="stPlay">一時停止</button><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
  <div id="stPanel"></div>
@@ -2564,7 +2576,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <p class="ms-legend"><span><i class="lvdot c" style="--c:var(--lv1)" aria-hidden="true"></i>初級</span><span><i class="lvdot s" style="--c:var(--lv2)" aria-hidden="true"></i>中級</span><span><i class="lvdot d" style="--c:var(--lv3)" aria-hidden="true"></i>上級</span><span><i class="lvdot c" style="--c:var(--lv0)" aria-hidden="true"></i>初心者コース・道</span><span><i class="mr-lift" aria-hidden="true">1</i>数字＝リフト</span></p>
       <button type="button" class="howbtn" data-howto=""><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-help"/></svg>3Dマップの使い方</button>
       <p class="map-note">コースの位置は目安です。現地では案内板や係員の指示に従ってください。</p>
-      <details class="map-source"><summary>地図の出典と再現範囲</summary><p class="note" id="note3d">※ カフェテリア周辺の林間道・初心者コース・スカイバレイの下山コース・ワカバコースは国土地理院の航空写真と標高から道筋・道幅・路面を推定し、滑走用に補正しています。実地の通行判断には現地の案内をご確認ください。<br>※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）、写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（約0.5m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p></details>
+      <details class="map-source"><summary>地図の出典と再現範囲</summary><p class="note" id="note3d">※ カフェテリア周辺の林間道・初心者コース・スカイバレイの下山コース・ワカバコースは国土地理院の航空写真と標高から道筋・道幅・路面を推定し、滑走用に補正しています。実地の通行判断には現地の案内をご確認ください。<br>※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）を使い、氷ノ山山頂から氷ノ山国際周辺では1mメッシュのある範囲を優先して加工しています。滑る人の足もとは約1.95m間隔で描きます。写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（東鉢周辺は約0.5m、周辺の山は約1m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p></details>
     </div>
     <p class="sr" id="msLive" aria-live="polite"></p>
   </div>
@@ -2987,7 +2999,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <h3 id="ht-free-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーランの始め方</h3>
       <div class="ht-row">
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上の <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さや天気、板は出発前に変更できます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
-      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> <b>コース外の新雪</b> は、なし・15・30・40・45・50 cm から選びます。深さを選ぶと、<b>雪質</b>で超軽量パウダーから湿った新雪まで、4種類の滑り心地を試せます。ターンの入りで沈み、後半で板の先が浮きます。新雪では、曲がる向きと同じ側の<b>斜め下</b>（右ターンなら右下）で<b>板の後ろに乗り</b>、先が浮きやすくなります。押して雪に力をためてから離すと、先から大きく浮きます（ターンの切りかえで離すと長く浮きます）。まっすぐ下はブレーキのままです。緩い斜面で埋まったときはジャンプで少し前に進めます。新雪はシミュレーションです。現地で滑走できる範囲はスキー場の案内を確認してください。</p>
+      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> <b>コース外の新雪</b> は、なし・15・30・40・45・50 cm から選びます。深さを選ぶと、<b>雪質</b>で超軽量パウダーから湿った新雪まで、4種類の滑り心地を試せます。ターンの入りで沈み、後半で板の先が浮きます。新雪では、曲がる向きと同じ側の<b>斜め下</b>（右ターンなら右下）で<b>板の後ろに乗り</b>、先が浮きやすくなります。押して雪に力をためてから離すと、先から大きく浮きます（ターンの切りかえで離すと長く浮きます）。円をまっすぐ下に引くと減速します。<b>曲がりながら減速</b>するときは、左右に操作したまま<b>左下のブレーキを長押し</b>してください。緩い斜面で埋まったときはジャンプで少し前に進めます。新雪はシミュレーションです。現地で滑走できる範囲はスキー場の案内を確認してください。</p>
       <div class="ht-row">
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg>終了</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg>スキー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg>その他</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span><b>場所</b>（<kbd>P</kbd>）で出発地点を変更します。<b>終了</b>（<kbd>Esc</kbd>）で地図に戻ります。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span>視点のボタンでカメラを、<b>スキー</b>・<b>ボード</b> のボタンで道具を切り替えます。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>ボタンが隠れているときは <b>その他</b> を開きます。<b>再生</b>（<kbd>R</kbd>）で <button type="button" class="ht-link" data-ht="replay">リプレイ</button>、<b>音</b>（<kbd>M</kbd>）で滑走音を切り替えます。目線以外では <b>滑り方</b> や <b>板設定</b> も使えます。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>右上のミニマップを押すと近くと全体が切り替わります。赤い矢印が自分の位置です。左下に速度とコース名が出ます。</span></li><li><span class="ht-n" aria-hidden="true">5</span><span>スマホでは <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> と <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾き</b> を選べます。傾き操作では <b>まっすぐ</b> を押して今の持ち方を基準にします。</span></li></ol></div>
       <div class="ht-tw"><table class="ht-tbl">
@@ -3153,7 +3165,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <details class="acc"><summary>動きが 重い</summary><div class="accb">ほかの アプリや タブを 閉じると 軽く なります。</div></details>
       </div>
     </section>
-    <p class="ht-src">地形と 写真：国土地理院（標高 5m メッシュ・航空写真）。高さは 見やすい ように 1.35倍。</p>
+    <p class="ht-src">地形と 写真：国土地理院（標高 5m メッシュ、氷ノ山周辺の一部は 1m メッシュ・航空写真）。高さは 見やすい ように 1.35倍。</p>
   </div></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3468,7 +3480,7 @@ var T3D=null, t3dLoading=null;
 //  URL に「?v=しるし」を つける：絵を 新しくすると URL も かわるので、スマホに のこった 古い 控え（キャッシュ）の 絵を 新しい プログラムで 読まない
 //  （古い 近くの 山の 絵が まざると、山が 西へ 約500m・北へ 約1km ずれ、足りない 所が 0m に なって 壁と 緑の 平らな 所が できた）
 //  表は node tests/tohachi-imgver.js --write で 作りなおす（テストが 合っているか 見る）
-const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["64a8b661",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4"};
+const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["64a8b661",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"0b583501"};
 function imgV(p){ const k=p.replace(/^img\//,""), e=IMGV[k], v=Array.isArray(e)?e[0]:IMGV[k.replace(/[^/]*$/,"")]; return v?p+"?v="+v:p; }
 // 3D の 絵を 読む：しるしつきの URL で。読めなければ しるしなしで もう1回。大きさも たしかめ（w・h を わたさなければ 表の 大きさ）、
 //  ちがえば 控えを 使わずに 読みなおす（それでも ちがえば null＝その 絵は 使わない。まちがった 高さ・写真で 地形を 作らない）
@@ -3506,7 +3518,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=1b0fd5dc"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=4ba84be1"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
