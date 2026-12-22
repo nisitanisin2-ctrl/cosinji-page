@@ -667,8 +667,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
       if(!t){s[0]+=255*m;continue}
       pwFill(t,I,J);for(let c=0;c<4;c++)s[c]+=m*t.data[n+c];
     }
-    const e=(s[0]-.5)/PWE,w=Math.max(0,Math.min(1,-e/(PWA*s[3]+.001)));
-    return PWUP*s[2]*s[2]*sst(-.02,.05,e)-s[1]*w*(2-w);
+    const e=(s[0]-.5)/PWE,w=Math.max(0,Math.min(1,-e/(Math.max(PWA*s[3],.035)+.001))),q=sst(.078,.086,s[3]);
+    const mid=q<1?PWG*(1-q)*Math.max(0,1-s[3]/.078)*(1-sst(.018,.066,Math.abs(s[2]-.5)/PWX)):0;
+    return PWUP*q*s[2]*s[2]*sst(-.02,.05,e)-s[1]*w*(2-w)*(1-mid);
   }
   // 人を どこまで 上げても 板（先を のぞく）の 上の 面が 雪面より 2cm 下に のこるか。地面に 立たせた ときの 高さから 数える
   const pwFw=new THREE.Vector3(),pwAx=new THREE.Vector3();
@@ -690,11 +691,13 @@ function build3D(THREE,img,litImg,forImg,treImg){
   // 3 m ごとに すべった 所だけ 残す。描く ときは 96 m 四方を くり返し 使う。
   // v788：1点（約 9.4 cm）に 高さでは なく「みぞの ふちまでの 距離」を 入れる。細い みぞでも ふちが くっきり して、点の 数は 前の 1/4（絵の 大きさは 同じ）。
   //  R＝ふちまで（m、みぞの 中が −）× PWE ＋ .5、G＝底の 深さ（雪の 深さ ＝ 1）、B＝外に 積もった 雪（0〜1）、A＝壁の はば（÷ PWA m）
+  // v791：まっすぐ すべる スキーは 左右の 板に 1本ずつ、2本の 細い みぞ（間に 雪の うねが のこる）。その ときは A が 0〜20（小さいほど はっきり 2本）で、
+  //  B は まん中から 右への ずれ（m）× PWX ＋ .5。1点 約 9 cm でも、まん中を またいで まっすぐ つながる 数字なので 細い うねが ギザギザに ならない
   // 前の 記録の 15・30・50 cm は 同じ しるしの まま。空いていた 32 を 40 cm に 使う。
   // v761：45 cm を 足す。空いていた 96 を 使う（前の 記録は そのまま 読める。前の 版で 45 cm の 記録を 見ると 新雪なしで 再生される）
   const pwLevels=[0,.15,.30,.40,.50,.45],pwTags=[0,64,128,32,192,96];
   const pwRecorded=arm=>pwLevels[pwTags.indexOf(arm&224)]||0;
-  const PWT=3/32,PWE=2.2,PWA=.4,PWUP=.2,PWQ=18; // PWUP：外に 積もった 雪の いちばん 高い 所（雪の 深さ ＝ 1）、PWQ：1本の 線の 数字の 数
+  const PWT=3/32,PWE=2.2,PWA=.4,PWUP=.2,PWQ=19,PWX=1.39,PWG=.8; // PWUP：外に 積もった 雪の いちばん 高い 所（雪の 深さ ＝ 1）、PWQ：1本の 線の 数字の 数、PWG：2本の 間に のこる うねの 高さ（みぞの 深さ ＝ 1）
   let pwSheet=null,pwBook=null,pwSaved=null,pwLast=-1;
   const pwDug={value:new THREE.Vector4()}; // 雪の 皮を 本当に くぼませて いる 所（まん中 x・z と 広さ）。圧雪用の 平らな 滑り跡は ここでは 描かない。w＝かげの 濃さ（天気）
   const pwKey=(i,j)=>j*65536+i;
@@ -708,11 +711,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const sample=(i,k)=>pwSample(a,o+i,k);
     const speed=sample(12,500),ski=deckList[a[o+48]>>5]||deckList[0];
     pwCarve(a[b+1],a[b+3],a[o+1],a[o+3],bd,ski,pwRecorded(a[o+47]),speed,sample(13,8000)*speed,sample(26,10000),sample(28,10000),
-      sample(19,10000)+sample(39,10000)-sample(11,10000),sample(18,32000),.5*(sample(51,10000)+sample(52,10000)));
+      sample(19,10000)+sample(39,10000)-sample(11,10000),sample(18,32000),.5*(sample(51,10000)+sample(52,10000)),(a[o+47]&31)===5);
   }
   // ターンの 山の 度合い：進む 向きが まっすぐ 下に 近い ほど 1。切り替えや 斜めに すべる 所は 0
   function pwApex(x,z,dx,dz){const g=frFall(x,z,6);return g[2]<.03?.4:sst(.7,.97,dx*g[0]+dz*g[1])}
-  function pwCarve(x,z,X,Z,bd,ski,depth,speed,acc,ti,brake,yaw=0,land=0,cutDepth=-1){
+  // v791：左右の 板が 別べつの みぞを 残す 度合い。まっすぐ ＝ 1、曲がる・横に ずれる・ブレーキ・着地・ハの字（vee）と スノボ ＝ 0（1本に まとまる）
+  function pwPair(bd,acc,slip,brake=0,land=0,vee=false){return bd||vee?0:(1-sst(.9,2.6,Math.abs(acc)))*(1-sst(.06,.3,slip))*(1-sst(.06,.35,brake))*(1-.8*sst(.15,.6,land))}
+  const pwHalf=W=>Math.max(.1,.05*W+.04)+.05*W+.012; // 2本の ときの、まん中から 外の ふちまで（板の まん中は 左右 10 cm）
+  function pwCarve(x,z,X,Z,bd,ski,depth,speed,acc,ti,brake,yaw=0,land=0,cutDepth=-1,vee=false){
     const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz);
     if(len<.006||len>9||(!pwBase(x,z,depth)&&!pwBase(X,Z,depth)))return;
     // v787：通った 線は 数字だけ 残し、絵（3 m 四方）は 近くに 来た ときに つくる。長く すべっても 軽く、リプレイで とばしても すぐ 出る
@@ -723,13 +729,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const side=acc>0?-1:1,bend=Math.abs(Math.tanh(acc/5)),apex=bend*pwApex(x,z,dx/len,dz/len);
     const skid=deckLength(ski,bd)*(.3*slip*slip+.07*brake); // 板が 横を 向くと、テールが 雪を はらう
     const half=(bd?.118:.128+.018*ti)*deckWidth(ski,bd)+.012+.45*skid+.02*land;
-    const now=[half,side*bend*(.02+.18*apex+.55*skid),side*bend*load*(.3+.7*apex)*sst(2.5,9,speed),.05+.6*sink,apex*load];
+    const now=[half,side*bend*(.02+.18*apex+.55*skid),side*bend*load*(.3+.7*apex)*sst(2.5,9,speed),.05+.6*sink,apex*load,pwPair(bd,acc,slip,brake,land,vee)];
     const B=pwBook,E=B.e,was=E&&E.bd===bd&&Math.abs(E.x-x)+Math.abs(E.z-z)<.04?E.v:now; // 前の 線と 太さ・深さを なめらかに つなぐ
-    if(was!==now){const k=1-Math.exp(-len/.8);for(const i of [1,2,4])now[i]=was[i]+(now[i]-was[i])*k}
+    if(was!==now){const k=1-Math.exp(-len/.8);for(const i of [1,2,4])now[i]=was[i]+(now[i]-was[i])*k;now[5]=was[5]+(now[5]-was[5])*(1-Math.exp(-len/(now[5]>was[5]?1.8:.7)))} // 2本に 分かれるのは ゆっくり（ターンの 切り替えでは ほとんど 分かれない）
+    now[0]+=(pwHalf(deckWidth(ski,bd))-now[0])*now[5];
     B.e={x:X,z:Z,bd,v:now};
     if((B.n+1)*PWQ>B.s.length){const a=new Float32Array(B.s.length*2);a.set(B.s);B.s=a}
     const far=v=>v[0]+Math.abs(v[1])+Math.max(.24,.2+1.5*Math.abs(v[2])),reach=Math.max(far(was),far(now));
-    B.s.set([x,z,dz/len,-dx/len,len,reach,...was,...now,1-sst(.12,.42,depth),0],B.n*PWQ); // さいごの 前＝浅さ（浅い 雪ほど 壁が 立つ）
+    B.s.set([x,z,dz/len,-dx/len,len,reach,...was,...now,1-sst(.12,.42,depth)],B.n*PWQ); // さいごの 前＝浅さ（浅い 雪ほど 壁が 立つ）
     const i1=Math.floor((Math.max(x,X)+reach)/3),j1=Math.floor((Math.max(z,Z)+reach)/3);
     for(let j=Math.floor((Math.min(z,Z)-reach)/3);j<=j1;j++)for(let i=Math.floor((Math.min(x,X)-reach)/3);i<=i1;i++){
       const k=pwKey(i,j);let t=B.get(k);
@@ -773,14 +780,14 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const t=new THREE.DataTexture(D,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;
     t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t;
   }
-  // まだ 絵に して いない 線を この 3 m 四方に 刻む。どの 順番で 刻んでも 同じ 絵に なる。
+  // まだ 絵に して いない 線を この 3 m 四方に 刻む。いつも すべった 順に 刻むので、作り直しても 同じ 絵に なる。
   const pwFlat=new Uint8Array(4096);for(let k=0;k<4096;k+=4)pwFlat[k]=255;
   function pwFill(t,I,J){
     if(!t.data){t.data=pwFlat.slice();t.f=0;t.m.fill(0)}
     if(t.f===t.k.length)return;
     const B=t.b.s,D=t.data,x0=I*3,z0=J*3,G=pwLumps||(pwLumps=pwLumpMap()),gi=(I&3)*32,gj=(J&3)*32;
     for(;t.f<t.k.length;t.f++){
-      const o=t.k[t.f]*PWQ,x=B[o]-x0,z=B[o+1]-z0,ux=B[o+2],uz=B[o+3],len=B[o+4],R=B[o+5],thin=B[o+16];
+      const o=t.k[t.f]*PWQ,x=B[o]-x0,z=B[o+1]-z0,ux=B[o+2],uz=B[o+3],len=B[o+4],R=B[o+5],thin=B[o+18];
       const X=x-uz*len,Z=z+ux*len;
       const ia=Math.max(0,Math.floor((Math.min(x,X)-R)/PWT)),ib=Math.min(31,Math.floor((Math.max(x,X)+R)/PWT));
       const ja=Math.max(0,Math.floor((Math.min(z,Z)-R)/PWT)),jb=Math.min(31,Math.floor((Math.max(z,Z)+R)/PWT));
@@ -789,9 +796,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
         const end=along<0?-along:along>len?along-len:0,across=rx*ux+rz*uz,abs=end?Math.hypot(end,across):Math.abs(across);
         if(end>.4||abs>R)continue;
         const f=along<=0?0:along>=len?1:along/len,q=o+6,g=1-f; // 線の はじめと おわりの 太さ・深さを なめらかに つなぐ
-        const P=B[q+1]*g+B[q+6]*f,F=B[q+2]*g+B[q+7]*f,out=across*P>0;
-        const wide=out?Math.abs(P):0,big=out?B[q+4]*g+B[q+9]*f:0,k=2*((gj+j)*128+gi+i),lump=G[k],crumb=G[k+1];
-        const rim=B[q]*g+B[q+5]*f+wide,e=abs-rim+(.004+.03*big)*lump+(.002+.02*big)*crumb;
+        const P=B[q+1]*g+B[q+7]*f,F=B[q+2]*g+B[q+8]*f,two=B[q+5]*g+B[q+11]*f,pair=two>.04,out=across*P>0;
+        const wide=out?Math.abs(P):0,big=out?B[q+4]*g+B[q+10]*f:0,k=2*((gj+j)*128+gi+i),lump=G[k],crumb=G[k+1];
+        const rim=B[q]*g+B[q+6]*f+wide,e=abs-rim+(.004+.03*big)*lump+(.002+.02*big)*crumb;
         // 外に 積もる 雪：ターンの 山の 外だけ、くだけた かたまりが のる。その 外に、とばされた つぶが ちらばる（外ほど まばら）
         let heap=0;
         if(end<.12){
@@ -805,10 +812,17 @@ function build3D(THREE,img,litImg,forImg,treImg){
         }
         const n=4*(j*32+i),v=Math.max(0,Math.min(255,Math.round(255*(e*PWE+.5)))),h=Math.max(0,Math.min(255,Math.round(255*heap)));
         if(v<255||h){
-          const d=Math.round(255*(B[q+3]*g+B[q+8]*f)),w=Math.min(255,Math.round(255/PWA*(.05-.015*thin+.85*wide)));
+          const d=Math.round(255*(B[q+3]*g+B[q+9]*f)),s=across>.3?0:Math.max(0,Math.round(255*(.5+PWX*across))),was=D[n+3]<21; // was：いま 2本の みぞの 数字が 入って いる（または 何も ない）
+          const hit=D[n]<255&&(was?D[n+3]>19||D[n+3]<17&&Math.abs(s-D[n+2])>28:pair); // 前に すべった 線と 交わる 所：間の うねは くずれて 1本に まとまる（A＝20 の しるし。あとの 線でも もどさない）
+          const w=hit&&pair?20:pair?Math.max(0,Math.min(20,Math.round(20*(1-two*(1+.22*lump+.2*crumb))))):Math.max(22,Math.min(255,Math.round(255/PWA*(.05-.015*thin+.85*wide))));
           // いちばん 中に 入って いる 線の 深さを 使う
-          if(v<D[n]||v===D[n]&&(d>D[n+1]||d===D[n+1]&&w>D[n+3])){D[n]=v;D[n+1]=d;D[n+3]=w}
-          if(h>D[n+2])D[n+2]=h;
+          if(v<D[n]||v===D[n]&&(d>D[n+1]||d===D[n+1]&&w>D[n+3])){
+            D[n]=v;D[n+1]=d;D[n+3]=w;
+            D[n+2]=pair?(was?s:Math.min(s,158))*sst(.04,.16,two):was?h:Math.max(D[n+2],h); // 分かれ始めは B を 0 から（となりの 1本の みぞと まざって 雪の こぶに ならない）
+          }else if(was){
+            if(!pair&&h>70&&D[n]>140){D[n+3]=22;D[n+2]=h} // 2本の みぞの 外に、ほかの ターンの 雪が 積もる
+            else if(hit){D[n+3]=20;if(!pair&&D[n+2]>158)D[n+2]=158}
+          }else if(!pair&&h>D[n+2])D[n+2]=h;
           if(v<160||h>5)t.m[j>>2]|=1<<(i>>2);
         }
       }
@@ -908,9 +922,13 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const form=`
         #define PWUP ${PWUP.toFixed(2)}
         float pwForm(vec4 c,float soft,vec2 k){
-          float e=(c.r-.5)/${PWE.toFixed(2)},w=clamp((.5*soft-e)/(c.a*${PWA.toFixed(2)}+soft+.001),0.,1.);
-          return c.b*c.b*smoothstep(-.02,.05,e)*k.y-c.g*w*(2.-w)*k.x;
-        }`;
+          float e=(c.r-.5)/${PWE.toFixed(2)},w=clamp((.5*soft-e)/(max(c.a*${PWA.toFixed(2)},.035)+soft+.001),0.,1.),q=smoothstep(.078,.086,c.a);
+          w*=2.-w;
+          // v791：2本の みぞの 間の うね（q＝0 が 2本の しるし）
+          if(q<1.)w*=1.-${PWG.toFixed(2)}*(1.-q)*max(0.,1.-c.a/.078)*(1.-smoothstep(.018-.3*soft,.066+.5*soft,abs(c.b-.5)/${PWX.toFixed(2)}))*(1.-smoothstep(.05,.2,soft));
+          return c.b*c.b*q*smoothstep(-.02,.05,e)*k.y-c.g*w*k.x;
+        }
+        float pwHeap(vec4 c){return c.b*smoothstep(.078,.086,c.a);}`;
     mat.onBeforeCompile=function(sh){
       winterOBC.call(this,sh);
       sh.uniforms.pwCut={value:tex};sh.uniforms.pwCenter={value:center};sh.uniforms.pwNear={value:near};sh.uniforms.pwMark8={value:near8};sh.uniforms.pwGrit={value:grit};sh.uniforms.pwSun={value:sunDir};
@@ -966,7 +984,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
           vec3 up=vec3(vNxz.x,vNy,vNxz.y)/max(vNy,.2);
           vec3 ray=normalize(pwAt4.xyz-cameraPosition);
           vec4 rag=textureLod(uRelief,vWxz*.71,max(2.6,log2(max(1.,180.*dot1))));
-          vec2 off=(rag.rg-.5)*(.05+.13*texture2D(pwCut,vWxz/96.).b)*(1.-smoothstep(12.,30.,dist)), at=vWxz+off; // ふちを 細かく くずす
+          vec2 off=(rag.rg-.5)*(.05+.13*pwHeap(texture2D(pwCut,vWxz/96.)))*(1.-smoothstep(12.,30.,dist)), at=vWxz+off; // ふちを 細かく くずす
           float by=distance(at,pwNear.xy), top=PWUP*thickness, fall=max(.02,-dot(ray,up)), y;
           pwUD=thickness*vec2((1.-pwNear.z*(1.-smoothstep(.45,pwNear.w,by))),PWUP*(1.-pwNear.z*(1.-smoothstep(.25,1.3,by))));pwSoft=.7*dot1; // 人の 足もとは まわりの 雪で うまる
           bool fast=uDetail<.5, miss=true;
@@ -1011,7 +1029,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
           hole=edge*clamp(-1.35*y/thickness,0.,1.);
           heap=edge*clamp(5.*y/thickness,0.,1.);
           // 飛びちった つぶ。積もった 雪が 多い ほど たくさん 出る。日の 方に つぶが あれば、その かげ
-          float litter=edge*texture2D(pwCut,at/96.).b, speck=0., grit=0.;
+          float litter=edge*pwHeap(texture2D(pwCut,at/96.)), speck=0., grit=0.;
           if(uDetail>.5&&litter>.02){
             float near=1.-smoothstep(14.,34.,dist), lod=log2(max(1.,48.*dot1));
             vec4 c0=textureLod(pwGrit,at/2.4,lod), c1=textureLod(pwGrit,(at+pwSun.xz*.026)/2.4,lod);
@@ -4902,11 +4920,11 @@ void main(){ float b=vD.x*.5, s=0.;
       let center=side*sep-(brd?.105:.027)*turn*(1-soft)*(1-slip);
       let lip=(.009+.18*depth+.069*slide+.061*land)*force,thinWall=1;
       if(pow){
-        // v788：新雪は 板の 幅だけの 細い 1本の みぞ（近くの 絵と 同じ 太さ）。スキーの もう 1本は たたむ
-        const one=lane?0:1;
-        core+=(one*((brd?.13:.15)+.25*slip*slip*deckLength(blade,brd)+.5*wide)-core)*pow;
-        center+=((one?.5*wide*(turn>0?1:-1):0)-center)*pow;
-        lip*=1-.75*pow;thinWall=1-pow*(1-.22*one);
+        // v788：新雪は 板の 幅だけの 細い 1本の みぞ（近くの 絵と 同じ 太さ）。スキーの もう 1本は たたむ。v791：まっすぐ すべる 間は 左右の 板に 1本ずつ
+        const one=lane?0:1,two=pwPair(brd,acc,slip,0,land,armIdx===5),W=deckWidth(blade,brd),k=one+(1-one)*two;
+        core+=(one*((brd?.13:.15)+.25*slip*slip*deckLength(blade,brd)+.5*wide)*(1-two)+(.05*W+.004)*two-core)*pow;
+        center+=((one?.5*wide*(turn>0?1:-1):0)*(1-two)+side*Math.max(.1,.05*W+.04)*two-center)*pow;
+        lip*=1-.75*pow;thinWall=1-pow*(1-.22*k);
       }
       const row=new Float32Array(cutRow);
       for(let i=0;i<cutPos.length;i++){
@@ -6403,7 +6421,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }else{
       if(dist<.02)return;
       // 自動で すべる ときも 同じ みぞを 残す。自由に すべる ときは 記録から 描く。
-      if(!FR.on&&pwDepth.value&&rP.powder)pwCarve(p.x,p.z,x,z,gear,deck(),pwDepth.value,rP.v,acc,rP.ti,rP.bk,rSkid+rTSk,0,rP.pw?.sink??-1);
+      if(!FR.on&&pwDepth.value&&rP.powder)pwCarve(p.x,p.z,x,z,gear,deck(),pwDepth.value,rP.v,acc,rP.ti,rP.bk,rSkid+rTSk,0,rP.pw?.sink??-1,armIdx===5);
       const count=Math.ceil(dist/(snowDetail.value===0?1.1:.81));
       const a=wrapA(h-p.h);
       for(let i=1;i<=count;i++){
