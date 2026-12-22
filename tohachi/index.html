@@ -1424,8 +1424,6 @@ small{ font-size:max(.75rem, .83em); }
 .btabs button{flex:1 0 22%;min-height:31px;padding:7px 1px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;font:bold 12px sans-serif}
 .btabs button[aria-pressed=true]{background:#076963;color:white}
 .fm-tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
-.btabs button.pro{background:#076963;color:white;border-color:transparent}
-.btabs button:disabled,.fm-line button:disabled{opacity:.45;cursor:default}
 .armpk-sl.brow{min-height:36px}
 </style><style>#studio{padding:0;border:0;border-radius:20px;width:min(680px,100vw);max-width:100vw;max-height:100dvh;background:#10263d;color:white;box-shadow:0 20px 70px #00142970}
 #studio::backdrop{background:#04182cd9}
@@ -1475,6 +1473,20 @@ small{ font-size:max(.75rem, .83em); }
 #fmMain .armpk-gh,#fmFold{margin-top:7px}
 .fm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px;font-size:12px;line-height:1.35;color:var(--sub)}
 .fm-line button{flex:none;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--text);font:600 12px sans-serif;cursor:pointer}
+/* v785：いちばん 上の つまみ「体の沈み込み」：1段目 名前と 値、2段目 軽く ―●― 深く、3段目 ひとこと */
+.armpk-sl.fm-deep{grid-template-columns:auto minmax(0,1fr) auto;gap:0 9px;margin:0;padding:8px 11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:.88rem}
+.fm-deep>span:first-child,.fm-deep output{grid-area:1/1/auto/-1}
+.fm-deep output{justify-self:end;font-size:.86rem}
+.fm-deep>span:nth-last-of-type(-n+2){grid-row:2;font-size:12px}
+.fm-deep>span:nth-last-of-type(2){grid-column:1}
+.fm-deep>span:last-of-type{grid-column:3}
+.fm-deep .form-track{grid-area:2/2;position:relative;min-height:40px}
+.fm-deep .form-track::before{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:2px;margin-left:-1px;border-radius:1px;background:var(--sub);opacity:.45}
+.fm-deep input{position:relative;height:34px}
+.fm-deep small{grid-area:3/1/auto/-1;font-size:11px;font-weight:500;line-height:1.35;color:var(--sub)}
+#studio #armPk .fm-deep.st-mark{border-radius:11px}
+#studio #armPk .fm-deep.st-mark>span:first-child{padding-left:0}
+#studio #armPk .fm-deep.st-mark small{color:#07516c}
 .fm-mine{flex:none;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--sub);font-size:11px;font-weight:700}
 .armpk:not(.mine) .fm-mine{display:none}
 #fmFold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
@@ -2135,7 +2147,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .map.pov3d:not(.free3d):not(.rp) #rideTools .speedbtn{width:48px}
 #map #frHelp{background:#092741e8;width:max-content;max-width:calc(100% - 32px);top:calc(125px + env(safe-area-inset-top));border:0;border-radius:15px;font-size:13px;line-height:1.75;font-weight:650;padding:9px 18px;box-shadow:var(--lift-shadow);text-align:center}
 #map .fr-gauge :is(.fr-spd,.fr-where){background:#0b2b47d9;border-radius:12px;color:white;font-weight:750}
-#map .fr-gauge .fr-where{font-size:12px;padding:6px 10px}
+#map .fr-gauge{gap:4px}
+#map .fr-gauge .fr-where{font-size:10.5px;padding:3px 8px;border-radius:9px}
 #map .fr-gauge .fr-spd{padding:7px 13px}
 #map #frStick,#map .fr-actions button:not(.held){background:#103453aa;border:1.6px solid #fff;box-shadow:0 2px 11px #0c254933, inset 0 0 0 3px #ffffff22}
 #map #frStick{box-shadow:calc(var(--pr,0)*11px) 0 0 0 #8fe0ffdd,0 2px 11px #0c254933,inset 0 0 0 3px #ffffff22}
@@ -2158,7 +2171,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #map .map.pov3d:not(.free3d):not(.rp) #rideTools .speedbtn{width:43px}
  #map #rideTools .ic .trail-icon{width:19px;height:19px}
  #map #frHelp{font-size:12px;padding:8px 10px}
- #map .fr-gauge .fr-where{font-size:11px}
+ #map .fr-gauge .fr-where{font-size:10px}
 }
 @media(min-width:740px){
  #map .map.free3d:not(.rp) #rideTools{width:min(564px,calc(100% - 154px - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -3023,10 +3036,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b> の4つの見出しで変えられます。変更はこの端末に保存されます。
               <details class="ht-fine"><summary>フォームの詳しい調整</summary>
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
-                <p><b>上級者フォーム</b> や <b>低いカービング</b> は、おすすめの形をまとめて入れるボタンです。<b>入れる前に戻す</b> で元の形に戻せます。</p>
-                <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。</p>
+                <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
+                <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。<b>入れる前に戻す</b> で元の形に戻せます。</p>
                 <p><b>スキー</b>　「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
-                <p><b>沈みこみ</b>（スキー）は、ターンの入りで外の板に体重をかける深さです。0〜25cm。時速60km以上で設定した深さ、時速30kmで約半分が目安です。足首の曲がり方によって浅くなることがあります。</p>
+                <p><b>ターンの沈み</b> は、ターンで外の板に体重をかけるときの腰の落とし方だけを変えます。スキーは「もっと細かく」の「腰・脚」、スノーボードは「連動」にあります。</p>
                 <p><b>二の腕の開き</b>（スキー）を大きくすると、体を傾けるほど、肩からひじまでが外へ開きます。「わきの開き」に足す角度で、0〜50°。手の位置だけを変えるときは「もっと細かく」の <b>手の開き</b> を使います。<b>足の開き</b> はターン中の両足の間隔で、20〜60cmの範囲で指定します。基本は36cmです。</p>
                 <p><b>基本にもどす</b> で、選んでいる滑り方の初期設定に戻ります。</p>
               </details>
@@ -3571,7 +3584,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=23b32b0f"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=e816257a"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
