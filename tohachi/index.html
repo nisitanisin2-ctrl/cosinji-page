@@ -697,7 +697,7 @@ body.fr3d .toast.on{ transform:translate(-50%,0); }
 .fr-ctl .fr-cal{ width:auto; padding:0 8px; }
 .fr-ctl .fr-cal .tx{ display:inline; font-size:.75rem; margin-left:3px; }
 /* ===== リプレイ：下の バー・録画中の 札・一覧（下から 出る シート）===== */
-.map.rp .fr-x, .map.rp .fr-stick, .map.rp .fr-ctl, .map.rp .fr-help, .map.rp .fr-skip, .map.rp #camBtn, .map.rp #gearBtn, .map.rp #armBtn, .map.rp #armPBtn, .map.rp .armpk{ display:none !important; }
+.map.rp .fr-x, .map.rp .fr-stick, .map.rp .fr-ctl, .map.rp .fr-help, .map.rp .fr-skip, .map.rp #camBtn, .map.rp #gearBtn, .map.rp #armBtn, .map.rp #armPBtn{ display:none !important; }
 .rp-bar{ position:absolute; z-index:6; left:50%; bottom:10px; transform:translateX(-50%); width:min(calc(100% - 16px),560px); box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-radius:16px; background:rgba(12,24,40,.74); color:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 6px 18px rgba(0,0,0,.25); }
 .rp-bar[hidden]{ display:none; }
 .map.full .rp-bar{ bottom:calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -1212,21 +1212,17 @@ small{ font-size:max(.75rem, .83em); }
 #map .speedbtn .ic, #map .fr-top .ic, #map .fr-ctl .ic{ font-style:normal; line-height:1; }
 #map .speedbtn.arm:not([data-n])::after{ content:none; } /* v740：👐 は 基本の ときは 番号なし（✎＝調整して いる） */
 #map .speedbtn.arm::after{ content:attr(data-n); position:absolute; right:-3px; bottom:-3px; min-width:16px; height:16px; padding:0 3px; box-sizing:border-box; border-radius:99px; background:var(--mt); color:#fff; font:800 .75rem/16px var(--f-num); text-align:center; }
-#map .armpk{ position:absolute; top:calc(100% + 8px); left:0; z-index:7; width:min(312px, calc(100vw - 24px)); padding:10px 10px 8px; box-sizing:border-box; border-radius:16px; background:var(--panel); color:var(--text); border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.22); pointer-events:auto; }
-#map .armpk[hidden]{ display:none; }
+.armpk{ padding:10px 10px 8px; box-sizing:border-box; border-radius:14px; background:var(--panel); color:var(--text); }
 .armpk-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 2px 6px; }
 .armpk-hd b{ min-width:0; font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.armpk-x{ flex:none; width:32px; height:32px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-weight:700; cursor:pointer; }
-#map .armpk{ overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; } /* 高さは 地図の 下の はしまで（map3d.js で きめる） */
 .armpk-b{ display:block; width:100%; min-height:32px; margin:6px 0 0; padding:4px 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:.8rem; font-weight:700; line-height:1.3; cursor:pointer; }
 .armpk-b[hidden]{ display:none; }
 .armpk-gh{ margin:2px 2px 0; font-size:.75rem; line-height:1.3; font-weight:700; color:var(--sub); }
-.armpk-sl{ display:grid; grid-template-columns:3.6em minmax(0,1fr) 6.2em; align-items:center; gap:6px; min-height:30px; margin:0 2px; font-size:.78rem; font-weight:700; }
+.armpk-sl{ display:grid; grid-template-columns:7.2em minmax(0,1fr) 4.6em; align-items:center; gap:6px; min-height:30px; margin:0 2px; font-size:.78rem; font-weight:700; }
 .armpk-sl input{ width:100%; min-width:0; height:26px; margin:0; accent-color:var(--mt); cursor:pointer; }
-.armpk-sl > span{ white-space:nowrap; } /* 「広げる」「沈む」を 2行に しない（スマホの 大きい 文字でも） */
+.armpk-sl > span{ white-space:nowrap; }
 .armpk-sl output{ font:600 .76rem/1.2 var(--f-num); text-align:right; white-space:nowrap; }
 .armpk-r{ margin:4px 2px 0; font-size:.75rem; line-height:1.35; color:var(--sub); }
-#armPkSp{ margin-top:4px; padding-top:2px; border-top:1px solid var(--line); }
 #map #sndBtn[aria-pressed="false"] .ic{ opacity:.55; }
 #runEnd svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
 .pb-sep{ flex:none; width:1px; height:22px; margin:0 1px; background:rgba(255,255,255,.9); box-shadow:0 0 2px rgba(14,26,43,.4); }
@@ -1338,7 +1334,7 @@ small{ font-size:max(.75rem, .83em); }
 .mm-seg button{ min-height:36px; }
 .mm-lbl{ margin:6px 16px 5px; }
 .mm-sep{ margin:6px 0 2px; }
-#m3dMenu .snow-settings{ margin:7px 12px 0; padding:0 4px; gap:6px; }
+#m3dMenu .snow-settings{ grid-template-columns:repeat(3,minmax(0,1fr)); margin:7px 12px 0; padding:0 4px; gap:6px; }
 .mm-more{ position:sticky; bottom:0; display:block; height:0; pointer-events:none; }
 .mm-more::before{ content:""; position:absolute; left:0; right:0; bottom:-8px; height:46px; background:linear-gradient(color-mix(in srgb, var(--panel) 0%, transparent), var(--panel) 80%); opacity:0; transition:opacity .18s; }
 .mm-more::after{ content:""; position:absolute; left:50%; bottom:3px; width:9px; height:9px; margin-left:-6px; border:solid var(--sub); border-width:0 2.2px 2.2px 0; transform:rotate(45deg); opacity:0; transition:opacity .18s; }
@@ -1427,16 +1423,34 @@ small{ font-size:max(.75rem, .83em); }
 .btabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
 .btabs button{flex:1 0 22%;min-height:31px;padding:7px 1px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;font:bold 12px sans-serif}
 .btabs button[aria-pressed=true]{background:#076963;color:white}
-.armpk-sl.brow{grid-template-columns:5em minmax(0,1fr) 4em;min-height:34px}
+.fm-tabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.btabs button.pro{background:#076963;color:white;border-color:transparent}
+.btabs button:disabled,.fm-line button:disabled{opacity:.45;cursor:default}
+.armpk-sl.brow{min-height:36px}
 </style><style>#studio{padding:0;border:0;border-radius:20px;width:min(680px,100vw);max-width:100vw;max-height:100dvh;background:#10263d;color:white;box-shadow:0 20px 70px #00142970}
 #studio::backdrop{background:#04182cd9}
-.stwrap{display:flex;flex-direction:column;gap:7px;padding:12px;height:min(850px,96dvh);box-sizing:border-box;overflow:auto}
-#studio header,.strow{display:flex;align-items:center;justify-content:space-between;gap:7px}
-#studio header{padding-left:6px;letter-spacing:.04em}
-#studio .strow>*,#stExit{font:600 14px sans-serif;color:#f2f8ff;background:#213f5e;border:1px solid #45617b;border-radius:10px;padding:5px 8px;min-height:36px;min-width:0;cursor:pointer}
-#studio .strow>*{flex:auto}
-#studio #stExit,#studio #stPlay,#studio #stEdit{background:#93e6f8;color:#092b45;border-color:transparent;white-space:nowrap}
-#stView{flex:1 0 190px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#94c1e4,#eaf7ff 48%,#fafcff)}
+.stwrap{display:flex;flex-direction:column;gap:8px;padding:12px;height:min(850px,96dvh);box-sizing:border-box}
+#studio header{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-left:6px;letter-spacing:.04em}
+#studio :is(#stExit,.st-play>:not(input),.st-row select){font:600 14px sans-serif;color:#f2f8ff;background:#213f5e;border:1px solid #45617b;border-radius:10px;padding:5px 8px;min-height:38px;min-width:0;cursor:pointer}
+#studio :is(#stExit,#stPlay){background:#93e6f8;color:#092b45;border-color:transparent;white-space:nowrap}
+#studio :is(button,select,summary,input):focus-visible{outline:2px solid #fff;outline-offset:1px}
+#stTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:13px;background:#0a1c2e}
+#stTabs button{min-height:38px;padding:0 2px;border:0;border-radius:10px;background:none;color:#b9d0e4;font:700 14px sans-serif;cursor:pointer}
+#stTabs button[aria-selected=true]{background:#93e6f8;color:#092b45}
+.st-pane{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.st-pane[hidden],.st-row[hidden]{display:none}
+.st-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:10px;min-height:48px;padding:2px 4px 2px 6px;font:600 14px/1.35 sans-serif}
+.st-row+.st-row{border-top:1px solid #ffffff17}
+.st-row small{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.35;color:#a9c3d8}
+#studio .st-row select{width:100%}
+.st-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:11px;background:#0a1c2e}
+.st-seg button{min-height:34px;padding:0 4px;border:0;border-radius:8px;background:none;color:#cfe0ee;font:600 13px sans-serif;cursor:pointer}
+.st-seg button[aria-pressed=true]{background:#93e6f8;color:#092b45;font-weight:700}
+.st-play{display:flex;align-items:center;gap:7px}
+#studio .st-play>:not(input){flex:none}
+#studio #stPlay{width:42px;padding:0;display:grid;place-items:center}
+#stPlay .trail-icon{width:19px;height:19px}
+#stView{flex:1 1 190px;min-height:120px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#94c1e4,#eaf7ff 48%,#fafcff)}
 #stView canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
 #stView span{position:absolute;z-index:1;left:8px;top:8px;background:#123352de;padding:4px 9px;border-radius:9px;font-size:12px;pointer-events:none}
 #stView #stTarget:not([hidden]){display:inline-flex;align-items:center;gap:6px;background:#07364b;color:white;font-weight:700}
@@ -1452,20 +1466,38 @@ small{ font-size:max(.75rem, .83em); }
 }
 #studio #armPk .st-mark output{color:#07516c}
 #stView #stPhase{left:auto;right:8px;top:auto;bottom:8px}
-#stTime{width:100%;margin:0;height:24px;accent-color:#8be4fc;touch-action:none}
-#map #stPanel .armpk{position:static;width:100%;height:100%;max-height:none!important;box-sizing:border-box;box-shadow:none;display:block}
-#map #stPanel .armpk[hidden]{display:none}
-#stPanel:empty,#stPanel:has(.armpk[hidden]){display:none}
-#stPanel{flex:1 0 220px;min-height:0}
-.stwrap:has(#armPk:not([hidden])) #stView{flex:0 0 clamp(145px,22dvh,205px)}
-#stPanel .armpk-sl.brow{grid-template-columns:6.2em minmax(0,1fr) 3.7em}
-#stPanel .armpk-hd{margin-bottom:4px}
-#stPanel .btabs button{padding:4px 1px;min-height:29px}
-#stPanel .btabs{margin-bottom:3px}
+#stTime{flex:1 1 60px;min-width:0;width:100%;margin:0;height:30px;accent-color:#8be4fc;touch-action:none}
+.stwrap:not([data-tab=gear]) #stInfo,.stwrap[data-tab=look] #stPhase{display:none}
+/* フォーム：見本は 小さく 上に 残し、つまみの 表だけ 中で 動く */
+.stwrap[data-tab=form] #stView{flex:0 0 clamp(150px,25dvh,235px)}
+#stP-form:not([hidden]){flex:1 1 0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+#stP-form .armpk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#fmMain .armpk-gh,#fmFold{margin-top:7px}
+.fm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px;font-size:12px;line-height:1.35;color:var(--sub)}
+.fm-line button{flex:none;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--text);font:600 12px sans-serif;cursor:pointer}
+.fm-mine{flex:none;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--sub);font-size:11px;font-weight:700}
+.armpk:not(.mine) .fm-mine{display:none}
+#fmFold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
+#fmFold>summary::-webkit-details-marker{display:none}
+#fmFold>summary::before{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+#fmFold[open]>summary::before{transform:rotate(45deg)}
 #stView span{font-size:11px;padding:3px 6px}
 
-#map #studioStart{background:#14597c;min-height:38px}
-@media(max-width:540px){#studio{border-radius:0}.stwrap{height:100dvh;padding:8px;gap:5px}#studio .strow>*{font-size:13px;padding:4px}}
+@media(max-width:540px){#studio{border-radius:0}.stwrap{height:100dvh;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:7px}#studio .st-play>select{font-size:13px;padding:4px}}
+/* 横長の 画面（パソコン・横に した スマホ）：左に 見本、右に 設定 */
+@media(min-width:900px),(max-height:520px) and (min-width:560px){
+ #studio{width:min(960px,100vw)}
+ #studio .stwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto minmax(0,1fr);gap:8px 14px;height:min(700px,100dvh)}
+ #studio header{grid-column:1/-1}
+ #studio #stView{grid-column:1;grid-row:2/-1;min-height:0}
+ #stTabs{grid-column:2}
+ .st-pane{grid-column:2;grid-row:3}
+}
+@media(max-height:520px) and (min-width:560px){
+ #studio{border-radius:0}
+ #studio .stwrap{gap:6px 12px;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .st-row{min-height:42px}
+}
 </style><style>
 .pwLine{display:flex;align-items:center;justify-content:space-between;background:#def3ff;color:#124160;border-radius:10px;padding:3px 5px 3px 12px;font-size:14px;font-weight:700;gap:4px}
 .pwLine select{font:inherit;background:#fff;color:#124160;border:1px solid #b1d8ed;border-radius:8px;padding:6px;min-width:0}
@@ -1899,10 +1931,10 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #frPickT{font-size:1.08rem;letter-spacing:.012em}
 #frPickT svg{color:var(--acc)}
 #frPick .pwLine{background:var(--panel2);color:var(--text);padding:5px 6px 5px 13px;margin:0}
-#frPick .pwLine select,#frPick .snow-settings select{background:var(--panel);color:var(--text);border:1px solid var(--line2);cursor:pointer;min-height:40px}
-#frPick .snow-settings{margin:9px 0 13px;gap:9px;font-size:.765rem;color:var(--sub)}
-#frPick .snow-settings select{margin-top:3px}
-#map #studioStart{border:1px solid var(--line2);background:var(--panel);color:var(--acc);font-size:.87rem;min-height:42px;border-radius:11px}
+#frPick .pwLine select{background:var(--panel);color:var(--text);border:1px solid var(--line2);cursor:pointer;min-height:40px}
+#map #studioStart{margin-top:9px;border:1px solid var(--line2);background:var(--panel);color:var(--acc);font-size:.87rem;min-height:48px;border-radius:11px}
+#studioStart>span{display:flex;flex-direction:column;min-width:0;line-height:1.35;text-align:left}
+#studioStart small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;font-weight:500;color:var(--sub)}
 #map #frPickGo{margin:10px 0 4px;background:#d83c18;min-height:48px}
 #frPickBody{padding:0 2px 10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 #frPickBody .frp-sec{font-size:.825rem;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin:14px 0 9px}
@@ -1915,24 +1947,21 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 @media(max-width:370px){
  #frPick .frp-card{padding:12px}
  #frPickBody .frp-row button{padding:5px 6px;font-size:.77rem}
- #frPick .snow-settings{gap:5px}
- #frPick .snow-settings select{font-size:.76rem;padding-inline:4px}
 }
 @media(min-width:820px),(orientation:landscape) and (min-width:560px) and (max-height:600px){
- #frPick .frp-card{width:min(100%,905px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto auto auto 1fr;gap:0 24px;padding:22px;height:min(100%,530px);overflow:auto}
+ #frPick .frp-card{width:min(100%,905px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto auto 1fr;gap:0 24px;padding:22px;height:min(100%,530px);overflow:auto}
  #frPick .frp-hd{grid-column:1/-1;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
  #frPick #frPickBody{grid-column:2;grid-row:2/-1;min-height:0;margin-top:0;overflow:auto;border-left:1px solid var(--line);padding-inline:22px 4px}
  #frPickBody .frp-sec:first-child{margin-top:0}
- #frPick .snow-settings{margin:14px 0 20px}
+ #map #studioStart{margin-top:14px}
  #map #frPickGo{margin-top:14px}
 }
 @media(max-height:600px) and (min-width:560px){
- #frPick .frp-card{column-gap:12px;padding:10px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr)}
+ #frPick .frp-card{column-gap:12px;padding:10px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto minmax(0,1fr)}
  #frPick .frp-hd{padding-bottom:4px;margin-bottom:7px}
  #frPick .pwLine{padding:2px 4px 2px 9px;font-size:.77rem}
- #frPick .pwLine select,#frPick .snow-settings select{min-height:34px;padding:3px;font-size:.76rem}
- #frPick .snow-settings{margin:4px 0 7px;gap:5px}
- #map #studioStart{min-height:36px}#map #frPickGo{margin-top:7px;min-height:40px;font-size:.85rem}
+ #frPick .pwLine select{min-height:34px;padding:3px;font-size:.76rem}
+ #map #studioStart{min-height:42px;margin-top:7px}#map #frPickGo{margin-top:7px;min-height:40px;font-size:.85rem}
  #frPick #frPickBody{padding-left:10px;min-height:164px}
  #frPickBody .frp-row button{font-size:.76rem;padding-inline:6px}
 }
@@ -1944,7 +1973,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #frPick .startHint{display:block;font-size:.86rem;line-height:1.78;color:var(--sub);margin:14px 0 0}
 }
 @media(max-height:380px) and (min-width:560px){
- #frPick .frp-card{grid-template-rows:auto auto auto auto auto auto}
+ #frPick .frp-card{grid-template-rows:auto auto auto auto auto}
  #frPick #frPickBody{min-height:176px}
 }
 #tabbar span{white-space:nowrap}
@@ -2109,6 +2138,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .fr-gauge .fr-where{font-size:12px;padding:6px 10px}
 #map .fr-gauge .fr-spd{padding:7px 13px}
 #map #frStick,#map .fr-actions button:not(.held){background:#103453aa;border:1.6px solid #fff;box-shadow:0 2px 11px #0c254933, inset 0 0 0 3px #ffffff22}
+#map #frStick{box-shadow:calc(var(--pr,0)*11px) 0 0 0 #8fe0ffdd,0 2px 11px #0c254933,inset 0 0 0 3px #ffffff22}
+#frStick .fr-knob{scale:calc(1 - .14*var(--pa,0))}
 #map #frStick.on{background:#0b528bcc}
 #map .fr-actions #jumpPad:not(.held){background:#0066a8dd}
 #map .fr-actions button:not(.held){font-weight:800;text-shadow:none}
@@ -2426,14 +2457,34 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 <div class="wrap">
 <!-- ============ MAP ============ -->
 <section id="map"><dialog id="studio" aria-labelledby="studioTitle">
- <div class="stwrap">
- <header><strong id="studioTitle">板・フォーム詳細設定</strong><button id="stExit">完了</button></header>
- <div class="strow"><select id="stGear" aria-label="種目"><option>スキー</option><option>ボード</option></select><select id="stDeck" aria-label="板の種類"></select></div>
- <div class="strow"><select id="stStyle" aria-label="滑り方"></select><button id="stEdit" aria-controls="armPk" aria-expanded="false">フォーム調整</button></div>
- <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
- <input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0">
- <div class="strow"><button id="stPlay">一時停止</button><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
- <div id="stPanel"></div>
+ <div class="stwrap" data-tab="gear">
+ <header><strong id="studioTitle">すべりの設定</strong><button type="button" id="stExit">完了</button></header>
+ <div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
+ <div id="stTabs" role="tablist" aria-label="設定の種類"><button type="button" role="tab" id="stT-gear" data-t="gear" aria-controls="stP-gear" aria-selected="true">板と雪</button><button type="button" role="tab" id="stT-ctl" data-t="ctl" aria-controls="stP-ctl" aria-selected="false" tabindex="-1">操作</button><button type="button" role="tab" id="stT-look" data-t="look" aria-controls="stP-look" aria-selected="false" tabindex="-1">景色</button><button type="button" role="tab" id="stT-form" data-t="form" aria-controls="stP-form" aria-selected="false" tabindex="-1">フォーム</button></div>
+ <div class="st-pane" id="stP-gear" role="tabpanel" aria-labelledby="stT-gear">
+  <div class="st-row"><span id="stGearL">種目</span><div class="st-seg" id="stGear" role="group" aria-labelledby="stGearL"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
+  <label class="st-row"><span>板</span><select id="stDeck"></select></label>
+  <label class="st-row"><span>滑り方</span><select id="stStyle"></select></label>
+  <div class="st-row" id="stFootRow" hidden><span id="stFootL">前の足</span><div class="st-seg" id="stFoot" role="group" aria-labelledby="stFootL"><button type="button" data-v="0" aria-pressed="false">左足</button><button type="button" data-v="1" aria-pressed="false">右足</button></div></div>
+  <label class="st-row"><span>コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label>
+  <label class="st-row" hidden><span>雪質</span><select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label>
+ </div>
+ <div class="st-pane" id="stP-ctl" role="tabpanel" aria-labelledby="stT-ctl" hidden>
+  <div class="st-row"><span id="stPressL">板を押す感じ<small>曲げ続けるほど弧がきつくなる</small></span><div class="st-seg" id="stPress" role="group" aria-labelledby="stPressL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">ふつう</button><button type="button" data-v="2" aria-pressed="false">強め</button></div></div>
+  <div class="st-row"><span id="stRelJL">円から指を離すと</span><div class="st-seg" id="stRelJ" role="group" aria-labelledby="stRelJL"><button type="button" data-v="0" aria-pressed="false">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div></div>
+  <div class="st-row" id="stCtlRow" hidden><span id="stCtlL">操作のしかた</span><div class="st-seg" id="stCtl" role="group" aria-labelledby="stCtlL"><button type="button" data-v="stick" aria-pressed="false">円</button><button type="button" data-v="tilt" aria-pressed="false">スマホの傾き</button></div></div>
+  <div class="st-row" id="stVibRow" hidden><span id="stVibL">振動<small>板を押しきった時や、転んだ時</small></span><div class="st-seg" id="stVib" role="group" aria-labelledby="stVibL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">あり</button></div></div>
+ </div>
+ <div class="st-pane" id="stP-look" role="tabpanel" aria-labelledby="stT-look" hidden>
+  <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label>
+  <label class="st-row"><span>空と光</span><select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label>
+  <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
+  <label class="st-row"><span>画質</span><select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label>
+ </div>
+ <div class="st-pane" id="stP-form" role="tabpanel" aria-labelledby="stT-form" hidden>
+  <div class="st-play"><button type="button" id="stPlay"></button><input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0"><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
+  <div class="armpk" id="armPk"><div class="armpk-hd"><b id="armPkT"></b><span class="fm-mine">調整ずみ</span></div><div id="fmTop"></div><div id="fmMain"></div><details id="fmFold"><summary>もっと細かく</summary><div id="fmSub"></div></details><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本にもどす</button></div>
+ </div>
  </div>
 </dialog>
 
@@ -2457,12 +2508,12 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b></p>
         <div class="ride-tools" id="rideTools">
           <div class="fr-top"><button type="button" class="fr-x" id="frExit" aria-label="フリーランを終了" title="フリーランを 終わる（Esc）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><button type="button" class="fr-x fr-fold" id="frFold" aria-expanded="true" aria-controls="armBtn armPBtn frRpBtn sndBtn" aria-label="ボタンを たたむ" title="ボタンを たたむ"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg></i><span class="tx">その他</span></button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="場所を選び直す" title="スタート地点を かえる（P キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg></i><span class="tx">場所</span></button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを再生" title="リプレイを 見る（R キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg></i><span class="tx">再生</span></button></div>
-          <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終了" title="終了"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-compass"/></svg></i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="腕の 位置" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="スキーの 腕の 位置（押すと 角度を 調整 できます）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 腕の 位置</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sound"/></svg> オン</button><div class="armpk" id="armPk" hidden role="dialog" aria-labelledby="armPkT"><div class="armpk-hd"><b id="armPkT"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 腕の 位置</b><button type="button" class="armpk-x" id="armPkX" aria-label="閉じる" title="閉じる（Esc）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div><div class="armpk-s" id="armPkS"></div><p class="armpk-r" id="armPkR"></p><div class="armpk-s" id="armPkSp"></div><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本に もどす</button></div></div>
+          <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終了" title="終了"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-compass"/></svg></i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="設定" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="すべりの設定（板・雪・操作・景色・フォーム）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 設定</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sound"/></svg> オン</button></div>
         </div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
             <div class="frp-hd"><b id="frPickT"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>どこから滑りますか？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div>
-            <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindPick"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>太陽の向き<select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div><button type="button" class="frp-go" id="studioStart"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg>板・フォームの設定</button><button type="button" class="frp-go" id="frPickGo"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-play"/></svg> スタート</button>
+            <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindPick"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><button type="button" class="frp-go" id="studioStart"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span>すべりの設定<small id="stSum"></small></span></button><button type="button" class="frp-go" id="frPickGo"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-play"/></svg> スタート</button>
             <p class="startHint">右の一覧から場所を選ぶと、そこからすぐに滑れます。</p>
             <div class="frp-body" id="frPickBody" tabindex="0" aria-label="スタート地点の一覧"></div>
           </div>
@@ -2475,7 +2526,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <p class="fr-help gone" id="frHelp"></p>
           <div class="fr-gauge"><div class="fr-spd" aria-label="速さ"><b id="frV">0</b><small>km/h</small></div><p class="fr-where" id="frWhere" hidden></p></div>
           <button type="button" class="fr-skip" id="frSkip" hidden><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-next"/></svg> 上まで とばす</button>
-          <div class="fr-ctl" id="frCtl" hidden role="group" aria-label="操作の しかた"><button type="button" data-c="stick" aria-pressed="true" aria-label="円で 操作" title="円で 操作"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg></i><span class="tx">円操作</span></button><button type="button" data-c="tilt" aria-pressed="false" aria-label="傾けて 操作" title="傾けて 操作"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg></i><span class="tx">傾き</span></button><button type="button" class="fr-cal" id="frCal" hidden title="いまの 持ち方を まっすぐに する" aria-label="まっすぐ"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg></i><span class="tx">まっすぐ</span></button></div>
+          <div class="fr-ctl" id="frCtl" hidden><button type="button" class="fr-cal" id="frCal" title="いまの 持ち方を まっすぐに する" aria-label="まっすぐ"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg></i><span class="tx">まっすぐ</span></button></div>
           <button type="button" class="fr-mini" id="frMini" aria-pressed="false" aria-label="小さな 地図（押すと 近く／全体）" title="いる所（赤い 矢印）。押すと 近く／全体"><canvas></canvas></button>
         </div>
         <div class="rp-bar" id="rpBar" hidden role="group" aria-label="リプレイの 操作"><div class="rp-row"><button type="button" class="rp-play" id="rpPlay" aria-label="止める" title="止める（スペース）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pause"/></svg></button><input type="range" id="rpSeek" min="0" max="1000" step="1" value="0" aria-label="見る 所"><span class="rp-time" id="rpTime">0:00 / 0:00</span></div><div class="rp-row rp-row2"><button type="button" class="rp-b" id="rpSpd" aria-label="速さ ×1" title="速さ（×1 → ×0.5 → ×0.25 → ×2）">×1</button><button type="button" class="rp-b" id="rpCam" aria-label="カメラ：追いかけ" title="カメラ（押すたびに かわります。C キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg></i><span class="tx">追いかけ</span></button><button type="button" class="rp-b" id="rpSave" aria-label="この 端末に 保存" title="この 端末に 保存"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-save"/></svg></i><span class="tx">保存</span></button><button type="button" class="rp-b" id="rpVid" aria-label="動画に する" title="動画に する（mp4）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-video"/></svg></i><span class="tx">動画</span></button><button type="button" class="rp-b" id="rpX" aria-label="リプレイを 閉じる" title="リプレイを 閉じる（Esc）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">閉じる</span></button></div></div>
@@ -2548,15 +2599,14 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <section class="m3d-menu" id="m3dMenu" aria-labelledby="mmH" hidden>
         <div class="mm-hd"><h2 id="mmH">マップメニュー</h2><button type="button" class="mm-x" id="mmX" aria-label="メニューを 閉じる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div>
         <p class="mm-lbl" id="mmLookL">地図の表示</p>
-        <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>太陽の向き<select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label><label>視点<select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label></div>
+        <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>太陽の向き<select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label></div>
         <p class="mm-lbl" id="mmRouteL">選んだコースの表示</p>
         <div class="mm-seg" id="mmRoute" role="group" aria-labelledby="mmRouteL"><button type="button" data-v="0" aria-pressed="true">帯と矢印</button><button type="button" data-v="1" aria-pressed="false">細線</button><button type="button" data-v="2" aria-pressed="false">非表示</button></div>
-        <p class="mm-lbl" id="mmRelJL">フリーラン：操作の円から指を離すと</p>
-        <div class="mm-seg" id="mmRelJ" role="group" aria-labelledby="mmRelJL"><button type="button" data-v="0" aria-pressed="true">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div>
         <div class="mm-sep"></div>
         <button type="button" class="mm-row" id="homeBtn3d"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg><span class="mm-t">ゲレンデ全体を表示</span></button>
         <button type="button" class="mm-row" id="mmFull"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg><span class="mm-t" id="mmFullT">全画面で 見る</span></button>
         <button type="button" class="mm-row" id="frBtn"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg><span class="mm-t">フリーラン<small>スタート地点を選んで滑る</small></span></button>
+        <button type="button" class="mm-row" id="mmStudio" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span class="mm-t">すべりの設定<small>板・雪・操作・景色・フォーム</small></span></button>
         <button type="button" class="mm-row" id="rpBtn3d" hidden><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg><span class="mm-t">リプレイ<small>自由に すべった 動きを 見る</small></span></button>
         <button type="button" class="mm-row" id="helpBtn3d" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-help"/></svg><span class="mm-t">使い方</span></button>
         <div class="mm-sep"></div>
@@ -2970,12 +3020,14 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg></span></dt><dd><b>道具</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-swap"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> スノーボード</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-speed"/></svg></span></dt><dd><b>速さ</b>　ゆっくり → ふつう → はやい</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは腕の形とボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>板設定</b>　板を選んでフォームを調整します。変更は滑り方ごとにこの端末に保存されます。
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b> の4つの見出しで変えられます。変更はこの端末に保存されます。
               <details class="ht-fine"><summary>フォームの詳しい調整</summary>
-                <p><b>スノーボード</b>　「ヒール別」「トゥ別」で、ターンを5段階に分けて動きや両手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。</p>
-                <p><b>スキー</b>　「基本」で低いカービングや抱え込み切替、腕の角度を設定します。「連動」で視線と起伏吸収、「左ターン」「右ターン」で5段階の姿勢、「深回り」で内傾と両腕、「切り替え」で脚の伸縮を調整します。</p>
-                <p><b>腕の開き</b> を大きくすると、体を傾けるほど両手が外へ開きます。調整範囲は0〜25cmです。<b>足の開き</b> はターン中の両足の間隔を20〜60cmの範囲で指定します。基本は36cmです。</p>
-                <p><b>腰を落として荷重</b> では、ターンの入りで外の板に体重をかけ、切り替えで元の姿勢に戻ります。沈む量は0〜25cm。時速60km以上で設定した深さ、時速30kmで約半分が目安です。足首の曲がり方によって浅くなることがあります。</p>
+                <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
+                <p><b>上級者フォーム</b> や <b>低いカービング</b> は、おすすめの形をまとめて入れるボタンです。<b>入れる前に戻す</b> で元の形に戻せます。</p>
+                <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。</p>
+                <p><b>スキー</b>　「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
+                <p><b>沈みこみ</b>（スキー）は、ターンの入りで外の板に体重をかける深さです。0〜25cm。時速60km以上で設定した深さ、時速30kmで約半分が目安です。足首の曲がり方によって浅くなることがあります。</p>
+                <p><b>腕の広がり</b> を大きくすると、体を傾けるほど両手が外へ開きます（0〜25cm）。<b>足の開き</b> はターン中の両足の間隔で、20〜60cmの範囲で指定します。基本は36cmです。</p>
                 <p><b>基本にもどす</b> で、選んでいる滑り方の初期設定に戻ります。</p>
               </details>
             </dd>
@@ -2998,17 +3050,18 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <section class="ht-sec" id="ht-free" aria-labelledby="ht-free-h">
       <h3 id="ht-free-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーランの始め方</h3>
       <div class="ht-row">
-        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上の <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さや天気、板は出発前に変更できます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
+        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上の <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さはこの画面で、板・天気・視点は <b>すべりの設定</b> で出発前に変えられます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
+      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> <b>板を押して曲がる</b>　左右に倒しつづけると、体が沈んで板がたわみ、弧がだんだんきつくなります。押している側は円の縁がふくらみます。真ん中に戻すと板がはね返り、体が軽くなって次のターンへ入れます。強さは <b>設定</b> の「操作」にある <b>板を押す感じ</b> で、なし・ふつう・強めから選べます。振動は、対応するスマホとゲームパッドで使えます。</p>
       <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> <b>コース外の新雪</b> は、なし・15・30・40・45・50 cm から選びます。深さを選ぶと、<b>雪質</b>で超軽量パウダーから湿った新雪まで、4種類の滑り心地を試せます。ターンの入りで沈み、後半で板の先が浮きます。新雪では、曲がる向きと同じ側の<b>斜め下</b>（右ターンなら右下）で<b>板の後ろに乗り</b>、先が浮きやすくなります。押して雪に力をためてから離すと、先から大きく浮きます（ターンの切りかえで離すと長く浮きます）。円をまっすぐ下に引くと減速します。<b>曲がりながら減速</b>するときは、左右に操作したまま<b>左下のブレーキを長押し</b>してください。緩い斜面で埋まったときはジャンプで少し前に進めます。新雪はシミュレーションです。現地で滑走できる範囲はスキー場の案内を確認してください。</p>
       <div class="ht-row">
-        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg>終了</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg>スキー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg>その他</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span><b>場所</b>（<kbd>P</kbd>）で出発地点を変更します。<b>終了</b>（<kbd>Esc</kbd>）で地図に戻ります。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span>視点のボタンでカメラを、<b>スキー</b>・<b>ボード</b> のボタンで道具を切り替えます。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>ボタンが隠れているときは <b>その他</b> を開きます。<b>再生</b>（<kbd>R</kbd>）で <button type="button" class="ht-link" data-ht="replay">リプレイ</button>、<b>音</b>（<kbd>M</kbd>）で滑走音を切り替えます。目線以外では <b>滑り方</b> や <b>板設定</b> も使えます。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>右上のミニマップを押すと近くと全体が切り替わります。赤い矢印が自分の位置です。左下に速度とコース名が出ます。</span></li><li><span class="ht-n" aria-hidden="true">5</span><span>スマホでは <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> と <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾き</b> を選べます。傾き操作では <b>まっすぐ</b> を押して今の持ち方を基準にします。</span></li></ol></div>
+        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg>終了</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg>スキー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg>その他</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span><b>場所</b>（<kbd>P</kbd>）で出発地点を変更します。<b>終了</b>（<kbd>Esc</kbd>）で地図に戻ります。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span>視点のボタンでカメラを、<b>スキー</b>・<b>ボード</b> のボタンで道具を切り替えます。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>ボタンが隠れているときは <b>その他</b> を開きます。<b>再生</b>（<kbd>R</kbd>）で <button type="button" class="ht-link" data-ht="replay">リプレイ</button>、<b>音</b>（<kbd>M</kbd>）で滑走音を切り替えます。<b>設定</b> では、滑っている途中でも板・操作・景色・フォームを変えられます。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>右上のミニマップを押すと近くと全体が切り替わります。赤い矢印が自分の位置です。左下に速度とコース名が出ます。</span></li><li><span class="ht-n" aria-hidden="true">5</span><span>スマホでは、<b>設定</b> の「操作」で <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> と <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾き</b> を選べます。傾き操作では <b>まっすぐ</b> を押して今の持ち方を基準にします。</span></li></ol></div>
       <div class="ht-tw"><table class="ht-tbl">
         <thead><tr><th scope="col"></th><th scope="col"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</th><th scope="col"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾き</th><th scope="col"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-keyboard"/></svg> パソコン</th></tr></thead>
         <tbody>
           <tr><th scope="row">ターン</th><td>円を 左右へ</td><td>スマホを 左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd>（<kbd>A</kbd> <kbd>D</kbd>）</td></tr>
           <tr><th scope="row">加速<br><small>まっすぐの とき</small></th><td>円を 上へ（大きく 曲がって いる 間は こがない）</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
           <tr><th scope="row">ブレーキ</th><td>左下のブレーキを長押し、または円を下へ</td><td>左下のブレーキ、または手前へ傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
-          <tr><th scope="row">ジャンプ</th><td>左下のジャンプ。メニューで「円から指を離すと：ジャンプ」に すると、円から 指を 離しても とぶ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">ジャンプ</th><td>左下のジャンプ。<b>設定</b> の「操作」で「円から指を離すと：ジャンプ」に すると、円から 指を 離しても とぶ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
           <tr><th scope="row">空中姿勢</th><td>円を上に倒すほど膝を引きつける</td><td>奥に傾けるほど深くかがむ</td><td>空中で <kbd>↑</kbd> または <kbd>W</kbd> を押す</td></tr>
           <tr><th scope="row">空中で 左右</th><td>円を 左右へ（少しだけ 曲がる）</td><td>左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
           <tr><th scope="row">トリック</th><td>空中でもう一度ジャンプ</td><td>空中でもう一度ジャンプ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
@@ -3116,10 +3169,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <ol class="ht-list">
           <li><span class="ht-n">1</span><span><b>地図の表示</b>：<b>雪</b>（雪の 冬）／<b>写真</b>（航空写真 そのまま。木・ジブ なし）／<b>写真＋木</b>（航空写真に 木・ジブ・ジャンプ台・建物）</span></li>
           <li><span class="ht-n">2</span><span><b>選んだコースの表示</b>：<b>帯と矢印</b>／<b>細線</b>／<b>非表示</b></span></li>
-          <li><span class="ht-n">3</span><span><b>フリーラン：操作の円から指を離すと</b>：<b>何もしない</b>（ジャンプは 左下の ボタン）／<b>ジャンプ</b>（円から 指を 離しても とぶ。ジャンプボタンも 使えます）</span></li>
-          <li><span class="ht-n">4</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
-          <li><span class="ht-n">5</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
-          <li><span class="ht-n">6</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
+          <li><span class="ht-n">3</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
+          <li><span class="ht-n">4</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
+          <li><span class="ht-n">5</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
+          <li><span class="ht-n">6</span><span><b>すべりの設定</b>：板・雪・操作・景色・フォームを まとめて かえる（すべって いる ときは 上の <b>設定</b> ボタン）</span></li>
           <li><span class="ht-n">7</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
           <li><span class="ht-n">8</span><span><b>使い方</b>：この ページ</span></li>
           <li><span class="ht-n">9</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
@@ -3159,7 +3212,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <details class="acc"><summary>ボタンが 消えた</summary><div class="accb">目線・フリーラン・リプレイ・エディターの 間は、上の 帯・メニュー・地図の 下の ボタンが かくれます（終了または閉じるボタンでもとに戻ります）。</div></details>
       <details class="acc"><summary>はじめの 案内を もう一度 見たい</summary><div class="accb"><b>情報 → 設定</b> の <b>はじめての 案内を もう一度 見る</b> を 押すと、地図で 3つの ステップを もう一度 見られます。</div></details>
       <details class="acc"><summary>音が 出ない</summary><div class="accb"><b>音</b> の ボタンを <b>オン</b> に して ください（はじめは オフ）。スマホの 音量や、消音（マナー）モードも 見て ください。</div></details>
-      <details class="acc"><summary><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾きで 動かない</summary><div class="accb">iPhone などでは、はじめに 出る「動きと 向き」の 許可で <b>許可</b> を 押します。だめな ときは <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> に もどして ください。</div></details>
+      <details class="acc"><summary><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾きで 動かない</summary><div class="accb">iPhone などでは、はじめに 出る「動きと 向き」の 許可で <b>許可</b> を 押します。だめな ときは <b>設定</b> の「操作」で <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> に もどして ください。</div></details>
       <details class="acc"><summary>作った コースが 消えた</summary><div class="accb">保存して いない 線は 下書きとして 残って います。メニューの <b>エディター</b> を 開くと つづけられます（OFF の ときは、<b>情報 → 設定</b> の <b>エディターを 使う</b> を ON に）。</div></details>
       <details class="acc"><summary><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg> 現在地が 出ない</summary><div class="accb">ブラウザの 設定で、この サイトの <b>位置情報</b> を「許可」に して ください。空が 見える 所の 方が 早く わかります。プレビューの 枠の 中など、使えない 画面も あります（公開ページや ホーム画面の アプリで 開いて ください）。</div></details>
       <details class="acc"><summary>動きが 重い</summary><div class="accb">ほかの アプリや タブを 閉じると 軽く なります。</div></details>
@@ -3195,7 +3248,7 @@ const trailIcons=(()=>{
 function icoLab(el,txt){ const m=String(txt).match(/^(\S+)\s+(.*)$/), ic=m?m[1]:String(txt), tx=m?m[2]:"", cap=el.dataset.cap; el.textContent="";
   if(cap){ const c=document.createElement("small"); c.className="cap"; c.setAttribute("aria-hidden","true"); c.textContent=cap; el.appendChild(c); } // v727：小さな 見出し（見る位置・道具 など）
   const i=document.createElement("i"); i.className="ic"; i.setAttribute("aria-hidden","true"); if(el.id==="speedBtn")i.append(trailIcons.icon("speed"));else trailIcons.write(i,ic); el.appendChild(i);
-  if(tx){ const sp=document.createElement("span"); sp.className="tx"; sp.textContent=({armBtn:"滑り方",armPBtn:"板設定",sndBtn:"音"+tx})[el.id]||tx; el.appendChild(sp); } el.setAttribute("aria-label",el.id==="armPBtn"?"板設定とフォーム調整":el.id==="armBtn"?"滑り方 "+tx:(cap?cap+" ":"")+(tx||ic)); }
+  if(tx){ const sp=document.createElement("span"); sp.className="tx"; sp.textContent=({armBtn:"滑り方",sndBtn:"音"+tx})[el.id]||tx; el.appendChild(sp); } el.setAttribute("aria-label",el.id==="armPBtn"?"すべりの設定":el.id==="armBtn"?"滑り方 "+tx:(cap?cap+" ":"")+(tx||ic)); }
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(k,d){try{const v=localStorage.getItem("tohachi_"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("tohachi_"+k,JSON.stringify(v));}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -3518,7 +3571,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=fdd9352f"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=56c1d135"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -3927,7 +3980,7 @@ $("#sceneSwap").onclick=()=>{
 };
 // 自分で すべる ときは 地図の 案内と 重ならない ように する。
 $("#qaFree").onclick=()=>{ showTab("map",false,true); load3D().then(T=>T.ready).then(()=>setTimeout(()=>{ const f=$("#frBtn"); if(f&&curTab==="map") f.click(); },reduce?0:450)).catch(()=>{}); }; // フリーラン：マップを 開いて、用意が できたら はじめる
-function toast(msg){ const t=$("#toast"), host=document.fullscreenElement||document.body; if(t.parentNode!==host) host.appendChild(t); trailIcons.write(t,msg); t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove("on"),2400); }
+function toast(msg){ const t=$("#toast"), host=document.querySelector("dialog[open]")||document.fullscreenElement||document.body; if(t.parentNode!==host) host.appendChild(t); trailIcons.write(t,msg); t.classList.remove("on"); void t.offsetWidth; t.classList.add("on"); clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove("on"),2400); }
 
 /* ---------- コース制覇スタンプ ---------- */
 let stamps=store.get("stamps",[]); if(!Array.isArray(stamps)) stamps=[];
