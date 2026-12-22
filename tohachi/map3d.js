@@ -5016,7 +5016,7 @@ void main(){ float b=vD.x*.5, s=0.;
       let lip=(.009+.18*depth+.069*slide+.061*land)*force,thinWall=1;
       if(pow){
         // v788：新雪は 板の 幅だけの 細い 1本の みぞ（近くの 絵と 同じ 太さ）。スキーの もう 1本は たたむ。v791：まっすぐ すべる 間は 左右の 板に 1本ずつ
-        const one=lane?0:1,two=pwPair(brd,acc,slip,0,land,armIdx===5),W=deckWidth(blade,brd),k=one+(1-one)*two;
+        const one=lane?0:1,two=pwPair(brd,acc,slip,0,land,!!ARMS[armIdx].bogen),W=deckWidth(blade,brd),k=one+(1-one)*two;
         core+=(one*((brd?.13:.15)+.25*slip*slip*deckLength(blade,brd)+.5*wide)*(1-two)+(.05*W+.004)*two-core)*pow;
         center+=((one?.5*wide*(turn>0?1:-1):0)*(1-two)+side*Math.max(.1,.05*W+.04)*two-center)*pow;
         lip*=1-.75*pow;thinWall=1-pow*(1-.22*k);
@@ -5144,7 +5144,8 @@ void main(){ float b=vD.x*.5, s=0.;
   const bdPk=q=>q<.45?sst(0,.45,q):1-sst(.45,1,q), bdUp=q=>q<.45?0:.075*Math.sin(Math.PI*(q-.45)/.55), bdToe=q=>q<.45?.45*sst(.28,.45,q):.45*(1-sst(.45,.62,q));
   const SKP=.96; // ストックの 長さ（にぎりから 先まで）
   const LUA=.28, LFA=.25, ARK=(LUA+LFA)/.56; // v739：腕を 少し 短く（上の 腕 29→28cm・下の 腕 27→25cm。人の 下の 腕は 上の 約8割）。スキーの 手の 位置も 肩から 同じ わりあいで 寄せる（ひじの 曲がり かたは かえない）
-  // 腕の 形（6つ。💪 の ボタンで 押すたびに かわり、この 端末に 覚える。ボタンの 番号は 1〜6 の じゅん。no＝くらべた ときの 案の 番号で、覚えた 形を さがす ためだけに のこす）。bogen＝ハの字で すべる（板・体・速さも かわる）。
+  // 腕の 形（4つ：基本・技術選・レース・ボーゲン。v795 で「小回りデモ」「リラックス」を けした。💪 の ボタンで 押すたびに かわり、この 端末に 覚える。ボタンの 番号は 1〜4 の じゅん。no＝くらべた ときの 案の 番号で、覚えた 形を さがす ためだけに のこす。
+  //  rp＝リプレイに 書く 番号（6つの ときの 番目の まま。前の リプレイも 同じ 形で 見られる）、pk＝「すべりの 設定」の 見本の いちばん 深い かたむき rad）。bogen＝ハの字で すべる（板・体・速さも かわる）。
   //  v735（技術選の コツ）：手は いつも 体の 前（肩より 前）で 左右 そろえ、ひじは 軽く 曲げて 下へ（うしろ・横へ はねない）。速くても 横へ 広げない。[ゆっくり, 速い] の あいだを 速さで まぜる：
   //  v736（写真から）：腕は 体の 横へ 広げ（ひじも 少し 外）、手は 肩の 前 約20cm・腰〜おへその 高さ。両手の はばは 約70cm（肩の 関節 34cm ＋ 両がわ w 15〜22cm）。ターンでは 外の 手を むねの 高さ・前へ（o）、内の 手は 腰の 高さで 内がわの 外へ（i。上体の ひねりで 体の まん中へ 寄せない・ひざの 前まで のばさない）。
   //  f＝手を 肩から 前へ、d＝肩から 下へ、w＝肩から 外へ（m。上体の ひねり・起こしに ついていく）、el＝ひじを 向ける 向き、pd＝ストックの 向き（外, 上, 前）、
@@ -5155,13 +5156,12 @@ void main(){ float b=vD.x*.5, s=0.;
   //  足の 間の 半分（m）を ハの字の 角度（片方 .25×(.8＋.2×ブレーキ) rad：ふだん 11.5°、ブレーキで 14.3°）から 決める（足の 間 約 46cm → 54cm）。前は 先が 約 5cm 重なって いた
   const bogW=bk=>.078+.772*Math.sin(.25*(.8+.2*Math.max(0,Math.min(1,bk||0))));
   const ARMS=[
-    {no:2,n:"スタンダード（手は体の前）",f:[.22,.23],d:[.25,.26],w:[.18,.18],el:[[.5,-.8,-.2],[.52,-.78,-.25]],pd:[[.15,-.62,-.77],[.2,-.5,-.84]],o:[.05,.09,.06],i:[.05,-.05,-.1],yw:.85,a0:[-24,30,44,24],u0:20,k0:10},
-    {no:3,n:"技術選（大回り・前で少し広め）",f:[.28,.3],d:[.24,.27],w:[.29,.31],el:[[.956,-.118,-.06],[.954,-.109,-.074]],pd:[[.24,-.6,-.76],[.3,-.45,-.84]],o:[.06,.1,.08],i:[.05,-.06,-.09],yw:.75,a0:[12,44,48,42],u0:25,k0:12},
-    {no:4,n:"小回りデモ（前でコンパクト）",f:[.25,.27],d:[.2,.21],w:[.15,.15],el:[[.782,-.543,-.122],[.834,-.458,-.13]],pd:[[.15,-.7,-.7],[.18,-.62,-.76]],o:[.05,.07,.05],i:[.05,-.03,-.09],yw:.95,a0:[-19,27,27,19],u0:20,k0:8},
-    {no:7,n:"レーサー（低く前）",f:[.3,.33],d:[.3,.33],w:[.26,.27],el:[[.959,-.164,-.026],[.942,-.14,-.054]],pd:[[.16,-.5,-.85],[.19,-.35,-.92]],o:[.05,.06,.07],i:[.05,-.04,-.1],yw:.7,a0:[-33,40,36,-9],u0:28,k0:14},
-    {no:8,n:"リラックス（力をぬいて前）",f:[.18,.19],d:[.38,.39],w:[.26,.27],el:[[.939,-.33,.033],[.94,-.324,.034]],pd:[[.18,-.8,-.57],[.21,-.68,-.7]],o:[.06,.06,.04],i:[.04,-.03,-.07],yw:.7,a0:[3,36,29,10],u0:13,k0:7},
-    {no:11,n:"ボーゲン（ハの字ですべる）",bogen:1,f:[.22,.22],d:[.18,.18],w:[.19,.19],el:[[.681,-.618,-.274],[.681,-.618,-.274]],pd:[[.16,-.55,-.82],[.16,-.5,-.85]],o:[.06,.04,.03],i:[.05,-.02,-.05],yw:.5,a0:[12,33,25,-1],u0:18,k0:0}
+    {no:2,rp:0,pk:.68,n:"基本（手は体の前）",f:[.22,.23],d:[.25,.26],w:[.18,.18],el:[[.5,-.8,-.2],[.52,-.78,-.25]],pd:[[.15,-.62,-.77],[.2,-.5,-.84]],o:[.05,.09,.06],i:[.05,-.05,-.1],yw:.85,a0:[-24,30,44,24],u0:20,k0:10},
+    {no:3,rp:1,pk:.92,n:"技術選（大回り・前で少し広め）",f:[.28,.3],d:[.24,.27],w:[.29,.31],el:[[.956,-.118,-.06],[.954,-.109,-.074]],pd:[[.24,-.6,-.76],[.3,-.45,-.84]],o:[.06,.1,.08],i:[.05,-.06,-.09],yw:.75,a0:[12,44,48,42],u0:25,k0:12},
+    {no:7,rp:3,pk:.98,n:"レース（低く前）",f:[.3,.33],d:[.3,.33],w:[.26,.27],el:[[.959,-.164,-.026],[.942,-.14,-.054]],pd:[[.16,-.5,-.85],[.19,-.35,-.92]],o:[.05,.06,.07],i:[.05,-.04,-.1],yw:.7,a0:[-33,40,36,-9],u0:28,k0:14},
+    {no:11,rp:5,pk:.22,n:"ボーゲン（ハの字ですべる）",bogen:1,f:[.22,.22],d:[.18,.18],w:[.19,.19],el:[[.681,-.618,-.274],[.681,-.618,-.274]],pd:[[.16,-.55,-.82],[.16,-.5,-.85]],o:[.06,.04,.03],i:[.05,-.02,-.05],yw:.5,a0:[12,33,25,-1],u0:18,k0:0}
   ]; let armIdx=0;
+  const armOfRp=r=>Math.max(0,ARMS.findIndex(A=>A.rp===r)); // リプレイの 番号（rp）→ 今の 番目。けした 形（2・4）で のこした リプレイは 基本の 形で 見せる
   // v739：👐 の「自分で 調整」：腕を 角度で 決める（体の 向きで。右も 左も 同じ 角度を 左右 対称に）。
   //  二の腕（肩 → ひじ）＝ 前へ a（0°＝まっすぐ 下・マイナス＝後ろへ）・外へ b（わきの 開き。0°＝体の 横）、
   //  ひじから 先（ひじ → 手）＝ 下へ t（0°＝水平・90°＝真下）・外へ p（0°＝まっすぐ 前・マイナス＝内へ）。ひじの 曲げは 26〜150° に おさめる。
@@ -5199,9 +5199,7 @@ void main(){ float b=vD.x*.5, s=0.;
       innerF:-1,innerY:-6,innerW:0,innerP:0,outerF:6,outerY:5,outerW:-1,outerP:0
     }],
     3:[[-7,-2,3,-4,-2],16,92,75,75,{inside:4,counter:10,bank:17,lead:3,wing:65,touch:55,poleOut:54}],
-    4:[[-9,-3,2,-1,-4],8,96,45,84,{inside:2,counter:14,level:7,innerF:5,innerP:8,bank:6}],
     7:[[-8,-3,3,-5,-3],18,94,60,85,{pitch:7,height:-3,inside:4,lead:4,counter:8,bank:20,wing:42,touch:46,look:6}],
-    8:[[-2,0,1,-1,0],7,80,145,50,{level:2,counter:3,bank:4,look:2}],
     11:[[-1,0,1,-2,-1],6,88,110,48,{inside:-3,pitch:3,level:5,outerF:4}],
     free:[[-5,-2,2,-2,-1],12,84,95,62,{Hrise:8,Htilt:6,Tout:7,Tfan:40,Ttouch:25}],
     duck:[[-7,-3,1,-2,-3],8,78,120,86,{flex:5,follow:82,Hfan:35,Tfan:35,Ttouch:0}],
@@ -5220,9 +5218,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const deepBy={
     2:deepSki,
     3:{...deepSki,k:[-10,9],pitch:[-6,-1],bank:[-11,4],lead:[-2,-3],wing:[-40,15],touch:[-40,25],poleOut:[-35,12],f:[-7,8]},
-    4:{...deepSki,k:[-6,8],pitch:[-6,-2],bank:[-5,4],counter:[-4,3],level:[-2,2],pull:[-3,6],wing:[0,0],touch:[0,0],poleOut:[0,0],f:[-5,5],u:[-6,5]},
     7:{...deepSki,k:[-11,8],pitch:[-7,-3],bank:[-12,3],lead:[-2,-4],wing:[-30,18],touch:[-35,28],poleOut:[0,10],f:[-6,7],u:[-10,8]},
-    8:{...deepSki,k:[-5,10],pitch:[-5,1],bank:[-4,6],wing:[0,8],touch:[0,10],poleOut:[0,0],f:[-5,6],u:[-8,7]},
     11:{k:[0,9],height:[0,-1],pitch:[-5,1],look:[-2,0],inside:[1,-1],counter:[-2,3],level:[-2,3],absorb:[-15,10],u:[-9,7],a1:[-5,4],a2:[4,-3]},
     free:deepBd,
     duck:{...deepBd,Hlow:[-20,20],Tlow:[-20,20]},
@@ -5245,7 +5241,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(key.startsWith("phase")){
       if(Number.isFinite(pose[key]))return pose[key];
       const i=Number(key[6]),side=Number(key[5]),board=typeof id==="string";
-      const scale=id===11?.35:id===8?.55:1;
+      const scale=id===11?.35:1;
       const v={lift,fore:[0,3,2,0,-2],pitch:[3,2,0,board&&!side?4:1,2],wide:[-2,0,2,board?4:3,1]};
       const k=key.slice(7);
       return k==="lift"?lift[i]:Math.round(v[k][i]*scale);
@@ -5395,35 +5391,35 @@ void main(){ float b=vD.x*.5, s=0.;
           outgoingLight*=.46+.54*smoothstep(.03,.24,nv);
           #include <opaque_fragment>`);
     };
-    // 曲面レンズ。視線と面の法線で空・稜線・雪面の反射が移動する。
-    function mirrorLens(board){
-      const mat=new THREE.MeshStandardMaterial({roughness:.16,metalness:.32,vertexColors:true});
-      mat.onBeforeCompile=sh=>{
-        sh.uniforms.sunset={value:board?1:0};
-        sh.vertexShader="varying vec2 lensUV;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nlensUV=uv;");
-        sh.fragmentShader="varying vec2 lensUV; uniform float sunset;\n"+sh.fragmentShader.replace("#include <opaque_fragment>",`
-          vec3 r=reflect(-normalize(vViewPosition),normal);
-          float y=(lensUV.y-.42)*1.28+.12*r.y;
-          float ridge=.07*sin(14.*r.x)+.03*sin(29.*r.x)+.06*abs(r.x);
-          vec3 skyCol=mix(vec3(.015,.62,.98),vec3(.025,.045,.21),smoothstep(-.14,.48,y));
-          vec3 gold=mix(vec3(1.,.39,.035),vec3(.29,.016,.22),smoothstep(-.16,.44,y));
-          vec3 glass=mix(skyCol,gold,sunset);
-          glass=mix(vec3(.032,.052,.144),glass,smoothstep(ridge-.028,ridge+.01,y));
-          glass+=mix(vec3(.03,.41,.82),vec3(.91,.09,.028),sunset)*(1.-smoothstep(-.64,-.05,y));
-          float flash=abs(lensUV.x-.24-.13*lensUV.y);
-          glass+=vec3(.69,.84,1.)*(1.-smoothstep(.012,.036,flash))*smoothstep(.29,.7,lensUV.y);
-          glass*=.6+.4*smoothstep(.0,.18,min(lensUV.x,1.-lensUV.x));
-          glass+=vec3(1.3)*pow(max(0.,dot(r,normalize(vec3(-.45,.28,1.)))),105.);
-          outgoingLight=.18*outgoingLight+glass;
-          #include <opaque_fragment>`);
-      };return mat;
-    }
-    // 頂点の 色を 塗る（col：色 か (y,x,z)→色）。レンズの 色
-    function paint(g,col){ const p=g.attributes.position, a=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const c=col.isColor?col:col(p.getY(i),p.getX(i),p.getZ(i)); a[i*3]=c.r; a[i*3+1]=c.g; a[i*3+2]=c.b; } g.setAttribute("color",new THREE.BufferAttribute(a,3)); return g; }
+    // ミラーレンズ（v795。前の 山の なみ模様は やめた）：本物と 同じく、まわりの 景色（上は 空、下は 雪、さかいに 遠くの 林の ぼんやりした 帯）が 丸い 面に 映り、レンズの 色に 染まる。
+    //  見る 向き・頭の 向きで 映りこみが 動き、ななめに なるほど 色が かわる（ミラーの 膜）。お日さまは 小さく 光る。U＝uLM レンズの 色・uLD 空の 上の ほう（こい 色）・uLB 雪（明るい 色）
+    function mirrorLens(U){ const mat=new THREE.MeshStandardMaterial({roughness:.22,metalness:0});
+      mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,U);
+        sh.vertexShader="attribute float edge; varying vec2 lensUV; varying float lensE;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nlensUV=uv; lensE=edge;");
+        sh.fragmentShader="varying vec2 lensUV; varying float lensE; uniform vec3 uLM,uLD,uLB;\n"+sh.fragmentShader.replace("#include <opaque_fragment>",`
+          vec3 vw=normalize((vec4(vViewPosition,0.)*viewMatrix).xyz), nw=normalize((vec4(normal,0.)*viewMatrix).xyz);
+          vec3 nb=normalize(nw+vec3(0.,(lensUV.y-.4)*.62+.1,0.)), rw=reflect(-vw,nb); // 縦の 丸みは 絵の 分だけ 強める（空と 雪が 両方 入る）
+          float up=rw.y, fr=1.-clamp(dot(nw,vw),0.,1.);
+          vec3 sky=mix(uLM,uLD,smoothstep(.0,.8,up));
+          vec3 snow=mix(uLB,mix(uLM,uLB,.4),smoothstep(-.5,-1.,up));
+          vec3 far=mix(uLM,uLD,.1);
+          vec3 glass=mix(snow,far,smoothstep(-.5,.06,up)); glass=mix(glass,sky,smoothstep(-.02,.2,up));
+          glass=mix(glass,uLD*1.5+uLM*.12,.55*smoothstep(.35,.95,fr)); // ななめ：膜の 色が かわる
+          glass*=.9+.22*smoothstep(-.7,.7,dot(rw.xz,vec2(-.6,.5)));
+          vec3 li=reflectedLight.indirectDiffuse*1.25+reflectedLight.directDiffuse*.28; float lv=.3+.72*min(1.15,(li.r+li.g+li.b)/3.);
+          glass*=lv*(.45+.55*smoothstep(1.,.82,lensE)); // わくの かげ
+          float hi=max(0.,dot(rw,normalize((vec4(-.52,.36,.78,0.)*viewMatrix).xyz))); // つやの 光（見る 人の 左上の 空の 明るい 所）
+          glass+=vec3(.75,.86,1.)*lv*(.04+.3*pow(fr,4.)+.5*pow(hi,120.)+.14*pow(hi,16.));
+          outgoingLight=glass+min(vec3(1.4),reflectedLight.directSpecular*.8);
+          #include <opaque_fragment>`); };
+      return mat; }
+    // レンズの 色（1つ）から、空の 上の ほう・雪の 色を 作る
+    const lensU=()=>({uLM:{value:C(0)},uLD:{value:C(0)},uLB:{value:C(0)}});
+    function lensCol(U,h){ const m=U.uLM.value.set(h), x=.25+.75*Math.max(m.r,m.g,m.b); U.uLD.value.setRGB(m.r*.2+.05*x,m.g*.2+.012*x,m.b*.2+.1*x); U.uLB.value.setRGB(m.r+(1-m.r)*.22,m.g+(1-m.g)*.22,m.b+(1-m.b)*.22); }
     // 色の 役（v731：設定で ヘルメット・服・ズボンの 色を かえる）：頂点ごとに 役を おぼえて、色は あとで tint が 塗る（r：役 か (y,x,z)→役）
-    //  0 上着・1 上着の 差し色・2 ズボン・3 はだ・4 手袋・5 手袋の そで口・6 ヘルメット・7 空気穴（ヘルメットの 6割の 明るさ）・8 ゴーグルの わく・9 ベルト
+    //  0 上着・1 上着の 差し色・2 ズボン・3 はだ・4 手袋・5 手袋の そで口・6 ヘルメット・7 空気穴（ヘルメットの 6割の 明るさ）・8 ゴーグルの わく・9 ベルト・10〜12 決まった 色・13 ベルトの 線（ベルトが 明るければ 黒、暗ければ 白）・14 耳あて
     function role(g,r){ const p=g.attributes.position, n=p.count, a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=typeof r==="number"?r:r(p.getY(i),p.getX(i),p.getZ(i)); g.userData.r=a; g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3),3)); return g; }
-    function tint(B){ const P=B.pal; P[7].copy(P[6]).multiplyScalar(.6); for(const g of B.geos){ const r=g.userData.r, a=g.attributes.color; for(let i=0;i<r.length;i++){ const c=P[r[i]]; a.setXYZ(i,c.r,c.g,c.b); } a.needsUpdate=true; } }
+    function tint(B){ const P=B.pal; P[7].copy(P[6]).multiplyScalar(.6); P[13].set(P[9].r*.21+P[9].g*.72+P[9].b*.07>.3?0x24262b:0xdde4ea); for(const g of B.geos){ const r=g.userData.r, a=g.attributes.color; for(let i=0;i<r.length;i++){ const c=P[r[i]]; a.setXYZ(i,c.r,c.g,c.b); } a.needsUpdate=true; } }
     // いくつかの 形を ひとつに（描く 回数を へらす）。色の 役も いっしょに
     function mg(gs){ let n=0, m=0; for(const g of gs){ n+=g.attributes.position.count; m+=g.index.count; } const P=new Float32Array(n*3), N=new Float32Array(n*3), Q=new Float32Array(n*3), R=new Uint8Array(n), I=new Uint16Array(m); let o=0, oi=0;
       for(const g of gs){ const ix=g.index, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3); Q.set(g.attributes.color.array,o*3); if(g.userData.r) R.set(g.userData.r,o); for(let i=0;i<ix.count;i++) I[oi++]=ix.getX(i)+o; o+=c; g.dispose(); }
@@ -5454,9 +5450,46 @@ void main(){ float b=vD.x*.5, s=0.;
       const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(P,3)); g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(P.length),3)); g.setIndex(I); g.computeVertexNormals(); g.userData.r=Uint8Array.from(RL);
       const nr=g.attributes.normal; for(let j=0;j<pr.length;j++){ const a=j*(ns+1), b=a+ns, x=nr.getX(a)+nr.getX(b), y=nr.getY(a)+nr.getY(b), z=nr.getZ(a)+nr.getZ(b), l=Math.hypot(x,y,z)||1; nr.setXYZ(a,x/l,y/l,z/l); nr.setXYZ(b,x/l,y/l,z/l); } // せなかの 合わせ目を なめらかに
       return g; }
+    // ===== ゴーグル（v795）=====
+    //  横にも 縦にも 丸い 面（gPos：a＝左右の 角度 rad・y＝高さ・g＝面から 外へ）の 上に、角の 丸い 形（gRing。鼻の 所は 上へ へこむ）を とって、
+    //  レンズ・わく・顔に あたる スポンジ・ベルト（ヘルメットの 外を 回る）を 作る。GGA・GGY・GGH＝レンズの 横の はば（半分）・高さの まん中・縦の はば（半分）
+    const GGA=1.1, GGY=-.0125, GGH=.036, V3=(x,y,z)=>new THREE.Vector3(x,y,z), se=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
+    const gPos=(a,y,g)=>{ const q=y-GGY, k=g-4.4*q*q; return V3(Math.sin(a)*(.1035+k),y,.0035+Math.cos(a)*(.1205+k)); };
+    const gNor=(a,y)=>gPos(a+.01,y,0).sub(gPos(a-.01,y,0)).cross(gPos(a,y+.001,0).sub(gPos(a,y-.001,0))).normalize();
+    const gRing=(()=>{ const f=t=>{ const x=se(Math.cos(t),.6), y=se(Math.sin(t),.6); return [x*GGA,GGY+(y>0?y*GGH*(1-.07*x*x):y*GGH*(1-.12*x*x-.4*Math.exp(-((x/.16)**2))))]; };
+      const S=[], n=720; let L=0, p0=null; for(let i=0;i<=n;i++){ const q=f(i/n*2*Math.PI), p=gPos(q[0],q[1],0); if(p0) L+=p.distanceTo(p0); S.push([L,q]); p0=p; }
+      const R=[], N=76; for(let i=0,j=0;i<N;i++){ const l=L*i/N; while(S[j+1][0]<l) j++; const u=(l-S[j][0])/Math.max(1e-9,S[j+1][0]-S[j][0]), a=S[j][1], b=S[j+1][1]; R.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]); } return R; })(); // 同じ 間かくで
+    // 点の ならび（rows×cols）から 面を 作る（loop＝横が 輪）
+    function gridG(P,cols,loop,flip){ const rows=P.length/cols, I=[], g=new THREE.BufferGeometry(), A=new Float32Array(P.length*3); P.forEach((p,i)=>p.toArray(A,i*3));
+      for(let j=0;j<rows-1;j++) for(let i=0;i<(loop?cols:cols-1);i++){ const a=j*cols+i, b=j*cols+(i+1)%cols, c=a+cols, d=b+cols; flip?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c); }
+      g.setAttribute("position",new THREE.BufferAttribute(A,3)); g.setIndex(I); g.computeVertexNormals(); return g; }
+    // 輪に そった 筒：pr＝断面の 点 [外へ, 前へ]（m）
+    function gTube(pr,flip){ const N=gRing.length, P=[]; for(const [o,f] of pr) for(let i=0;i<N;i++){ const [a,y]=gRing[i], q=gRing[(i+1)%N], r=gRing[(i+N-1)%N], n=gNor(a,y), t=gPos(q[0],q[1],0).sub(gPos(r[0],r[1],0)).normalize(); P.push(gPos(a,y,0).addScaledVector(t.cross(n),o).addScaledVector(n,f)); } return gridG(P,N,true,flip); }
+    const gRim=()=>{ const pr=[], K=10; for(let k=0;k<=K;k++){ const t=k/K*2*Math.PI; pr.push([.0056*se(Math.cos(t),.75),-.0045+.0088*se(Math.sin(t),.75)]); } return gTube(pr); };
+    const gFoam=()=>gTube([[.001,-.011],[-.001,-.02],[-.006,-.034]],true);
+    // レンズ：わくの 中を ふくらんで うめる。uv＝左右・上下（0〜1）、edge＝ふちまで（まん中 0・わく 1）
+    function gLens(){ const N=gRing.length, J=8, P=[], uv=[], ed=[]; for(let j=0;j<=J;j++){ const s=j/J; for(let i=0;i<=N;i++){ const r=gRing[i%N], a=r[0]*s, y=GGY+(r[1]-GGY)*s; P.push(gPos(a,y,.0032*(1-s*s))); uv.push(a/GGA*.5+.5,(y-GGY)/GGH*.5+.5); ed.push(s); } }
+      const g=gridG(P,N+1,false,true); g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.setAttribute("edge",new THREE.Float32BufferAttribute(ed,1)); const nr=g.attributes.normal, p=g.attributes.position;
+      for(let i=0;i<p.count;i++){ const a=(uv[i*2]-.5)*2*GGA, y=GGY+(uv[i*2+1]-.5)*2*GGH; const n=gNor(a,y); nr.setXYZ(i,n.x,n.y,n.z); } return g; }
+    // ヘルメットの から：まるい 上（だ円体）と 首の 上までの すそ。前は ゴーグルの わくに そって 丸く あける。hSurf＝その 面の 点（o＝外へ）
+    const hSurf=(a,y,o)=>{ const r=y>.0147?.1113*Math.sqrt(Math.max(0,1-((y-.0147)/.1068)**2)):.105+(y+.0536)*.0922; return V3(Math.sin(a)*(r+o),y,-.0105+Math.cos(a)*(r*1.13+o)); };
+    //  上は 頭の てっぺんから 赤道（前は わくの 上の ふち yF(a)）まで、下は 赤道から すそまで（段ごとに あいた 所の はし e(y) から うしろを 回る）。つなぎ目の 点は 同じ
+    function shellG(){ const Q=3.3, H=.0435, E=1.19, e=y=>y<GGY?E:E*Math.pow(1-Math.pow((y-GGY)/H,Q),1/Q), yF=a=>GGY+H*Math.pow(1-Math.pow(a/E,Q),1/Q), y0=.0147, E0=e(y0), N=36, J=11, F=[0,.16,.32,.48,.62,.75,.87,.98,1.05], A=F.slice(), P=[], O=[], P2=[], O2=[];
+      for(let i=0;i<=N;i++) A.push(E0+(2*Math.PI-2*E0)*i/N); for(let i=F.length-1;i>=0;i--) A.push(2*Math.PI-F[i]);
+      for(let j=0;j<=J;j++) for(const a of A){ const b=Math.min(a,2*Math.PI-a), t=Math.acos(b<E0?(yF(b)-y0)/.1068:0)*Math.pow(j/J,.9), p=hSurf(a,y0+.1068*Math.cos(t)+1e-9,0); P.push(p); O.push(V3(p.x/.1113**2,(p.y-y0)/.1068**2,(p.z+.0105)/.1258**2).normalize()); }
+      for(const y of [y0,.0105,.004,-.004,-.0125,-.026,-.04,-.0536]){ const q=y===y0?E0:e(y); for(let i=0;i<=N;i++){ const a=q+(2*Math.PI-2*q)*i/N; P2.push(hSurf(a,y,0)); O2.push(V3(Math.sin(a),y===y0?0:-.092,Math.cos(a)/1.13).normalize()); } }
+      return [[P,A.length,O],[P2,N+1,O2]].map(([p,c,o])=>{ const g=gridG(p,c,false,true), nr=g.attributes.normal; o.forEach((n,i)=>nr.setXYZ(i,n.x,n.y,n.z)); return g; }); }
+    // 帯（ベルト・とめ具）：a0〜a1 を n こに 分け、断面 pr＝[縦（−1〜1）, 厚み（0・1）, 役]。c(a)→{p まん中の 点, h 縦の 半分, t 厚み}
+    function bandG(a0,a1,n,pr,c){ const P=[], R=[]; for(let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n, q=c(a); for(const [v,d,r] of pr){ P.push(q.f(v*q.h,d*q.t)); R.push(r); } } const g=gridG(P,pr.length,false,true); role(g,0); g.userData.r=Uint8Array.from(R); return g; }
+    const gBelt=()=>{ const G=[], at=(a,y,o)=>{ const b=a>Math.PI?2*Math.PI-a:a, k=sst(1.1,1.235,b), e=gPos((a>Math.PI?-1:1)*Math.min(b,1.14),y,-.004+o); return e.lerp(hSurf(a,y,.0006+o),k); }, mid=b=>-.0065+(GGY+.0065)*(1-sst(1.1,1.5,b));
+      const sec=r=>[[-1,0,r],[-1,1,r],[-1,1,r],[1,1,r],[1,1,r],[1,0,r]], st=[[-1,0,9],[-1,1,9],[-1,1,9],[-.17,1,9],[-.17,1,13],[.17,1,13],[.17,1,9],[1,1,9],[1,1,9],[1,0,9]];
+      G.push(bandG(1.3,2*Math.PI-1.3,40,st,a=>{ const b=Math.min(a,2*Math.PI-a), m=mid(b); return {h:.0155,t:.0024,f:(y,d)=>at(a,m+y,d)}; }));
+      for(const sd of [0,1]){ const w=x=>sd?2*Math.PI-x:x; const c=x=>{ const a=w(x), m=mid(x), u=sst(1.2,1.42,x); return {h:.0205-.0045*u,t:.005-.0022*sst(1.34,1.45,x),f:(y,d)=>at(a,m+y,d)}; }; G.push(sd?bandG(1.45,1.06,12,sec(8),c):bandG(1.06,1.45,12,sec(8),c));
+        const x=w(1.8), p=hSurf(x,-.0065,.0018); G.push(role(new THREE.BoxGeometry(.0085,.0375,.005).rotateY(x).translate(p.x,p.y,p.z),8)); }
+      return G; };
     // 体（服・ヘルメット・ゴーグル・手袋）。D：形と 色の 役（pal＝役ごとの はじめの 色）
     function body(par,D){ const B={geos:[],pal:D.pal.map(h=>C(h||0))}, o3=()=>{ const o=new THREE.Object3D(); par.add(o); return o; }, G=g=>{ B.geos.push(g); return g; };
-      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.thigh=[0,1].map(()=>mk(G(limbG(LT,...D.th,y=>y>.105&&y<.159?11:2)),mBody,par)); // もも（腰 → ひざ）
+      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.thigh=[0,1].map(()=>mk(G(limbG(LT,...D.th,y=>y>.105&&y<.159?11:2)),mBody,par)); // もも（腰 → ひざ）
       B.shin=[0,1].map(()=>mk(G(mg([ball(D.kn,-LS/2,D.knR),limbG(LS,...D.sh,y=>y<-.095?11:2),role(new THREE.CylinderGeometry(D.cf[1],D.cf[0],D.cf[2],14).translate(0,LS/2-D.ct,0),2)])),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき
       B.knee=[o3(),o3()]; B.cuff=[o3(),o3()]; // ひざ・すその 位置（形は すねと いっしょ）
       B.pelvis=mk(G(role(new THREE.SphereGeometry(.15,14,10),2)),mBody,par); B.pelvis.scale.set(1.12+D.bg,.82,(D.pz||1)+D.bg); // v737：スキーは 前後を うすく（上着の 前・うしろから 約2cm はみ出して いた）
@@ -5479,41 +5512,34 @@ void main(){ float b=vD.x*.5, s=0.;
       const fc=new THREE.SphereGeometry(1,18,14), fp=fc.attributes.position;
       for(let i=0;i<fp.count;i++){ const x=fp.getX(i), y=fp.getY(i), z=fp.getZ(i), t2=y<0?y*y:0; fp.setXYZ(i,x*.078*(1-.22*t2),y*.102-.006,z*.09*(1-.06*t2)+.012*t2+.006); } // 下ほど 細く、あごは 少し 前へ
       fc.computeVertexNormals(); weldN(fc);
-      const dome=()=>new THREE.SphereGeometry(.106,20,10,0,Math.PI*2,0,Math.PI*.52).scale(1,.96,1.13).translate(0,.014,-.01).scale(HMS,HMS,HMS), skirt=()=>new THREE.CylinderGeometry(.106,.1,.065,18,1,true,1.05,Math.PI*2-2.1).scale(1,1,1.13).translate(0,-.0185,-.01).scale(HMS,HMS,HMS),
-        frame=()=>new THREE.CylinderGeometry(1,1,.068,24,1,true,-1.25,2.5).scale(.086,1,.099).translate(0,-.015,.004);
-      const hp=[role(fc,3),role(dome(),6),role(skirt(),6)]; // ヘルメット（横・うしろは 耳と 首の 上まで。前は あいて ゴーグル）
+      const hp=[role(fc,14),...shellG().map(g=>role(g,6))]; // ヘルメット（横・うしろは 耳と 首の 上まで。前は ゴーグルの わくに そって あく）
       for(const x of [-.035,0,.035]){ const v=new THREE.SphereGeometry(1,8,5); v.scale(.009,.005,.042); v.rotateZ(-Math.asin(x/.106)); v.translate(x,.014+.96*Math.sqrt(.106*.106-x*x)-.002,-.012); v.scale(HMS,HMS,HMS); hp.push(role(v,7)); } // 空気穴
-      hp.push(role(frame(),8)); // ゴーグルの わく：顔に そって 回り、はしは ヘルメットの 下へ
-      { const s=new THREE.CylinderGeometry(.1075,.1075,.026,20,1,true,1.1,Math.PI*2-2.2); s.scale(1,1,1.13); s.translate(0,-.012,-.01); s.scale(HMS,HMS,HMS); hp.push(role(s,9)); } // ゴーグルの ベルト（ヘルメットの うしろを まわる）
-      // ネックゲイター・イヤーパッド・つば・ストラップの織り柄
+      hp.push(role(gRim(),8),...gBelt()); // ゴーグルの わく・ベルト（v795）
+      // ネックゲイター・つば・イヤーパッド
       hp.push(role(new THREE.SphereGeometry(1,24,12).scale(.083,.071,.092).translate(0,-.074,.017),1));
       hp.push(role(new THREE.SphereGeometry(1,24,8).scale(.114,.012,.066).translate(0,.033,.067),6));
       for(const sd of [-1,1]){
-        hp.push(role(new THREE.SphereGeometry(1,14,10).scale(.021,.052,.05).translate(.092*sd,-.049,-.018),8));
+        hp.push(role(new THREE.SphereGeometry(1,14,10).scale(.021,.052,.05).translate(.092*sd,-.049,-.018),14));
         hp.push(role(new THREE.SphereGeometry(1,14,8).scale(.009,.028,.029).translate(.108*sd,-.051,-.016),7));
-        for(let j=0;j<2;j++)hp.push(role(new THREE.BoxGeometry(.006,.023,.008).rotateX(.42).translate(sd*.113,-.012,-.015+j*.017),10));
       }
-      hp.push(role(new THREE.CylinderGeometry(.114,.114,.006,32,1,true,1.08,Math.PI*2-2.16).scale(1,1,1.13).translate(0,-.009,-.01),10));
       for(const sd of [-1,1]){
         const stripe=new THREE.SphereGeometry(.107,32,15,sd*.31-.05,.1,0,Math.PI*.41);
         hp.push(role(stripe.scale(1,.96,1.13).translate(0,.014,-.01).scale(HMS,HMS,HMS),10));
       }
-      mk(G(mg(hp)),mHard,B.headG); mk(mg([inv(dome()),inv(skirt()),inv(frame())]),mLin,B.headG); // ヘルメットと ゴーグルの わくの 内がわ
-      const L0=C(D.lens[0]), L1=C(D.lens[1]), L2=C(D.lens[2]), lc=new THREE.Color();
-      mk(paint(new THREE.CylinderGeometry(1,1,.062,36,6,true,-1.18,2.36).scale(.096,1,.111).translate(0,-.015,.004),y=>y>-.015?lc.copy(L1).lerp(L0,Math.min(1,(y+.015)/.028)):lc.copy(L1).lerp(L2,Math.min(1,(-.015-y)/.028))),
-        mirrorLens(!!D.mit),B.headG);
+      mk(G(mg(hp)),mHard,B.headG); mk(mg([...shellG().map(inv),role(gFoam(),0)]),mLin,B.headG); // ヘルメットの 内がわ・ゴーグルの スポンジ（いつも 黒）
+      B.lens=lensU(); lensCol(B.lens,D.lens); mk(gLens(),mirrorLens(B.lens),B.headG);
       tint(B); return B; }
     // スキー：赤と 黒（えり・肩の まわり・わき、むねの 右に たての 黒い 帯）。上下 おなじ 赤の スーツ。ひじ・肩は 服、ひざは ズボンと 同じ 色の 玉（v735：肩も 服の 色で、関節は 上着の 内がわ）。上着は 股の 下 4cm まで（v741：3cm 短く）。ヘルメットは 黒、ゴーグルは うす紫
     //  pal：0 上着・1 差し色・2 ズボン・3 はだ・4 手袋・5 そで口・6 ヘルメット・7 空気穴（ヘルメットから）・8 ゴーグルの わく・9 ベルト
     const SKI_D={jk:{sx:1.24,sz:.8,hw:.1,prof:[[-.17,0],[-.17,.13],[-.155,.162],[-.12,.17],[-.08,.168],[-.02,.163],[.06,.153],[.14,.153],[.22,.162],[.29,.172],[.35,.178],[.4,.178],[.44,.168],[.475,.148],[.5,.118],[.52,.09],[.535,.08],[.56,.075],[.572,.071],[.5745,.05],[.5752,.05],[.585,.047],[.63,.045],[.66,.035],[.665,0]],
         col:(y,sx,cz)=>y>.575?3:(y>.385||Math.abs(sx)>.86||(cz>0&&sx>-.58&&sx<-.28)?1:0)}, // 帯は たて・よこ だけ（ななめは 頂点の 色だと ぎざぎざに なる）
       th:[.088,.074,.064],sh:[.062,.066,.05],kn:.074,cf:[.088,.097,.1],ct:.24,bg:0,pz:.78,ua:[.062,.056,.049],fa:[.05,.047,.041],shB:.064,elB:.054,slv:()=>0,shR:0,elR:0,knR:2,shX:.17,
-      pal:[0xc64a42,0x3b3e44,0xc64a42,0xe2b08e,0x2b2c30,0x2b2c30,0x3b3e44,0,0x1e1f22,0x3b3e44],lens:[0xb9aef2,0x8b86e8,0x5a60cc]};
+      pal:[0xc64a42,0x3b3e44,0xc64a42,0xe2b08e,0x2b2c30,0x2b2c30,0x3b3e44,0,0x232529,0x232529],lens:0x2196e8};
     // スノボ：マスタードと 紺（えり・肩・むねの まん中・わき・そでの 帯）。ズボンは 太めの グレー、ミトンは 黒、ヘルメットは グレー
     const BRD_D={jk:{sx:1.22,sz:.88,hw:.1,prof:[[-.24,0],[-.24,.14],[-.225,.188],[-.19,.198],[-.1,.19],[0,.182],[.12,.176],[.25,.182],[.35,.19],[.41,.19],[.45,.178],[.48,.156],[.505,.122],[.525,.094],[.54,.084],[.562,.079],[.575,.073],[.5775,.052],[.5782,.052],[.588,.048],[.63,.046],[.66,.036],[.665,0]],
         col:(y,sx,cz)=>y>.578?3:(y>.39||Math.abs(sx)>.88||(cz>0&&Math.abs(sx)<.22)?1:0)},
       th:[.1,.094,.086],sh:[.086,.088,.075],kn:.09,cf:[.1,.112,.11],ct:.2,bg:.08,ua:[.07,.064,.057],fa:[.061,.057,.05],shB:.075,elB:.063,slv:(y,f)=>f?(y>-.07&&y<-.03?1:0):(y<-.045?1:0),shR:1,elR:0,knR:2,
-      pal:[0xd8a33c,0x262a33,0x4a4e55,0xe2b08e,0x1d1e21,0x1d1e21,0x7e828a,0,0x1d1e21,0x262a33],mit:1,lens:[0xa7a4f4,0x7377e6,0x4b53c8]};
+      pal:[0xd8a33c,0x262a33,0x4a4e55,0xe2b08e,0x1d1e21,0x1d1e21,0x7e828a,0,0x232529,0x232529],mit:1,lens:0xff7a2e};
     const S=new THREE.Group(), Bo=new THREE.Group(); riderM.add(S,Bo);
     // スキー：板・ビンディング・ブーツを 左右で ひとまとめ（ハの字・内スキーの 前出し・雪の 面に そろえる）
     const SK=[1,-1].map(sd=>{ const g=new THREE.Group(); g.add(GK.ski(1.7)); const bi=GK.skiBinding(); bi.position.y=.018; g.add(bi); const bt=GK.skiBoot(0xf1f0ec); bt.position.y=SKA-.12; g.add(bt); g.userData.boot=bt; g.position.x=sd*.11; S.add(g); return g; });
@@ -5543,344 +5569,10 @@ void main(){ float b=vD.x*.5, s=0.;
     function bdSet(m,fs){ const T=BDST[bdIdx]||BDST[0]; m.scale.set(T.sl?.8:1,1,T.sl?1.07:1); fs.forEach((f,i)=>{ f.rotation.y=T.ang[i]; f.position.z=(i?-1:1)*T.half; const L=f.userData.boot&&f.userData.boot.userData.bt; if(L){ L.f1=T.sl?.85:.9; L.s=T.sl?.3:.26; } }); } bdSet(BGm,BGf); // 滑り方で ビンディングの 向き・はば、板の 形。スラロームは 後ろの ひざを 前の ひざへ 深く 曲げる（すねは 前へ 約57°・横へ 約17°まで）
     const FB=GK.boardBoot(); FB.visible=false; FB.rotation.order="YXZ"; Bo.add(FB); // スケーティングで ビンディングから はずした 後ろの 足
     const BB=body(Bo,BRD_D);
-    // ===== v794：人の 形（アニメ・ゲーム風）。関節（腰・ひざ・肩・ひじ・手・頭）の 位置は 今までの 計算の まま、その上に なめらかな 皮（スキン）を 着せる =====
-    const HERO=(()=>{ const PI=Math.PI, D2=PI/180, W3=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0), cl=(x,a,b)=>x<a?a:x>b?b:x, mixN=(a,b,t)=>a+(b-a)*t, gs=(x,w)=>Math.exp(-x*x/(w*w)), sgn=x=>x<0?-1:1;
-      // 骨：まん中 5本（腰・おなか・むね・首・頭）と 片がわ 13本。S＝ふる だけ（ねじれなし）、T＝関節の 曲がる 向きに 合わせる、H＝関節の まん中（半分の 向き。曲げても つぶれない）
-      const PEL=0, BEL=1, CHE=2, NEK=3, HED=4, HPH=0, THS=1, THT=2, KNH=3, SHN=4, SHH=5, UAS=6, UAT=7, ELH=8, FAE=9, FAM=10, WRI=11, HND=12, NB=13, HAIR=5+2*NB, NBONE=HAIR+3, bi=(k,n)=>5+k*NB+n;
-      const ARA=40*D2, SA=Math.sin(ARA), CA=Math.cos(ARA), NKY=.585, HDY=.685, CHY=.28+TU; // 休みの 形：うでは 体の 横 40°（肩が いちばん きれいに 曲がる）。首・頭・むねの 高さ
-      // 高さごとの 数の 表 [[s, 数…]…] を なめらかに つなぐ（行きすぎない）
-      function curve(K){ const n=K.length, m=K[0].length-1, T=K.map(()=>new Array(m).fill(0));
-        for(let i=0;i<n;i++) for(let j=0;j<m;j++){ const a=i?(K[i][j+1]-K[i-1][j+1])/(K[i][0]-K[i-1][0]):null, b=i<n-1?(K[i+1][j+1]-K[i][j+1])/(K[i+1][0]-K[i][0]):null; T[i][j]=a==null?b:b==null?a:a*b<=0?0:2*a*b/(a+b); }
-        return s=>{ let i=0; while(i<n-2&&s>K[i+1][0]) i++; const a=K[i], b=K[i+1], h=b[0]-a[0], t=cl((s-a[0])/h,0,1), t2=t*t, t3=t2*t, o=[]; for(let j=0;j<m;j++) o.push(a[j+1]*(2*t3-3*t2+1)+T[i][j]*h*(t3-2*t2+t)+b[j+1]*(3*t2-2*t3)+T[i+1][j]*h*(t3-t2)); return o; }; }
-      const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
-      // 絵（1024×1024 の 1まい）の 場所 [左, 上, はば, 高さ]：0 胴・1 そで・2 ズボン・3 顔・4 帽子・5 ゴーグルの ベルト
-      const ATL=[[0,0,1024,400],[0,404,508,250],[516,404,508,250],[0,660,364,364],[372,660,652,296],[372,962,652,62]];
-      // 部品を ためる いれもの：位置・法線・絵の 座標・色の 役・質（0 布・1 はだ・2 かみ・3 かたい つや）・骨と 重さ
-      const box=()=>({P:[],N:[],T:[],R:[],K:[],B:[],W:[],I:[]});
-      function put(G,p,n,uv,r,kd,w){ G.P.push(p.x,p.y,p.z); G.N.push(n.x,n.y,n.z); if(uv){ const A=ATL[uv[0]]; G.T.push((A[0]+cl(uv[1],0,1)*A[2])/1024,1-(A[1]+(1-cl(uv[2],0,1))*A[3])/1024); } else G.T.push(-1,-1); G.R.push(r|0); G.K.push(kd||0); let L=w.length>4?w.slice().sort((a,b)=>b[1]-a[1]).slice(0,4):w, t=0; for(const e of L) t+=e[1]; for(let i=0;i<4;i++){ G.B.push(L[i]?L[i][0]:0); G.W.push(L[i]?L[i][1]/t:0); } }
-      const val=(f,...a)=>typeof f==="function"?f(...a):f;
-      // 止まりの 表 [[s, 骨]…] から 重さ（となりの 骨と なめらかに まぜる）
-      function stops(L){ return s=>{ if(s<=L[0][0]) return [[L[0][1],1]]; for(let i=1;i<L.length;i++) if(s<L[i][0]){ const t=(s-L[i-1][0])/(L[i][0]-L[i-1][0]), w=t*t*(3-2*t); return [[L[i-1][1],1-w],[L[i][1],w]]; } return [[L[L.length-1][1],1]]; }; }
-      // 点の 表（行 g[j][i]）を 面に する。cy＝横に ひと回り、out(p,j,i)＝外がわの 向き（面の うら表を 決める）
-      function weave(G,g,cy,out,att,rw){ const nr=g.length, nc=g[0].length-1, r0=rw?rw[0]:0, r1=rw?rw[1]:nr-1, b0=G.P.length/3-r0*(nc+1), N=[], du=W3(), dv=W3(); let sum=0;
-        for(let j=0;j<nr;j++){ const row=[]; for(let i=0;i<=nc;i++){ const iA=cy?(i+1)%nc:Math.min(nc,i+1), iB=cy?(i-1+nc)%nc:Math.max(0,i-1), n=W3(); du.copy(g[j][iA]).sub(g[j][iB]); dv.copy(g[Math.min(nr-1,j+1)][i]).sub(g[Math.max(0,j-1)][i]); n.crossVectors(du,dv); if(n.lengthSq()<1e-18) n.set(0,0,0); else { n.normalize(); sum+=n.dot(out(g[j][i],j,i)); } row.push(n); } N.push(row); }
-        const sg=sum<0?-1:1; for(let j=r0;j<=r1;j++) for(let i=0;i<=nc;i++){ const n=N[j][i]; if(n.lengthSq()===0) n.copy(out(g[j][i],j,i)).normalize(); else n.multiplyScalar(sg); att(g[j][i],n,j,i); }
-        for(let j=r0;j<r1;j++) for(let i=0;i<nc;i++){ const q=b0+j*(nc+1)+i, d=q+nc+1; if(sg>0) G.I.push(q,q+1,d,q+1,d+1,d); else G.I.push(q,d,q+1,q+1,d,d+1); } return g; }
-      // 筒：輪の ならび L＝[{c 中心, u 外, v 前, r:[外,内,前,うしろ,四角さ], s, in 内がわ}…]。a：0 前・90° 外・180° うしろ・−90° 内。ang＝点の つめ方
-      function tube(G,L,o){ const ns=o.ns||24, A=range(0,1,ns).map(t=>o.ang?o.ang(t):-PI/2+t*2*PI), g=[];
-        for(const F of L){ const r=F.r, e=2/(r[4]||2), row=[]; for(let i=0;i<=ns;i++){ const a=A[i===ns?0:i], sn=Math.sin(a), cs=Math.cos(a); let x=(sn>0?r[0]:r[1])*sgn(sn)*Math.pow(Math.abs(sn),e), z=(cs>0?r[2]:r[3])*sgn(cs)*Math.pow(Math.abs(cs),e);
-            if(o.add&&!F.in){ const d=o.add(F.s,a,x,z), l=Math.hypot(x,z)||1; x+=x/l*d; z+=z/l*d; } const p=F.c.clone().addScaledVector(F.u,x).addScaledVector(F.v,z); if(o.move) o.move(p,F.s,a,F); row.push(p); } g.push(row); }
-        return weave(G,g,true,(p,j)=>W3().copy(p).sub(L[j].c).multiplyScalar(L[j].in?-1:1),(p,n,j,i)=>{ const F=L[j], a=A[i]; if(o.nor) o.nor(n,p,F.s,a); put(G,p,n,F.in?null:o.uv?o.uv(i/ns,F.s,a,p):null,F.role!=null?F.role:val(o.role,F.s,a,p),val(o.kind,F.s,a),val(o.wt,F.s,a,p,F)); },o.rows); }
-      // 曲がった 線に そう 筒（指・かみの 束）：pts＝中心、R(t)→[横,厚み]、up＝厚みの 向き
-      function rope(G,pts,R,o){ const c=new THREE.CatmullRomCurve3(pts,false,"centripetal"), n=o.n||8, L=[], up=o.up||W3(0,0,1); const F=t=>{ const T=c.getTangent(t), u=W3().crossVectors(T,up); if(u.lengthSq()<1e-6) u.set(1,0,0); u.normalize(); return {c:c.getPoint(t),T,u,v:W3().crossVectors(u,T).normalize()}; };
-        const cap=(t,sd,ks)=>{ const f=F(t), r=R(t), m=Math.min(r[0],r[1]); for(const k of ks){ const h=Math.sqrt(Math.max(0,1-k*k)); L.push({c:f.c.clone().addScaledVector(f.T,sd*m*k),u:f.u,v:f.v,r:[r[0]*h,r[0]*h,r[1]*h,r[1]*h],s:t}); } };
-        if(o.cap!==0) cap(0,-1,[1,.75,.4]); for(let j=0;j<=n;j++){ const t=j/n, f=F(t), r=R(t); L.push({c:f.c,u:f.u,v:f.v,r:[r[0],r[0],r[1],r[1]],s:t}); } if(o.cap!==0) cap(1,1,[.4,.75,1]);
-        return tube(G,L,{ns:o.ns||8,ang:o.ang||(t=>t*2*PI),role:o.role,kind:o.kind,wt:o.wt,uv:o.uv,nor:o.nor}); }
-      // とじた 輪の 筒（ゴーグルの わく・フード・えり）：f(t)→{c 中心, x 外, y もう一つの 向き}、R(t)→[外の 半径, もう一つの 半径]
-      function loop(G,f,R,o){ const n=o.n||32, m=o.ns||8, g=[]; for(let j=0;j<=n;j++){ const t=(j%n)/n, F=f(t), r=R(t), row=[]; for(let i=0;i<=m;i++){ const a=(i%m)/m*2*PI; row.push(F.c.clone().addScaledVector(F.x,Math.cos(a)*r[0]).addScaledVector(F.y,Math.sin(a)*r[1])); } row.c=F.c; g.push(row); }
-        return weave(G,g,true,(p,j)=>W3().copy(p).sub(g[j].c),(p,n,j,i)=>put(G,p,n,o.uv?o.uv(j/n,i/m,p):null,val(o.role,j/n,i/m,p),val(o.kind,j/n,i/m),val(o.wt,j/n,i/m,p))); }
-      // 玉・角の まるい 箱
-      function blob(G,c,r,o){ const nu=o.nu||14, nv=o.nv||9, e=2/(o.sq||2), g=[], pw=x=>sgn(x)*Math.pow(Math.abs(x),e); for(let j=0;j<=nv;j++){ const f=j/nv*PI, row=[]; for(let i=0;i<=nu;i++){ const a=(i%nu)/nu*2*PI, p=W3(r[0]*pw(Math.sin(f))*pw(Math.sin(a)),r[1]*pw(Math.cos(f)),r[2]*pw(Math.sin(f))*pw(Math.cos(a))); if(o.rot) p.applyEuler(o.rot); p.add(c); if(o.m) o.m(p); row.push(p); } g.push(row); }
-        return weave(G,g,true,p=>W3().copy(p).sub(c),(p,n)=>put(G,p,n,o.uv?o.uv(p):null,val(o.role,p),o.kind,val(o.wt,p))); }
-      // 行×列の 面：f(u,v)→点、out＝外の 向きの めやす
-      function sheet(G,nu,nv,f,out,o){ const g=range(0,1,nv).map(v=>range(0,1,nu).map(u=>f(u,v))); return weave(G,g,!!o.cy,out,(p,n,j,i)=>{ if(o.nor) o.nor(n,p); put(G,p,n,o.uv?o.uv(i/nu,j/nv,p):null,val(o.role,i/nu,j/nv,p),val(o.kind,i/nu,j/nv),val(o.wt,i/nu,j/nv,p)); }); }
-      // ---- 体の 形 ----（休みの 形：腰の 関節の まん中が 原点、脚は まっすぐ 下、うでは 横 40°）
-      const Q1=THREE.Quaternion;
-      // 上着：腰〜えり。st.prof＝[高さ, 半分の はば, 前, うしろ, 四角さ, 中心の 前後]
-      function torso(G,st,shX){ const K=curve(st.prof), y0=st.prof[0][0], y1=st.prof[st.prof.length-1][0], ys=range(y0,y1,st.tr||28), X=W3(1,0,0), Z=W3(0,0,1), ring=(y,s,ins,role)=>{ const q=K(y); return {c:W3(0,y,q[4]),u:X,v:Z,r:[q[0]*s,q[0]*s,q[1]*s,q[2]*s,q[3]],s:y,in:ins,role}; };
-        const L=[ring(y0+.05,.78,true,11),ring(y0+.012,.9,true,11)]; for(const y of ys) L.push(ring(y,1)); L.push(Object.assign(ring(y1,.9,true,11),{c:W3(0,y1+.002,K(y1)[4])}),ring(y1-.045,.82,true,11));
-        const wt=(y,a,p)=>{ const W=[], k=p.x>=0?0:1, ax=Math.abs(p.x), add=(b,w)=>{ if(w>.004) W.push([b,w]); };
-          const lw=1-sst(-.17,.05,y), ca=Math.cos(a), sa=Math.abs(Math.sin(a)), hem=lw*(ca>0?mixN(.86,.72,ca):mixN(.86,.34,-ca)), up=sst(.525,.575,y), sh=sst(.35,.45,y)*sst(.085,.165,ax)*(1-up)*.6, r=1-hem-up-sh, u1=sst(.01,.2,y), u2=sst(.2,.38,y);
-          if(y<.2){ add(PEL,r*(1-u1)); add(BEL,r*u1); } else { add(BEL,r*(1-u2)); add(CHE,r*u2); }
-          if(hem>0){ const l=sst(-.075,.075,p.x), q=hem*(ca>0?.62:.62*(1+ca)); add(bi(0,HPH),(hem-q)*l); add(bi(1,HPH),(hem-q)*(1-l)); add(bi(0,THS),q*l); add(bi(1,THS),q*(1-l)); } add(NEK,up); add(bi(k,SHH),sh); return W.length?W:[[CHE,1]]; };
-        tube(G,L,{ns:st.tn||40,role:0,kind:0,wt,uv:(t,y)=>[0,t,(y-y0)/(y1-y0)],add:st.tadd,nor:(n,p,y)=>{ const w=.75*sst(.33,.45,y)*sst(.07,.15,Math.abs(p.x))*(1-sst(.50,.545,y)); if(w>0) n.lerp(bodyN(p),w).normalize(); }}); }
-      // うで（そで）：肩の 中から 手首まで。rad＝[s, 外, 内, 前, うしろ]
-      //  ひじから 先は 手と 同じ 形（A）へ：目線の ときは 手と 下の 腕だけ 見せる
-      function sleeve(G,A,st,k,shX){ const sd=k?-1:1, K=curve(st.arm), s1=st.arm[st.arm.length-1][0], d0=W3(sd*SA,-CA,0), u0=W3(sd*CA,SA,0), Sh=W3(sd*shX,SHT,0), Z=W3(0,0,1);
-        const at=s=>{ if(s>=0) return {c:Sh.clone().addScaledVector(d0,s),u:u0,v:Z}; const c=Sh.clone().addScaledVector(d0,s+3.3*s*s).addScaledVector(u0,-8.3*s*s), T=d0.clone().multiplyScalar(1+6.6*s).addScaledVector(u0,-16.6*s).normalize(), u=W3(-T.y*sd,T.x*sd,0); if(u.dot(u0)<0) u.negate(); return {c,u,v:Z}; };
-        const W=stops([[-.07,CHE],[0,bi(k,SHH)],[.085,bi(k,UAS)],[.20,bi(k,UAT)],[LUA,bi(k,ELH)],[LUA+.065,bi(k,FAE)],[LUA+.13,bi(k,FAM)],[LUA+.2,bi(k,WRI)]]), L=[];
-        for(const s of [...range(-.085,.2,15),...range(.215,.345,9),...range(.36,s1,7)]){ const F=at(s); F.r=K(s); F.s=s; L.push(F); } { const q=K(s1); L.push({...at(s1+.001),r:q.map((v,i)=>i<4?v*.86:v),s:s1,in:true,role:11},{...at(s1-.04),r:q.map((v,i)=>i<4?v*.8:v),s:s1,in:true,role:11}); }
-        const je=L.findIndex(F=>F.s>=LUA-.03), O={ns:st.an||18,role:0,kind:0,wt:s=>W(s),uv:(t,s)=>[1,t,(s+.085)/(s1+.085)],add:st.aadd,nor:(n,p,s)=>{ const w=.8*(1-sst(-.01,.085,s)); if(w>0&&n.dot(bodyN(p))>-.5) n.lerp(bodyN(p),w).normalize(); }}; tube(G,L,{...O,rows:[0,je]}); tube(A,L,{...O,rows:[je,L.length-1]}); const q=K(LUA); blob(A,at(LUA-.004).c,[q[0]*.86,q[0]*.86,q[2]*.86],{role:0,wt:[[bi(k,ELH),1]],nu:10,nv:6}); }
-      // 脚（ズボン）：腰の 中から すそまで。rad＝[s, 外, 内, 前, うしろ]
-      function leg(G,st,k){ const sd=k?-1:1, K=curve(st.leg), s0=st.leg[0][0], s1=st.leg[st.leg.length-1][0], X=W3(sd,0,0), Z=W3(0,0,1), at=s=>({c:W3(sd*(HJ-(s<0?2.4*s*s:0)),-s,s<0?-.004*s/s0:0),u:X,v:Z});
-        const W=stops([[-.06,PEL],[.0,bi(k,HPH)],[.1,bi(k,THS)],[.27,bi(k,THT)],[LT,bi(k,KNH)],[LT+.085,bi(k,SHN)]]), L=[{...at(s0-.004),r:[.002,.002,.002,.002,2],s:s0}];
-        for(const s of [...range(s0,.3,16),...range(.322,.52,11),...range(.54,s1,Math.max(4,Math.round((s1-.54)/.02)))]){ const F=at(s); F.r=K(s); F.s=s; L.push(F); } { const q=K(s1); L.push({...at(s1+.001),r:q.map((v,i)=>i<4?v*.88:v),s:s1,in:true,role:11},{...at(s1-.05),r:q.map((v,i)=>i<4?v*.82:v),s:s1,in:true,role:11}); }
-        tube(G,L,{ns:st.ln||20,role:2,kind:0,wt:s=>W(s),uv:(t,s)=>[2,t,(s-s0)/(s1-s0)],add:st.ladd}); }
-      // 胸まわりの 丸み（だ円の 玉）の 外向き
-      const bN=W3(), bodyN=p=>bN.set(p.x/(.215*.215),(p.y-.33)/(.215*.215),(p.z+.008)/(.135*.135)).normalize();
-      const pelvis=G=>blob(G,W3(0,-.025,-.004),[.145,.095,.1],{role:2,wt:[[PEL,1]],nu:16,nv:8,sq:2.3});
-      // 手（手の 座標：原点＝にぎり／手のひら、+y 指先、+z 手のひら、親指は 左 −x・右 +x）。fist＝ストックを にぎる
-      function hand(G,st,k,fist,shX){ const sd=k?-1:1, z=st.hand||1, T=-sd, H=[[bi(k,HND),1]], Y=W3(sd*SA,-CA,0), Z0=W3(-sd*CA,-SA,0), X=W3().crossVectors(Y,Z0), O=W3(sd*shX,SHT,0).addScaledVector(Y,LUA+LFA), g=box(), rr=.0132*z, P=(x,y,q)=>W3(x*z,y*z,q*z);
-        if(fist){ blob(g,P(0,.001,-.027),[.047*z,.046*z,.021*z],{role:4,wt:H,sq:3,nu:16,nv:8});
-          [-.0345,-.0115,.0115,.0345].forEach((x,i)=>{ const q=i===0||i===3?.94:1; x*=T*-1; rope(g,[P(x,.030,-.031),P(x,.050*q,-.015),P(x,.049*q,.016),P(x,.021,.0335),P(x,-.002,.028)],()=>[rr,rr*1.04],{n:7,ns:7,role:4,wt:H,up:W3(1,0,0)}); });
-          rope(g,[P(T*.034,-.030,-.016),P(T*.053,-.004,.006),P(T*.050,.020,.030),P(T*.026,.029,.0445)],t=>[rr*(1.12-.18*t),rr*(1.12-.18*t)],{n:7,ns:7,role:4,wt:H,up:W3(0,0,1)}); }
-        else { blob(g,P(0,.010,0),[.043*z,.050*z,.0185*z],{role:4,wt:H,sq:2.8,nu:16,nv:8});
-          [-.0325,-.011,.011,.0325].forEach((x,i)=>{ const q=[.93,1.03,1,.84][T<0?i:3-i], y=P(x*1.02,.046,0); rope(g,[y,P(x*1.10,.046+.030*q,.004),P(x*1.15,.046+.054*q,.0135),P(x*1.14,.046+.070*q,.027)],t=>[rr*(1-.1*t),rr*(1-.1*t)],{n:6,ns:7,role:4,wt:H,up:W3(0,0,1)}); });
-          rope(g,[P(T*.028,-.012,.004),P(T*.052,.014,.012),P(T*.063,.036,.019),P(T*.066,.054,.027)],t=>[rr*(1.14-.2*t),rr*(1.1-.2*t)],{n:6,ns:7,role:4,wt:H,up:W3(0,0,1)}); }
-        // そで口（手首）：手首だけで 曲がり、筒は 下の 腕と いっしょ。gin＝手袋が そでの 中（スノボ）、ほかは 手袋が そでの 外。どちらも そでと 5mm 以上 あけて、つきぬけない
-        const a1=st.arm[st.arm.length-1], r1=Math.max(...a1.slice(1,5)), y1=a1[0]-LUA-LFA, cu=st.cuff||[.034,.040,.050,.105], fit=st.gin?r=>Math.min(r,(r1-.0065)/z):r=>Math.max(r,(r1+.0055)/z), yA=st.gin?-.062:Math.min(-.058,(y1+.012)/z), W=stops([[-.060,bi(k,WRI)],[-.022,bi(k,HND)]]), rA=fit(cu[1]*1.04), rB=fit(cu[2]), L=[[-.016,cu[0]*.8,cu[0]*.62],[-.026,cu[0],cu[0]*.8],[-.037,cu[0],cu[0]*.86],[-.048,cu[0]*1.06,cu[0]*.96],[yA,rA,rA*.98],[-cu[3]+.012,rB,rB],[-cu[3],rB*(st.gin?1:1.03),rB*(st.gin?1:1.03)]].map(([y,a,b])=>({c:P(0,y,-.006*(y>-.05?1:.4)),u:W3(1,0,0),v:W3(0,0,1),r:[a*z,a*z,b*z,b*z,2.2],s:y})); { const e=L[L.length-1]; L.push({...e,r:e.r.map((v,i)=>i<4?v*.86:v),in:true,role:11},{...e,c:P(0,-cu[3]+.03,0),r:e.r.map((v,i)=>i<4?v*.8:v),in:true,role:11}); }
-        tube(g,L,{ns:14,role:s=>s<-cu[3]+.02?10:s<-.036?5:4,kind:0,wt:s=>W(s)});
-        // 休みの 形の 手の 場所へ
-        const M=new THREE.Matrix4().makeBasis(X,Y,Z0).setPosition(O), N=new THREE.Matrix3().setFromMatrix4(M), p=W3(), b0=G.P.length/3; for(let i=0;i<g.P.length;i+=3){ p.fromArray(g.P,i).applyMatrix4(M); G.P.push(p.x,p.y,p.z); p.fromArray(g.N,i).applyMatrix3(N); G.N.push(p.x,p.y,p.z); } for(const q of ["T","R","K","B","W"]) for(const v of g[q]) G[q].push(v); for(const v of g.I) G.I.push(v+b0); }
-      // ---- 頭 ----（頭の 座標：原点＝顔の まん中、あご y −.112、目 y .006、前 +z。hs＝頭の 大きさ（あごを 動かさない））
-      const FACE=curve([[-.1150,.008,.079,.052],[-.1125,.021,.0855,.036],[-.1050,.0315,.0895,.018],[-.0930,.0405,.0905,.000],[-.0790,.0490,.0895,-.018],[-.0610,.0575,.0880,-.034],[-.0400,.0645,.0880,-.050],[-.0150,.0700,.0890,-.066],[.0100,.0730,.0900,-.078],[.0350,.0750,.0920,-.086],[.0600,.0745,.0910,-.090],[.0850,.0675,.0815,-.084],[.1050,.0515,.0600,-.066],[.1180,.0275,.0300,-.036],[.1220,.0030,.0010,-.008]]);
-      const HW=[[HED,1]], hp=(st,x,y,z)=>{ const s=st.hs||1; return W3(x*s,HDY+(y+.1)*s-.1,z*s); }, mv=st=>p=>{ const q=hp(st,p.x,p.y-HDY,p.z); p.copy(q); };
-      function face(G,st){ const X=W3(1,0,0), Z=W3(0,0,1), L=[], fm=Object.assign({ch:1,ck:0,n:1},st.fm), FY=y=>y>0?y:y*fm.ch; for(const y of [-.1148,-.1125,-.108,-.102,-.094,-.086,-.078,-.070,-.063,-.056,-.049,-.043,-.0385,-.034,-.029,-.022,-.012,0,.014,.03,.048,.066,.085,.105,.118]){ if(st.mask&&y<-.07) continue; const q=FACE(y), c=(q[1]+q[2])/2, m=st.mask&&y<-.04?.93:1, h=(q[1]-q[2])/2*m, wd=q[0]*m*(1+fm.ck*gs(y+.05,.04)); L.push({c:W3(0,HDY+FY(y),c),u:X,v:Z,r:[wd,wd,h,h,2.25],s:y}); }
-        const nose=(y,x,z)=>{ if(z<0) return 0; return .0125*gs(x,.0085)*Math.exp(-Math.pow((y+.0355)/(y>-.0355?.017:.0065),2))+.0052*gs(x,.0075)*sst(-.036,-.01,y)*(1-sst(.0,.03,y))+.0022*gs(x,.016)*(gs(y+.0655,.0042)+gs(y+.0745,.005))-.0016*gs(x,.019)*gs(y+.0695,.0028)+.0030*gs(x,.015)*gs(y+.094,.010); };
-        tube(G,L,{ns:44,ang:t=>{ const q=(t-.5)*2*PI; return q-.5*Math.sin(q); },role:3,kind:1,wt:HW,add:(y,a,x,z)=>nose(y,x,z)*fm.n,move:p=>mv(st)(p),uv:(t,y,a,p)=>Math.abs(a)<1.75?[3,(p.x/(st.hs||1))/.17+.5,(y+.125)/.17]:null,
-          nor:(n,p,y,a)=>{ const m=W3(p.x/(.078*.078),(p.y-HDY+.01)/(.125*.125),(p.z+.01)/(.1*.1)).normalize(); n.lerp(m,.62).normalize(); }}); }
-      const earS=(G,st)=>{ for(const s of [1,-1]) blob(G,W3(0,0,0),[.0095,.025,.0165],{role:3,kind:1,wt:HW,nu:10,nv:7,m:p=>{ p.applyEuler(new THREE.Euler(-.18,s*-.38,0)); p.add(W3(s*.0765,HDY-.012,-.006)); mv(st)(p); }}); };
-      // ヘルメット：頭に そった 丸屋根。ふちの 高さ＝前は ゴーグルの 上、横は 耳を かくし、うしろは 首の 上まで
-      const HR=[.0965,.1330,.1100,.1200], hlow=a=>{ const q=Math.abs(a); return mixN(mixN(.047,-.052,sst(1.02,1.42,q)),-.058,sst(1.9,2.7,q)); };
-      const hsurf=(a,y,g)=>{ const v=cl((y-.004)/(HR[1]+g),-1,1), c=y>.004?Math.pow(Math.max(0,1-Math.pow(Math.abs(v),2.25)),1/2.25):1-.16*Math.pow((.004-y)/.062,2), zc=-.006, z=Math.cos(a); return [Math.sin(a)*(HR[0]+g)*c,y,zc+z*((z>0?HR[2]:HR[3])+g)*c]; };
-      function helmet(G,st){ const nu=48, nv=13, h=st.hel||{}, f=(u,v)=>{ const a=(u-.5)*2*PI, lo=hlow(a), top=HR[1]+.004, t=Math.sin(v*PI/2), y=mixN(top,lo,t<0?0:1-Math.cos(v*PI/2)), q=hsurf(a,y,0), br=v>.86?(v-.86)/.14*gs(a,.72)*.013:0; const p=W3(q[0],HDY+q[1]-br*.25,q[2]+br); mv(st)(p); return p; };
-        const o=p=>W3(p.x,p.y-HDY-.01,p.z); sheet(G,nu,nv,f,o,{cy:true,role:6,kind:3,wt:HW,uv:(u,v)=>[4,u,1-v]});
-        // ふちの 厚みと 内がわ
-        const rim=[0,.35,1,1.6].map((e,j)=>({e,j})); const R=(u,v)=>{ const a=(u-.5)*2*PI, lo=hlow(a), j=v*3, q0=f(u,1), g=-.012*Math.min(1,j), q=hsurf(a,lo+(j>1?(j-1)*.022:0),g-(j>1?.004:0)), br=gs(a,.72)*.013*(1-.9*Math.min(1,j)); const p=W3(q[0],HDY+q[1]-br*.25,q[2]+br); mv(st)(p); return j===0?q0:p; };
-        sheet(G,nu,3,R,p=>W3(-p.x,-.05,-p.z),{cy:true,role:(u,v)=>v<.3?8:11,kind:0,wt:HW}); }
-      // ニット帽（折り返し つき）
-      function beanie(G,st){ const nu=40, low=a=>{ const q=Math.abs(a); return mixN(.052,-.012,sst(.7,2.3,q)); }, S=(a,y,g)=>{ const v=cl((y-.0)/(.138+g),0,1), c=Math.pow(Math.max(0,1-Math.pow(v,2.3)),1/2.1), z=Math.cos(a); return [Math.sin(a)*(.0835+g)*c,y,-.004-.012*v*v+z*((z>0?.098:.103)+g)*c]; };
-        const f=(u,v)=>{ const a=(u-.5)*2*PI, y=mixN(.142,low(a)+.018,1-Math.cos(v*PI/2)), q=S(a,y,.003+.0022*Math.sin(26*a)*sst(.1,.5,v)); const p=W3(q[0],HDY+q[1]+.004*(1-v),q[2]); mv(st)(p); return p; }; sheet(G,nu*2,10,f,p=>W3(p.x,p.y-HDY,p.z),{cy:true,role:6,kind:0,wt:HW,uv:(u,v)=>[4,u,1-v]});
-        const cu=(u,v)=>{ const a=(u-.5)*2*PI, lo=low(a), t=v*PI*1.35-.35, g=.0085+.0055*Math.sin(t)+.0016*Math.sin(30*a), y=lo+.022+.024*Math.cos(t), q=S(a,Math.max(.0,y),g); if(y<0) q[1]=y; const p=W3(q[0],HDY+q[1],q[2]); mv(st)(p); return p; }; sheet(G,nu*2,8,cu,p=>W3(p.x,0,p.z),{cy:true,role:st.bcuff==null?1:st.bcuff,kind:0,wt:HW});
-        if(st.pom) blob(G,W3(0,0,0),[.030,.029,.030],{role:st.pom,kind:0,wt:HW,nu:16,nv:10,m:p=>{ const l=1+.07*Math.sin(p.x*320)*Math.sin(p.y*300+1)*Math.sin(p.z*310); p.multiplyScalar(l).add(W3(0,HDY+.163,-.018)); mv(st)(p); }}); }
-      // ゴーグル：顔に そって 回る わく＋レンズ。up＝おでこ（ヘルメット・帽子）の 上へ あげた 形
-      const GA=1.2, gout=t=>{ const c=Math.cos(t), s=Math.sin(t), e=2/2.7, x=sgn(c)*Math.pow(Math.abs(c),e), y=sgn(s)*Math.pow(Math.abs(s),e), a=x*GA, n=gs(x,.17); return [a,y>0?y*(.0385-.004*x*x):y*(.0385-.007*x*x)*(1-.42*n)]; };
-      const gpos=(st,a,y,g,up)=>{ const w=.0885+g, d=.1035+g*1.05; let p=W3(Math.sin(a)*w,y+.012,Math.cos(a)*d-.006); if(up){ p.y-=.012; p.applyEuler(new THREE.Euler(-.62,0,0)); p.multiplyScalar(up[2]); p.y+=up[0]; p.z+=up[1]; } return hp(st,p.x,p.y,p.z); };
-      function goggles(G,Ln,st){ const up=st.gup, o=(p)=>{ const c=hp(st,0,up?up[0]:.012,-.01); return W3().copy(p).sub(c); };
-        // わく（とじた 輪）
-        loop(G,t=>{ const [a,y]=gout(t*2*PI), c=gpos(st,a,y,.0115,up), i=gpos(st,a*.9,y*.8,.0115,up), f=gpos(st,a,y,.03,up); return {c,x:W3().copy(c).sub(i).normalize(),y:W3().copy(f).sub(c).normalize()}; },()=>[.0068,.0105],{n:44,ns:8,role:8,kind:3,wt:HW});
-        // 顔に あたる スポンジ
-        { const g=[]; for(let j=0;j<=2;j++){ const row=[]; for(let i=0;i<=44;i++){ const [a,y]=gout((i%44)/44*2*PI); row.push(gpos(st,a*(1+.012*j),y*(1+.03*j),.009-.0095*j,up)); } g.push(row); } weave(G,g,true,o,(p,n)=>put(G,p,n,null,11,0,HW)); }
-        // レンズ（別の 材質）：まん中が 少し ふくらむ
-        { const nu=26, nv=8, f=(u,v)=>{ const x=u*2-1, y=v*2-1, k=Math.max(Math.abs(x),Math.abs(y)), th=Math.atan2(y,x), [a,b]=gout(th), r=k<1e-6?0:k*Math.max(Math.abs(Math.cos(th)),Math.abs(Math.sin(th)))/k; const s=k; return gpos(st,a*s,b*s,.0125+.0075*(1-s*s),up); };
-          sheet(Ln,nu,nv,f,o,{role:0,kind:3,wt:HW}); }
-        // ベルト：わくの はしから 帽子の うしろへ
-        const sy=up?up[3]:.010, Hs=st.hat==="beanie"?((a,y)=>{ const q=Math.cos(a); return [Math.sin(a)*.1,y,-.006+q*(q>0?.112:.118)]; }):((a,y)=>hsurf(a,y,.0028));
-        { const a0=GA*.98, f=(u,v)=>{ const a=a0+u*(2*PI-2*a0), k=sst(0,.12,Math.min(u,1-u)), y=sy+(v-.5)*.031+(up?-.02*(1-gs(Math.cos(a)+1,.8)):0), q=Hs(a,y), e=gpos(st,a>PI?a-2*PI:a,(v-.5)*.031,.011,up), p=hp(st,q[0],q[1],q[2]); return p.lerp(e,1-k); };
-          sheet(G,40,2,f,p=>W3(p.x,0,p.z),{role:9,kind:0,wt:HW,uv:(u,v)=>[5,u,v]}); } }
-      // かみ：短い 毛先・前がみ・長い かみ。W＝動く 骨の 重さ
-      const hrope=(G,st,P,w,th,o)=>rope(G,P.map(q=>hp(st,q[0],q[1],q[2])),t=>{ const k=Math.pow(Math.max(0,1-Math.pow(t,o.p||2.6)),.75)*(o.r0?mixN(o.r0,1,sst(0,.3,t)):1); return [Math.max(.0008,w*k),Math.max(.0006,th*k)]; },{n:o.n||7,ns:o.ns||6,role:o.role||13,kind:2,wt:o.wt||HW,up:o.up||W3(0,0,1),cap:0});
-      function hair(G,st){ const H=st.hair; if(!H) return; const out=(a,y,g)=>{ const z=Math.cos(a); return [Math.sin(a)*(.0785+g),y,-.004+z*((z>0?.09:.0935)+g)]; };
-        // 地の かみ（うしろ・横）
-        sheet(G,26,6,(u,v)=>{ const a=mixN(H.a0||1.28,2*PI-(H.a0||1.28),u), y=mixN(.03,H.low||-.066,v), q=out(a,y,.0055-.010*sst(.55,1,v)); return hp(st,q[0],q[1],q[2]); },p=>W3(p.x,0,p.z),{role:13,kind:2,wt:HW});
-        for(const s of H.nape||[]){ const [a,l,w,flare]=s, y0=-.028, p0=out(a,y0,.004), p1=out(a,y0-l*.45,.006+flare*.4), p2=out(a+(s[4]||0),y0-l*.8,.004+flare), p3=out(a+(s[4]||0)*1.6,y0-l,.002+flare*1.5); hrope(G,st,[p0,p1,p2,p3],w,.007,{up:W3(Math.sin(a),0,Math.cos(a)),n:6}); }
-        for(const s of H.side||[]) for(const e of [1,-1]){ const [a,l,w]=s, y0=.022, p0=out(a,y0,.003), p1=out(a-.03,y0-l*.4,.009), p2=out(a-.05,y0-l*.78,.006), p3=out(a-.02,y0-l,.0); [p0,p1,p2,p3].forEach(q=>{ q[0]*=e; }); hrope(G,st,[p0,p1,p2,p3],w,.0055,{up:W3(e*Math.sin(a),0,Math.cos(a)),n:6}); }
-        for(const s of H.bang||[]){ const [x0,x1,l,w]=s, z=x=>Math.sqrt(Math.max(.05,1-(x/.092)**2)), y0=.074, P=[[x0,y0,.098*z(x0)],[mixN(x0,x1,.35),y0-l*.36,.1075*z(mixN(x0,x1,.35))],[mixN(x0,x1,.75),y0-l*.74,.1065*z(mixN(x0,x1,.75))],[x1,y0-l,.0985*z(x1)]]; hrope(G,st,P,w,.006,{up:W3(x0*4,0,1),n:7}); }
-        if(H.long){ const Lg=H.long, wt=t=>{ const u=t*3; return u<1?[[HED,1-sst(0,1,u)],[HAIR,sst(0,1,u)]]:u<2?[[HAIR,1-sst(1,2,u)],[HAIR+1,sst(1,2,u)]]:[[HAIR+1,1-sst(2,3,u)],[HAIR+2,sst(2,3,u)]]; };
-          for(const s of Lg){ const [a,l,w,th,wv]=s, p0=out(a,-.03,.003), P=[]; for(let i=0;i<=6;i++){ const t=i/6; P.push([p0[0]*(1+.18*Math.sin(t*3))*(1-.25*t)+wv*Math.sin(t*5+a*3)*.9,-.03-l*t,p0[2]-.012*Math.sin(t*2.6)+wv*Math.cos(t*4.4+a)*.5]); } hrope(G,st,P,w,th,{wt,n:14,ns:7,p:3,r0:.75,up:W3(Math.sin(a)*.4,0,-1)}); } } }
-      // 首・ネックウォーマー
-      function neck(G,st){ const g=st.neck==="gaiter", X=W3(1,0,0), Z=W3(0,0,1), L=(g?[[.505,.064,.066,-.004],[.54,.062,.066,.002],[.565,.060,.067,.008],[.59,.061,.071,.014],[.612+(st.nt||0),.0635,.0765,.0165]]:[[.505,.056,.058,-.006],[.54,.052,.055,-.002],[.57,.050,.054,.003],[.60,.049,.054,.007],[.63,.049,.053,.008]]).map(([y,x,z,c])=>({c:W3(0,y,c),u:X,v:Z,r:[x,x,z,z,2],s:y})); if(g&&st.mask){ L.length=4; for(const y of [-.092,-.080,-.066,-.052,-.040,-.033]){ const q=FACE(y), c=(q[1]+q[2])/2, h=(q[1]-q[2])/2+.0055; L.push({c:hp(st,0,y,c),u:X,v:Z,r:[q[0]+.0055,q[0]+.0055,h,h,2.2].map((v,i)=>i<4?v*(st.hs||1):v),s:HDY+y,m:1}); } } else if(g){ const e=L[4]; L.push({...e,c:W3(0,.614+(st.nt||0),.0165),r:[.058,.058,.070,.070,2],in:true,role:11}); }
-        const W=stops([[.53,CHE],[NKY,NEK],[.63,HED]]); tube(G,L,{ns:20,role:g?st.neckRole==null?1:st.neckRole:3,kind:g?0:1,wt:s=>W(s),add:g?(y,a,x,z)=>.0016*Math.sin(y*260+Math.sin(a*2))*(1-sst(.6,.64,y))+(st.mask&&z>0?.0115*gs(x,.013)*gs(y-HDY+.037,.017):0):null}); }
-      // フード（うしろに たらした）
-      function hood(G,st){ const W=p=>{ const u=sst(.5,.6,p.y); return [[CHE,1-.45*u],[NEK,.45*u]]; }, R=st.hood; loop(G,t=>{ const a=t*2*PI, b=.5-.5*Math.cos(a), b2=b*b, c=W3(Math.sin(a)*(.079+.020*b),mixN(.556,.512,Math.pow(b,1.4)),Math.cos(a)*mixN(.074,.100,b)-.014*b), x=W3(Math.sin(a),.10+.35*b2,Math.cos(a)).normalize(), sy=Math.hypot(x.x,x.z); return {c,x,y:W3(-x.y*Math.sin(a),sy,-x.y*Math.cos(a)).normalize()}; },t=>{ const b=.5-.5*Math.cos(t*2*PI); return [mixN(.012,.040,b*b)*R*(1+.18*Math.pow(b,8)),mixN(.019,.053,Math.pow(b,1.6))*R]; },{n:36,ns:11,role:st.hoodRole==null?0:st.hoodRole,kind:0,wt:(t,i,p)=>W(p)}); }
-      // ---- 色・光 ---- アニメの ぬり分け（明るい 所・ふつう・かげ の 3段。さかいは 少し やわらかい）
-      function toonMat(tex,st){ const m=new THREE.MeshToonMaterial({vertexColors:true}); m.userData.u={uInk:{value:tex},uSoft:{value:st.soft==null?.05:st.soft},uRim:{value:st.rim==null?1:st.rim}};
-        m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,m.userData.u);
-          sh.vertexShader="attribute vec2 aUv; attribute float aK,aM; varying vec2 vT; varying float vK,vM;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvT=aUv; vK=aK; vM=aM;");
-          sh.fragmentShader="uniform sampler2D uInk; uniform float uSoft,uRim; varying vec2 vT; varying float vK,vM;\n"+sh.fragmentShader
-            .replace("#include <gradientmap_pars_fragment>",`vec3 getGradientIrradiance(vec3 n,vec3 l){ float sk=step(.5,vK)*step(vK,1.5), t=dot(n,l), w=max(fwidth(t)*.8,mix(uSoft,.20,sk)); return vec3(mix(.14,.34,sk)+mix(.50,.38,sk)*smoothstep(-w,w,t-.03)+mix(.36,.24,sk)*smoothstep(-w*1.4,w*1.4,t-.52)); }`)
-            .replace("#include <color_fragment>",`#include <color_fragment>
-              if(vT.y>=0.){ vec4 ink=texture2D(uInk,vT); diffuseColor.rgb=mix(diffuseColor.rgb,ink.rgb/max(ink.a,.004),ink.a); }
-              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0,.55,.84),vM);`)
-            .replace("#include <opaque_fragment>",`
-              vec3 V=normalize(vViewPosition); float nv=clamp(dot(normal,V),0.,1.);
-              #if NUM_DIR_LIGHTS > 0
-              { vec3 L=directionalLights[0].direction, H=normalize(L+V); float t=dot(normal,L), w=max(fwidth(t)*.8,uSoft), lit=smoothstep(-w,w,t-.03); vec3 sunC=directionalLights[0].color*.3183;
-                bool skin=vK>.5&&vK<1.5, hairy=vK>1.5&&vK<2.5, hard=vK>2.5;
-                outgoingLight*=mix(skin?vec3(1.10,.86,.82):vec3(.90,.95,1.10),vec3(1.),lit);
-                if(hard){ float s=dot(normal,H); outgoingLight+=sunC*(.20*smoothstep(.955,.985,s)+.08*smoothstep(.84,.95,s)); }
-                if(hairy){ float s=dot(normal,normalize(H+vec3(0.,.35,0.))); outgoingLight+=(outgoingLight*.75+.03)*smoothstep(.90,.925,s)*(1.-smoothstep(.965,.985,s))*lit; }
-                #if NUM_HEMI_LIGHTS > 0
-                vec3 up=hemisphereLights[0].direction; float r=smoothstep(.60,.74,1.-nv)*smoothstep(-.25,.45,dot(normal,up));
-                outgoingLight+=uRim*r*(.05+.16*lit)*(hemisphereLights[0].skyColor*.3183+.35*sunC)*(skin?.5:1.);
-                #endif
-              }
-              #endif
-              #include <opaque_fragment>`); };
-        m.customProgramCacheKey=()=>"heroToon"; return m; }
-      // りんかく線：うら返した 形を 少し 太らせる。太さは 画面で ほぼ 一定
-      function lineMat(w){ const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide}); m.userData.w={value:w}; m.onBeforeCompile=sh=>{ sh.uniforms.uW=m.userData.w; sh.vertexShader="uniform float uW;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-            { vec3 e=-normalize(transformedNormal); float d=-mvPosition.z; mvPosition.xyz+=e*uW*min(.0052,.00125*d); mvPosition.xyz+=normalize(mvPosition.xyz)*.0015; gl_Position=projectionMatrix*mvPosition; }`);
-          sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\ndiffuseColor.rgb=mix(vec3(.010,.013,.026),diffuseColor.rgb*.12,.28);"); }; m.customProgramCacheKey=()=>"heroLine"; return m; }
-      // ---- 組み立て ----
-      const geoOf=(G,own)=>{ const g=new THREE.BufferGeometry(), n=G.P.length/3; g.setAttribute("position",new THREE.Float32BufferAttribute(G.P,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(G.N,3)); g.setAttribute("aUv",new THREE.Float32BufferAttribute(G.T,2)); if(own) g.setAttribute("uv",new THREE.Float32BufferAttribute(own,2)); g.setAttribute("aK",new THREE.Float32BufferAttribute(G.K,1)); g.setAttribute("aM",new THREE.Float32BufferAttribute(new Float32Array(n),1)); g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute("skinIndex",new THREE.BufferAttribute(Uint8Array.from(G.B),4)); g.setAttribute("skinWeight",new THREE.Float32BufferAttribute(G.W,4)); g.setIndex(G.I); g.userData.r=Uint8Array.from(G.R); return g; };
-      // 骨の 休みの 位置（向きは ぜんぶ そのまま）
-      function restPos(shX,Lh){ const R=[]; for(let i=0;i<NBONE;i++) R.push(W3()); R[BEL].set(0,.12,0); R[CHE].set(0,CHY,0); R[NEK].set(0,NKY,0); R[HED].set(0,HDY,0);
-        for(let k=0;k<2;k++){ const sd=k?-1:1, d=W3(sd*SA,-CA,0), sh=W3(sd*shX,SHT,0), el=sh.clone().addScaledVector(d,LUA), ha=sh.clone().addScaledVector(d,LUA+LFA); for(const b of [HPH,THS,THT]) R[bi(k,b)].set(sd*HJ,0,0); for(const b of [KNH,SHN]) R[bi(k,b)].set(sd*HJ,-LT,0); for(const b of [SHH,UAS,UAT]) R[bi(k,b)].copy(sh); for(const b of [ELH,FAE,FAM,WRI]) R[bi(k,b)].copy(el); R[bi(k,HND)].copy(ha); }
-        for(let i=0;i<3;i++) R[HAIR+i].set(0,HDY-.045-Lh/3*i,-.088); return R; }
-      function make(par,B,st,board,lensM){ const shX=B.shX||.2, U=box(), LG=box(), AR=[box(),box()], LN=box();
-        torso(U,st,shX); for(let k=0;k<2;k++) sleeve(U,AR[k],st,k,shX); neck(U,st); face(U,st); if(st.hat==="helmet") helmet(U,st); else if(st.hat==="beanie") beanie(U,st); if(st.ears) earS(U,st); goggles(U,LN,st); hair(U,st); if(st.hood) hood(U,st); if(st.more) st.more(U,st);
-        for(let k=0;k<2;k++){ leg(LG,st,k); hand(AR[k],st,k,!board,shX); } pelvis(LG);
-        const grp=new THREE.Group(), Lh=st.hair&&st.hair.long?st.hair.Lh||.42:.3, rest=restPos(shX,Lh), bones=rest.map(p=>{ const b=new THREE.Bone(); b.position.copy(p); grp.add(b); return b; }), skel=new THREE.Skeleton(bones,rest.map(p=>new THREE.Matrix4().makeTranslation(-p.x,-p.y,-p.z)));
-        const cv=document.createElement("canvas"); cv.width=cv.height=1024; const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.wrapS=THREE.RepeatWrapping; tex.premultiplyAlpha=true; tex.anisotropy=Math.min(8,ANISO);
-        const mt=toonMat(tex,st), ml=st.line?lineMat(st.line):null, H={st,grp,bones,rest,Lh,board,hm:[0,1].map(()=>({y:W3(),tw:0,ok:false})),geos:[],mesh:{},mt,ml,sd:null,tex,cv};
-        const add=(name,G,m,own)=>{ const g=geoOf(G,own), k=new THREE.SkinnedMesh(g,m); k.frustumCulled=false; k.bindMode="detached"; k.bind(skel,new THREE.Matrix4()); k.bindMode="attached"; grp.add(k); H.mesh[name]=k; if(m===mt) H.geos.push(g); if(ml&&m===mt){ const o=new THREE.SkinnedMesh(g,ml); o.frustumCulled=false; o.bind(skel,new THREE.Matrix4()); k.add(o); k.userData.line=o; } return k; };
-        add("legs",LG,mt); add("arm0",AR[0],mt); add("arm1",AR[1],mt); add("upper",U,mt);
-        { const uv=[]; for(let j=0;j<=8;j++) for(let i=0;i<=26;i++) uv.push(i/26,j/8); add("lens",LN,lensM,uv); }
-        // うら返し（スイッチ）の ときの 絵の 座標：胸・背中・帽子・ベルト・顔の 左右を 入れかえ、字が 裏文字に ならない ように
-        { const g=H.mesh.upper.geometry, a=g.attributes.aUv, b=a.clone(); for(let i=0;i<b.count;i++){ const u=b.getX(i)*1024, y=(1-b.getY(i))*1024; if(b.getY(i)<0) continue; if(y<402) b.setX(i,.5-u/1024); else if(y>656) b.setX(i,(u<368?ATL[3][2]-u:2*ATL[4][0]+ATL[4][2]-u)/1024); } H.uvs=[a,b]; H.mir=false; }
-        par.add(grp); H.par=par; H.tris=[LG,AR[0],AR[1],U,LN].reduce((a,g)=>a+g.I.length/3,0); return H; }
-      function drop(H){ H.par.remove(H.grp); for(const n in H.mesh) H.mesh[n].geometry.dispose(); H.mt.dispose(); if(H.ml) H.ml.dispose(); H.mesh.lens.material.dispose(); H.tex.dispose(); H.mesh.upper.skeleton.dispose(); }
-      // 色を ぬる：頂点の 役の 色 と、服・顔の 絵。P＝役ごとの 色
-      function color(H,P0){ const P=P0.slice(), ov=Object.assign({3:0xf2c8aa,13:0x2c2320},H.st.palx); for(const k in ov) P[k]=new THREE.Color(ov[k]); for(const g of H.geos){ const r=g.userData.r, a=g.attributes.color; for(let i=0;i<r.length;i++){ const c=P[r[i]]; if(c) a.setXYZ(i,c.r,c.g,c.b); } a.needsUpdate=true; } const x=H.cv.getContext("2d"); x.clearRect(0,0,1024,1024); H.st.ink(x,P,H); H.tex.needsUpdate=true; }
-      // ---- 毎フレーム：関節から 骨の 向きを 決める ----
-      const V1=W3(), V2=W3(), qP=new Q1(), qB=new Q1(), qC=new Q1(), qH=new Q1(), qa=new Q1(), qb=new Q1(), qc=new Q1(), qw=new Q1(), M4=new THREE.Matrix4(), DN=W3(0,-1,0), FZ=W3(0,0,1);
-      const X3=W3(), Y3=W3(), Z3=W3(); function basis(q,d,f){ Y3.copy(d).negate(); X3.crossVectors(Y3,f).normalize(); Z3.crossVectors(X3,Y3); return q.setFromRotationMatrix(M4.makeBasis(X3,Y3,Z3)); }
-      const RA=[0,1].map(k=>basis(new Q1(),W3((k?-1:1)*SA,-CA,0),FZ).invert()), RH=[0,1].map(k=>{ const sd=k?-1:1, Y=W3(sd*SA,-CA,0), Z=W3(-sd*CA,-SA,0), X=W3().crossVectors(Y,Z); return new Q1().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z)).invert(); });
-      const setB=(H,i,p,q)=>{ const b=H.bones[i]; b.position.copy(p); b.quaternion.copy(q); };
-      const c0=W3(), c1=W3(), nk=W3(), J0=W3(), J1=W3(), J2=W3(), dA=W3(), dB=W3(), f0=W3(), hg=W3(), hX=W3(), hY=W3(), hZ=W3(), pd=W3();
-      // 見える・見えない（目線の とき 頭や 上着を かくす）は 今までの 部品に あわせる
-      function flags(H,B){ const v=H.mesh; v.upper.visible=B.sp[0].parent.visible; v.lens.visible=B.headG.visible; v.legs.visible=B.pelvis.visible; for(let k=0;k<2;k++) v["arm"+k].visible=B.glove[k].visible&&B.farm[k].visible; }
-      function dress(H,B,dt){ const S=B.sp; qP.copy(S[0].quaternion); c0.set(0,.12,0).applyQuaternion(qP).add(S[0].position); qB.copy(qP).multiply(S[1].quaternion); c1.set(0,CHY-.12,0).applyQuaternion(qB).add(c0); qC.copy(qB).multiply(S[2].quaternion); nk.set(0,NKY-CHY,0).applyQuaternion(qC).add(c1); const hd=B.headG;
-        flags(H,B);
-        const mir=H.par.scale.x<0; if(mir!==H.mir){ H.mir=mir; H.mesh.upper.geometry.setAttribute("aUv",H.uvs[mir?1:0]); }
-        setB(H,PEL,S[0].position,qP); setB(H,BEL,c0,qB); setB(H,CHE,c1,qC); setB(H,HED,hd.position,hd.quaternion); setB(H,NEK,nk,qa.copy(qC).slerp(hd.quaternion,.5));
-        for(let k=0;k<2;k++){ const sd=k?-1:1;
-          // 脚
-          { const t=B.thigh[k], s=B.shin[k]; dA.set(0,1,0).applyQuaternion(t.quaternion); dB.set(0,1,0).applyQuaternion(s.quaternion); J0.copy(t.position).addScaledVector(dA,-LT/2); J1.copy(s.position).addScaledVector(dB,-LS/2);
-            qa.setFromUnitVectors(V1.copy(DN).applyQuaternion(qP),dA).multiply(qP); f0.set(0,0,1).applyQuaternion(qa); hg.copy(dB).addScaledVector(dA,-dB.dot(dA)).negate(); f0.multiplyScalar(.10).add(hg); f0.addScaledVector(dA,-f0.dot(dA)); if(f0.lengthSq()<1e-7) f0.set(0,0,1).applyQuaternion(qa); basis(qb,dA,f0); hX.set(1,0,0).applyQuaternion(qb); basis(qc,dB,V2.crossVectors(hX,V1.copy(dB).negate()));
-            setB(H,bi(k,HPH),J0,qw.copy(qP).slerp(qa,.5)); setB(H,bi(k,THS),J0,qa); setB(H,bi(k,THT),J0,qb); setB(H,bi(k,KNH),J1,qw.copy(qb).slerp(qc,.5)); setB(H,bi(k,SHN),J1,qc); }
-          // うで
-          { const u=B.uarm[k], f=B.farm[k]; dA.set(0,1,0).applyQuaternion(u.quaternion); dB.set(0,1,0).applyQuaternion(f.quaternion); J0.copy(u.position).addScaledVector(dA,-LUA/2); J1.copy(f.position).addScaledVector(dB,-LFA/2); J2.copy(J1).addScaledVector(dB,LFA);
-            qa.setFromUnitVectors(V1.set(sd*SA,-CA,0).applyQuaternion(qC),dA).multiply(qC); f0.set(0,0,1).applyQuaternion(qa); hg.copy(dB).addScaledVector(dA,-dB.dot(dA)); f0.multiplyScalar(.10).add(hg); f0.addScaledVector(dA,-f0.dot(dA)); if(f0.lengthSq()<1e-7) f0.set(0,0,1).applyQuaternion(qa); basis(qb,dA,f0); hX.set(1,0,0).applyQuaternion(qb); basis(qc,dB,V2.crossVectors(hX,V1.copy(dB).negate())); qb.multiply(RA[k]);
-            setB(H,bi(k,SHH),J0,qw.copy(qC).slerp(qa,.5)); setB(H,bi(k,UAS),J0,qa); setB(H,bi(k,UAT),J0,qb);
-            hZ.set(0,0,1).applyQuaternion(qc); // 下の 腕の「内ひじ」の 向き
-            // 手：スキーは ストックを にぎる 向き、スノボは 手袋の 向き
-            const m=H.hm[k], lim=dt>0?Math.min(dt,.05)*12:0; // lim＝手首が 1コマで 回れる 角度（ストックと 腕が 一直線に 近い ときに くるっと 回らない）
-            if(!H.board&&B.pole&&B.pole[k]){ pd.set(0,1,0).applyQuaternion(B.pole[k].quaternion); hY.copy(dB).addScaledVector(pd,-dB.dot(pd)); const l=hY.length(); if(l>1e-3) hY.multiplyScalar(1/l); else hY.copy(hZ).addScaledVector(pd,-hZ.dot(pd)).normalize();
-              if(lim&&m.ok){ m.y.addScaledVector(pd,-m.y.dot(pd)); if(m.y.lengthSq()>1e-6){ m.y.normalize(); const a=Math.atan2(V1.crossVectors(m.y,hY).dot(pd),m.y.dot(hY))*sst(.1,.4,l); hY.copy(m.y).applyAxisAngle(pd,cl(a,-lim,lim)); } } m.y.copy(hY); hX.copy(pd).multiplyScalar(sd); V2.crossVectors(hX,hY); qw.setFromRotationMatrix(M4.makeBasis(hX,hY,V2)); }
-            else qw.copy(B.glove[k].quaternion);
-            hX.set(-sd,0,0).applyQuaternion(qw); hX.addScaledVector(dB,-hX.dot(dB)); let tw=0; if(hX.lengthSq()>1e-4){ hX.normalize(); tw=Math.atan2(V1.crossVectors(hZ,hX).dot(dB),hZ.dot(hX)); } tw=cl(tw,-1.9,1.9); if(lim&&m.ok) tw=cl(tw,m.tw-lim,m.tw+lim); m.tw=tw; m.ok=true;
-            qc.multiply(RA[k]); setB(H,bi(k,ELH),J1,V4q.copy(qb).slerp(qc,.5)); setB(H,bi(k,FAE),J1,qc); setB(H,bi(k,FAM),J1,V4q.setFromAxisAngle(dB,tw*.5).multiply(qc)); setB(H,bi(k,WRI),J1,V4q.setFromAxisAngle(dB,tw).multiply(qc)); setB(H,bi(k,HND),J2,qw.multiply(RH[k])); } }
-        hairDyn(H,B,dt); }
-      const V4q=new Q1(), hv=W3(), hw=W3(), gv=W3(), qr=new Q1(), hU=W3(), hB=W3(), hP=W3();
-      // 長い かみ：重力と 風（進む 向きの 反対）で ゆれる 3本の 骨。せなかの 中には 入らない
-      function hairDyn(H,B,dt){ const hd=B.headG, q0=hd.quaternion, r0=H.rest[HED];
-        if(!H.st.hair||!H.st.hair.long){ for(let i=0;i<3;i++) setB(H,HAIR+i,V1.copy(H.rest[HAIR+i]).sub(r0).applyQuaternion(q0).add(hd.position),q0); return; }
-        const s=H.sd||(H.sd={p:W3(),v:W3(),d:[W3(0,-1,0),W3(0,-1,0),W3(0,-1,0)],ok:false,t:0}), g=H.grp; g.updateWorldMatrix(true,false); g.getWorldQuaternion(qr); g.localToWorld(hv.copy(hd.position));
-        const d=dt>0?Math.min(dt,.05):0, jump=!s.ok||!(dt>0)||hv.distanceToSquared(s.p)>9; if(jump) s.v.set(0,0,0); else s.v.lerp(hw.copy(hv).sub(s.p).multiplyScalar(1/dt),1-Math.exp(-d*9)); s.p.copy(hv); s.t+=d; const sp=Math.min(1,s.v.length()*.12);
-        gv.set(.05*Math.sin(s.t*7.3)*sp,-1+.07*Math.sin(s.t*9.1+1)*sp,0).addScaledVector(s.v,-.16).normalize().applyQuaternion(qr.invert()); if(H.mir) gv.x*=-1;
-        hP.copy(H.rest[HAIR]).sub(r0).applyQuaternion(q0).add(hd.position); hU.set(0,-1,0).applyQuaternion(q0); hB.set(0,0,-1).applyQuaternion(qC);
-        for(let i=0;i<3;i++){ const q=s.d[i], k=jump?1:1-Math.exp(-d*(16-3.5*i)), m=i?.10:.16; q.lerp(V1.copy(gv).lerp(hU,i?.12:.3),k); const b=q.dot(hB); if(b<m) q.addScaledVector(hB,m-b); q.normalize(); setB(H,HAIR+i,hP,V4q.setFromUnitVectors(hU,q).multiply(q0)); hP.addScaledVector(q,H.Lh/3); }
-        s.ok=true; }
-      // フォームの 見本：体の 部分を 青く する しるし（part＝場所、k＝左右 か null）
-      function mark(H,part,k){ const out=[], on=b=>{ if(b>=HAIR) return part==="head"; if(b>=5){ const s=(b-5)/NB|0, n=(b-5)%NB; if(k!=null&&s!==k) return false; if(n<=SHN) return part==="lower"||part==="legs"; if(n<=UAT) return part==="upper"||part==="arm"||part==="shoulders"; return part==="arm"||(part==="hand"||part==="pole")&&n>=WRI; } return b===HED?part==="head":b===PEL?part==="lower"||part==="waist":b===BEL?part==="waist":b===CHE?part==="chest"||part==="shoulders":false; };
-        for(const g of H.geos){ const a=g.userData.aM||(g.userData.aM=g.attributes.aM), m=g.userData.tM||(g.userData.tM=a.clone()), si=g.attributes.skinIndex, sw=g.attributes.skinWeight, y=g.attributes.position; let any=false; for(let i=0;i<m.count;i++){ let w=0; for(let j=0;j<4;j++) if(on(si.getComponent(i,j))) w+=sw.getComponent(i,j); if(part==="shoulders"&&w>0) w*=sst(.33,.42,y.getY(i)); if(w>0) any=true; m.setX(i,w); } if(any){ m.needsUpdate=true; out.push({g,base:a,tint:m,name:"aM"}); } } return out; }
-      // ---- 絵（服の 切りかえ・線・顔） ----
-      const css=(c,m,a)=>{ const q=c.clone(); if(m!=null) q.multiplyScalar(m); const r=q.getStyle(); return a==null?r:r.replace("rgb(","rgba(").replace(")",","+a+")"); };
-      const pen=(x,st)=>{ const T=ATL[0], y0=st.prof[0][0], y1=st.prof[st.prof.length-1][0], A=ATL[1], aS=st.arm[st.arm.length-1][0], G=ATL[2], g0=st.leg[0][0], g1=st.leg[st.leg.length-1][0], F=ATL[3], C=ATL[4], S=ATL[5], ang=a=>(((a+90)%360+360)%360)/360;
-        const o={x,ang, tx:a=>T[0]+ang(a)*T[2], ty:y=>T[1]+(1-(y-y0)/(y1-y0))*T[3], ax:a=>A[0]+ang(a)*A[2], ay:s=>A[1]+(1-(s+.085)/(aS+.085))*A[3], lx:a=>G[0]+ang(a)*G[2], ly:s=>G[1]+(1-(s-g0)/(g1-g0))*G[3], fx:v=>F[0]+(v/.17+.5)*F[2], fy:v=>F[1]+(1-(v+.125)/.17)*F[3], fs:F[2]/.17, cx:a=>C[0]+(a/360+.5)*C[2], cy:v=>C[1]+v*C[3], T,A,G,F,C,S,
-          clip(R,f){ x.save(); x.beginPath(); x.rect(...R); x.clip(); f(); x.restore(); }, fill(R,c){ x.fillStyle=c; x.fillRect(...R); },
-          line(P,w,c,close){ x.beginPath(); P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p)); if(close) x.closePath(); x.strokeStyle=c; x.lineWidth=w; x.lineJoin=x.lineCap="round"; x.stroke(); }, poly(P,c){ x.beginPath(); P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p)); x.closePath(); x.fillStyle=c; x.fill(); },
-          glow(px,py,rx,ry,c,a){ const g=x.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,c.replace(")",","+a+")").replace("rgb(","rgba(")); g.addColorStop(1,c.replace(")",",0)").replace("rgb(","rgba(")); x.save(); x.translate(px,py); x.scale(rx,ry); x.fillStyle=g; x.fillRect(-1,-1,2,2); x.restore(); } }; return o; };
-      // 首の まわりを ひと回りする 線（角度 → 高さ）
-      const around=(p,f,n)=>range(-90,270,n||72).map(a=>[p.T[0]+(a+90)/360*p.T[2],p.ty(f(a))]);
-      // 布の かげ（わきの 下・えりの 下・すそ）と ぬい目
-      function cloth(p,P,st){ const x=p.x, dk="rgb(8,10,24)"; p.clip(p.T,()=>{ for(const a of [90,-90,270]) p.glow(p.T[0]+(a+90)/360*p.T[2],p.ty(.350),34,44,dk,.30); for(const a of [90,-90,270]) p.glow(p.T[0]+(a+90)/360*p.T[2],p.ty(.15),60,90,dk,.16); const g=x.createLinearGradient(0,p.ty(st.prof[0][0]+.05),0,p.ty(st.prof[0][0])); g.addColorStop(0,"rgba(8,10,24,0)"); g.addColorStop(1,"rgba(8,10,24,.22)"); x.fillStyle=g; x.fillRect(p.T[0],p.ty(st.prof[0][0]+.05),p.T[2],60); });
-        p.clip(p.A,()=>{ for(const a of [-90,270]) p.glow(p.A[0]+(a+90)/360*p.A[2],p.ay(.06),46,60,dk,.26); for(const [a,s,l,o] of [[0,.27,46,.30],[-18,.292,40,.24],[14,.30,34,.22],[8,.245,34,.20],[0,.40,40,.16],[180,.41,36,.16]]){ p.line([[p.ax(a)-l,p.ay(s+.006)],[p.ax(a),p.ay(s)],[p.ax(a)+l,p.ay(s+.008)]],5,"rgba(8,10,24,"+o*.6+")"); p.line([[p.ax(a)-l*.7,p.ay(s+.004)],[p.ax(a),p.ay(s)],[p.ax(a)+l*.7,p.ay(s+.005)]],2.2,"rgba(8,10,24,"+o+")"); } });
-        p.clip(p.G,()=>{ p.glow(p.lx(-90)+2,p.ly(.03),70,60,dk,.40); p.glow(p.lx(-90)+p.G[2]-2,p.ly(.03),70,60,dk,.40); for(const [a,s,l,o] of [[180,.42,44,.34],[172,.445,38,.26],[188,.40,36,.24],[0,.375,26,.12],[0,.60,40,.2],[180,.61,40,.2],[60,.63,30,.16],[0,.03,40,.2],[20,.055,34,.16]]){ p.line([[p.lx(a)-l,p.ly(s-.007)],[p.lx(a),p.ly(s)],[p.lx(a)+l,p.ly(s-.009)]],5,"rgba(8,10,24,"+o*.6+")"); p.line([[p.lx(a)-l*.7,p.ly(s-.005)],[p.lx(a),p.ly(s)],[p.lx(a)+l*.7,p.ly(s-.006)]],2.2,"rgba(8,10,24,"+o+")"); } }); }
-      // 顔：eye＝目を かく（ゴーグルを あげた とき）
-      function facePaint(p,P,st){ const x=p.x, s=p.fs, X=p.fx, Y=p.fy, f=st.face||{}, my0=f.my||-.0685; p.clip(p.F,()=>{
-          for(const e of [-1,1]) p.glow(X(e*.043),Y(-.036),.017*s,.011*s,"rgb(236,96,84)",f.blush==null?.26:f.blush);
-          p.glow(X(0),Y(f.ny||-.046),.011*s,.0045*s,"rgb(150,70,56)",.34); // 鼻の 下の かげ
-          p.glow(X(0),Y(my0-.0145),.013*s,.0045*s,"rgb(150,70,56)",.20); if(f.lip){ x.fillStyle="rgba(206,86,84,.55)"; x.beginPath(); x.ellipse(X(0),Y(my0-.0026),.0088*s,.0036*s,0,0,7); x.fill(); } // くちびるの 下
-          const m=f.mouth||.0145, sm=f.smile==null?.0028:f.smile, my=f.my||-.0685; if(f.open){ x.beginPath(); x.moveTo(X(-m),Y(my+sm)); x.quadraticCurveTo(X(0),Y(my+.0005),X(m),Y(my+sm)); x.quadraticCurveTo(X(m*.72),Y(my-f.open),X(0),Y(my-f.open*1.05)); x.quadraticCurveTo(X(-m*.72),Y(my-f.open),X(-m),Y(my+sm)); x.fillStyle="rgb(126,38,40)"; x.fill(); x.save(); x.clip(); x.fillStyle="#fff"; x.fillRect(X(-m),Y(my+sm+.001),2*m*s,.0042*s); x.fillStyle="rgb(226,112,108)"; x.beginPath(); x.ellipse(X(0),Y(my-f.open*1.05),m*.55*s,f.open*.55*s,0,0,7); x.fill(); x.restore(); }
-          x.beginPath(); x.moveTo(X(-m),Y(my+sm)); x.quadraticCurveTo(X(0),Y(my-(f.open?-.0005:sm*.9)),X(m),Y(my+sm)); x.strokeStyle="rgb(112,40,36)"; x.lineWidth=.0017*s; x.lineCap="round"; x.stroke();
-          if(st.gup){ const E=st.eye||{}, w=E.w||.0168, h=E.h||.0175, cx=E.x||.0335, cy=E.y==null?.0015:E.y, ic=E.c||["#2a5fa8","#63b6f0"];
-            for(const e of [-1,1]){ x.save(); x.translate(X(e*cx),Y(cy)); x.scale(e*s,-s);
-              const lid=()=>{ x.beginPath(); x.moveTo(-w*.98,h*.10); x.bezierCurveTo(-w*.80,h*.92,-w*.10,h*1.06,w*.52,h*.78); x.quadraticCurveTo(w*.92,h*.52,w*1.02,h*.12); x.bezierCurveTo(w*.86,-h*.62,w*.40,-h*.96,-w*.10,-h*.92); x.bezierCurveTo(-w*.62,-h*.84,-w*.88,-h*.42,-w*.98,h*.10); };
-              lid(); x.fillStyle="#fdfdff"; x.fill(); x.save(); lid(); x.clip(); const ix=-.0006, iy=.0002, rw=w*.60, rh=h*.90, g=x.createLinearGradient(0,iy+rh,0,iy-rh); g.addColorStop(0,ic[0]); g.addColorStop(.55,ic[0]); g.addColorStop(1,ic[1]); x.fillStyle="#10182c"; x.beginPath(); x.ellipse(ix,iy,rw*1.08,rh*1.05,0,0,7); x.fill(); x.fillStyle=g; x.beginPath(); x.ellipse(ix,iy,rw*.93,rh*.92,0,0,7); x.fill(); x.fillStyle="#0c1224"; x.beginPath(); x.ellipse(ix,iy+rh*.06,rw*.42,rh*.46,0,0,7); x.fill();
-              x.fillStyle="rgba(180,225,255,.55)"; x.beginPath(); x.ellipse(ix,iy-rh*.58,rw*.55,rh*.24,0,0,7); x.fill(); x.fillStyle="rgba(20,24,48,.36)"; x.fillRect(-w*1.2,h*.42,w*2.4,h); x.restore();
-              x.fillStyle="#fff"; x.beginPath(); x.ellipse(-e*rw*.38+ix,iy+rh*.46,rw*.32,rh*.23,0,0,7); x.fill(); x.beginPath(); x.ellipse(e*rw*.42+ix,iy-rh*.34,rw*.15,rh*.11,0,0,7); x.fill();
-              x.fillStyle="#1a1420"; x.beginPath(); x.moveTo(-w*1.04,h*.06); x.bezierCurveTo(-w*.84,h*.98,-w*.10,h*1.20,w*.56,h*.96); x.quadraticCurveTo(w*1.0,h*.70,w*1.30,h*.36); x.quadraticCurveTo(w*1.02,h*.46,w*1.02,h*.14); x.quadraticCurveTo(w*.88,h*.52,w*.50,h*.74); x.bezierCurveTo(-w*.10,h*.94,-w*.72,h*.80,-w*1.04,h*.06); x.fill();
-              x.strokeStyle="rgba(60,30,40,.75)"; x.lineWidth=h*.055; x.beginPath(); x.moveTo(w*.86,-h*.42); x.quadraticCurveTo(w*.40,-h*1.02,-w*.24,-h*.94); x.stroke(); x.strokeStyle="rgba(150,70,60,.55)"; x.lineWidth=h*.05; x.beginPath(); x.moveTo(-w*.72,h*1.02); x.quadraticCurveTo(0,h*1.42,w*.80,h*1.02); x.stroke();
-              x.fillStyle=E.brow||css(P[13],.55); const by=h*1.62+(E.by||0), bk=E.bk||0; x.beginPath(); x.moveTo(-w*.92,by-bk); x.quadraticCurveTo(w*.10,by+h*.40,w*1.12,by+h*.02+bk*.4); x.quadraticCurveTo(w*.10,by+h*.17,-w*.86,by-h*.20-bk); x.closePath(); x.fill(); x.restore(); } } }); }
-      // 山の しるし（TOHACHI の 山なみ）
-      const peak=(p,cx,cy,k,w,c)=>{ p.line([[cx-1.7*k,cy+.62*k],[cx-.62*k,cy-.42*k],[cx-.18*k,cy+.02*k],[cx+.42*k,cy-.80*k],[cx+1.7*k,cy+.62*k]],w,c); };
-      const word=(x,t,px,py,h,c,sk,st)=>{ x.save(); x.translate(px,py); x.transform(1,0,sk||0,1,0,0); x.font="900 "+h+"px 'Arial Black',Arial,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; if(st){ x.lineWidth=h*.16; x.strokeStyle=st; x.lineJoin="round"; x.strokeText(t,0,0); } x.fillStyle=c; x.fillText(t,0,0); x.restore(); };
-      // ---- 体つき ----
-      const SKI_P=[[-.100,.158,.113,.130,2.4,-.007],[-.08,.163,.116,.134,2.4,-.007],[-.03,.162,.113,.129,2.35,-.005],[.02,.154,.108,.117,2.3,-.003],[.08,.143,.103,.103,2.2,.003],[.145,.136,.101,.095,2.15,.007],[.21,.143,.109,.098,2.15,.004],[.28,.160,.121,.107,2.2,-.003],[.345,.175,.129,.114,2.3,-.008],[.40,.180,.126,.117,2.35,-.010],[.44,.171,.113,.113,2.35,-.010],[.475,.147,.097,.103,2.3,-.008],[.505,.113,.083,.091,2.2,-.004],[.53,.085,.073,.08,2.1,.0],[.555,.075,.068,.075,2.05,.004],[.574,.074,.067,.074,2,.007]];
-      const BRD_P=[[-.178,.172,.128,.142,2.5,-.008],[-.15,.180,.133,.149,2.5,-.008],[-.08,.178,.128,.145,2.45,-.006],[0,.168,.121,.132,2.4,-.004],[.10,.159,.117,.117,2.3,.002],[.17,.156,.118,.110,2.25,.005],[.28,.168,.128,.115,2.3,-.003],[.36,.184,.136,.122,2.35,-.008],[.42,.187,.130,.123,2.4,-.010],[.455,.174,.114,.115,2.35,-.010],[.485,.148,.099,.105,2.3,-.007],[.512,.112,.086,.094,2.2,-.002],[.535,.087,.076,.083,2.1,.002],[.558,.077,.070,.077,2.05,.005],[.576,.076,.069,.076,2,.008]];
-      const ARM1=[[-.085,.030,.060,.060,.064],[-.04,.034,.070,.069,.072],[0,.043,.072,.073,.074],[.04,.0530,.064,.068,.069],[.09,.0570,.056,.062,.063],[.15,.0525,.050,.056,.057],[.22,.0485,.047,.051,.052],[.28,.0470,.046,.047,.052],[.33,.0480,.046,.050,.050],[.40,.0440,.042,.045,.044],[.44,.0405,.0395,.0415,.0405],[.455,.0400,.039,.041,.040]];
-      const ARM2=[[-.085,.032,.062,.064,.068],[-.04,.037,.073,.073,.076],[0,.048,.076,.078,.079],[.04,.0600,.070,.075,.076],[.09,.0650,.063,.070,.071],[.15,.0610,.058,.064,.066],[.22,.0580,.055,.060,.062],[.28,.0565,.054,.056,.061],[.33,.0580,.055,.060,.060],[.40,.0550,.052,.056,.055],[.455,.0510,.049,.052,.051],[.485,.0500,.048,.051,.050]];
-      const LEG1=[[-.06,.070,.050,.078,.098],[-.02,.078,.062,.088,.114],[.04,.0840,.068,.093,.116],[.10,.0855,.068,.092,.106],[.20,.0800,.066,.086,.090],[.32,.0690,.063,.0750,.073],[.42,.0635,.061,.0710,.061],[.47,.0635,.061,.0665,.070],[.52,.0715,.069,.0710,.088],[.57,.0780,.075,.0760,.096],[.62,.0815,.079,.0810,.095],[.665,.0830,.081,.0840,.092]];
-      const LEG2=[[-.05,.050,.050,.070,.074],[0,.064,.062,.084,.086],[.05,.0790,.072,.093,.096],[.11,.0900,.074,.098,.102],[.20,.0930,.074,.097,.096],[.32,.0840,.072,.0880,.085],[.42,.0800,.075,.0850,.076],[.48,.0800,.077,.0830,.081],[.55,.0830,.081,.0850,.090],[.62,.0850,.083,.0860,.092],[.68,.0870,.085,.0880,.092],[.715,.0880,.086,.0890,.092]];
-      // ---- 候補 ----
-      const HAIR_S={a0:1.30,low:-.058,nape:[[1.75,.050,.019,.003,-.03],[2.08,.058,.022,.005,.03],[2.44,.062,.024,.006,-.04],[2.80,.066,.025,.007,.03],[3.14,.070,.026,.008,-.02],[3.48,.066,.025,.007,-.03],[3.84,.062,.024,.006,.04],[4.20,.058,.022,.005,-.03],[4.53,.050,.019,.003,.03]],side:[[1.22,.060,.011]]};
-      const inkA=(x,P,H)=>{ const st=H.st, p=pen(x,st), W=css(P[10]), N=css(P[11]), J=css(P[0]), A=css(P[1]), D=css(P[2]);
-        // 上着：身ごろは 上着の 色、肩の 切りかえは 差し色、白い 細い 帯
-        p.clip(p.T,()=>{ p.fill(p.T,J); const yk=a=>.385-.055*Math.pow(Math.cos(a*D2),2)*(Math.cos(a*D2)>0?1:-.35); const L=around(p,yk); p.poly([...L,[1024,0],[0,0]],A); p.line(L,9,W);
-          for(const s of [1,-1]){ p.poly([[p.tx(90-s*0)-0,0]].concat([[p.tx(90),0]]),A); }
-          for(const c of [90,-90,270]){ const cx=p.T[0]+(c+90)/360*1024; p.poly([[cx-34,p.ty(.36)],[cx+34,p.ty(.36)],[cx+22,p.ty(.12)],[cx+40,p.ty(-.14)],[cx-40,p.ty(-.14)],[cx-22,p.ty(.12)]],A); p.line([[cx-36,p.ty(.36)],[cx-23,p.ty(.12)],[cx-42,p.ty(-.14)]],4,W); p.line([[cx+36,p.ty(.36)],[cx+23,p.ty(.12)],[cx+42,p.ty(-.14)]],4,W); }
-          const fx=p.tx(0); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],9,N); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],2.5,"rgb(196,204,214)"); peak(p,p.tx(28),p.ty(.325),11,4.5,W); for(const s of [-1,1]) p.line([[p.tx(s*34),p.ty(.10)],[p.tx(s*46),p.ty(.015)]],5,N);
-          const bx=p.tx(180); peak(p,bx,p.ty(.27),50,15,W); word(x,"TOHACHI",bx,p.ty(.165),30,W,-.18); p.line([[0,p.ty(st.prof[0][0]+.02)],[1024,p.ty(st.prof[0][0]+.02)]],5,A); });
-        // そで：肩から 手首へ 1本の 帯
-        p.clip(p.A,()=>{ p.fill(p.A,J); x.fillStyle=A; x.fillRect(p.A[0],p.A[1],p.A[2],p.ay(.10)-p.A[1]); x.fillRect(p.A[0],p.ay(.10),p.A[2],0); p.poly([[p.A[0],p.ay(-.09)],[p.A[0]+p.A[2],p.ay(-.09)],[p.A[0]+p.A[2],p.ay(.03)],[p.ax(90),p.ay(.12)],[p.A[0],p.ay(.03)]],A); p.line([[p.A[0],p.ay(.035)],[p.ax(90),p.ay(.125)],[p.A[0]+p.A[2],p.ay(.035)]],8,W); x.fillStyle=A; x.fillRect(p.ax(90)-17,p.ay(.125),34,-(p.ay(.125)-p.ay(.49))); x.fillStyle=A; x.fillRect(p.A[0],p.ay(.425),p.A[2],-40); p.line([[p.A[0],p.ay(.425)],[p.A[0]+p.A[2],p.ay(.425)]],5,W); });
-        // ズボン：わきの 帯・ひざの 切りかえ
-        p.clip(p.G,()=>{ p.fill(p.G,D); x.fillStyle=A; x.fillRect(p.lx(90)-17,p.G[1],34,p.G[3]); p.line([[p.lx(90)-19,p.G[1]],[p.lx(90)-19,p.G[1]+p.G[3]]],4,W); p.line([[p.lx(90)+19,p.G[1]],[p.lx(90)+19,p.G[1]+p.G[3]]],4,W); p.line([[p.lx(-42),p.ly(.36)],[p.lx(0),p.ly(.335)],[p.lx(42),p.ly(.36)]],3.5,css(P[11],1,.7)); p.line([[p.lx(-42),p.ly(.49)],[p.lx(0),p.ly(.515)],[p.lx(42),p.ly(.49)]],3.5,css(P[11],1,.7)); x.fillStyle=A; x.fillRect(p.G[0],p.ly(.62),p.G[2],-60); p.line([[p.G[0],p.ly(.62)],[p.G[0]+p.G[2],p.ly(.62)]],4,W); });
-        cloth(p,P,st); facePaint(p,P,st); hatInk(p,P,st);
-        p.fill(p.S,css(P[9])); word(x,"TOHACHI",p.S[0]+p.S[2]/2,p.S[1]+33,34,W,-.15); };
-      function hatInk(p,P,st){ const x=p.x, C=p.C, W=css(P[10]); if(st.hat!=="helmet"){ p.fill(C,css(P[6])); return; } p.clip(C,()=>{ p.fill(C,css(P[6])); const up=v=>C[1]+v*C[3]; // 前後に 走る 空気穴・帯（まわりの 角度 × 上から の 高さ）
-          for(const a of [-26,26,154,206-360,0,180]){ const c=p.cx(((a+180)%360+360)%360-180), hw=a===0||a===180?10:13; for(const d of [0,C[2],-C[2]]){ x.fillStyle="rgb(14,16,24)"; x.beginPath(); x.roundRect(c+d-hw,up(.40),hw*2,up(.62)-up(.40),hw*.9); x.fill(); } }
-          x.fillStyle=css(P[1]); for(const a of [-62,62]){ const c=p.cx(a); p.poly([[c-15,up(.30)],[c+15,up(.30)],[c+24,up(1)],[c-24,up(1)]],W); p.poly([[c-9,up(.32)],[c+9,up(.32)],[c+17,up(1)],[c-17,up(1)]],css(P[1])); }
-          x.fillStyle="rgba(8,10,20,.55)"; for(const a of [-100,100]){ const c=p.cx(a); x.beginPath(); x.roundRect(c-30,up(.80),60,up(1)-up(.80)+20,16); x.fill(); } p.line([[C[0],up(.985)],[C[0]+C[2],up(.985)]],7,"rgba(8,10,20,.6)"); }); }
-      // B アニメ：昔の スキーウェアの ような 大きな 色分け（上が 白・2本線）
-      const inkB=(x,P,H)=>{ const st=H.st, p=pen(x,st), W=css(P[10]), N=css(P[11]), J=css(P[0]), A=css(P[1]), D=css(P[2]), L=css(P[12]);
-        p.clip(p.T,()=>{ p.fill(p.T,J); const f=a=>.262-.050*Math.cos(a*D2)*(Math.cos(a*D2)>0?1:-.6), up=around(p,f); p.poly([...up,[1024,0],[0,0]],W); p.line(around(p,a=>f(a)-.012),13,N); p.line(around(p,a=>f(a)-.040),11,L); p.line(around(p,a=>f(a)-.062),4.5,W);
-          const fx=p.tx(0), bx=p.tx(180); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],8,N); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],2.2,"rgb(206,212,220)"); for(const s of [-1,1]){ p.line([[p.tx(s*30),p.ty(.115)],[p.tx(s*46),p.ty(.02)]],6,N); p.line([[p.tx(s*30),p.ty(.115)],[p.tx(s*46),p.ty(.02)]],2,W); }
-          x.fillStyle=J; x.fillRect(p.tx(24),p.ty(.368),p.tx(47)-p.tx(24),p.ty(.338)-p.ty(.368)); word(x,"8",p.tx(35.5),p.ty(.352),17,W,0);
-          word(x,"TOHACHI",bx,p.ty(.365),43,J,-.18); peak(p,bx,p.ty(.085),40,12,W); p.line([[0,p.ty(st.prof[0][0]+.022)],[1024,p.ty(st.prof[0][0]+.022)]],7,N); });
-        p.clip(p.A,()=>{ p.fill(p.A,J); x.fillStyle=W; x.fillRect(p.A[0],p.ay(-.1),p.A[2],p.ay(.155)-p.ay(-.1)); for(const [s,w,c] of [[.163,13,N],[.192,11,L],[.212,4.5,W]]) p.line([[p.A[0],p.ay(s)],[p.A[0]+p.A[2],p.ay(s)]],w,c); x.fillStyle=N; x.fillRect(p.A[0],p.ay(.440),p.A[2],-40); });
-        p.clip(p.G,()=>{ p.fill(p.G,D); for(const [d,w,c] of [[0,30,W],[0,12,N]]) p.line([[p.lx(90)+d,p.G[1]],[p.lx(90)+d,p.G[1]+p.G[3]]],w,c); p.poly([[p.lx(-36),p.ly(.345)],[p.lx(36),p.ly(.345)],[p.lx(44),p.ly(.42)],[p.lx(32),p.ly(.50)],[p.lx(-32),p.ly(.50)],[p.lx(-44),p.ly(.42)]],css(P[2],.72)); p.line([[p.G[0],p.ly(.64)],[p.G[0]+p.G[2],p.ly(.64)]],5,W); });
-        cloth(p,P,st); facePaint(p,P,st); hatInk(p,P,st); p.fill(p.S,css(P[9])); word(x,"TOHACHI",p.S[0]+p.S[2]/2,p.S[1]+33,34,W,-.15); };
-      // C ゲームヒーロー：もこもこの ダウン・フード・マスク。肩と うでは 黒、光る ふちどり
-      const inkC=(x,P,H)=>{ const st=H.st, p=pen(x,st), W=css(P[10]), N=css(P[11]), J=css(P[0]), A=css(P[1]), D=css(P[2]), L=css(P[12]), sg=st.seg||.062, y0=st.prof[0][0];
-        p.clip(p.T,()=>{ p.fill(p.T,J); const f=a=>.352-.030*Math.cos(2*a*D2), up=around(p,f); p.poly([...up,[1024,0],[0,0]],A); p.line(up,8,L);
-          for(let y=y0+sg;y<.50;y+=sg){ const q=y; p.line([[0,p.ty(q)],[1024,p.ty(q)]],7,"rgba(6,8,18,.30)"); p.line([[0,p.ty(q)],[1024,p.ty(q)]],2.4,"rgba(6,8,18,.55)"); }
-          const fx=p.tx(0), bx=p.tx(180); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],15,A); p.line([[fx,p.ty(.60)],[fx,p.ty(-.2)]],4,L); for(const s of [-1,1]) p.line([[p.tx(s*32),p.ty(.10)],[p.tx(s*50),p.ty(.03)]],7,L);
-          x.save(); x.beginPath(); x.arc(bx,p.ty(.225),62,0,7); x.fillStyle=A; x.fill(); x.lineWidth=7; x.strokeStyle=L; x.stroke(); x.restore(); peak(p,bx,p.ty(.222),30,11,W); word(x,"TOHACHI",bx,p.ty(.385),30,W,-.18); });
-        p.clip(p.A,()=>{ p.fill(p.A,A); for(let s=.04;s<.46;s+=sg){ p.line([[p.A[0],p.ay(s)],[p.A[0]+p.A[2],p.ay(s)]],6,"rgba(6,8,18,.32)"); p.line([[p.A[0],p.ay(s)],[p.A[0]+p.A[2],p.ay(s)]],2.2,"rgba(6,8,18,.6)"); } x.fillStyle=J; x.fillRect(p.A[0],p.ay(.104),p.A[2],p.ay(.164)-p.ay(.104)); p.line([[p.A[0],p.ay(.102)],[p.A[0]+p.A[2],p.ay(.102)]],5,L); p.line([[p.A[0],p.ay(.166)],[p.A[0]+p.A[2],p.ay(.166)]],5,L); x.fillStyle=J; x.fillRect(p.A[0],p.ay(.448),p.A[2],-40); });
-        p.clip(p.G,()=>{ p.fill(p.G,D); const c=p.lx(90); x.fillStyle=css(P[2],.70); x.beginPath(); x.roundRect(c-44,p.ly(.30),88,p.ly(.17)-p.ly(.30),8); x.fill(); x.fillStyle=css(P[2],.55); x.beginPath(); x.roundRect(c-47,p.ly(.205),94,p.ly(.165)-p.ly(.205),6); x.fill(); p.line([[c-47,p.ly(.205)],[c+47,p.ly(.205)]],4,L); p.poly([[p.lx(-40),p.ly(.34)],[p.lx(40),p.ly(.34)],[p.lx(46),p.ly(.42)],[p.lx(34),p.ly(.51)],[p.lx(-34),p.ly(.51)],[p.lx(-46),p.ly(.42)]],A); p.line([[p.lx(-40),p.ly(.34)],[p.lx(40),p.ly(.34)],[p.lx(46),p.ly(.42)],[p.lx(34),p.ly(.51)],[p.lx(-34),p.ly(.51)],[p.lx(-46),p.ly(.42)]],4,L,true); x.fillStyle=A; x.fillRect(p.G[0],p.ly(.645),p.G[2],-60); });
-        cloth(p,P,st); facePaint(p,P,st); hatInk(p,P,st); p.fill(p.S,css(P[9])); word(x,"TOHACHI",p.S[0]+p.S[2]/2,p.S[1]+33,34,L,-.15); };
-      // D すらり・ロングヘア：わきの 白い 曲線で 細く 見せる・ベルト・小さな 雪の しるし
-      const flake=(x,cx,cy,r,w,c)=>{ x.save(); x.translate(cx,cy); x.strokeStyle=c; x.lineWidth=w; x.lineCap="round"; for(let i=0;i<6;i++){ x.rotate(PI/3); x.beginPath(); x.moveTo(0,0); x.lineTo(0,-r); x.moveTo(0,-r*.58); x.lineTo(r*.24,-r*.84); x.moveTo(0,-r*.58); x.lineTo(-r*.24,-r*.84); x.stroke(); } x.restore(); };
-      const inkD=(x,P,H)=>{ const st=H.st, p=pen(x,st), W=css(P[10]), N=css(P[11]), J=css(P[0]), A=css(P[1]), D=css(P[2]), L=css(P[12]);
-        p.clip(p.T,()=>{ p.fill(p.T,J); for(const c of [90,-90,270]){ const X=d=>p.T[0]+(c+d+90)/360*1024, S=(m)=>[[X(-m*20),p.ty(.40)],[X(-m*27),p.ty(.30)],[X(-m*38),p.ty(.17)],[X(-m*33),p.ty(.08)],[X(-m*24),p.ty(-.03)],[X(-m*21),p.ty(-.22)]]; const a=S(1), b=S(-1).reverse(); p.poly([...a,...b],W); p.line(S(1),4,L); p.line(S(-1),4,L); }
-          const up=around(p,a=>.445-.018*Math.cos(a*D2)); p.poly([...up,[1024,0],[0,0]],W); p.line(up,5,L); const fx=p.tx(0), bx=p.tx(180); p.line([[fx,p.ty(.60)],[fx,p.ty(-.25)]],7,W); p.line([[fx,p.ty(.60)],[fx,p.ty(-.25)]],2,"rgb(150,160,172)");
-          x.fillStyle=N; x.fillRect(0,p.ty(.158),1024,p.ty(.128)-p.ty(.158)); x.fillStyle="rgb(214,220,228)"; x.beginPath(); x.roundRect(fx-15,p.ty(.163),30,p.ty(.123)-p.ty(.163),4); x.fill(); x.fillStyle=N; x.fillRect(fx-8,p.ty(.154),16,p.ty(.132)-p.ty(.154));
-          flake(x,bx,p.ty(.300),46,7,W); word(x,"TOHACHI",bx,p.ty(.205),24,W,-.18); flake(x,p.tx(33),p.ty(.345),13,3,W); p.line([[0,p.ty(st.prof[0][0]+.018)],[1024,p.ty(st.prof[0][0]+.018)]],10,W); });
-        p.clip(p.A,()=>{ p.fill(p.A,J); x.fillStyle=W; x.fillRect(p.ax(90)-20,p.A[1],40,p.A[3]); p.line([[p.ax(90)-22,p.A[1]],[p.ax(90)-22,p.A[1]+p.A[3]]],3.5,L); p.line([[p.ax(90)+22,p.A[1]],[p.ax(90)+22,p.A[1]+p.A[3]]],3.5,L); x.fillStyle=W; x.fillRect(p.A[0],p.ay(.435),p.A[2],-40); });
-        p.clip(p.G,()=>{ p.fill(p.G,D); p.line([[p.lx(90),p.G[1]],[p.lx(90),p.G[1]+p.G[3]]],10,W); p.line([[p.lx(0),p.ly(.10)],[p.lx(0),p.ly(.70)]],2.2,"rgba(8,10,24,.28)"); flake(x,p.lx(52),p.ly(.14),15,3.2,W); p.line([[p.G[0],p.ly(.635)],[p.G[0]+p.G[2],p.ly(.635)]],6,W); });
-        cloth(p,P,st); facePaint(p,P,st); hatInk(p,P,st); p.fill(p.S,css(P[9])); word(x,"TOHACHI",p.S[0]+p.S[2]/2,p.S[1]+33,34,W,-.15); };
-      const scl=(K,f)=>K.map(r=>r.map((v,i)=>i===0?v:f(v,i,r[0]))), puff=(sg,y0,h)=>(y)=>{ const q=((y-y0)/sg%1+1)%1; return h*(Math.pow(Math.sin(PI*q),.55)-.45); };
-      // 体つきの ちがい：B 少し 細く・C 大きく もこもこ・D 腰を 細く
-      const PB=scl(SKI_P,(v,i,y)=>i===5||i===4?v:v*(y>.05&&y<.24?.95:.975)), PC=[[-.135,.172,.128,.142,2.5,-.006],[-.11,.182,.138,.152,2.5,-.006],[-.04,.182,.136,.150,2.45,-.005],[.05,.174,.130,.136,2.4,-.002],[.14,.171,.130,.126,2.35,.003],[.24,.180,.140,.128,2.35,.000],[.33,.194,.148,.133,2.4,-.007],[.40,.199,.143,.135,2.45,-.010],[.44,.190,.130,.130,2.4,-.010],[.475,.164,.112,.119,2.35,-.008],[.505,.126,.095,.104,2.2,-.004],[.53,.095,.083,.090,2.1,.0],[.555,.084,.077,.084,2.05,.004],[.578,.083,.076,.083,2,.007]];
-      const PD=[[-.118,.157,.112,.132,2.35,-.008],[-.10,.160,.114,.135,2.35,-.008],[-.05,.160,.112,.132,2.3,-.006],[0,.152,.106,.120,2.25,-.003],[.07,.133,.096,.102,2.15,.003],[.142,.119,.090,.090,2.1,.007],[.21,.129,.103,.094,2.12,.005],[.28,.146,.118,.102,2.2,-.002],[.345,.159,.120,.108,2.25,-.007],[.40,.164,.113,.110,2.3,-.010],[.44,.157,.103,.106,2.3,-.010],[.475,.137,.090,.096,2.25,-.008],[.505,.106,.077,.085,2.15,-.004],[.53,.080,.068,.075,2.1,.0],[.555,.071,.063,.070,2.05,.004],[.574,.070,.062,.069,2,.007]];
-      const QB=scl(BRD_P,(v,i,y)=>i===5||i===4?v:v*(y<.1?1.03:1)), QC=scl(BRD_P,(v,i,y)=>i===5||i===4?v:v*(y<.5?1.09:1.05)), QD=PD.map(r=>[r[0]<0?r[0]*1.5:r[0],...r.slice(1).map((v,i)=>i>2?v:v*(r[0]<.24?1.09:1.05))]);
-      const arm=(K,k,h)=>scl(K,(v,i,s)=>v*(s>.38&&h?h:k)), legs=(K,k,h)=>scl(K,(v,i,s)=>v*(s>.44?mixN(k,h||k,sst(.44,.62,s)):k));
-      const HB=Object.assign({},HAIR_S,{bang:[[-.052,-.060,.056,.0115],[-.034,-.030,.068,.0125],[-.014,-.018,.050,.012],[.006,.016,.066,.0125],[.026,.030,.054,.012],[.044,.055,.064,.0115]],side:[[1.10,.098,.0125],[1.30,.088,.013]]});
-      const HL={a0:1.28,low:-.062,Lh:.44,nape:[],side:[[1.12,.108,.0115],[1.30,.100,.012]],long:[[1.85,.30,.018,.009,.010],[2.10,.37,.024,.012,.008],[2.42,.42,.029,.014,-.008],[2.78,.45,.031,.015,.007],[3.14,.46,.032,.016,-.006],[3.50,.45,.031,.015,-.007],[3.86,.42,.029,.014,.008],[4.18,.37,.024,.012,-.008],[4.43,.30,.018,.009,-.010]]};
-      const STY={ A:[
-          {name:"A",prof:SKI_P,arm:ARM1,leg:LEG1,hat:"helmet",neck:"gaiter",hand:1.0,cuff:[.034,.042,.052,.108],hair:HAIR_S,ink:inkA,soft:.06,line:1,hs:1.04},
-          {name:"A",gin:1,prof:BRD_P,arm:ARM2,leg:LEG2,hat:"helmet",neck:"gaiter",hand:1.04,cuff:[.035,.043,.052,.088],hair:HAIR_S,ink:inkA,soft:.06,line:1,hs:1.04}],
-        B:[{name:"B",prof:PB,arm:arm(ARM1,.95),leg:legs(LEG1,.96,1.03),hat:"helmet",neck:"gaiter",neckRole:11,hand:1.06,cuff:[.034,.043,.053,.108],hair:HB,gup:[.018,.004,1.03,.030],fm:{ch:.85,ck:.07,n:.62},nt:-.012,face:{my:-.0585,ny:-.0425,smile:.0032,mouth:.0135,open:.0075,blush:.34},eye:{w:.0212,h:.0232,x:.0360,y:-.0055},ink:inkB,soft:.03,line:1.35,hs:1.17,palx:{13:0x5b3a29}},
-          {name:"B",gin:1,prof:QB,arm:ARM2,leg:legs(LEG2,1.03,1.08),hat:"beanie",bcuff:10,pom:0,neck:"gaiter",neckRole:11,hand:1.08,cuff:[.035,.043,.052,.088],hair:HB,gup:[.024,.010,1.06,.034],fm:{ch:.85,ck:.07,n:.62},nt:-.012,face:{my:-.0585,ny:-.0425,smile:.0036,mouth:.0125,blush:.34},eye:{w:.0212,h:.0232,x:.0360,y:-.0055,c:["#6b3f1c","#d8a05c"]},hood:1,hoodRole:10,ink:inkB,soft:.03,line:1.35,hs:1.17,palx:{13:0x7a4c30}}],
-        C:[{name:"C",prof:PC,arm:arm(ARM1,1.20,1.12),leg:legs(LEG1,1.08,1.08),hat:"helmet",neck:"gaiter",mask:1,neckRole:11,hand:1.18,cuff:[.036,.044,.054,.106],ink:inkC,soft:.05,line:1.1,hs:1.05,tr:46,tadd:puff(.062,-.135,.013),aadd:s=>s>-.02&&s<.45?puff(.062,.04,.009)(s):0,hood:1.12,hoodRole:1,seg:.062},
-          {name:"C",prof:QC,arm:arm(ARM2,1.12,1.08).slice(0,-2).concat([[.44,.0575,.0545,.0585,.0575]]),leg:legs(LEG2,1.08,1.08),hat:"helmet",neck:"gaiter",mask:1,neckRole:11,hand:1.18,cuff:[.036,.044,.054,.090],ink:inkC,soft:.05,line:1.1,hs:1.05,tr:46,tadd:puff(.062,-.178,.014),aadd:s=>s>-.02?s<.412?puff(.062,.04,.010)(s):-.0045:0,hood:1.15,hoodRole:1,seg:.062}],
-        D:[{name:"D",prof:PD,arm:arm(ARM1,.88,.94),leg:legs(LEG1,.92,1),hat:"helmet",neck:"gaiter",neckRole:10,hand:.94,cuff:[.032,.040,.049,.104],hair:HL,fm:{ch:.91,ck:.02,n:.72},nt:-.006,face:{my:-.0625,ny:-.043,mouth:.0118,lip:1,blush:.30},ink:inkD,soft:.06,line:1.0,hs:1.06,palx:{13:0x5a3626}},
-          {name:"D",gin:1,prof:QD,arm:arm(ARM2,.90,.94),leg:legs(LEG2,.94,1.02),hat:"beanie",bcuff:10,pom:10,neck:"gaiter",neckRole:10,hand:.96,cuff:[.032,.040,.049,.086],hair:HL,fm:{ch:.91,ck:.02,n:.72},nt:-.006,face:{my:-.0625,ny:-.043,mouth:.0118,lip:1,blush:.30},ink:inkD,soft:.06,line:1.0,hs:1.06,palx:{13:0x8a5a3a}}] };
-      return {make,color,dress,drop,flags,mark,STY}; })();
-    // v794：人の 形を えらぶ（0＝今までの 形、1〜4＝A〜D。スキーと スノボ べつべつ）。使う ときに はじめて 作る。
-    //  今までの 部品は 関節の 位置の 計算に 使うので のこし、画面には 出さない（層 31）
-    const LOOKS=["A","B","C","D"], LAY={n:1}, oldM=B=>{ const L=[]; [B.sp[0].parent,B.pelvis,B.headG,...B.thigh,...B.shin,...B.uarm,...B.farm,...B.glove].forEach(o=>o.traverse(m=>{ if(m.isMesh) L.push(m); })); if(B===SB) SK.forEach(g=>{ const c=g.userData.boot.userData.cuff.children; L.push(c[1],c[c.length-2],c[c.length-1]); }); return L; };
-    function setLook(bd,n){ const B=bd?BB:SB; B.look=LOOKS[n-1]?n:0; if(bd==(gear===1)) lookNow(B); }
-    function lookNow(B){ const n=B.look|0, H0=B.hero, bd=B===BB; if((H0?H0.n:0)===n) return; if(H0){ HERO.drop(H0); B.hero=null; }
-      if(n){ const H=B.hero=HERO.make(bd?Bo:S,B,HERO.STY[LOOKS[n-1]][bd?1:0],bd,mirrorLens(bd)); H.n=n; HERO.color(H,B.pal); renderer.initTexture(H.tex); shMask(H.grp); HERO.dress(H,B,0); }
-      LAY.n++; if(!n===!H0) return; oldM(B).forEach(m=>m.layers.set(n?31:0)); } // LAY：目線の 絵（層 1）に 出す ものを えらび直す 合図
     // 人の 色（v731：設定 → 3Dの 人の 色）。cf＝{ski:{helmet,jacket,pants,boots,gear},board:{…}}（"#rrggbb"）。板の 絵は 色が かわった ときだけ 作りなおす
     const okH=h=>typeof h==="string"&&/^#[0-9a-f]{6}$/i.test(h), gT={};
     function colors(cf){ if(!cf) return;
-      for(const [B,c] of [[SB,cf.ski],[BB,cf.board]]){ if(!c) continue; if(okH(c.jacket)) B.pal[0].set(c.jacket); if(okH(c.pants)) B.pal[2].set(c.pants); if(okH(c.helmet)) B.pal[6].set(c.helmet); tint(B); if(B.hero) HERO.color(B.hero,B.pal); setLook(B===BB,+c.look||0); }
+      for(const [B,c] of [[SB,cf.ski],[BB,cf.board]]){ if(!c) continue; if(okH(c.jacket)) B.pal[0].set(c.jacket); if(okH(c.pants)) B.pal[2].set(c.pants); if(okH(c.helmet)) B.pal[6].set(c.helmet); if(okH(c.goggle)) lensCol(B.lens,c.goggle); if(okH(c.strap)){ B.pal[8].set(c.strap); B.pal[9].set(c.strap); } tint(B); }
       const s=cf.ski||{}, b=cf.board||{};
       if(okH(s.boots)) SK.forEach(g=>g.userData.boot.userData.shell.color.set(s.boots));
       if(okH(b.boots)) BGf.map(f=>f.userData.boot).concat(FB).forEach(bt=>bt.userData.shell.color.set(b.boots));
@@ -6043,13 +5735,13 @@ void main(){ float b=vD.x*.5, s=0.;
       const S=B.sp; S[0].position.copy(hip); S[0].quaternion.copy(qP); S[1].quaternion.identity().slerp(qH,.5); S[2].quaternion.copy(S[1].quaternion);
       const qM=qP.clone().multiply(S[1].quaternion), up=V().set(0,1,0).applyQuaternion(qC), rx=V().set(1,0,0).applyQuaternion(qC), c0=V().set(0,.12,0).applyQuaternion(qP).add(hip), c1=V().set(0,.16+TU,0).applyQuaternion(qM).add(c0);
       return {up,rx,fw:V().set(0,0,1).applyQuaternion(qC),c0,c1,neck:c1.clone().addScaledVector(up,.275),sh:sd=>c1.clone().addScaledVector(up,SHY).addScaledVector(rx,sd*B.shX)}; }
-    // v792：スキーの 頭。まっすぐ 上を もとに した 向き（左右 yaw・上下 up・横 tilt）を 決め、はやく 回りすぎない ように（1秒に 約200° まで）ならしてから、首の 可動域（むねに 対して 前 45°・うしろ 70°（bk。クローチングは 背中の 上の ほうも 反って 92°）・横 35°・左右 60°。
+    // v792：スキーの 頭。まっすぐ 上を もとに した 向き（左右 yaw・上下 up・横 tilt）を 決め、はやく 回りすぎない ように（1秒に 約200° まで）ならしてから、首の 可動域（むねに 対して 前 45°・うしろ 70°（bk。背中の 上の ほうも 反る 分：クローチングは 92°、上体が 深く 前へ 折れた ターンは 100°（v795））・横 35°・左右 60°。
     //  手前から ゆるく 頭打ち）に おさめる。v743 で 1行が 注の 中に 入り、首の 可動域が はたらいて いなかった
     const HDS={q:new THREE.Quaternion(),p:V(),on:false}, hsM=new THREE.Quaternion(), hsT=new THREE.Quaternion();
     function neckRom(q,bk){ rV.set(0,1,0).applyQuaternion(q); const l=Math.hypot(rV.x,rV.z), th=Math.acos(Math.max(-1,Math.min(1,rV.y))); rQs.setFromUnitVectors(rY,rV); rQt.copy(rQs).invert().multiply(q); let t=2*Math.atan2(rQt.y,rQt.w); if(t>Math.PI) t-=2*Math.PI; else if(t<-Math.PI) t+=2*Math.PI;
-      const c=l>1e-6?l/Math.hypot(rV.z/(rV.z>0?45*DG:bk*DG),rV.x/(35*DG)):1, th2=softTo(th,.72*c,c), t2=Math.sign(t)*softTo(Math.abs(t),35*DG,60*DG); if(l<1e-6||th2===th&&t2===t) return q;
-      return q.setFromAxisAngle(tlX.set(rV.z/l,0,-rV.x/l),th2).multiply(rQt.setFromAxisAngle(rY,t2)); }
-    function headSki(B,T,wq,yaw,up,tilt,bk,dt){ hsM.copy(wq); tlU.set(0,0,1).applyQuaternion(hsM); const climb=Math.asin(Math.max(-1,Math.min(1,tlU.y)));
+      const L=rV.z>0?45*DG:bk*DG, a=l>1e-6?th*Math.abs(rV.x)/l:0, b=l>1e-6?th*Math.abs(rV.z)/l:0, a2=softTo(a,25*DG,35*DG), b2=softTo(b,.72*L,L), t2=Math.sign(t)*softTo(Math.abs(t),35*DG,60*DG); if(l<1e-6||a2===a&&b2===b&&t2===t) return q;
+      const th2=Math.hypot(a2,b2); return q.setFromAxisAngle(tlX.set(Math.sign(rV.z)*b2/th2,0,-Math.sign(rV.x)*a2/th2),th2).multiply(rQt.setFromAxisAngle(rY,t2)); }
+    function headSki(B,T,wq,yaw,up,tilt,bk,dt){ hsM.copy(wq); bk=Math.max(bk,70+30*sst(.9,1.35,Math.acos(Math.max(-1,Math.min(1,tlU.set(0,1,0).applyQuaternion(qCh).applyQuaternion(hsM).y))))); tlU.set(0,0,1).applyQuaternion(hsM); const climb=Math.asin(Math.max(-1,Math.min(1,tlU.y)));
       hsT.setFromEuler(tE.set(-(up+Math.min(.26,.5*Math.max(0,climb))),Math.atan2(tlU.x,tlU.z)+yaw,-tilt,"YXZ"));
       const far=HDS.p.distanceToSquared(riderM.position)>64; HDS.p.copy(riderM.position);
       if(HDS.on&&!far&&dt>0&&dt<.25){ const a=HDS.q.angleTo(hsT); if(a>1e-4) HDS.q.slerp(hsT,Math.min(1,Math.min(a*(1-Math.exp(-dt*16)),3.5*dt)/a)); } else HDS.q.copy(hsT); HDS.on=true;
@@ -6073,9 +5765,9 @@ void main(){ float b=vD.x*.5, s=0.;
     const nz=(t,a)=>Math.sin(t*a)*.55+Math.sin(t*a*2.13+1.7)*.3+Math.sin(t*a*3.71+4.1)*.15;
     const snowY=(x,ln)=>x*Math.tan(Math.max(-1.2,Math.min(1.2,ln))); // 体ごと かたむいた 中での 雪の 面の 高さ
     const settle=(o,x,k,d)=>{ if(d>0&&d<.25){ const w=2.15*k, m=Math.max(1,Math.ceil(d/.012)), h=d/m; for(let i=0;i<m;i++){ o.v+=(w*w*(x-o.x)-2*w*o.v)*h; o.x+=o.v*h; } } else { o.x=x; o.v=0; } return o.x; }; // v785：ばねで 追う。止めた 絵（dt＝0）は そのままの 値
-    const SKF={l0:null,lv:0,dw:{x:0,v:0},tz:{x:0,v:0}}; // v731：スキーの ターンの 流れ（体の かたむきが かわる はやさ。記録の 再生でも 同じに 出る）
+    const SKF={l0:null,lv:0,dw:{x:0,v:0}}; // v731：スキーの ターンの 流れ（体の かたむきが かわる はやさ。記録の 再生でも 同じに 出る）
     const qBt=new THREE.Quaternion(), bUk=[V(),V()], bFk=[V(),V()], BFX=.58, BZB=.08, BLD=.1; // v743：ブーツの 中で すねが 前へ たおれる 限界（約33°。ブーツの 筒が 曲がる はんい .6 より 少し 手前）・腰を うしろへ 引く 限界（8cm）・内の 板を 前へ 出す 限界（10cm）
-    const tlQ=new THREE.Quaternion(), tlA=new THREE.Quaternion(), tlB=new THREE.Quaternion(), tlU=V(), tlX=V();
+    const tlA=new THREE.Quaternion(), tlU=V(), tlX=V();
     const LWX=.18, HGZ=.26; // v731：急な 斜面でも 足の 間（左右の ブーツの 中心、雪の 上）は 36cm まで。内の 板の 先行（前後 約9.5cm）を 入れても 38cm まで
     function poseSki(P){ romS=0; const cs0=P.cs||0, vS0=sst(5,13,P.v||0), Bw=(ARMS[armIdx]||{}).bogen?(1-(P.sk||0))*(1-P.air):0, B=SB, c=P.c, tk=P.tk, ai=P.air, s=P.s, ti=P.ti, plow=Bw*(.8+.2*P.bk), dc=P.dc||0, gr=P.grab||0, sk=P.sk||0, ph=P.ph||0, q=ph%1, dk=(P.dk||0)*(1-sk), dkH=dk*(1-gr),
         th=Math.max(-1.45,Math.min(1.45,P.lean+cs0)), cTh=Math.cos(th), sTh=Math.sin(th), lw0=.1+.008*ti-.008*P.bk*(1-Bw)+.012*dc*(1-Bw), Wx=(ARMS[armIdx]||{}).lwx||LWX, lwS=lw0+(Math.min(Wx,Math.max(lw0/Math.max(.3,cTh),Wx>LWX?lw0+(Wx-lw0)*sst(.1,.75,Math.abs(th)):0))-lw0)*(1-ai), // v743：Wx＝👐 の「足の 開き」（半分）。36cm より 広く すると 体が たおれるほど（約43°で）その はばまで 開く
@@ -6110,7 +5802,7 @@ void main(){ float b=vD.x*.5, s=0.;
       roll+=s*adj.level*radB*turnPose;
       const pel=[.45*Math.max(0,pT-.08),P.cr*.4+.9*hx,P.lean*.36-.4*hx], pq=pelQ(new THREE.Quaternion(),pel,0,0,0,"ZYX"), An=[0,1].map(k=>V().set(0,SKA,-.092).applyMatrix4(SK[k].matrix)), hj=[0,1].map(k=>V().set(k?-HJ:HJ,0,0).applyQuaternion(pq)); // 骨盤（むねの 前の かたむきの 45%・ひねりの 4割。v735：かたむきの 36% を もどす＝腰も 水平に 近く）と 脚の つけね
       { const wO=Math.max(sst(.45,1.05,Math.abs(th))*ti,Lw)*(1-sk)*(1-Bw)*(1-ai)*(1-tk); if(wO>0){ const kO=Lw>.05&&sgB?(sgB>0?1:0):(th>0?1:0), A=An[kO], dx=hipX+hj[kO].x-A.x, dz=hipZ+hj[kO].z-A.z, rO=.77+.02*Lw-.07*spF-.95*D, r=rO*rO-dx*dx-dz*dz; if(r>0){ const yO=A.y-hj[kO].y+Math.sqrt(r); if(yO>hipY) hipY+=(yO-hipY)*wO; } } } // v731：深く たおす ターン・急な 斜面では 下（外）の 脚を 長く（v732：ひざ 約45°。腰を かがめて すわらない）して 雪を おし、内の 脚を たたむ（板を はなさずに）
-      let shin; hipZ+=.01*adj.advance*cross;
+      hipZ+=.01*adj.advance*cross;
       hipY+=.01*(adj.extend*extendPhase-adj.pull*cross-adj.sink*apex);
       if(adj.extend*extendPhase>0||P.powder&&P.pw) for(let k=0;k<2;k++){
         const dx=hipX+hj[k].x-An[k].x, dz=hipZ+hj[k].z-An[k].z;
@@ -6121,8 +5813,8 @@ void main(){ float b=vD.x*.5, s=0.;
         //  つぎに 腰を うしろへ（BZB まで＝かかとの 上 くらい。そのぶん 上体を 前へ たたんで 重心は 足の 上）、それでも こえる ぶんは 腰を 上げる（沈み込みを 浅く）
         //  v769：腰を 上げる はばを 40→60cm に（新雪で 深く 沈む ときに 40cm で 止まり、それより 上げられず 腰が カクッと 下がって いた）
         for(let k=0;k<2;k++){ bootQ(SK[k].userData.boot,qBt); bUk[k].set(0,1,0).applyQuaternion(qBt); bFk[k].set(0,0,1).applyQuaternion(qBt); }
-        shin=(y,z)=>Math.max(fl(0,y,z),fl(1,y,z))-BFX; const fl=(k,y,z)=>{ const vx=hipX+hj[k].x-An[k].x, vy=y+hj[k].y-An[k].y, vz=z+hj[k].z-An[k].z, u=vx*bUk[k].x+vy*bUk[k].y+vz*bUk[k].z, f=vx*bFk[k].x+vy*bFk[k].y+vz*bFk[k].z, q=vx*vx+vy*vy+vz*vz, d=Math.min(LT+LS-.001,Math.max(.05,Math.sqrt(q)));
-          return Math.atan2(f,Math.sqrt(Math.max(1e-6,q-f*f)))+Math.acos(Math.max(-1,Math.min(1,(LS*LS+d*d-LT*LT)/(2*LS*d)))); }, ex=shin, w=1-sk;
+        const fl=(k,y,z)=>{ const vx=hipX+hj[k].x-An[k].x, vy=y+hj[k].y-An[k].y, vz=z+hj[k].z-An[k].z, u=vx*bUk[k].x+vy*bUk[k].y+vz*bUk[k].z, f=vx*bFk[k].x+vy*bFk[k].y+vz*bFk[k].z, q=vx*vx+vy*vy+vz*vz, d=Math.min(LT+LS-.001,Math.max(.05,Math.sqrt(q)));
+          return Math.atan2(f,Math.sqrt(Math.max(1e-6,q-f*f)))+Math.acos(Math.max(-1,Math.min(1,(LS*LS+d*d-LT*LT)/(2*LS*d)))); }, ex=(y,z)=>Math.max(fl(0,y,z),fl(1,y,z))-BFX, w=1-sk;
         if(w>0){ if(P.lean){ const kI=P.lean>0?0:1; let ld=0; for(let it=0;it<3;it++){ const e=fl(kI,hipY,hipZ)-BFX; if(e<=.002) break; const n=Math.min(BLD*sst(.03,.3,Math.abs(P.lean))*w,ld+.6*e); if(n<=ld+1e-4) break; SK[kI].position.z+=n-ld; ld=n; SK[kI].updateMatrix(); An[kI].set(0,SKA,-.092).applyMatrix4(SK[kI].matrix); } }
           const y0=hipY, z0=hipZ; for(let it=0;it<4;it++){ const e=ex(hipY,hipZ); if(e<=.002) break; hipZ=Math.max(z0-(BZB+.012*adj.pull*cross)*w,hipZ-.6*e); }
           const zb=z0-hipZ; pT+=2.2*zb; P.zb=zb;
@@ -6141,8 +5833,9 @@ void main(){ float b=vD.x*.5, s=0.;
       //  腰の 上がる 速さが 1コマで 0 → 1.4cm に とんで いた（段に 見えた）。止めた 絵（dt＝0）は そのまま。ならした あとも 足の とどく はんい・ひざ 140° は まもる
       //  圧雪でも ならす（クローチングの 入り・切り返しで、ブーツの はんいに おさまる 腰の 高さが 上と 下の 2か所に わかれて とびうつる ため）。圧雪では はやめ（ω＝20、約0.1秒）。v792：沈み込みを 深く した とき だけで なく いつも（ターンの 切りかえの 1コマで 腰と 頭が 約10cm とび上がって いた）
       { const d=P.dt||0, wS=sst(.05,.25,P.powder||0), wP=1-ai, cur=[hipX,hipY,hipZ,pT,P.zb||0], q=SKF.hq;
-        if(!q||!(d>0&&d<.25)||Math.abs(cur[1]-q.p[1])>.4) SKF.hq={p:cur.slice(),v:[0,0,0,0,0]};
-        else { const W=20-9*wS, m=Math.max(1,Math.ceil(d/.012)), h=d/m; for(let i=0;i<m;i++) for(let j=0;j<5;j++){ q.v[j]+=(W*W*(cur[j]-q.p[j])-2*W*q.v[j])*h; q.p[j]+=q.v[j]*h; }
+        if(!q||!(d>0&&d<.25)||Math.abs(cur[1]-q.p[1])>.4) SKF.hq={p:cur.slice(),v:[0,0,0,0,0],c:cur.slice()};
+        else { const W=20-9*wS, m=Math.max(1,Math.ceil(d/.012)), h=d/m; // v795：圧雪では ねがいの 動く はやさ（腰は 秒速 1.2m まで）も いっしょに 追いかけて、おくれない ように（1コマで とぶ 所だけ なめらかに なる）
+          for(let j=0;j<5;j++){ const dc=(cur[j]-q.c[j])*(1-wS), lm=j<3?1.2:4, tv=Math.max(-lm,Math.min(lm,dc/d)); for(let i=1;i<=m;i++){ q.v[j]+=(W*W*(cur[j]-dc*(1-i/m)-q.p[j])+2*W*(tv-q.v[j]))*h; q.p[j]+=q.v[j]*h; } q.c[j]=cur[j]; }
           if(wP>0){ hipX+=(q.p[0]-hipX)*wP; hipY+=(q.p[1]-hipY)*wP; hipZ+=(q.p[2]-hipZ)*wP; pT+=(q.p[3]-pT)*wP; P.zb=cur[4]+(q.p[4]-cur[4])*wP;
             for(let k=0;k<2;k++){ const dx=hipX+hj[k].x-An[k].x, dz=hipZ+hj[k].z-An[k].z, r=(LT+LS-.012)**2-dx*dx-dz*dz; if(r>.01) hipY=Math.min(hipY,An[k].y-hj[k].y+Math.sqrt(r)); } // 脚の とどく 所
             for(let k=0;k<2;k++) hipY=hipUp(hipY,V().set(hipX+hj[k].x,hipY+hj[k].y,hipZ+hj[k].z),An[k]); } } } // ひざを 140° より 曲げない
@@ -6151,14 +5844,6 @@ void main(){ float b=vD.x*.5, s=0.;
         const ay=(An[0].y+An[1].y)/2, az=(An[0].z+An[1].z)/2, y=hipY-ay, z=hipZ-az, d=Math.max(KMIN,Math.min(LT+LS-.004,Math.hypot(y,z))), f0=Math.acos(Math.max(-1,Math.min(1,(d*d-LT*LT-LS*LS)/(2*LT*LS)))), t0=Math.atan2(z,y)+Math.atan2(LT*Math.sin(f0),LS+LT*Math.cos(f0)),
           f=f0+(2.13-f0)*dk, a=t0+(BFX-.05+SK[0].rotation.x-t0)*dk, al=LS+LT*Math.cos(f), bw=LT*Math.sin(f);
         hipY=ay+al*Math.cos(a)+bw*Math.sin(a); hipZ=az+al*Math.sin(a)-bw*Math.cos(a); pT+=(1.16-pT)*dk; P.zb=(P.zb||0)*(1-dk); }
-      { // v792：上体の 前への たおれも、まっすぐ 上から 約34° より 先は ゆるく 頭打ち（約69° まで）。急な 斜面では 板に 対する 前かがみ（約55°）に 坂の かたむきが 足されて、上体が 水平まで 折れて いた。
-        //  上体を 起こした ぶん 腰を 前へ（重心は 足の 上）、すねが ブーツの はんいを こえる ぶんは もどす。クローチング・板を つかむ 技・ひざを 抱える ジャンプは そのまま
-        const w=(1-tk)*(1-gr)*(1-dk); let dz=0;
-        if(w>.001){ tlQ.copy(P.wq||riderM.quaternion); tlA.setFromEuler(tE.set(pT,yT,roll,"ZYX")); tlU.set(0,1,0).applyQuaternion(tlA); const uz=tlU.z; tlU.applyQuaternion(tlQ);
-          const a=Math.acos(Math.max(-1,Math.min(1,tlU.y))), d=(a-softTo(a,.6,1.2))*w;
-          if(d>1e-4){ tlB.setFromAxisAngle(tlX.set(-tlU.z,0,tlU.x).normalize(),d).multiply(tlQ).multiply(tlA).premultiply(tlQ.invert()); tE.setFromQuaternion(tlB,"ZYX"); pT=tE.x; yT=tE.y; roll=tE.z; dz=.1*(uz-tlU.set(0,1,0).applyQuaternion(tlB).z); }
-          for(let it=0;it<3;it++){ const e=shin(hipY,hipZ+dz)-.05; if(e<=.002) break; dz-=.45*e*w; } }
-        hipZ+=settle(SKF.tz,dz*(1-sk),16,P.dt||0); }
       pel[0]=.45*Math.max(0,pT-.08); pelQ(pq,pel,0,0,0,"ZYX");
       if(sk>.01){ for(let k=0;k<2;k++){ // v773：スケーティングの 板の たおれを 脚の 横の かたむき（足首 → 腰の つけね）に 合わせる。ブーツは 横へ ほとんど 曲がらないので、
           //  板が 脚より 起きて いると ひざが 外へ 逃げて ガニ股に なる。雪に のって いる 板は 少し 多めに たおして ひざを 内エッジの 上へ。内エッジが 雪に 残るように 板を その ぶん 上げる
@@ -6414,8 +6099,8 @@ void main(){ float b=vD.x*.5, s=0.;
       if(dt>0&&dt<.25&&IN.hp){ const a=1-Math.exp(-dt*16), q=IN.hp; hx=q[0]+(hx-q[0])*a; hz2=q[1]+(hz2-q[1])*a; hY2=q[2]+(hY2-q[2])*a; gzE=q[3]+(gzE-q[3])*a; place(hx,hz2,1); } else if(P.powder) place(hx,hz2,1); // 腰は ばねで なめらかに（切りかえで とばない）
       IN.hp=[hx,hz2,hY2,gzE]; }
     // 雪の 上に すわる（転び方・起き方の 絵）。スキー：板を 斜面に 横に そろえ、山がわ（左）に お尻と 手を つく。スノボ：かかとがわに すわって ひざを 立てる
-    function sitSki(side){ skiBend(0,0); skiBend(1,0); const sd0=side<0?-1:1, B=SB, N=!!B.hero, yaw=-1.2*sd0, f=V().set(Math.sin(yaw),0,Math.cos(yaw)), r=V().set(Math.cos(yaw),0,-Math.sin(yaw)), hip=V().set((N?.62:.78)*sd0,.13,-.1); // N＝新しい 形：ひざを 立てて すわる（板を もっと 立て、すねと ブーツの 筒を そろえる）
-      for(let k=0;k<2;k++){ const sd=k?-1:1, g=SK[k]; g.position.set(sd*.12+.08*sd0,N?.05:.035,.04*sd*sd0); g.rotation.set(0,0,-(N?.8:.5)*sd0); g.updateMatrix(); } // 板は 山がわの エッジを 雪に 立てる（ブーツも いっしょに かたむく）
+    function sitSki(side){ skiBend(0,0); skiBend(1,0); const sd0=side<0?-1:1, B=SB, yaw=-1.2*sd0, f=V().set(Math.sin(yaw),0,Math.cos(yaw)), r=V().set(Math.cos(yaw),0,-Math.sin(yaw)), hip=V().set(.78*sd0,.13,-.1);
+      for(let k=0;k<2;k++){ const sd=k?-1:1, g=SK[k]; g.position.set(sd*.12+.08*sd0,.035,.04*sd*sd0); g.rotation.set(0,0,-.5*sd0); g.updateMatrix(); } // 板は 山がわの エッジを 雪に 立てる（ブーツも いっしょに かたむく）
       for(let k=0;k<2;k++){ const sd=k?-1:1; legs(B,k,hip.clone().addScaledVector(r,sd*HJ),V().set(0,SKA,-.092).applyMatrix4(SK[k].matrix),V().set(f.x*.5,1,f.z*.5),.24,SK[k].userData.boot); }
       B.pelvis.position.copy(hip); B.pelvis.rotation.set(0,yaw,.1*sd0);
       const T=trunk(B,hip,yaw,-.34,.2*sd0); headAt(B,T.neck,yaw*.8,.1);
@@ -6492,7 +6177,7 @@ void main(){ float b=vD.x*.5, s=0.;
         pitch:value("pitch")*radB,wide:armSpread*active,
         head:active*u.gaze*radB*Math.tanh(2.2*angle+.3*rate),steady:u.steady*.01};
     }
-    let pt=0; return { B:BB, SB, IN, colors, setLook, HERO, lay:LAY, boots:()=>({ski:SK.map(g=>g.userData.boot),board:BGf.map(f=>f.userData.boot),FB}), gear:()=>gear===1?[BGm]:SK.map(g=>g.children.find(c=>c.isMesh)), bdStyle(){ bdSet(BGm,BGf); }, update(dt,P){ const bd=gear===1; P=swMir(P,bd);
+    let pt=0; return { B:BB, SB, IN, colors, boots:()=>({ski:SK.map(g=>g.userData.boot),board:BGf.map(f=>f.userData.boot),FB}), gear:()=>gear===1?[BGm]:SK.map(g=>g.children.find(c=>c.isMesh)), bdStyle(){ bdSet(BGm,BGf); }, update(dt,P){ const bd=gear===1; P=swMir(P,bd);
       const d=deck();
       if(bd){
         setDeckShape(BGm,d.wide,true);
@@ -6523,15 +6208,13 @@ void main(){ float b=vD.x*.5, s=0.;
         P.motion.pitch+=weight*(-.10*sub+deep*(.024*press-.024*up));
       }
       const w=P.sit===true?1:(+P.sit||0); if(w>=.999) sit(); else if(w<=.001) ride(); else { ride(); snap(G,snA); const hA=handsRel(G,BD); sit(); snap(G,snB); const hB=handsRel(G,BD), e=w*w*(3-2*w); mix(G,e); fixLegs(bd); fixArms(G,BD,hA,hB,e); }
-      armFrame=null;for(let k=0;k<2;k++) cuffOf(bd?BB:SB,k,bd?(k&&FB.visible?FB:BGf[k].userData.boot):SK[k].userData.boot); if((BD.hero?BD.hero.n:0)!==(BD.look|0)) lookNow(BD); if(BD.hero) HERO.dress(BD.hero,BD,dt); } }; })();
+      armFrame=null;for(let k=0;k<2;k++) cuffOf(bd?BB:SB,k,bd?(k&&FB.visible?FB:BGf[k].userData.boot):SK[k].userData.boot); } }; })();
   if(RC3D) RIG.colors(RC3D.get()); // v731：設定の 人の 色
   // 毎フレーム：向きの 変わり方から ターンの 強さ・かたむき・上体の ひねり・ストック。フリーランでは 加速＝クラウチング、減速＝ハの字／横すべり、空中
   // v740：スキーの ターンで 腰を 内へ 入れる ぶん（poseSki の hipX：s×5cm×ti＋踏んばり×6cm）。体全体を その ぶん 起こして、腰（重心）の かたむきを 物理の 角度に あわせる。
   //  板は その ぶん もっと たおす（雪に 対する エッジの 角度は かわらない）＝上体は 起き、脚と エッジで 遠心力を うける。riderPose（post＝0：もどす 前の かたむき）と poseSki（1：もどした あと）で 同じ 値
-  // v792：スキーの 体の たおれは 約32° から ゆるく 頭打ち（まっすぐ 上から 約50°、雪の 面からは 約70° まで。cs＝斜面の 横の かたむき）。
-  //  「倒しこみ」と 斜面の かたむきが 重なると 体が 雪に 寝て いた（まっすぐ 上から 約65°・雪から 約90°）
+  // x が a を こえたら ゆるく b まで
   function softTo(x,a,b){ return x>a?a+(b-a)*(1-Math.exp((a-x)/(b-a))):x; }
-  function skLean(x,cs){ const g=x<0?-1:1, c=Math.max(0,g*cs); return g*Math.max(0,softTo(softTo(Math.abs(x),.55,.92)+c,.95,1.25)-c); }
   function skHC(ln,s,ti,ld,sk,ai,tk,post,v){ const g=ln>0?1:ln<0?-1:0; if(!g) return 0; const L=Math.max(0,Math.min(1,ld||0))*(1-sk)*(1-ai)*(1-tk), h=(s*.05*ti+g*.06*L)*(1-sk), c=Math.max(0,g*Math.atan(h/.85))*(1-.75*sst(8.3,16.7,v||0)); return g*Math.min(c,(post?1.5:.6)*Math.abs(ln)); } // v741：速い（時速 30km → 60km）ほど 起こす 量を へらす（60km で 4分の1。写真の 速い カービングは 腰ごと 大きく たおれる）
   const SPR={}; // 2次の ばね（k＝はやさ：1次の なめらかさ exp(−k·t) と だいたい 同じ 時間で 着く）。dt＝0 の ときは そのまま
   function spr(key,x,k,dt){ let o=SPR[key]; if(!o) o=SPR[key]={x,v:0}; if(dt>0){ const w=2.15*k, m=Math.max(1,Math.ceil(dt/.012)), h=dt/m; for(let i=0;i<m;i++){ o.v+=(w*w*(x-o.x)-2*w*o.v)*h; o.x+=o.v*h; } } return o.x; }
@@ -6663,7 +6346,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // v769：新雪では 板の 横すべりの 角度（見た目）を もう一段 ばねで ならす。ターンの 終わりに 横すべりが 急に もどり、
     //  板の かたむきと 上体の 向きが 一瞬 はねて、浮き上がる 途中で 頭が カクッと して いた
     rTSkP+=(rTSk-rTSkP)*(1-Math.exp(-dt*7)); const tskV=rTSk+(rTSkP-rTSk)*sst(.05,.25,snow);
-    const lean0=brd?rPh+rAn:skLean(ln+bankExtra,cs)*(1-.6*rBk)+(bog?0:rBS*Math.atan(.5*rBk*sst(.15,2.5,v))), lean=brd||bog?lean0:lean0-skHC(lean0,s,ti,rLd,FR.on?frSkS:0,rAir,rTk,0,v); const dB=rSkid+tskV, cD=Math.cos(dB), sD=Math.sin(dB), sH=-Math.tan(pitch), csB=Math.atan(sL0*cD-sH*sD); rE.set(Math.atan(-(sH*cD+sL0*sD)),hd+dB,-lean,"YXZ"); riderM.quaternion.setFromEuler(rE); riderShadow(riderM.position.x,riderM.position.z,hd+rSkid);
+    const lean0=brd?rPh+rAn:Math.max(-1.15,Math.min(1.15,ln+bankExtra))*(1-.6*rBk)+(bog?0:rBS*Math.atan(.5*rBk*sst(.15,2.5,v))), lean=brd||bog?lean0:lean0-skHC(lean0,s,ti,rLd,FR.on?frSkS:0,rAir,rTk,0,v); const dB=rSkid+tskV, cD=Math.cos(dB), sD=Math.sin(dB), sH=-Math.tan(pitch), csB=Math.atan(sL0*cD-sH*sD); rE.set(Math.atan(-(sH*cD+sL0*sD)),hd+dB,-lean,"YXZ"); riderM.quaternion.setFromEuler(rE); riderShadow(riderM.position.x,riderM.position.z,hd+rSkid);
     { const spK=Math.max(0,Math.min(1,(v-8)/14)); let cT=.22+.5*ti+.1*spK; // ひざの 曲げ（ボーゲンは ターンで しずみ、切りかえで のびる。速いほど 低く）
       if(!bog&&!crash){ // 上手な 人の 切りかえ（v730）：かたむきが 入れかわる 所で ひざを 曲げて 低く（ぬけ）、ターンの 中では 外の 脚を のばして 雪を おす
         const xT=brd?sst(.35,2,Math.abs(rPhV))*Math.exp(-(((rPh+rPhV*.12)/.22)**2)):sst(.25,1.4,Math.abs(rLnV))*Math.exp(-(((rLn+rLnV*.12)/.28)**2)); if(dt>0) rXo+=(xT*(1-ffW)-rXo)*(1-Math.exp(-dt*10));
@@ -6766,9 +6449,9 @@ void main(){ float b=vD.x*.5, s=0.;
   function fpLookY(e,lx,lz){ const d=Math.hypot(lx-e.x,lz-e.z)||1, sp=Math.atan2(hAny(lx,lz)-hAny(e.x,e.z),d); return e.y+d*Math.tan(Math.max(-.6,Math.min(.25,sp))-FP_A); } // 坂の 向き（−34°〜＋14°）から FP_A 下
   // 目の すぐ 前で 大きく 見えて じゃまな 体は かくす：頭・上着（フード・リュック）・二の腕・前腕。スキーは 手袋と ストックが 見え、スノボは 手と 脚も かくす（前の 手が 画面の まん中に 浮き、前の ひざが 板を かくす。板・ビンディング・ブーツが 見える）
   var fpHid=false; function fpHide(on){ if(fpHid===on) return; fpHid=on; // はじめは 体 ぜんぶ 見える。v735：スキーは 手が 体の 前に 来るので、手袋が 浮かない ように 下の 腕（ひじ → 手）も 見せる
-    for(const B of [RIG.SB,RIG.B]){ B.headG.visible=B.sp[0].parent.visible=!on; B.uarm.forEach(m=>{ m.visible=!on; }); const bd=on&&B===RIG.B; B.farm.forEach(m=>{ m.visible=!on||B===RIG.SB; }); B.glove.forEach(g=>{ g.visible=!bd; }); [B.thigh,B.knee,B.shin,B.cuff].forEach(a=>a.forEach(m=>{ m.visible=!bd; })); B.pelvis.visible=!bd; if(B.hero) RIG.HERO.flags(B.hero,B); } needDraw=true; }
+    for(const B of [RIG.SB,RIG.B]){ B.headG.visible=B.sp[0].parent.visible=!on; B.uarm.forEach(m=>{ m.visible=!on; }); const bd=on&&B===RIG.B; B.farm.forEach(m=>{ m.visible=!on||B===RIG.SB; }); B.glove.forEach(g=>{ g.visible=!bd; }); [B.thigh,B.knee,B.shin,B.cuff].forEach(a=>a.forEach(m=>{ m.visible=!bd; })); B.pelvis.visible=!bd; } needDraw=true; }
   function fpEye(out){ const h=(gear===1?RIG.B:RIG.SB).headG; riderM.updateMatrixWorld(true); h.getWorldPosition(out); h.getWorldQuaternion(fpQ); out.add(fpE.set(0,.015,.1).applyQuaternion(fpQ));
-    if(fpHid&&gear!==1) for(const m of RIG.SB.farm){ m.getWorldPosition(fpW); m.visible=fpW.distanceTo(out)>.3; if(RIG.SB.hero) RIG.HERO.flags(RIG.SB.hero,RIG.SB); } // v735：下の 腕が 目に 近すぎる（転んだ 時など）ときは かくす（画面を ふさがない）
+    if(fpHid&&gear!==1) for(const m of RIG.SB.farm){ m.getWorldPosition(fpW); m.visible=fpW.distanceTo(out)>.3; } // v735：下の 腕が 目に 近すぎる（転んだ 時など）ときは かくす（画面を ふさがない）
     return out; }
   function fpCamPos(out,dt,snap){ fpEye(out); out.sub(riderM.position); if(snap||!fpOK||!(dt>0)){ fpOff.copy(out); fpOK=true; } else fpOff.lerp(out,1-Math.exp(-dt*14)); return out.copy(riderM.position).add(fpOff); }
   function headTurn(cam,tgt){ hv.copy(tgt).sub(cam); const d=hv.length()||1, tl=fpTilt&&fpMode()?fpTilt:0; // tl＝目線の 上下（たての スワイプ）
@@ -6900,7 +6583,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }else{
       if(dist<.02)return;
       // 自動で すべる ときも 同じ みぞを 残す。自由に すべる ときは 記録から 描く。
-      if(!FR.on&&pwDepth.value&&rP.powder)pwCarve(p.x,p.z,x,z,gear,deck(),pwDepth.value,rP.v,acc,rP.ti,rP.bk,rSkid+rTSk,0,rP.pw?.sink??-1,armIdx===5);
+      if(!FR.on&&pwDepth.value&&rP.powder)pwCarve(p.x,p.z,x,z,gear,deck(),pwDepth.value,rP.v,acc,rP.ti,rP.bk,rSkid+rTSk,0,rP.pw?.sink??-1,!!ARMS[armIdx].bogen);
       const count=Math.ceil(dist/(snowDetail.value===0?1.1:.81));
       const a=wrapA(h-p.h);
       for(let i=1;i<=count;i++){
@@ -7905,7 +7588,7 @@ void main(){ float b=vD.x*.5, s=0.;
     a[o+40]=C?C.t:-1; a[o+41]=TRK.on?TRK.t:0; a[o+42]=TRK.on?TRK.T:1; a[o+43]=FR.pv?FR.pv.va:FR.pa&&PP?FR.pa.vx*PP.ax+FR.pa.vz*PP.az:0;
     a[o+44]=(FR.air?1:0)|(J?2:0)|(C?4:0)|(REC.cut?8:0)|(TRK.on?16:0)|(C&&C.side>0?32:0)|(TRK.dir>0?64:0)|(FR.ramp?128:0);
     a[o+45]=((pl.side|0)+1)|(((P.s|0)+1)<<2)|((P.sitSide||1)>0?16:0)|((TRK.spin&3)<<5)|(TRK.flip?128:0); // v731：v730 の しるし（256）は 1バイトに 入らず 保存で こわれた ので、gear の 欄へ
-    a[o+46]=gear|2|(P.sw?4:0)|(Math.round(Math.max(0,Math.min(1,P.fw||0))*31)<<3); a[o+47]=armIdx; a[o+48]=bdIdx; a[o+49]=PP?pipeCur.indexOf(PP):-1; a[o+50]=J&&J.o?J.o.t:-1; // gear の 欄：1＝スノボ、2＝v731 からの 記録（v730 の 意味も）、4＝スイッチ（左右反転の 形）、8〜＝前傾（0〜31）
+    a[o+46]=gear|2|(P.sw?4:0)|(Math.round(Math.max(0,Math.min(1,P.fw||0))*31)<<3); a[o+47]=ARMS[armIdx].rp; a[o+48]=bdIdx; a[o+49]=PP?pipeCur.indexOf(PP):-1; a[o+50]=J&&J.o?J.o.t:-1; // gear の 欄：1＝スノボ、2＝v731 からの 記録（v730 の 意味も）、4＝スイッチ（左右反転の 形）、8〜＝前傾（0〜31）
     // 板の 前と 後ろの 沈みを m で 記録。−1 は 雪に ふれて いない とき。
     const sink=P.powder&&FR.pw;
     a[o+51]=sink?sink.front:-1; a[o+52]=sink?sink.rear:-1; a[o+53]=pwKind;
@@ -7952,7 +7635,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // 見ている 間だけ、記録した ときの 板で すべる。
     const savedDeck=N(48)>>5;
     replayDeck=(N(47)&224||deckList[savedDeck]?.wide)?deckList[savedDeck]:null;
-    rpStyle(g46&1,N(47)&31,N(48)&15); // 板・スキーと すべり方（とちゅうで かえても その とおりに）
+    rpStyle(g46&1,armOfRp(N(47)&31),N(48)&15); // 板・スキーと すべり方（とちゅうで かえても その とおりに）
     FR.x=L(1); FR.y=L(2); FR.z=L(3); FR.h=A(11); FR.v=Math.max(0,L(12)); FR.w=L(13); FR.sx=L(14); FR.sy=L(15);
     { const p0=a[o+16]; let dp=a[o2+16]-p0; if(dp<-1) dp+=2; else if(dp>1) dp-=2; FR.skPh=((p0+dp*u)%2+2)%2; }
     frSkS=L(17); FR.land=L(18); FR.skid=L(20); FR.air=!!(fl&1); FR.vt=null; FR.hold=false; FR.lift=null; FR.sk=null; FR.pa=null; FR.ramp=null;
@@ -8969,8 +8652,8 @@ void main(){ float b=vD.x*.5, s=0.;
     if(pwDepth.value)pwDraw();else pwDug.value.z=0;
     if(eyeOn&&!rideChair){ const nr=fpMode()?Math.max(.2,Math.min(1,.85*eyeSnow())):1; if(Math.abs(camera.near-nr)>.02){ camera.near=nr; projUpd(); } } // 体の 目線：画面の 下の はしの 雪が near より 手前に こない ように（1m→0.2m。v783：目の 高さを 決めうちに して いて、深い ターンで 目が 雪に 近づくと 手前の 雪が 切れて 水色に 見えて いた）
     lastR=now; sky.position.copy(camera.position); if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); }
-  const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=0;
-  function renderFP(){ if(fpLay!==RIG.lay.n){ riderM.traverse(o=>{ if(!(o.layers.mask>>>31)) o.layers.enable(1); }); if(!fpLay) scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=RIG.lay.n; } // 人と 光だけ 2つめの 層にも
+  const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
+  function renderFP(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } // 人と 光だけ 2つめの 層にも
     riderM.visible=false; renderer.render(scene,camera); riderM.visible=true; if(FR.on&&FR.crash) return; // 転んで いる 間は 体を 描かない（雪に すわった 脚が 目の 前で 大きな かたまりに 見える）
     fpCam.position.copy(camera.position); fpCam.quaternion.copy(camera.quaternion); fpCam.aspect=camera.aspect;
     fpCam.fov=2*Math.atan(Math.tan(eyeFov()*Math.PI/360)*fpWide/FP_K)*180/Math.PI; fpCam.updateProjectionMatrix(); fpCam.updateMatrixWorld(); // 体の 画角は 速さで かえない（板・手が 画面で 落ちつく）。見える はばには あわせる
@@ -9091,7 +8774,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(!(follow&&anim&&anim.kind==="ski")) return; e.preventDefault(); folZ=Math.max(.4,Math.min(2.6,folZ*m)); needDraw=true; },{passive:false}); // ホイールでも
   const gearBtn=$("#gearBtn"), gearLabel=()=>{ icoLab(gearBtn,gear?"🏂 ボード":"🎿 スキー"); }; gearLabel();
   gearBtn.onclick=()=>{ gear=1-gear; FR.sw=0; store.set("povGear",gear); gearLabel(); rSh.material.map=meTex[gear]; rSh.material.needsUpdate=true; needDraw=true; };
-  // 💪 腕の 形・すべり方（6つを 押すたびに 次へ。スノボと 同じく 番号（1〜6 の じゅん）は ボタンの すみ、名前は 下に 出る）。前に 覚えた 番目（armStyle）が けした 案なら はじめの 形へ
+  // 💪 腕の 形・すべり方（4つを 押すたびに 次へ。スノボと 同じく 番号（1〜4 の じゅん）は ボタンの すみ、名前は 下に 出る）。前に 覚えた 番目（armStyle）が けした 案なら はじめの 形へ
   { const no=(store.get("armNo",0)|0)||((store.get("armStyle",-1)|0)+1), k=ARMS.findIndex(a=>a.no===no); armIdx=k<0?0:k; } { const id=store.get("boardSt",""), k=BDST.findIndex(b=>b.id===id); bdIdx=k>=0?k:(store.get("boardStyle",0)|0)===1?BDST.length-1:0; } // スノボの 滑り方（前の 版の「スラローム」は そのまま）
   const bdApply=()=>{ RIG.bdStyle(); needDraw=true; }; bdApply();
   const armBtn=$("#armBtn"), armLabel=()=>{ armBtn.dataset.cap=gear===1?"滑り方":"腕の 形"; if(gear===1){ icoLab(armBtn,"💪 "+BDST[bdIdx].n); armBtn.dataset.n=bdIdx+1; armBtn.title="スノボの 滑り方："+BDST[bdIdx].n+"（押すたびに かわります。"+BDST.length+"つ）"; return; } const A=ARMS[armIdx]; icoLab(armBtn,"💪 "+A.n); armBtn.dataset.n=armIdx+1; armBtn.title="スキーの 腕の 形："+A.n+"（押すたびに かわります。"+ARMS.length+"つ）"; }; armLabel();
@@ -9298,7 +8981,7 @@ void main(){ float b=vD.x*.5, s=0.;
     stPos.needsUpdate=true;
   }
   let stRenderer,stSaved,stRunning=true,phase=0,stDistance=0,orbit=0;
-  // v782：すべりの設定＝板と雪・操作・景色・フォーム の 4つの 見出し。見本は いつも 上に 出て、かえると すぐ 見本に 出る
+  // v782：すべりの設定＝板と雪・操作・景色・フォーム・色（v795）の 見出し。見本は いつも 上に 出て、かえると すぐ 見本に 出る
   const stTabs=[...document.querySelectorAll("#stTabs button")];
   let stTab="gear";
   function stSync(){
@@ -9308,12 +8991,42 @@ void main(){ float b=vD.x*.5, s=0.;
     stStyle.replaceChildren(...(gear?BDST:ARMS).map((a,i)=>new Option(a.n,i)));
     stStyle.selectedIndex=gear?bdIdx:armIdx;
     $("#stFootRow").hidden=!gear;segSet($("#stFoot"),goofy?1:0);
-    $("#stLook").value=String(RC3D.get()[gear?"board":"ski"].look);
     segSet($("#stPress"),pressK);
     segSet($("#stCtl"),frCtl);$("#stCtlRow").hidden=!frTiltOK;
     segSet($("#stVib"),vibOn?1:0);$("#stVibRow").hidden=!(vibOK||GP.seen);
-    stDeckInfo();
+    stDeckInfo();if(stTab==="col")stColFill();
   }
+  // 色（v795）：RC3D（index.html）の 部分と 色を そのまま 使う。えらんだ 所へ 見本の カメラが 近づく（stEye：まと・きょり）
+  let stPart="goggle",stOrb=null;
+  const stPartEl=$("#stPart"),stSws=$("#stSws"),stColRs=$("#stColRs"),stWho=()=>gear?"board":"ski",stEye={at:new THREE.Vector3(0,.74,0),d:4.25,on:false};
+  function stColFill(){
+    const g=stWho(),C=RC3D.get()[g],P=RC3D.parts(g);
+    segSet($("#stGear2"),gear);
+    stPartEl.replaceChildren(...P.map(([k,n,m])=>{const b=fEl("button","",(m||n));b.dataset.p=k;b.style.setProperty("--c",C[k]);b.setAttribute("aria-pressed",String(k===stPart));return b}));
+    const p=P.find(p=>p[0]===stPart);stSws.innerHTML=RC3D.sws(g,p[0],p[1]);
+    stColRs.disabled=P.every(([k])=>C[k]===RC3D.def[g][k]);
+  }
+  function stColSet(){RIG.colors(RC3D.get());needDraw=true;if(RC3D.shown)RC3D.shown()}
+  stPartEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;stPart=b.dataset.p;stColFill();stPartEl.querySelector("[aria-pressed=true]").focus()};
+  RC3D.bind(stSws,stWho,()=>{stColSet();stColFill()},()=>{stColSet();const k=stPart;stPartEl.querySelector(`[data-p="${k}"]`).style.setProperty("--c",RC3D.get()[stWho()][k])});
+  stColRs.onclick=()=>{RC3D.reset(stWho());stColSet();stColFill();toast("色をもとにもどしました")};
+  // 見本の カメラ：ふだんは 全身。「色」では 頭・上着・ズボン・ブーツ・板の どれかへ
+  function stLook(a,lean,dt){
+    const wide=Math.max(4.25,4.45/stCam.aspect),B=gear?RIG.B:RIG.SB;let d=wide,x=.4*Math.sin(lean),y=.74,z=0;
+    if(stTab==="col"){
+      const near=q=>Math.max(q,q*1.05/stCam.aspect);
+      if(/helmet|goggle|strap/.test(stPart)){B.headG.getWorldPosition(stTo);x=stTo.x;y=stTo.y-.01;z=stTo.z;d=near(stPart==="helmet"?1.3:1.05)}
+      else if(stPart==="jacket"){B.torso.getWorldPosition(stTo);x=stTo.x;y=stTo.y+.02;z=stTo.z;d=near(2)}
+      else if(stPart==="pants"){B.pelvis.getWorldPosition(stTo);x=.6*stTo.x;y=.55*stTo.y+.08;z=.5*stTo.z;d=near(1.9)}
+      else if(stPart==="boots"){y=.2;x=0;d=near(1.7)}
+      else{y=.3;x=0;d=near(2.8)}
+    }
+    const k=stEye.on&&dt<.5?1-Math.exp(-dt*7):1;stEye.on=stTab==="col"||Math.abs(stEye.d-d)>.01;
+    stEye.at.lerp(stTo.set(x,y,z),stTab==="col"||stEye.on?k:1);stEye.d+=(d-stEye.d)*k;
+    const up=stTab==="col"?stEye.at.y+(stPart==="gear"||stPart==="boots"?.42:.1)*stEye.d:1.24+.08*stEye.d;
+    stCam.position.set(stEye.at.x*(stTab==="col"?1:0)+Math.sin(a)*stEye.d,up,stEye.at.z*(stTab==="col"?1:0)+Math.cos(a)*stEye.d);stCam.lookAt(stEye.at);
+  }
+  const stTo=new THREE.Vector3();
   function stDeckInfo(){
     const d=deck();
     $("#stInfo").textContent=d.wide||d===powderDeck?
@@ -9328,6 +9041,7 @@ void main(){ float b=vD.x*.5, s=0.;
       $("#"+b.getAttribute("aria-controls")).hidden=!on;
     }
     if(k==="form")formFill();else if(!stRunning&&!reduce)stPause(false);
+    if(k==="col"){if(stOrb===null){stOrb=orbit;orbit=24}stColFill()}else if(stOrb!==null){orbit=stOrb;stOrb=null}
     stLight();
   }
   // 「景色」では 見本も えらんだ 空と 光に する。ほかの 見出しでは いつも 明るい 見本
@@ -9446,19 +9160,14 @@ void main(){ float b=vD.x*.5, s=0.;
     const k=which==="in"?inner:which==="out"?1-inner:which==="high"?high:which==="low"?1-high:which;
     if(M.ready&&M.side===k)return;
     M.side=k;M.ready=true;M.meshes.length=0;
-    const add=obj=>obj.traverse(m=>{if(m.isMesh&&!(m.layers.mask>>>31))M.meshes.push([m,m.material])}); // 層 31（かくした 今までの 部品）は のぞく
-    M.panels.length=0;
-    if(B.hero)M.panels.push(...RIG.HERO.mark(B.hero,part,k));
-    else{
-      if(part==="lower"||part==="waist")markPanel(M,B.sp[0].parent.geometry,"waist");
-      if(part==="chest"||part==="shoulders")markPanel(M,B.sp[0].parent.geometry,part);
-    }
+    const add=obj=>obj.traverse(m=>{if(m.isMesh)M.meshes.push([m,m.material])});
     if(part==="head")add(B.headG);
-    if(part==="lower"||part==="waist")add(B.pelvis);
+    if(part==="lower"||part==="waist"){add(B.pelvis);markPanel(M,B.sp[0].parent.geometry,"waist");}
+    if(part==="chest"||part==="shoulders")markPanel(M,B.sp[0].parent.geometry,part);
     if(part==="edge")add(RIG.gear()[0]);
     for(const i of [0,1]){
       if(k!=null&&i!==k)continue;
-      if(part==="shoulders"&&!B.hero)markPanel(M,B.uarm[i].geometry,"sleeve");
+      if(part==="shoulders")markPanel(M,B.uarm[i].geometry,"sleeve");
       if(part==="upper"||part==="arm")add(B.uarm[i]);
       if(part==="hand"||part==="arm"){add(B.farm[i]);add(B.glove[i]);}
       if(part==="pole"){add(B.grip[i]);add(B.pole[i]);add(B.bask[i]);add(B.glove[i]);}
@@ -9475,12 +9184,12 @@ void main(){ float b=vD.x*.5, s=0.;
     if(!M.input.isConnected){clearMark();stRenderer.render(stWorld,stCam);return;}
     markMeshes(M,s);
     try{
-      for(const {g,tint,name="color"} of M.panels)g.setAttribute(name,tint);
+      for(const {g,tint} of M.panels)g.setAttribute("color",tint);
       for(const [m] of M.meshes)m.material=markBlue;
       stRenderer.render(stWorld,stCam);
     }finally{
       for(const [m,original] of M.meshes)m.material=original;
-      for(const {g,base,name="color"} of M.panels)g.setAttribute(name,base);
+      for(const {g,base} of M.panels)g.setAttribute("color",base);
     }
   }
   function stOpen(){
@@ -9509,7 +9218,7 @@ void main(){ float b=vD.x*.5, s=0.;
     e.preventDefault();const n=stTabs.length,b=stTabs[(stTabs.findIndex(b=>b.dataset.t===stTab)+d+n)%n];
     stShow(b.dataset.t);b.focus();
   };
-  segOn(stGear,v=>{if(+v!==gear)gearBtn.click();stSync()});
+  for(const el of [stGear,$("#stGear2")])segOn(el,v=>{if(+v!==gear)gearBtn.click();stSync()});
   stDeck.onchange=()=>{deckChoice[gear]=stDeck.selectedIndex;store.set("deck11_"+gear,deckChoice[gear]);stDeckInfo()};
   stStyle.onchange=()=>{
     if(gear){bdIdx=stStyle.selectedIndex;store.set("boardSt",BDST[bdIdx].id);bdApply()}
@@ -9517,7 +9226,6 @@ void main(){ float b=vD.x*.5, s=0.;
     armLabel();
   };
   segOn($("#stFoot"),v=>{goofy=v==="1";store.set("goofy",goofy)});
-  $("#stLook").onchange=e=>{clearMark();RC3D.set(gear?"board":"ski","look",+e.target.value);RIG.colors(RC3D.get());RC3D.show&&RC3D.show();needDraw=true}; // v794：人の 形（設定の 画面とも そろえる）
   segOn($("#stPress"),v=>{pressK=+v;store.set("pressK",pressK)});
   segOn($("#stCtl"),v=>setCtl(v));
   segOn($("#stVib"),v=>{vibOn=v==="1";store.set("frVib",vibOn?1:0);buzz(20,.3,.4)});
@@ -9533,12 +9241,12 @@ void main(){ float b=vD.x*.5, s=0.;
     const period=3.3*d.period,v=14*d.speed,bog=!gear&&ARMS[armIdx].bogen;
     if(step){phase=(phase+step/period)%1;stTime.value=Math.round(phase*1000);stDistance=(stDistance+v*step)%1}
     const t=phase*2*Math.PI,s=Math.sin(t),ti=Math.abs(s),side=Math.sign(s),c=Math.cos(t);
-    const peak=bog?.22:gear?[.69,.61,.97,.73,.92][bdIdx]:[.68,.92,.72,.98,.5,.22][armIdx];
+    const peak=bog?.22:gear?[.69,.61,.97,.73,.92][bdIdx]:ARMS[armIdx].pk;
     const ln=peak*s, yaw=-.39*c, r=phase*2%1;
     // 倒しこみ（スキー）・角付け（スノボ）は、その 滑り方の 基本からの 差だけ 見本の かたむきに 足す
     const A=ARMS[armIdx],bs=BDST[bdIdx],bu=Math.min(1,Math.abs(ln)/(bs.th||(bs.sl?.86:.66)));
     const lean=gear?ln+(ln>=0?.06+.034*ti:-(.16+.069*ti))*bu*(bs.u.edge-formDefault(bs.id,"edge",100))/100:
-      bog?ln:skLean(ln+(A.pose.bank-formDefault(A.no,"bank",0))*radB*side*sst(.1,.45,Math.abs(ln)),0);
+      bog?ln:Math.max(-1.15,Math.min(1.15,ln+(A.pose.bank-formDefault(A.no,"bank",0))*radB*side*sst(.1,.45,Math.abs(ln))));
     const load=gear?0:sst(.12,.75,.92*ti),press=PRS[pressK][2]*(1-.7*sst(.05,.3,pwDepth.value));
     riderM.position.set(0,0,0);riderM.rotation.set(0,yaw,-lean,"YXZ");
     const puff=stPowder(step,period,v,peak);
@@ -9553,8 +9261,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(stCam.aspect!==w/h||stView.dataset.size!==w+"x"+h){
       stView.dataset.size=w+"x"+h;stRenderer.setSize(w,h,false);stCam.aspect=w/h;stCam.updateProjectionMatrix();
     }
-    const a=orbit*Math.PI/180,dist=Math.max(4.25,4.45/stCam.aspect);
-    stCam.position.set(Math.sin(a)*dist,1.24+.08*dist,Math.cos(a)*dist);stCam.lookAt(.4*Math.sin(lean),.74,0);
+    riderM.updateMatrixWorld(true);stLook(orbit*Math.PI/180,lean,dt);
     $("#stPhase").textContent=(pwDepth.value?Math.round(puff.sink*100)+" cm 沈下 ｜ ":"")+(gear?(s>=0?"ヒール":"トゥ"):(s>=0?"左":"右"))+" ・ "+stageNames[r<.055||r>.945?0:r<.15?1:r<.32?2:r<.66?3:4];
     studioSnow(s,yaw,pwDepth.value,v,puff);
     if(marking)drawMarked(s);else stRenderer.render(stWorld,stCam);

@@ -1397,9 +1397,6 @@ small{ font-size:max(.75rem, .83em); }
 .rc-pick input{ position:absolute; inset:-10px; width:calc(100% + 20px); height:calc(100% + 20px); padding:0; border:0; opacity:0; cursor:pointer; }
 .rc-sw[aria-pressed="true"], .rc-pick.on{ outline:3px solid var(--acc); outline-offset:2px; }
 .rc-pick:focus-within{ outline:3px solid var(--acc); outline-offset:2px; }
-.rc-looks{ display:flex; flex-wrap:wrap; gap:7px; }
-.rc-look{ min-height:40px; padding:0 13px; border-radius:20px; border:1px solid color-mix(in srgb, var(--text) 24%, transparent); background:var(--panel); color:var(--text); font:inherit; font-weight:700; font-size:.86rem; cursor:pointer; }
-.rc-look[aria-pressed="true"]{ outline:3px solid var(--acc); outline-offset:1px; }
 @media (max-width:359px){ .rc-box{ flex-direction:column; } .rc-pv{ width:100%; } .rc-pv svg{ width:80px; margin:0 auto; } }
 
 /* はじめての 案内（3つ）：まわりを 暗く して、その ボタンだけ 明るく */
@@ -1435,7 +1432,7 @@ small{ font-size:max(.75rem, .83em); }
 #studio :is(#stExit,.st-play>:not(input),.st-row select){font:600 14px sans-serif;color:#f2f8ff;background:#213f5e;border:1px solid #45617b;border-radius:10px;padding:5px 8px;min-height:38px;min-width:0;cursor:pointer}
 #studio :is(#stExit,#stPlay){background:#93e6f8;color:#092b45;border-color:transparent;white-space:nowrap}
 #studio :is(button,select,summary,input):focus-visible{outline:2px solid #fff;outline-offset:1px}
-#stTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:13px;background:#0a1c2e}
+#stTabs{display:grid;grid-template-columns:repeat(4,1.15fr) .75fr;gap:3px;padding:3px;border-radius:13px;background:#0a1c2e}
 #stTabs button{min-height:38px;padding:0 2px;border:0;border-radius:10px;background:none;color:#b9d0e4;font:700 14px sans-serif;cursor:pointer}
 #stTabs button[aria-selected=true]{background:#93e6f8;color:#092b45}
 .st-pane{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -1468,7 +1465,17 @@ small{ font-size:max(.75rem, .83em); }
 #studio #armPk .st-mark output{color:#07516c}
 #stView #stPhase{left:auto;right:8px;top:auto;bottom:8px}
 #stTime{flex:1 1 60px;min-width:0;width:100%;margin:0;height:30px;accent-color:#8be4fc;touch-action:none}
-.stwrap:not([data-tab=gear]) #stInfo,.stwrap[data-tab=look] #stPhase{display:none}
+.stwrap:not([data-tab=gear]) #stInfo,.stwrap:is([data-tab=look],[data-tab=col]) #stPhase{display:none}
+/* 色（v795）：かえる 所を えらぶと 見本が そこへ 近づく */
+.st-parts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.st-parts button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 11px 0 9px;border:1px solid #45617b;border-radius:19px;background:#0a1c2e;color:#cfe0ee;font:600 13px sans-serif;cursor:pointer}
+.st-parts button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #ffffff59}
+.st-parts button[aria-pressed=true]{background:#93e6f8;border-color:transparent;color:#092b45;font-weight:700}
+#stSws .rc-sws{gap:10px;padding:4px}
+#stSws :is(.rc-sw,.rc-pick){width:38px;height:38px;border-color:#ffffff73}
+#stSws :is(.rc-sw[aria-pressed=true],.rc-pick.on,.rc-pick:focus-within){outline:3px solid #93e6f8;outline-offset:2px}
+.st-back{display:flex;align-items:center;gap:6px;min-height:38px;margin:12px 0 2px;padding:0 12px;border:1px solid #45617b;border-radius:10px;background:none;color:#cfe0ee;font:600 13px sans-serif;cursor:pointer}
+.st-back:disabled{opacity:.45;cursor:default}
 /* フォーム：見本は 小さく 上に 残し、つまみの 表だけ 中で 動く */
 .stwrap[data-tab=form] #stView{flex:0 0 clamp(150px,25dvh,235px)}
 #stP-form:not([hidden]){flex:1 1 0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
@@ -2476,12 +2483,11 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  <div class="stwrap" data-tab="gear">
  <header><strong id="studioTitle">すべりの設定</strong><button type="button" id="stExit">完了</button></header>
  <div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
- <div id="stTabs" role="tablist" aria-label="設定の種類"><button type="button" role="tab" id="stT-gear" data-t="gear" aria-controls="stP-gear" aria-selected="true">板と雪</button><button type="button" role="tab" id="stT-ctl" data-t="ctl" aria-controls="stP-ctl" aria-selected="false" tabindex="-1">操作</button><button type="button" role="tab" id="stT-look" data-t="look" aria-controls="stP-look" aria-selected="false" tabindex="-1">景色</button><button type="button" role="tab" id="stT-form" data-t="form" aria-controls="stP-form" aria-selected="false" tabindex="-1">フォーム</button></div>
+ <div id="stTabs" role="tablist" aria-label="設定の種類"><button type="button" role="tab" id="stT-gear" data-t="gear" aria-controls="stP-gear" aria-selected="true">板と雪</button><button type="button" role="tab" id="stT-ctl" data-t="ctl" aria-controls="stP-ctl" aria-selected="false" tabindex="-1">操作</button><button type="button" role="tab" id="stT-look" data-t="look" aria-controls="stP-look" aria-selected="false" tabindex="-1">景色</button><button type="button" role="tab" id="stT-form" data-t="form" aria-controls="stP-form" aria-selected="false" tabindex="-1">フォーム</button><button type="button" role="tab" id="stT-col" data-t="col" aria-controls="stP-col" aria-selected="false" tabindex="-1">色</button></div>
  <div class="st-pane" id="stP-gear" role="tabpanel" aria-labelledby="stT-gear">
   <div class="st-row"><span id="stGearL">種目</span><div class="st-seg" id="stGear" role="group" aria-labelledby="stGearL"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
   <label class="st-row"><span>板</span><select id="stDeck"></select></label>
   <label class="st-row"><span>滑り方</span><select id="stStyle"></select></label>
-  <label class="st-row"><span>人の形</span><select id="stLook"><option value="0">今までの形</option><option value="1">A スポーツ</option><option value="2">B アニメ</option><option value="3">C ゲームヒーロー</option><option value="4">D ロングヘア</option></select></label>
   <div class="st-row" id="stFootRow" hidden><span id="stFootL">前の足</span><div class="st-seg" id="stFoot" role="group" aria-labelledby="stFootL"><button type="button" data-v="0" aria-pressed="false">左足</button><button type="button" data-v="1" aria-pressed="false">右足</button></div></div>
   <label class="st-row"><span>コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label>
   <label class="st-row" hidden><span>雪質</span><select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label>
@@ -2497,6 +2503,12 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <label class="st-row"><span>空と光</span><select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label>
   <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
   <label class="st-row"><span>画質</span><select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label>
+ </div>
+ <div class="st-pane" id="stP-col" role="tabpanel" aria-labelledby="stT-col" hidden>
+  <div class="st-row"><span id="stGear2L">種目</span><div class="st-seg" id="stGear2" role="group" aria-labelledby="stGear2L"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
+  <div class="st-parts" id="stPart" role="group" aria-label="色を変える所"></div>
+  <div id="stSws"></div>
+  <button type="button" class="st-back" id="stColRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> もとの色にもどす</button>
  </div>
  <div class="st-pane" id="stP-form" role="tabpanel" aria-labelledby="stT-form" hidden>
   <div class="st-play"><button type="button" id="stPlay"></button><input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0"><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
@@ -2623,7 +2635,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <button type="button" class="mm-row" id="homeBtn3d"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg><span class="mm-t">ゲレンデ全体を表示</span></button>
         <button type="button" class="mm-row" id="mmFull"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg><span class="mm-t" id="mmFullT">全画面で 見る</span></button>
         <button type="button" class="mm-row" id="frBtn"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg><span class="mm-t">フリーラン<small>スタート地点を選んで滑る</small></span></button>
-        <button type="button" class="mm-row" id="mmStudio" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span class="mm-t">すべりの設定<small>板・雪・操作・景色・フォーム</small></span></button>
+        <button type="button" class="mm-row" id="mmStudio" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span class="mm-t">すべりの設定<small>板・雪・操作・景色・フォーム・色</small></span></button>
         <button type="button" class="mm-row" id="rpBtn3d" hidden><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg><span class="mm-t">リプレイ<small>自由に すべった 動きを 見る</small></span></button>
         <button type="button" class="mm-row" id="helpBtn3d" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-help"/></svg><span class="mm-t">使い方</span></button>
         <div class="mm-sep"></div>
@@ -2934,19 +2946,19 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <p class="dsg-note">エディターが OFF の あいだは、地図に エディターの ボタンが 出ません。作った コースや 木・建物は 消えずに 残ります。</p>
   </section>
   <section class="m3dset rcset" id="rcSet" aria-labelledby="rcSetH">
-    <p class="dsg-h" id="rcSetH"><b>3Dの 人の 形と 色</b>：フリーランや コースを すべる 人の 形と 色を かえます。この 端末に 覚えます。</p>
+    <p class="dsg-h" id="rcSetH"><b>3Dの 人の 色</b>：フリーランや コースを すべる 人の 色（ゴーグル・ヘルメット・服・板など）を かえます。この 端末に 覚えます。</p>
     <div class="rc-tabs" role="tablist" aria-label="スキー と スノボ">
       <button type="button" role="tab" id="rcTabSki" aria-selected="true" aria-controls="rcList">🎿 スキー</button><button type="button" role="tab" id="rcTabBoard" aria-selected="false" aria-controls="rcList" tabindex="-1">🏂 スノボ</button>
     </div>
     <div class="rc-box">
       <div class="rc-pv" aria-hidden="true"><svg id="rcPv" viewBox="0 0 80 132">
-        <rect x="35" y="27" width="10" height="8" fill="#e2b08e"/><circle cx="40" cy="20" r="10" fill="#e2b08e"/>
-        <path data-p="helmet" d="M28.6 22a11.4 11.4 0 0 1 22.8 0z"/><rect x="31" y="18.5" width="18" height="5.5" rx="2.7" fill="#1e1f22"/>
+        <rect x="34" y="26" width="12" height="9" fill="#2d3036"/><circle cx="40" cy="20" r="10" fill="#2d3036"/>
+        <path data-p="helmet" d="M28.6 22a11.4 11.4 0 0 1 22.8 0z"/><rect data-p="strap" x="28.6" y="19.6" width="22.8" height="3.4"/><path data-p="strap" d="M33.2 17h13.6a3.6 3.6 0 0 1 3.6 3.6v1.6a4 4 0 0 1-4 4h-3.6l-2.8-1.5-2.8 1.5h-3.6a4 4 0 0 1-4-4v-1.6a3.6 3.6 0 0 1 3.6-3.6z"/><path data-p="goggle" d="M33.6 18.5h12.8a2.4 2.4 0 0 1 2.4 2.4v1a2.8 2.8 0 0 1-2.8 2.8h-3L40 23.1l-3 1.6h-3a2.8 2.8 0 0 1-2.8-2.8v-1a2.4 2.4 0 0 1 2.4-2.4z"/><path d="M33.6 18.5h12.8a2.4 2.4 0 0 1 2.4 2.4H31.2a2.4 2.4 0 0 1 2.4-2.4z" fill="#0b1020" opacity=".28"/>
         <rect data-p="jacket" x="14.5" y="38" width="9.5" height="31" rx="4.7"/><rect data-p="jacket" x="56" y="38" width="9.5" height="31" rx="4.7"/>
         <circle cx="19.2" cy="70.5" r="4.6" fill="#2b2c30"/><circle cx="60.8" cy="70.5" r="4.6" fill="#2b2c30"/>
         <rect data-p="pants" x="27" y="66" width="11.5" height="43" rx="5.5"/><rect data-p="pants" x="41.5" y="66" width="11.5" height="43" rx="5.5"/>
         <rect data-p="jacket" x="24.5" y="32" width="31" height="41" rx="8"/>
-        <circle cx="22.5" cy="38" r="5.8" fill="#e2b08e"/><circle cx="57.5" cy="38" r="5.8" fill="#e2b08e"/>
+        <circle class="rc-sh" cx="22.5" cy="38" r="5.8"/><circle class="rc-sh" cx="57.5" cy="38" r="5.8"/>
         <rect data-p="boots" x="25.5" y="104" width="14.5" height="11" rx="3"/><rect data-p="boots" x="40" y="104" width="14.5" height="11" rx="3"/>
         <g class="rc-ski"><rect data-p="gear" x="25" y="115" width="15" height="6" rx="2"/><rect data-p="gear" x="40" y="115" width="15" height="6" rx="2"/></g>
         <g class="rc-bd"><rect data-p="gear" x="7" y="115" width="66" height="8" rx="4"/></g>
@@ -2954,7 +2966,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <div class="set-list rc-list" id="rcList" role="tabpanel" aria-labelledby="rcTabSki"></div>
     </div>
     <div class="btnrow"><button type="button" class="btn ghost" id="rcReset">もとの 色に もどす</button></div>
-    <p class="dsg-note">いま すべって いる 人にも すぐ つきます。形は 地図の「すべりの設定」でも えらべて、見本で うごきを 見られます。</p>
+    <p class="dsg-note">ひざは ズボン、ひじは 服と 同じ 色に なります（スノボの 肩は 紺の まま です）。いま すべって いる 人にも すぐ つきます。3Dマップの「すべりの設定」→「色」でも、見本の 人を 見ながら かえられます。</p>
   </section>
   <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
     <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
@@ -3036,8 +3048,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg></span></dt><dd><b>見る位置</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線 → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg> 近く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg> 遠く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg> ジオラマ</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg></span></dt><dd><b>道具</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-swap"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> スノーボード</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-speed"/></svg></span></dt><dd><b>速さ</b>　ゆっくり → ふつう → はやい</dd>
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは腕の形とボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b> の4つの見出しで変えられます。変更はこの端末に保存されます。
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは基本・技術選・レース・ボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b>・<b>色</b>（人の服・ゴーグル・板など）の5つの見出しで変えられます。変更はこの端末に保存されます。
               <details class="ht-fine"><summary>フォームの詳しい調整</summary>
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
@@ -3189,7 +3201,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <li><span class="ht-n">3</span><span><b>ゲレンデ全体を表示</b>：全体が 見える 位置に もどる</span></li>
           <li><span class="ht-n">4</span><span><b>全画面で 見る</b>：画面 いっぱいに。レベルと コースの ボタンは 地図の 下に 出ます（もどす ときは 右の 列の いちばん 上の ボタン・メニュー・<kbd>Esc</kbd>）</span></li>
           <li><span class="ht-n">5</span><span><b>フリーラン</b>：スタートする 場所を えらんで すべる（<button type="button" class="ht-link" data-ht="free"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーラン</button>）</span></li>
-          <li><span class="ht-n">6</span><span><b>すべりの設定</b>：板・雪・操作・景色・フォームを まとめて かえる（すべって いる ときは 上の <b>設定</b> ボタン）</span></li>
+          <li><span class="ht-n">6</span><span><b>すべりの設定</b>：板・雪・操作・景色・フォーム・人の 色を まとめて かえる（すべって いる ときは 上の <b>設定</b> ボタン）</span></li>
           <li><span class="ht-n">7</span><span><b>リプレイ</b>：自由に すべった 動きを 見る・保存・動画に（すべった あとに 出ます。<button type="button" class="ht-link" data-ht="replay"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</button>）</span></li>
           <li><span class="ht-n">8</span><span><b>使い方</b>：この ページ</span></li>
           <li><span class="ht-n">9</span><span><b>エディター</b>：コース・木・建物・パーク・新雪を 作る。はじめは OFF です。<b>設定で ON に する</b> を 押すと、<b>情報 → 設定</b> の <b>エディターを 使う</b> へ 行きます（<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button>）</span></li>
@@ -3538,12 +3550,22 @@ function findItem(id){
 const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[545,252.8],[589.7,280],[612.6,297],[628.7,301.9],[641.4,302],[648.1,304],[655.2,305.2],[664.3,311.3],[667.8,314.2],[677.6,325.4],[680.4,328.1],[690.2,332.9],[704.9,341.4],[720.6,359.9],[724.6,366.4],[731.8,371.3]],"centerC":[[616.6, 234.8], [617.8, 238.3], [623.0, 242.8], [631.0, 249.4], [636.8, 254.8], [642.0, 256.7], [650.0, 256.2], [661.0, 255.9], [670.0, 260.6], [681.0, 267.7], [692.0, 274.0], [702.0, 280.2], [709.7, 286.5], [720.2, 301.2], [727.8, 312.8], [740.6, 323.9], [745.5, 327.2], [753.4, 329.5], [772.3, 331.6], [782.3, 335.8], [789.7, 340.6], [794.7, 347.9]],"centerD":[[545.2, 249.0], [561.0, 243.5], [577.0, 238.0], [589.0, 233.4], [600.0, 227.5], [610.0, 219.0], [615.3, 213.0], [619.5, 206.0], [623.0, 203.0], [630.0, 201.0], [635.0, 201.5], [638.5, 204.0], [640.6, 209.0], [642.4, 214.0], [644.8, 221.0], [644.8, 227.0], [642.2, 235.0], [639.7, 241.0], [637.8, 247.0], [636.8, 254.8], [637.6, 262.0], [639.8, 268.0], [643.0, 274.0], [646.5, 281.0], [647.8, 285.7], [646.6, 292.0], [644.9, 297.8], [645.5, 300.3], [647.5, 300.7], [652.6, 296.3], [655.6, 293.8], [657.0, 293.4], [657.8, 294.7], [656.4, 299.8], [655.9, 303.6], [657.5, 307.0], [664.0, 313.0], [673.4, 320.2], [681.4, 329.3], [689.0, 333.2], [696.0, 336.2], [701.0, 339.0], [706.0, 345.0], [715.6, 352.1], [722.0, 363.8], [730.8, 371.1]],"champion":[[620.7, 228.8], [629.2, 220], [650.6, 222.4], [672.9, 243.6], [692.9, 270.8], [705.2, 280.4], [711.4, 286.8], [717, 293.8], [721.9, 301.1], [725.5, 306.6], [727.5, 311.3], [736.4, 320.9], [744.9, 326.7], [755.3, 332.6], [773.9, 331.4], [787.7, 338.9], [794.7, 347.3]],"beginner":[[501.1, 223.5], [507.5, 210.0], [526.1, 202.4], [541.5, 208.6], [550.0, 224.6], [555.5, 229.4], [564.0, 233.8], [573.2, 232.4], [585.0, 226.0], [595.0, 221.8], [605.0, 214.0], [611.0, 206.8], [618.0, 201.2], [627.0, 199.8], [633.3, 200.3], [637.2, 203.8], [639.4, 211.0], [636.0, 217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[480.4,140.9],[491.6,134],[494.3,132.7],[504.2,131.1],[509.5,129.5],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[583,106.4],[593.6,115.7],[607.9,113.5],[621.5,104.8],[637.5,95.3],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[676.8,148.2],[685.2,144.2],[688.7,143.4],[693.6,139.8],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[630.6, 224.0], [635.0, 221.0], [641.5, 215.0], [646.6, 208.0], [652.0, 201.7], [658.2, 195.1], [665.2, 188.2]],"sv_wakaba":[[659.2,186.5],[662.4,183.9],[666.4,181.25],[671.0,179.15],[675.5,176.5],[680.7,171.0],[684.4,166.1],[687.6,162.1],[690.7,161.4],[694.5,162.4],[698.2,161.0],[702.2,158.7],[706.8,156.4],[709.7,155.1],[711.5,151.7],[713.2,147.4],[715.7,142.7],[718.6,137.8],[721.1,134.2],[724.2,130.7],[728.4,127.7],[732.7,125.1],[736.2,123.2],[738.5,120.4],[740.0,116.8],[742.1,112.5],[745.2,108.0],[748.2,104.6],[751.2,101.9],[751.7,100.5],[750.8,99.6],[748.0,99.7],[744.8,100.4],[741.6,102.0],[738.1,102.7],[735.2,102.8],[732.9,102.1],[730.4,101.7]],"sv_gezan":[[709.7, 155.1], [715.0, 151.8], [718.0, 148.0], [720.8, 144.8], [724.0, 144.0], [728.0, 147.6], [732.0, 151.2], [739.0, 155.6], [745.0, 159.0], [750.0, 161.0], [754.0, 161.6], [758.0, 160.2], [761.0, 156.8], [764.0, 155.4], [767.0, 155.6], [772.4, 158.4], [779.0, 156.6], [790.0, 156.2], [798.0, 155.0], [803.0, 152.5], [808.0, 147.5], [810.5, 144.8], [816.0, 143.6], [820.0, 141.2], [826.0, 139.6], [832.0, 135.6], [840.0, 133.8], [848.0, 132.9], [853.0, 132.4], [857.0, 129.0], [862.8, 124.5], [864.0, 121.0], [865.0, 117.0], [868.0, 112.4], [869.4, 107.0], [871.0, 103.8], [875.0, 102.4], [880.0, 102.0], [885.0, 103.4], [894.0, 106.6], [901.0, 109.0], [907.0, 110.8], [910.0, 109.8], [913.0, 105.0], [915.6, 103.7], [916.9, 105.3], [916.0, 108.6], [916.6, 111.0], [919.0, 111.8], [923.0, 110.3], [927.8, 106.4], [929.0, 103.3], [928.8, 98.0], [927.5, 96.1], [922.8, 95.0], [919.5, 93.2], [916.2, 88.6], [913.5, 82.0], [911.4, 75.0], [909.0, 67.0], [908.6, 61.5], [908.8, 56.4], [907.0, 55.0], [904.0, 55.8], [902.1, 58.5], [902.5, 64.0], [902.4, 68.0], [900.0, 72.2], [896.8, 73.4], [893.2, 71.7], [891.4, 68.3], [893.0, 66.4], [897.3, 65.5], [898.6, 63.8], [897.5, 60.5], [895.7, 59.2], [893.7, 60.0], [891.0, 62.0], [887.0, 62.7], [880.0, 61.6], [869.0, 60.0], [860.0, 59.0], [855, 58.6], [851, 58.4], [849.6, 57.5], [849.8, 56.1], [851.3, 55.1], [854.4, 54.1], [862.0, 52.0], [869.0, 49.4], [873.0, 47.1], [877.6, 42.0]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
 const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a00"};
 // v731：3Dの 人の 色（設定で かえる。スキー・スノボ べつ。map3d の 人に わたす）
-const RC3D={def:{ski:{helmet:"#3b3e44",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
-  LOOK:["今まで","A スポーツ","B アニメ","C ゲームヒーロー","D ロングヘア"], lookOk(n){ return Number.isInteger(n)&&n>=0&&n<this.LOOK.length; }, // v794：人の 形（0＝今まで。スキー・スノボ べつ）
+const RC3D={def:{ski:{helmet:"#3b3e44",goggle:"#2196e8",strap:"#232529",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",goggle:"#ff7a2e",strap:"#232529",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
   ok:h=>typeof h==="string"&&/^#[0-9a-f]{6}$/i.test(h),
-  get(){ const s=store.get("rider3d",null), o={}; for(const g of ["ski","board"]){ o[g]={}; for(const k in this.def[g]){ const v=s&&s[g]&&s[g][k]; o[g][k]=this.ok(v)?v.toLowerCase():this.def[g][k]; } const n=s&&s[g]&&s[g].look; o[g].look=this.lookOk(n)?n:0; } return o; },
-  set(g,k,v){ if(!this.def[g]||!(k==="look"?this.lookOk(v):k in this.def[g]&&this.ok(v))) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=k==="look"?v:v.toLowerCase(); store.set("rider3d",s); },
-  reset(g){ const s=store.get("rider3d",null)||{}, n=s[g]&&s[g].look; delete s[g]; if(this.lookOk(n)&&n) s[g]={look:n}; store.set("rider3d",s); } }; // 色だけ もどす（形は そのまま）
+  get(){ const s=store.get("rider3d",null), o={}; for(const g of ["ski","board"]){ o[g]={}; for(const k in this.def[g]){ const v=s&&s[g]&&s[g][k]; o[g][k]=this.ok(v)?v.toLowerCase():this.def[g][k]; } } return o; },
+  set(g,k,v){ if(!this.def[g]||!(k in this.def[g])||!this.ok(v)) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=v.toLowerCase(); store.set("rider3d",s); },
+  reset(g){ const s=store.get("rider3d",null)||{}; delete s[g]; store.set("rider3d",s); },
+  // 部分 [しるし, 名前, 短い 名前]。色は いつも 先頭が もとの 色。レンズは ミラーの 色
+  parts:g=>[["helmet","ヘルメット"],["goggle","ゴーグルの レンズ","ゴーグル"],["strap","ゴーグルの わく・ベルト","わく・ベルト"],["jacket","服（上着・ひじ）","服"],["pants","ズボン（ひざ）","ズボン"],["boots","ブーツ（くつ）","ブーツ"],["gear",g==="ski"?"板（スキー）":"板（ボード）","板"]],
+  pal:[["#f1f0ec","白"],["#2b2d31","黒"],["#7e828a","グレー"],["#c64a42","赤"],["#e06a2c","オレンジ"],["#d8a33c","からし色"],["#1f8a5b","緑"],["#2f6fdb","青"],["#1d2a48","紺"]],
+  lens:[["#2196e8","青"],["#14b3a0","青みどり"],["#3aa845","緑"],["#e6b01c","金"],["#ff7a2e","オレンジ"],["#e23744","赤"],["#e2559f","ピンク"],["#7a55e2","むらさき"],["#b4c0cb","銀"],["#2b2f36","黒"]],
+  sws(g,k,nm){ const cur=this.get()[g][k], d0=this.def[g][k], cs=[[d0,"もとの 色"]].concat((k==="goggle"?this.lens:this.pal).filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur);
+    return `<div class="rc-sws">`+cs.map(([c,cn])=>`<button type="button" class="rc-sw" style="--c:${c}" data-k="${k}" data-c="${c}" aria-pressed="${c===cur}" aria-label="${nm}：${cn}" title="${cn}"></button>`).join("")
+      +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label></div>`; },
+  // 色の 一らん（el）を さわった とき：gear() の 人の 色を 覚えて、draw（作りなおす）と live（色を えらんで いる 間。入力は こわさない）を よぶ
+  bind(el,gear,draw,live){ el.addEventListener("click",e=>{ const b=e.target.closest(".rc-sw"); if(!b) return; this.set(gear(),b.dataset.k,b.dataset.c); draw(); const n=el.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
+    el.addEventListener("input",e=>{ const i=e.target.closest("input[type=color]"); if(!i) return; this.set(gear(),i.dataset.k,i.value); live(); });
+    el.addEventListener("change",e=>{ if(e.target.matches("input[type=color]")) draw(); }); } };
 const RUN3D={openbahn:[],kids:[]}; // コースは、選んだコースだけを滑る（ほかのコースへは つなげない）
 const SHOW3D={skyvalley:["sv_dia","sv_fox","sv_eagle","sv_thunder"]}; // 3Dで、エリアを選んだときに出すコース
 var T3D=null, t3dLoading=null;
@@ -3589,7 +3611,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=2379ebdc"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=7790d4ac"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -3922,21 +3944,14 @@ $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!e
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
 $("#setGuide").onclick=()=>{ showTab("map"); setTimeout(()=>GUIDE.start(true),reduce?80:450); };
 // v731：3Dの 人の 色の 設定（えらぶと すぐ 3Dの 人に つく）
-{ const PAL=[["#f1f0ec","白"],["#2b2d31","黒"],["#7e828a","グレー"],["#c64a42","赤"],["#e06a2c","オレンジ"],["#d8a33c","からし色"],["#1f8a5b","緑"],["#2f6fdb","青"],["#1d2a48","紺"]],
-    PARTS=[["helmet","ヘルメット"],["jacket","服（上着・ひじ）"],["pants","ズボン（ひざ）"],["boots","ブーツ（くつ）"],["gear","板"]], list=$("#rcList"), tS=$("#rcTabSki"), tB=$("#rcTabBoard");
+{ const list=$("#rcList"), tS=$("#rcTabSki"), tB=$("#rcTabBoard");
   let g="ski";
   const apply=()=>{ if(T3D&&T3D.riderColors) T3D.riderColors(); };
-  const pv=C=>{ const s=$("#rcPv"); if(!s) return; s.querySelectorAll("[data-p]").forEach(e=>e.setAttribute("fill",C[e.dataset.p])); s.querySelector(".rc-ski").style.display=g==="ski"?"":"none"; s.querySelector(".rc-bd").style.display=g==="board"?"":"none"; };
+  const pv=C=>{ const s=$("#rcPv"); if(!s) return; s.querySelectorAll("[data-p]").forEach(e=>e.setAttribute("fill",C[e.dataset.p])); s.querySelectorAll(".rc-sh").forEach(e=>e.setAttribute("fill",g==="ski"?C.jacket:"#262a33")); s.querySelector(".rc-ski").style.display=g==="ski"?"":"none"; s.querySelector(".rc-bd").style.display=g==="board"?"":"none"; };
   function render(){ const C=RC3D.get()[g]; tS.setAttribute("aria-selected",String(g==="ski")); tB.setAttribute("aria-selected",String(g==="board")); tS.tabIndex=g==="ski"?0:-1; tB.tabIndex=g==="board"?0:-1; list.setAttribute("aria-labelledby",g==="ski"?"rcTabSki":"rcTabBoard");
-    list.innerHTML=`<div class="rc-row" role="group" aria-label="人の 形"><b>人の 形</b><div class="rc-looks">`+RC3D.LOOK.map((n,i)=>`<button type="button" class="rc-look" data-l="${i}" aria-pressed="${C.look===i}">${n}</button>`).join("")+`</div></div>`+PARTS.map(([k,n])=>{ const cur=C[k], d0=RC3D.def[g][k], cs=[[d0,"もとの 色"]].concat(PAL.filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur), nm=k==="gear"?(g==="ski"?"板（スキー）":"板（ボード）"):n; // 先頭は もとの 色
-      return `<div class="rc-row" role="group" aria-label="${nm}"><b>${nm}</b><div class="rc-sws">`+cs.map(([c,cn])=>`<button type="button" class="rc-sw" style="--c:${c}" data-k="${k}" data-c="${c}" aria-pressed="${c===cur}" aria-label="${nm}：${cn}" title="${cn}"></button>`).join("")
-        +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label></div></div>`; }).join("");
+    list.innerHTML=RC3D.parts(g).map(([k,n])=>`<div class="rc-row" role="group" aria-label="${n}"><b>${n}</b>${RC3D.sws(g,k,n)}</div>`).join("");
     pv(C); }
-  RC3D.show=render; // 地図の「すべりの設定」で かえた とき
-  list.addEventListener("click",e=>{ const l=e.target.closest(".rc-look"); if(l){ RC3D.set(g,"look",+l.dataset.l); render(); apply(); list.querySelector(`.rc-look[data-l="${l.dataset.l}"]`).focus(); return; }
-    const b=e.target.closest(".rc-sw"); if(!b) return; RC3D.set(g,b.dataset.k,b.dataset.c); render(); apply(); const n=list.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
-  list.addEventListener("input",e=>{ const i=e.target.closest("input[type=color]"); if(!i) return; RC3D.set(g,i.dataset.k,i.value); pv(RC3D.get()[g]); apply(); }); // 色を えらんで いる 間は 見本と 3Dだけ（入力は こわさない）
-  list.addEventListener("change",e=>{ if(e.target.matches("input[type=color]")) render(); });
+  RC3D.bind(list,()=>g,()=>{ render(); apply(); },()=>{ pv(RC3D.get()[g]); apply(); }); RC3D.shown=()=>render(); // shown：「すべりの設定→色」で かえた ときに、ここの 一らんも
   const tab=x=>{ g=x; render(); (g==="ski"?tS:tB).focus(); };
   tS.onclick=()=>tab("ski"); tB.onclick=()=>tab("board");
   [tS,tB].forEach(b=>b.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"||e.key==="End"){ e.preventDefault(); tab(e.key==="Home"?"ski":e.key==="End"?"board":g==="ski"?"board":"ski"); } }));
