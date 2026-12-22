@@ -5598,6 +5598,10 @@ void main(){ float b=vD.x*.5, s=0.;
     function headAt(B,neck,yaw,pitch,roll,cu,od,gq){ B.headG.rotation.set(pitch,yaw,roll||0,od||"YXZ");
       qN.copy(qCh).invert().multiply(B.headG.quaternion); if(gq){ tE.setFromQuaternion(qN,"YXZ"); tE.y*=gq; tE.z*=gq; qN.setFromEuler(tE); } rom(qN,45*DG,55*DG,35*DG,70*DG); // v743：gq＝首の 左右の 回りと 横の かたむきを むねに 対して 小さく（頭が 体と いっしょに 動く） B.headG.quaternion.copy(qCh).multiply(qN); // 首の 可動域（むねに 対して）
       if(cu){ tB.set(0,1,0).applyQuaternion(B.headG.quaternion).add(cu).normalize(); B.headG.position.copy(neck).addScaledVector(tB,.1); } else B.headG.position.copy(neck).add(tB.set(0,.1,0)); }
+    // v790：頭を dir の 方へ w（0〜1）だけ 向ける（up＝頭の 上の めやす）。首の 可動域（むねに 対して）の 中で、とどく 所まで
+    const hdM=new THREE.Matrix4(), hdU=V(), hdX=V(), hdY=V(), hdZ=V(), hdQ=new THREE.Quaternion();
+    function headTo(B,neck,dir,up,w,cu){ hdZ.copy(dir).normalize(); hdX.crossVectors(up,hdZ).normalize(); hdY.crossVectors(hdZ,hdX); qN.setFromRotationMatrix(hdM.makeBasis(hdX,hdY,hdZ)).premultiply(hdQ.copy(qCh).invert()); rom(qN,45*DG,55*DG,35*DG,78*DG); qN.premultiply(qCh); dir.set(0,0,1).applyQuaternion(qN);
+      B.headG.quaternion.slerp(qN,w); tB.set(0,1,0).applyQuaternion(B.headG.quaternion).add(cu).normalize(); B.headG.position.copy(neck).addScaledVector(tB,.1); }
     // 肩：手を 前へ のばすと 肩も 前へ（〜4.5cm）、上げると 上がり、下げると 少し 下がる
     function girdle(sh,hand,T){ tD.copy(hand).sub(sh); const L=tD.length()||1, f=tD.dot(T.fw)/L, u=tD.dot(T.up)/L; return sh.addScaledVector(T.fw,.045*Math.max(-.5,Math.min(1,f))).addScaledVector(T.up,.035*Math.max(-.4,Math.min(1,u+.2))); }
     // 重心（板の 上の 座標）：体の 部分の 重さの 割合で 平均（腰 .142・おなか .139・むね .216・頭 .081・腕 .1・脚 .293・足 .029）
@@ -5796,8 +5800,20 @@ void main(){ float b=vD.x*.5, s=0.;
         // フォーム確認の平面では斜面を滑るときの山側を仮想的に与える。
         uphill.set(0,1,-.22).normalize().applyQuaternion(riderM.quaternion.clone().invert());
       }
-      uphill.x*=Bo.scale.x;
+      uphill.x*=Bo.scale.x; const wUp=uphill.clone();
       uphill.addScaledVector(normal,-normal.dot(uphill));
+      // v790：急な 斜面で 板が 横〜山がわを 向く とき（ターンの 終わり・登り返し）は、顔を 谷がわへ 向け、肩も その方へ ひらく（次に 下りて いく 方を 見る）。
+      //  前は 顔が いつも 板の 先を 向き、体の かたむきも ついて いたので、山がわへ 登ると 空を 見上げて いた。
+      //  va＝板の 先から 谷までの 角度（＋：かかとがわ＝トゥで 曲がった あと、−：つま先がわ＝ヒールの あと）。lkG＝板の 先から 顔を 谷がわへ 回す 角度：横〜登る ときは 真下から 60〜80°の 所を 見る（首は むねから 78°まで）。
+      //  まっすぐ 登る（180°）に 近づく ほど 板の 先へ もどす（左右が かわる 0°と 180°で 0 なので とばない）。その ときも 空は 見上げない（上へ 約10°まで）。lkw＝顔の 向きを つかう 強さ、lk＝肩を ひらく 強さ（左右つき）
+      const sth=uphill.length(), va=sth>.02?Math.atan2(-(uphill.x*Math.cos(es)+uphill.y*Math.sin(es)),-uphill.z):0, vA=Math.abs(va), vU=1-sst(2.6,3.14,vA);
+      const lkT=FR.on&&(FR.pipe||FR.jib)?0:(1-sk)*(1-ai)*(1-gr)*(1-tk)*wS1*sst(.12,.36,sth)*sst(.85,1.55,vA);
+      const lkw=Math.max(0,Math.min(1,settle(IN.lw||(IN.lw={x:0,v:0}),lkT,6,dt))), lk=settle(IN.lk||(IN.lk={x:0,v:0}),lkT*vU*Math.sign(va),6,dt);
+      const lkG=(va-Math.tanh(va))*vU, lkD=V().set(Math.sin(lkG)*Math.cos(es),Math.sin(lkG)*Math.sin(es),Math.cos(lkG)).addScaledVector(normal,-.05);
+      // 見る 方は 地面に 対して ならす（板が すばやく 向きを かえても、頭は ふり回されない。速さは 5.5rad/秒まで＝前の 首の 速さの 中）。g.p は 首の とどく 所で 止める（headTo の あと）。遠くへ とんだ とき（はじめの 位置へ もどる など）は すぐ 合わせる
+      { const g=IN.gd||(IN.gd={p:V(),v:V(),o:V()}), far=g.o.distanceToSquared(riderM.position)>64; g.o.copy(riderM.position); lkD.x*=Bo.scale.x; lkD.applyQuaternion(riderM.quaternion); if(lkD.y>.18) lkD.y=.18; lkD.normalize();
+        if(lkw>.02&&dt>0&&dt<.25&&!far){ const m=Math.ceil(dt/.012), h=dt/m; for(let i=0;i<m;i++){ g.v.addScaledVector(tD.subVectors(lkD,g.p),144*h).multiplyScalar(1/(1+24*h)).clampLength(0,5.5); g.p.addScaledVector(g.v,h).normalize(); } lkD.copy(g.p); } else { g.p.copy(lkD); g.v.set(0,0,0); }
+        lkD.applyQuaternion(tq.copy(riderM.quaternion).invert()).normalize(); lkD.x*=Bo.scale.x; }
       const foreShift=P.motion.z+turnValue("load")*.01+.13*Math.max(0,ps);
       // 回転前半は肩と視線を先行させ、後半はひねりを戻して膝で受ける。
       const phase=P.pivotPhase||0, lead=(P.pivotDir||0)*Bo.scale.x*Math.sin(2*Math.PI*phase);
@@ -5808,10 +5824,10 @@ void main(){ float b=vD.x*.5, s=0.;
         const dp=u.deep*active, y0=.13+eL; if(dp<0) hipY+=Math.max(0,y0+Math.sqrt(Math.max(.2,.64-(hz-HJ)**2))-hipY)*-.4*dp;
         else if(!ST.sl) hipY-=dp*(.03+.06*Math.max(H,Tside))*sst(0,.1,hipY-y0-.3-.09*H); } // スラロームは もとから 腰が いちばん 低く、これより 下げると 後ろの ひざが ブーツの はんいに おさまらない。上体を 深く たたむ
       if(dk>0){ hipY+=(.13+lift+.35+.03*sl-hipY)*dk; hipZ-=(.03+.09*sl)*dk; } // v786：空中で 前を 押す 間は ひざを むねまで 引きつける（ひざ 約120°。腰は かかとの うしろ。かたい ブーツの スラロームは 板の うしろの 方へ）
-      const tsk=(P.tsk||0)*(1-sk)*(1-ai), yP=(-Math.PI/2+(.3+.5*Syo+.7*sl-.35*tsk+.14*tk*(1-.5*sl)+.15*ld*P.cr)*wS1)*(1-sk)+(-.42-.14*pk)*sk, lr=V().set(Math.sin(.5*Syo)*HJ,0,Math.cos(.5*Syo)*HJ).lerp(V().set(Math.cos(yP)*HJ,0,-Math.sin(yP)*HJ),Math.max(sk,sl)); // lr＝腰から 左（前の 足）の つけねへ（スラロームは 腰と いっしょに 回す）
+      const tsk=(P.tsk||0)*(1-sk)*(1-ai), yP=(-Math.PI/2+(.3+.5*Syo+.7*sl-.35*tsk+.14*tk*(1-.5*sl)+.15*ld*P.cr)*wS1)*(1-sk)+(-.42-.14*pk)*sk+lk*(lk>0?.2:.05), lr=V().set(Math.sin(.5*Syo)*HJ,0,Math.cos(.5*Syo)*HJ).lerp(V().set(Math.cos(yP)*HJ,0,-Math.sin(yP)*HJ),Math.max(sk,sl)); // lr＝腰から 左（前の 足）の つけねへ（スラロームは 腰と いっしょに 回す）
       kF.set(-1,.12,-.15+.06*toe+(ST.kf||0)).lerp(V().set(-.58,.12,.81),sl).lerp(V().set(-.55,.12,.85),sk).lerp(V().set(-1,.12,-.18),wS); kR.set(-1,.12,.22+.2*toe+(ST.kr||0)).lerp(V().set(-.66,.12,.75),sl).lerp(V().set(-.3,.1,1),sk).lerp(V().set(-1,.12,.18),wS); // ひざは つま先の 向きで 少し 内へ（ガニ股に しない）。トゥは 後ろの ひざを 前の ひざへ よせる
       // 上体：むねは つま先がわ（−x）を 向いて 板の 先へ 少し ひらく（ヒールは もう少し）。背骨は 骨盤から 半分ずつ 曲がり・ねじれる。ターンの 入りは 肩を 板の 先の 方へ 少し 下げる
-      const yaw=.32*lead+radB*turnValue("yaw")+(-Math.PI/2+(.55+Syo+.62*sl+P.cr*(.35+.5*ld)-.25*bk+.05*heel-.04*toe-.75*tsk+.34*tk*(1-.5*sl))*wS1)*(1-sk)+(-.36-.1*pk)*sk, // 加速（tk）は 体を 板の 先の 方へ 少し 向ける
+      const yaw=lk*(lk>0?.9:.14)+.32*lead+radB*turnValue("yaw")+(-Math.PI/2+(.55+Syo+.62*sl+P.cr*(.35+.5*ld)-.25*bk+.05*heel-.04*toe-.75*tsk+.34*tk*(1-.5*sl))*wS1)*(1-sk)+(-.36-.1*pk)*sk, // 加速（tk）は 体を 板の 先の 方へ 少し 向ける
         lean=((.14+Sln+P.motion.pitch+.12*c+.1*toe*dc+.3*tk+.19*ai+.14*sl+.15*gr+.22*fw)*(1-sk)+(.28+.09*pk)*sk)*(1-dk)+dk, roll=-.06*fa*(1-sl)+radB*turnValue("tilt")*Math.tanh((uphill.x*Math.cos(yaw)-uphill.z*Math.sin(yaw))/.05), pel=[.45*Math.max(0,lean-.08),yP,0], // lean：空中は かがみすぎない
         gz=radB*(turnValue("bend")+H*u.Hout-Tside*u.Tout)+((ep-(phi>0?.45:.85+.15*dc)*phi)*(1-ai)+IN.cs*onE)*(1-sk); // gz＝上体を 起こす 角度：ヒールは 重心の かたむきの 4割半だけ 内へ（外傾：上半身は 下半身より 起こす）、トゥは 重心と 同じだけ 前へ（深いと もっと。腰は 板の 上に 残る）
       // 頭：進む 先（板の 先）を 見て、ターンの 内がわを 少し 見る。かがむほど 頭を 上げ、かたむきの 4分の3を もどして 目を 水平に
@@ -5846,7 +5862,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const pc={q:pelQ(new THREE.Quaternion(),pel,gz+(fin?gzF:gzE),.85*ps+.28*tk*(1-sk)+.1*fw,gA),c:hip};
         legs(B,0,hip.clone().add(lr),fA,kF,.2,BGf[0].userData.boot,pc); legs(B,1,hip.clone().sub(lr),foot,kR,.2,bR(),pc);
         B.pelvis.position.copy(hip); B.pelvis.rotation.set(pel[0]*.5,yP,0);
-        const T=trunk(B,hip,yaw,lean,roll,pel,gz+(fin?gzF:gzE),.85*ps+.28*tk*(1-sk)+.1*fw,gA); headAt(B,T.neck,hY,hP,hR,T.up); // 加速は 板の 先の 方へ 前傾
+        const T=trunk(B,hip,yaw,lean,roll,pel,gz+(fin?gzF:gzE),.85*ps+.28*tk*(1-sk)+.1*fw,gA); headAt(B,T.neck,hY,hP,hR,T.up); if(lkw>.002) headTo(B,T.neck,lkD,hdU.copy(wUp).multiplyScalar(.7).addScaledVector(T.up,.3),lkw,T.up), IN.gd.p.copy(lkD).setX(lkD.x*Bo.scale.x).applyQuaternion(riderM.quaternion); // 加速は 板の 先の 方へ 前傾
         const shL=T.sh(1), shR=T.sh(-1);
         // 手（フリー）：肩を基準に肘の余裕を残し、前後の手でバランスを取る。
         //  ひじを 曲げて 両手を 体の 前に 出さない。前の 手を 肩の 高さで 前へ 突きだす（指さす ような）形も しない。
@@ -5967,7 +5983,7 @@ void main(){ float b=vD.x*.5, s=0.;
     //  入力の 左右（かたむき・ひねり・ターンの 向き）も 反転して わたす。回る 途中（sym）は 左右の 入力を 0 に して 前後 対称の 形へ
     let swS=0; const swL=["lean","phi","cs","ea","cr","tsk"], swU=["ti","ps","fa","tk","bk","drag","fw","dk"];
     function swMir(P,bd){ const sw=bd?(Number(!!P.sw)^Number(goofy)):0, w=bd?Math.max(0,Math.min(1,P.sym||0)):0;
-      if(sw!==swS){ swS=sw; IN.cs=-IN.cs; IN.csv=-IN.csv; for(let k=0;k<2;k++){ IN.hx[k]=-IN.hx[k]; IN.hv[k]=-IN.hv[k]; } if(IN.hp){ IN.hp[0]=-IN.hp[0]; IN.hp[3]=-IN.hp[3]; } if(IN.hq){ IN.hq.p.x=-IN.hq.p.x; IN.hq.v.x=-IN.hq.v.x; IN.hq.g=-IN.hq.g; IN.hq.gv=-IN.hq.gv; } BB.kt=null; } // ばねの 左右も 入れかえ（とばない）
+      if(sw!==swS){ swS=sw; IN.cs=-IN.cs; IN.csv=-IN.csv; for(let k=0;k<2;k++){ IN.hx[k]=-IN.hx[k]; IN.hv[k]=-IN.hv[k]; } if(IN.lk){ IN.lk.x=-IN.lk.x; IN.lk.v=-IN.lk.v; } if(IN.hp){ IN.hp[0]=-IN.hp[0]; IN.hp[3]=-IN.hp[3]; } if(IN.hq){ IN.hq.p.x=-IN.hq.p.x; IN.hq.v.x=-IN.hq.v.x; IN.hq.g=-IN.hq.g; IN.hq.gv=-IN.hq.gv; } BB.kt=null; } // ばねの 左右も 入れかえ（とばない）
       Bo.scale.x=sw?-1:1; BGm.scale.z=Math.abs(BGm.scale.z)*(sw?-1:1); if(!sw&&!(w>0)) return P;
       const Q=Object.assign({},P), m=sw?-1:1, w1=1-w; for(const k of swL) if(Q[k]!=null) Q[k]*=m*w1; for(const k of swU) if(Q[k]!=null) Q[k]*=w1;
       Q.s=(P.s|0)*m; if(sw&&Q.tw!=null) Q.tw=1-Q.tw; return Q; }
