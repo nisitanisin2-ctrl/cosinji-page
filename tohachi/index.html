@@ -2484,7 +2484,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  </div>
  <div class="st-pane" id="stP-ctl" role="tabpanel" aria-labelledby="stT-ctl" hidden>
   <div class="st-row"><span id="stPressL">板を押す感じ<small>曲げ続けるほど弧がきつくなる</small></span><div class="st-seg" id="stPress" role="group" aria-labelledby="stPressL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">ふつう</button><button type="button" data-v="2" aria-pressed="false">強め</button></div></div>
-  <div class="st-row"><span id="stRelJL">円から指を離すと</span><div class="st-seg" id="stRelJ" role="group" aria-labelledby="stRelJL"><button type="button" data-v="0" aria-pressed="false">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div></div>
+  <div class="st-row"><span id="stRelJL">円から指を離すと<small>ジャンプなら、空中でタップしてトリック</small></span><div class="st-seg" id="stRelJ" role="group" aria-labelledby="stRelJL"><button type="button" data-v="0" aria-pressed="false">何もしない</button><button type="button" data-v="1" aria-pressed="false">ジャンプ</button></div></div>
   <div class="st-row" id="stCtlRow" hidden><span id="stCtlL">操作のしかた</span><div class="st-seg" id="stCtl" role="group" aria-labelledby="stCtlL"><button type="button" data-v="stick" aria-pressed="false">円</button><button type="button" data-v="tilt" aria-pressed="false">スマホの傾き</button></div></div>
   <div class="st-row" id="stVibRow" hidden><span id="stVibL">振動<small>板を押しきった時や、転んだ時</small></span><div class="st-seg" id="stVib" role="group" aria-labelledby="stVibL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">あり</button></div></div>
  </div>
@@ -3075,9 +3075,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <tr><th scope="row">加速<br><small>まっすぐの とき</small></th><td>円を 上へ（大きく 曲がって いる 間は こがない）</td><td>奥へ 傾ける</td><td><kbd>↑</kbd>（<kbd>W</kbd>）</td></tr>
           <tr><th scope="row">ブレーキ</th><td>左下のブレーキを長押し、または円を下へ</td><td>左下のブレーキ、または手前へ傾ける</td><td><kbd>↓</kbd>（<kbd>S</kbd>）</td></tr>
           <tr><th scope="row">ジャンプ</th><td>左下のジャンプ。<b>設定</b> の「操作」で「円から指を離すと：ジャンプ」に すると、円から 指を 離しても とぶ</td><td>左下のジャンプ</td><td><kbd>スペース</kbd></td></tr>
-          <tr><th scope="row">空中姿勢</th><td>円を上に倒すほど膝を引きつける</td><td>奥に傾けるほど深くかがむ</td><td>空中で <kbd>↑</kbd> または <kbd>W</kbd> を押す</td></tr>
+          <tr><th scope="row">低いジャンプ<br><small>膝を抱える</small></th><td>円を上に倒したままジャンプ（空中で倒してもよい）</td><td>奥に傾けたままジャンプ</td><td><kbd>↑</kbd>（<kbd>W</kbd>）を押したまま <kbd>スペース</kbd></td></tr>
           <tr><th scope="row">空中で 左右</th><td>円を 左右へ（少しだけ 曲がる）</td><td>左右に 傾ける</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
-          <tr><th scope="row">トリック</th><td>空中でもう一度ジャンプ</td><td>空中でもう一度ジャンプ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
+          <tr><th scope="row">トリック</th><td>空中でもう一度ジャンプ。「円から指を離すと：ジャンプ」のときは、空中で円をタップしてもよい</td><td>空中でもう一度ジャンプ</td><td>空中で もう一度 <kbd>スペース</kbd></td></tr>
           <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td>ジャンプを素早く2回で空中180°。操作円を1周で雪面のまま回転</td><td>ジャンプを素早く2回で空中180°</td><td><kbd>スペース</kbd>を素早く2回で空中180°。マウスで円を1周すると雪面で回転</td></tr>
         </tbody>
       </table></div>
@@ -3098,7 +3098,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
           <tr><th scope="row">はじめる</th><td>地図で <b>START</b> → 十字キーで えらんで <b>Ⓐ</b>（<b>Ⓑ</b> で 閉じる）</td></tr>
           <tr><th scope="row">ターン・加速・ブレーキ</th><td><b>左スティック</b>（たおした 強さの まま）・十字キー</td></tr>
           <tr><th scope="row">加速・ブレーキ</th><td><b>RT</b>（R2）で 加速・<b>LT</b>（L2）で ブレーキ（押す 深さの まま）。<b>Ⓑ</b> でも ブレーキ</td></tr>
-          <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック。空中で 左スティックを 左右に たおすと 少しだけ 曲がる</td></tr>
+          <tr><th scope="row">ジャンプ・トリック</th><td><b>Ⓐ</b>。空中で もう一度 押すと トリック。左スティックを 上に たおしたまま とぶと、膝を 抱えて 低く。空中で 左右に たおすと 少しだけ 曲がる</td></tr>
           <tr><th scope="row">スイッチ<br><small>スノボ</small></th><td><b>Ⓐ</b>を素早く2回で空中180°。<b>Ⓧ</b>または左スティック1周で雪面で回転</td></tr>
           <tr><th scope="row">見る 位置</th><td><b>Ⓨ</b></td></tr>
           <tr><th scope="row">見回す・上下</th><td><b>右スティック</b>（よこは はなすと もどる）。<b>R3</b>（右スティックを 押す）で もとに</td></tr>
@@ -3584,7 +3584,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=e816257a"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=140d48cf"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
