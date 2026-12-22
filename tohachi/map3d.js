@@ -310,6 +310,10 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const nor=tg.attributes.normal.array, ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   // 写真（テクスチャ）も img3D で 読む（しるしつきの URL・大きさの たしかめ。古い 控えの 写真だと 山と 写真が ずれる）
   const texL=(src,onLoad,onErr)=>{ const t=new THREE.Texture(); img3D(src).then(im=>{ if(!im){ if(onErr) onErr(); return; } t.image=im; t.needsUpdate=true; if(onLoad) onLoad(t); }); return t; };
+  // v793：すべって いる 途中で 読む 絵は、裏で ほどいて から 使う（<img> の ままだと、使う 瞬間に ほどくので 画面が 一瞬 止まる）。できない ときは もとの 絵の まま
+  let unpackOff=!self.createImageBitmap;
+  const unpack=async im=>{ if(!im||unpackOff) return im;
+    try{ const r=await fetch(im.src), b=r.ok&&await createImageBitmap(await r.blob()); if(b&&b.width===im.naturalWidth&&b.height===im.naturalHeight) return b; }catch(e){ unpackOff=true; } return im; };
   const tex=texL("img/sat3d.jpg",()=>{ needDraw=true; }); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=ANISO;
   // 地図の 見た目：snow ❄ 雪 → photo ☀ 写真（航空写真 そのまま）→ photoT 🌲 写真＋木（航空写真に 3D の 木・ジブ・ジャンプ台・建物）。この 端末に 覚える（前の "snow3d" も 読む）
   let look3d=(()=>{ const v=store.get("look3d",""); return v==="snow"||v==="photo"||v==="photoT"?v:store.get("snow3d",true)?"snow":"photo"; })();
@@ -329,6 +333,17 @@ function build3D(THREE,img,litImg,forImg,treImg){
       do{c=s.charCodeAt(i++);r+=(c&127)*2**sh;sh+=7}while(c&128);
       if(on)a.fill(255,p,p+r);
       p+=r;
+    }
+    // v793：まわりの 山の 中に ぽつんと ある 小屋（3D では 建てて いない）の まわりは 新雪の まま。氷ノ山の 山頂の すべり出しで、みぞが 線だけに なって いた
+    for(let s0=a.indexOf(255);s0>=0;s0=a.indexOf(255,s0)){
+      const q=[s0];let l=w,r=0,t=h,b=0;a[s0]=254;
+      for(let i=0;i<q.length;i++){
+        const k=q[i],x=k%w,y=(k-x)/w;
+        l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+        for(const o of [k-1,k+1,k-w,k+w])if(a[o]===255){a[o]=254;q.push(o)}
+      }
+      const X=DEV.x+(l+r)/2,Y=DEV.y+(t+b)/2;
+      if(q.length<280&&r-l<30&&b-t<30&&(X<-8||Y<-8||Y>486))for(const k of q)a[k]=0;
     }
     // ふちを 少し ぼかす（約 4m）
     for(let j=0;j<h;j++)for(let i=1;i<w-1;i++){const k=j*w+i;b[k]=(a[k-1]+2*a[k]+a[k+1]+2)>>2}
@@ -913,7 +928,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const all=new Uint8Array(4194304);for(let k=0;k<4194304;k+=4)all[k]=255;
     const tex=new THREE.DataTexture(all,1024,1024,THREE.RGBAFormat);
     tex.minFilter=tex.magFilter=THREE.LinearFilter;
-    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
+    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;renderer.initTexture(tex); // 先に おくって おく（すべり出してから おくると 引っかかる）
     const grit=pwGrit();
     const near8=new THREE.DataTexture(new Uint8Array(65536),256,256,THREE.RedFormat); // みぞの ある 所の しるし
     near8.minFilter=near8.magFilter=THREE.LinearFilter;near8.wrapS=near8.wrapT=THREE.RepeatWrapping;near8.needsUpdate=true;
@@ -1046,7 +1061,11 @@ function build3D(THREE,img,litImg,forImg,treImg){
           float t=clamp(1.+(1.5+1.3*grit)*(dot(n3,pwSun.xyz)-dot(flat3,pwSun.xyz)),0.,1.5)*(1.-shut);
           // かげの 中は、むかいの 日なたの 壁と 空からの 光で うっすら 形が 見える
           vec3 sky3=vec3(.46,.55,.67)*clamp(1.+1.3*dot(n3-flat3,normalize(vec3(-.7*pwSun.x,1.,-.7*pwSun.z))),.62,1.12);
-          powder=mix(vec3(1.),mix(mix(vec3(1.),vec3(.80,.87,.96),hole),(mix(sky3,vec3(1.),min(t,1.))+max(0.,t-1.)*vec3(.18,.17,.14))*mix(vec3(1.),vec3(.70,.755,.825),pow(hole,.55))*(1.-.08*litter),pwSun.w*(.2+.8*sunlit)),edge);
+          // v793：山の かげ（日が 直接 当たらない 所）でも 形が 見える。前は 青い 帯だけ に なって いた。
+          //  日の 方の 空が いちばん 明るいので、そちらを 向いた 壁は 明るく、うらの 壁と 底は 青く 暗い
+          float lean=clamp(1.+1.35*dot(n3-flat3,normalize(vec3(.9*pwSun.x,.5,.9*pwSun.z)))-.42*shut,.36,1.14);
+          vec3 dim=(mix(vec3(.50,.60,.76),vec3(1.),min(lean,1.))+max(0.,lean-1.)*vec3(.62,.6,.55))*mix(vec3(1.),vec3(.76,.83,.93),pow(hole,.7))*(1.-.07*litter);
+          powder=mix(vec3(1.),mix(dim,(mix(sky3,vec3(1.),min(t,1.))+max(0.,t-1.)*vec3(.18,.17,.14))*mix(vec3(1.),vec3(.70,.755,.825),pow(hole,.55))*(1.-.08*litter),pwSun.w*(.1+.9*sunlit)),edge);
           shut*=edge;
         }
         if(uDetail>.5&&nearSnow>.001){
@@ -1083,7 +1102,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     while(a[a.length-1]<41)a.push(a[a.length-1]+far);
     const A=S.axis=a.slice(1).reverse().map(x=>-x).concat(a);
     const w=A.length;
-    S.base=new Float32Array(w*w*5);S.row=new Float32Array(w*5);
+    S.base=new Float32Array(w*w*5);S.row=new Float32Array(w*5);S.raw3=new Float32Array(w*w*3);S.old3=new Float32Array(w*w*3);S.ox=Infinity;S.snap=count>40?2.5:3; // 動く はばは 点の 間かくの 倍数（前の 点が そのまま 使える）
     // 軽量は 色のみ。標準は 約 9 cm、高画質は 約 6 cm ごとに 高さも かえる。
     const mix=S.mix=[];
     for(let i=0;i<w;i++){
@@ -1098,16 +1117,22 @@ function build3D(THREE,img,litImg,forImg,treImg){
       g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(n*n*size),size).setUsage(THREE.DynamicDrawUsage));
     g.setIndex(ix);S.mesh.geometry.dispose();S.mesh.geometry=g;S.quality=quality;
   }
-  function pwSurface(S){
-    const A=S.axis,w=A.length,B=S.base,mix=S.mix,n=mix.length;
-    let k=0,any=false;
-    for(const dz of A)for(const dx of A){
-      const X=S.x+dx,Z=S.z+dz,r2=dx*dx+dz*dz;
-      const depth=r2<41*41?pwAt(X,Z)*(1-sst(29*29,41*41,r2)):0;
-      B[k]=depth; B[k+1]=hMesh(X,Z)+depth;
-      B[k+2]=depth>0?litAt(X,Z):1;
-      k+=5;if(depth>.008)any=true;
+  // v793：少し 動いた ときは、前に 調べた 点（深さ・高さ・日当たり）を そのまま 使い、新しく 入った 列だけ 調べる（約 1/6 の 仕事）
+  function pwSurface(S,keep){
+    const A=S.axis,w=A.length,B=S.base,mix=S.mix,n=mix.length,mx=S.x-S.ox,mz=S.z-S.oz;
+    const old=S.raw3,R=S.raw3=S.old3;S.old3=old;
+    const from=d=>{const o=new Int16Array(w).fill(-1);if(keep)for(let i=0,k=0;i<w;i++){const v=A[i]+d;while(k<w&&A[k]<v)k++;if(k<w&&A[k]===v)o[i]=k;}return o;};
+    const fx=from(mx),fz=from(mz);
+    let k=0,q=0,any=false;
+    for(let j=0;j<w;j++)for(let i=0;i<w;i++){
+      const dx=A[i],dz=A[j],r2=dx*dx+dz*dz;
+      if(fx[i]>=0&&fz[j]>=0){const t=(fz[j]*w+fx[i])*3;R[q]=old[t];R[q+1]=old[t+1];R[q+2]=old[t+2];}
+      else{const X=S.x+dx,Z=S.z+dz;R[q]=pwAt(X,Z);R[q+1]=hMesh(X,Z);R[q+2]=R[q]>0?litAt(X,Z):1;}
+      const depth=r2<41*41?R[q]*(1-sst(29*29,41*41,r2)):0;
+      B[k]=depth;B[k+1]=R[q+1]+depth;B[k+2]=R[q+2];
+      k+=5;q+=3;if(depth>.008)any=true;
     }
+    S.ox=S.x;S.oz=S.z;
     S.any=S.mesh.visible=any;
     if(!any)return;
     // 坂の 向きは 前後と 左右の 高さの 差で 決める。
@@ -1116,20 +1141,21 @@ function build3D(THREE,img,litImg,forImg,treImg){
       B[b+3]=(B[b-5+1]-B[b+5+1])/(A[i+1]-A[i-1]);
       B[b+4]=(B[b-w*5+1]-B[b+w*5+1])/(A[j+1]-A[j-1]);
     }
-    const {position,layer,lit,normal}=S.mesh.geometry.attributes;
-    const r=S.row, up=skyAt(S.x,S.z);
-    k=0;
+    const {position,layer,lit,normal}=S.mesh.geometry.attributes,P=position.array,Q=normal.array,Y=layer.array,L=lit.array;
+    const up=skyAt(S.x,S.z);
+    let r=S.row,p=0,t=0;k=0;
     for(let j=0;j<n;j++){
-      const v=mix[j][0],b=mix[j][1],z=A[v]+(b?(A[v+1]-A[v])*b:0);
-      const t=v*w*5;
-      for(let i=0;i<w*5;i++)r[i]=b?(1-b)*B[t+i]+b*B[t+w*5+i]:B[t+i];
-      for(let i=0;i<n;i++){
-        const u=mix[i][0],a=mix[i][1],x=A[u]+(a?(A[u+1]-A[u])*a:0);
-        const l=u*5,h=a?l+5:l,c=1-a;
-        position.setXYZ(k,S.x+x,c*r[l+1]+a*r[h+1],S.z+z);
-        normal.setXYZ(k,c*r[l+3]+a*r[h+3],1,c*r[l+4]+a*r[h+4]);
-        layer.setX(k,c*r[l]+a*r[h]);
-        lit.setXY(k,c*r[l+2]+a*r[h+2],up);k++;
+      const v=mix[j][0],b=mix[j][1],z=S.z+A[v]+(b?(A[v+1]-A[v])*b:0),o=v*w*5;
+      if(b)for(let i=0;i<w*5;i++)r[i]=(1-b)*B[o+i]+b*B[o+w*5+i];
+      const G=b?r:B,g=b?0:o;
+      for(let i=0;i<n;i++,p+=3,t+=2){
+        const u=mix[i][0],a=mix[i][1],l=g+u*5;
+        if(a){
+          const h=l+5,c=1-a;
+          P[p]=S.x+A[u]+(A[u+1]-A[u])*a;P[p+1]=c*G[l+1]+a*G[h+1];Q[p]=c*G[l+3]+a*G[h+3];Q[p+2]=c*G[l+4]+a*G[h+4];
+          Y[k]=c*G[l]+a*G[h];L[t]=c*G[l+2]+a*G[h+2];
+        }else{P[p]=S.x+A[u];P[p+1]=G[l+1];Q[p]=G[l+3];Q[p+2]=G[l+4];Y[k]=G[l];L[t]=G[l+2];}
+        P[p+2]=z;Q[p+1]=1;L[t+1]=up;k++;
       }
     }
     position.needsUpdate=normal.needsUpdate=layer.needsUpdate=lit.needsUpdate=true;
@@ -1143,10 +1169,11 @@ function build3D(THREE,img,litImg,forImg,treImg){
     S.near.set(x,z,rP.powder?.85:0,1.7);
     { const [sx,sz]=sunXZ(sunK),h=Math.tan((lightMode===4?30:44)*Math.PI/180),l=Math.hypot(1,h);S.sunDir.set(sx/l,h/l,sz/l,[1,1,.6,.4,1,.8][lightMode]); } // 日の 高さ（正午で 1月 約 33°・2月の 終わり 約 46°）。低すぎると 細い みぞが ぜんぶ かげに なる
     if(S.quality===q&&S.depth===pwDepth.value&&Math.abs(x-S.x)<2.7&&Math.abs(z-S.z)<2.7){S.mesh.visible=S.any;pwDug.value.set(S.x,S.z,S.any&&q?31:0,S.sunDir.w);return}
+    const keep=S.quality===q&&S.depth===pwDepth.value&&isFinite(S.x)&&Math.abs(x-S.x)<20&&Math.abs(z-S.z)<20; // すぐ となりへ 動いた だけ
     if(S.quality!==q)pwGrid(S,q);
-    S.x=3*Math.round(x/3);S.z=3*Math.round(z/3);S.depth=pwDepth.value;
+    S.x=S.snap*Math.round(x/S.snap);S.z=S.snap*Math.round(z/S.snap);S.depth=pwDepth.value;
     S.center.set(S.x,S.z);pwWells(S);
-    pwSurface(S);pwDug.value.set(S.x,S.z,S.any&&q?31:0,S.sunDir.w);
+    pwSurface(S,keep);pwDug.value.set(S.x,S.z,S.any&&q?31:0,S.sunDir.w);
   }
   // 雪の細かな凹凸。周期の異なるノイズを合成し、傾き・高さ・氷粒を一枚に格納。
   // 地形の標高や接雪判定は変えない。mipmapで遠景の粒のちらつきを抑える。
@@ -1545,8 +1572,10 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const TFX=TFD+950, tThin=d=>Math.max(.34,Math.min(1,1-(d/detailBudget-700)/(TFD-550)*.66)), frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
   function dropDetail(c){ c.mesh.material=c.base; c.det.tex.dispose(); c.det.mat.dispose(); c.det=null; needDraw=true; }
   function loadDetail(c){ c.loading=true; detBusy++;
-    texL(c.url,t=>{ detBusy--; c.loading=false; t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO;
-      const m=winterMat(t,c.U); c.det={tex:t,mat:m}; c.mesh.material=m; needDraw=true; },()=>{ detBusy--; c.loading=false; c.failed=true; }); }
+    img3D(c.url).then(unpack).then(im=>{ detBusy--; c.loading=false; if(!im){ c.failed=true; return; }
+      const t=new THREE.Texture(im); t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO; t.needsUpdate=true;
+      if(im.close){ t.flipY=false; t.repeat.y=-1; t.offset.y=1; t.onUpdate=()=>{ t.onUpdate=null; im.close(); }; } // ほどいた 絵は 上下を 写真の 位置の ほうで かえす。おくったら 手ばなす
+      const m=winterMat(t,c.U); c.det={tex:t,mat:m}; c.mesh.material=m; needDraw=true; }); }
   function updateDetail(now){ if(now-detT<180) return; detT=now;
     const hDev=renderer.domElement.height||800, LOAD=1.13*hDev, DROP=LOAD*1.7;
     camera.updateMatrixWorld(); mPVD.multiplyMatrices(camera.projectionMatrix,mInvD.copy(camera.matrixWorld).invert()); frusD.setFromProjectionMatrix(mPVD);
@@ -1628,29 +1657,33 @@ function build3D(THREE,img,litImg,forImg,treImg){
     return a+b<=1?H[k]*(1-a-b)+H[k+1]*a+H[k+w]*b:
       H[k+w+1]*(a+b-1)+H[k+1]*(1-b)+H[k+w]*(1-a);
   }
-  function xGrid(c,im){
-    const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement("canvas");
+  async function xGrid(c,im){
+    const w=(c.x1-c.x0)*c.rate+1,h=(c.y1-c.y0)*c.rate+1,cv=document.createElement("canvas");
     cv.width=w;cv.height=h;
     const ctx=cv.getContext("2d",{willReadFrequently:true});
-    ctx.drawImage(im,0,0);
-    const bytes=ctx.getImageData(0,0,w,h).data;
-    cv.width=cv.height=1;
-    const H=new Float32Array(w*h),stride=EG.gw,B=EG.H,s=2*c.rate;
-    for(let j=0;j<h;j++){
-      const v=j/s,iy=Math.min(c.j1-c.j0-1,v|0),b=v-iy,row=(c.j0+iy)*stride+c.i0;
-      for(let i=0;i<w;i++){
-        const u=i/s,ix=Math.min(c.i1-c.i0-1,u|0),a=u-ix,k=row+ix,n=j*w+i;
-        H[n]=(B[k]*(1-a)+B[k+1]*a)*(1-b)+(B[k+stride]*(1-a)+B[k+stride+1]*a)*b+xDelta[bytes[n*4]];
+    ctx.drawImage(im,0,0);if(im.close)im.close();
+    const H=new Float32Array(w*h),stride=EG.gw,B=EG.H,s=2*c.rate,I=new Uint16Array(w),F=new Float32Array(w);
+    for(let i=0;i<w;i++){I[i]=Math.min(c.i1-c.i0-1,i/s|0);F[i]=i/s-I[i];}
+    for(let top=0;top<h;top+=64){
+      if(top)await new Promise(r=>setTimeout(r)); // v793：64段ずつ。1コマに まとめると 画面が 止まる
+      const rows=Math.min(64,h-top),bytes=ctx.getImageData(0,top,w,rows).data;
+      for(let j=0,n=top*w,q=0;j<rows;j++){
+        const v=(top+j)/s,iy=Math.min(c.j1-c.j0-1,v|0),b=v-iy,row=(c.j0+iy)*stride+c.i0;
+        for(let i=0;i<w;i++,n++,q+=4){
+          const a=F[i],k=row+I[i];
+          H[n]=(B[k]*(1-a)+B[k+1]*a)*(1-b)+(B[k+stride]*(1-a)+B[k+stride+1]*a)*b+xDelta[bytes[q]];
+        }
       }
     }
+    cv.width=cv.height=1;
     c.heights=H;c.width=w;
   }
   async function xRequest(c){
     c.fetching=true;xBusy++;
     try{
-      const im=await imgQ(c.src,(c.x1-c.x0)*c.rate+1,(c.y1-c.y0)*c.rate+1);
+      const im=await imgQ(c.src,(c.x1-c.x0)*c.rate+1,(c.y1-c.y0)*c.rate+1).then(unpack);
       if(!im)throw Error();
-      if(c.range<650)xGrid(c,im);
+      if(c.range<650)await xGrid(c,im);
     }catch(e){ c.retry=performance.now()+30000; } // 電波が 弱い ときも 元の 地形で すべれる
     finally{c.fetching=false;xBusy--;detT=0;needDraw=true;}
   }
@@ -1674,18 +1707,23 @@ function build3D(THREE,img,litImg,forImg,treImg){
         ix.array[k++]=b;ix.array[k++]=d;ix.array[k++]=d+1;
       }
     }
-    ix.needsUpdate=true;
+    ix.addUpdateRange((j*W+i)*6,((p.m-1)*W+p.n)*6);ix.needsUpdate=true; // かえた 段だけ GPUへ おくる
   }
+  // 結び方（index）は 同じ 形の 区画で 使いまわすので、いっしょに 消さない
+  function xDrop(g){g.index=null;g.dispose();}
   function xRemove(p){
-    p.c.mesh.remove(p.mesh);p.mesh.geometry.dispose();
+    p.c.mesh.remove(p.mesh);xDrop(p.mesh.geometry);
     p.mesh=null;p.H=null;p.level=1;xActive.delete(p);
   }
   function xRelease(c){
     if(c.parts)for(const p of c.parts)if(p.mesh){xCover(p,false);xRemove(p);xPending=true;}
     c.parts=null;
   }
-  // ふちの 点の 数を となりに そろえ、内側の 一列と 交互に 結ぶ。
+  // ふちの 点の 数を となりに そろえ、内側の 一列と 交互に 結ぶ。同じ 形は 1回だけ 作って 使いまわす
+  const xIdx=new Map();
   function xIndex(n,m,steps){
+    const id=n+"."+m+"."+steps;
+    if(xIdx.has(id))return xIdx.get(id);
     const w=n+1,I=new Uint16Array(n*m*6);
     const [top,right,bottom,left]=steps.map(s=>s>1?1:0);
     let k=0;
@@ -1707,50 +1745,83 @@ function build3D(THREE,img,litImg,forImg,treImg){
     if(right)strip(n,top*w+n-1,w,m,m-top-bottom,steps[1]);
     if(bottom)strip(m*w+n,(m-1)*w+n-right,-1,n,n-left-right,steps[2]);
     if(left)strip(m*w,(m-bottom)*w+1,-w,m,m-top-bottom,steps[3]);
-    return new THREE.BufferAttribute(I.subarray(0,k),1);
+    const at=new THREE.BufferAttribute(I.slice(0,k),1);
+    xIdx.set(id,at);
+    return at;
   }
-  function xBuild(p,level,edges){
-    const c=p.c,n=p.n*level,m=p.m*level,w=n+1,N=w*(m+1),H=new Float32Array(N),L=c.L;
-    const P=new Float32Array(N*3),U=new Float32Array(N*2),U1=new Float32Array(N*2),LT=new Float32Array(N*2);
-    const B=EG.H,F=c.heights,W=EG.gw,lights=LG.L,step=2/level;
-    const blend=(A,k,r,a,b)=>((1-a)*A[k]+a*A[k+1])*(1-b)+((1-a)*A[k+r]+a*A[k+r+1])*b;
-    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-      const q=j*w+i,x=p.x+i*step,y=p.y+j*step;
-      const u=p.i+i/level,v=p.j+j/level,ix=Math.min(W-2,u|0),iy=Math.min(EG.gh-2,v|0),a=u-ix,b=v-iy,k=iy*W+ix;
-      const fx=(x-c.x0)*c.rate,fy=(y-c.y0)*c.rate,idx=(fy|0)*c.width+(fx|0);
-      // 5m 標高の 山では、足もとの 中間の 点を 周囲の 高さから 補う。
-      let h=F[idx];
-      if(fx%1)h=(h+F[idx+1])*.5;
-      if(fy%1)h=(h+(fx%1?(F[idx+c.width]+F[idx+c.width+1])*.5:F[idx+c.width]))*.5;
-      if(edges[0]===1&&j===0||edges[1]===1&&i===n||edges[2]===1&&j===m||edges[3]===1&&i===0||
-         j===0&&(i===0&&edges[4]===1||i===n&&edges[5]===1)||j===m&&(i===0&&edges[6]===1||i===n&&edges[7]===1))h=blend(B,k,W,a,b);
-      H[q]=h;
-      const X=(x-W2)*M,Z=(y-H2)*M;
-      P[q*3]=X;P[q*3+1]=(h-hmin)*EX;P[q*3+2]=Z;
-      U[q*2]=(X-L.x0)/L.w;U[q*2+1]=1-(Z-L.z0)/L.h;
-      U1[q*2]=(x-c.x0)/(c.x1-c.x0);U1[q*2+1]=1-(y-c.y0)/(c.y1-c.y0);
-      for(let t=0;t<2;t++){
-        const r=k*2+t;
-        LT[q*2+t]=((lights[r]*(1-a)+lights[r+2]*a)*(1-b)+(lights[r+2*W]*(1-a)+lights[r+2*W+2]*a)*b)/255;
+  // v793：高さ・向き・光を 表から じかに 書く（前は 1点ごとに 関数を よび、向きは 三角形から 計算して いた。1枚 約 4ms → 0.5ms 以下）。
+  //  向きは まわりの 1点 外まで 見て 決める → となりの 区画と 明るさが つながる
+  const xTall=new Float32Array(67*67);
+  function xBuild(p,level,one){
+    const c=p.c,n=p.n*level,m=p.m*level,w=n+1,N=w*(m+1),L=c.L,T=xTall,V=n+3;
+    const F=c.heights,fw=c.width,ex=fw-1,ey=F.length/fw-1,r=2*c.rate/level,step=2/level,W=EG.gw;
+    const x0=(p.x-c.x0)*c.rate,y0=(p.y-c.y0)*c.rate,a0=x0-r<0?0:-1,a1=x0+(n+1)*r>ex?n:n+1,b0=y0-r<0?0:-1,b1=y0+(m+1)*r>ey?m:m+1;
+    // 5m 標高の 山では、足もとの 中間の 点を 周囲の 高さから 補う。
+    for(let j=b0;j<=b1;j++){
+      const fy=y0+j*r,A=Math.floor(fy)*fw,B=Math.ceil(fy)*fw;let k=(j+1)*V+a0+1;
+      for(let i=a0;i<=a1;i++){
+        const fx=x0+i*r,l=Math.floor(fx),h=Math.ceil(fx);
+        T[k++]=l===h&&A===B?F[A+l]:(F[A+l]+F[A+h]+F[B+l]+F[B+h])*.25;
       }
     }
+    // となりが 元の 網の ふちは、元の 高さに そろえる
+    const e=EG.H,k0=p.j*W+p.i,line=(k,d,len,t,dt)=>{for(let i=0;i<=len;i++){const u=Math.min(len/level-1,i/level|0),f=i/level-u;T[t+i*dt]=e[k+u*d]*(1-f)+e[k+u*d+d]*f;}};
+    const top=V+1,end=(m+1)*V+1;
+    if(one[0])line(k0,1,n,top,1);
+    if(one[1])line(k0+p.n,W,m,top+n,V);
+    if(one[2])line(k0+p.m*W,1,n,end,1);
+    if(one[3])line(k0,W,m,top,V);
+    if(one[4])T[top]=e[k0];
+    if(one[5])T[top+n]=e[k0+p.n];
+    if(one[6])T[end]=e[k0+p.m*W];
+    if(one[7])T[end+n]=e[k0+p.m*W+p.n];
+    // かたまりの はしは、外がわも 同じ かたむきで つづく ものと する
+    for(let j=b0;j<=b1;j++){const k=(j+1)*V;if(a0===0)T[k]=2*T[k+1]-T[k+2];if(a1===n)T[k+n+2]=2*T[k+n+1]-T[k+n];}
+    for(let i=-1;i<=n+1;i++){const k=i+1;if(b0===0)T[k]=2*T[k+V]-T[k+2*V];if(b1===m)T[k+(m+2)*V]=2*T[k+(m+1)*V]-T[k+m*V];}
+    const P=new Float32Array(N*3),Q=new Float32Array(N*3),U=new Float32Array(N*2),U1=new Float32Array(N*2),LT=new Float32Array(N*2),H=new Float32Array(N),G0=LG.L;
+    const flat=6*step*M/EX,cw=c.x1-c.x0,ch=c.y1-c.y0;let lo=1e9,hi=-1e9,q=0;
+    for(let j=0;j<=m;j++){
+      const y=p.y+j*step,Z=(y-H2)*M,vz=1-(Z-L.z0)/L.h,v1=1-(y-c.y0)/ch,jv=Math.min(EG.gh-2,p.j+(j/level|0)),bb=p.j+j/level-jv;
+      let k=(j+1)*V+1;
+      for(let i=0;i<=n;i++,q++,k++){
+        const x=p.x+i*step,X=(x-W2)*M,h=T[k],o=q*3,t=q*2;
+        H[q]=h;if(h<lo)lo=h;if(h>hi)hi=h;
+        P[o]=X;P[o+1]=(h-hmin)*EX;P[o+2]=Z;
+        // まわりの 6まいの 三角形を 足した 向き（three.js の computeVertexNormals と 同じ）
+        const l=T[k-1],R=T[k+1],u=T[k-V],d=T[k+V],ur=T[k-V+1],dl=T[k+V-1],nx=2*(l-R)+dl-d+u-ur,nz=2*(u-d)+l-dl+ur-R,s=1/Math.sqrt(nx*nx+flat*flat+nz*nz);
+        Q[o]=nx*s;Q[o+1]=flat*s;Q[o+2]=nz*s;
+        U[t]=(X-L.x0)/L.w;U[t+1]=vz;U1[t]=(x-c.x0)/cw;U1[t+1]=v1;
+        const iu=Math.min(W-2,p.i+(i/level|0)),a=p.i+i/level-iu,g=(jv*W+iu)*2,z=g+2*W,f0=(1-a)*(1-bb)/255,f1=a*(1-bb)/255,f2=(1-a)*bb/255,f3=a*bb/255;
+        LT[t]=G0[g]*f0+G0[g+2]*f1+G0[z]*f2+G0[z+2]*f3;LT[t+1]=G0[g+1]*f0+G0[g+3]*f1+G0[z+1]*f2+G0[z+3]*f3;
+      }
+    }
+    // 元の 網と 会う ふちは、明るさも 元の 網に そろえる
+    const o=[0,0,0],seam=(i,j,q,dq,len,di,dj)=>{for(let t=0;t<=len;t+=level){bNor(i+di*t/level,j+dj*t/level,o,0);for(let b=t?1-level:0;b<=0;b++){const f=(b+level)/level,k=(q+(t+b)*dq)*3,z=t?xSeam:o;Q[k]=z[0]*(1-f)+o[0]*f;Q[k+1]=z[1]*(1-f)+o[1]*f;Q[k+2]=z[2]*(1-f)+o[2]*f;}xSeam[0]=o[0];xSeam[1]=o[1];xSeam[2]=o[2];}};
+    if(one[0])seam(p.i,p.j,0,1,n,1,0);
+    if(one[1])seam(p.i+p.n,p.j,n,w,m,0,1);
+    if(one[2])seam(p.i,p.j+p.m,m*w,1,n,1,0);
+    if(one[3])seam(p.i,p.j,0,w,m,0,1);
     const g=new THREE.BufferGeometry();
-    for(const [name,A,d] of [["position",P,3],["uv",U,2],["uv1",U1,2],["lit",LT,2]])g.setAttribute(name,new THREE.BufferAttribute(A,d));
-    g.setIndex(xIndex(n,m,edges.slice(0,4).map(e=>level/Math.min(level,e))));
-    g.computeVertexNormals();g.computeBoundingSphere();
+    for(const [name,A,d] of [["position",P,3],["normal",Q,3],["uv",U,2],["uv1",U1,2],["lit",LT,2]])g.setAttribute(name,new THREE.BufferAttribute(A,d));
+    { const X=(p.x+p.n-W2)*M,Z=(p.y+p.m-H2)*M,y=((lo+hi)/2-hmin)*EX;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(X,y,Z),Math.hypot(p.n*M,p.m*M,(hi-lo)/2*EX)+.01); }
     if(!p.mesh){
       xCover(p,true);p.mesh=new THREE.Mesh(g,c.mesh.material);c.mesh.add(p.mesh);xActive.add(p);
-    }else{p.mesh.geometry.dispose();p.mesh.geometry=g;}
+    }else{xDrop(p.mesh.geometry);p.mesh.geometry=g;}
     p.level=level;p.w=w;p.H=H;
   }
+  const xSeam=[0,0,0];
+  // となりの 細かさが かわった だけなら、点は そのまま、ふちの 結び方だけ かえる（v793。前は まわりの 3〜5枚も ぜんぶ 作りなおして いた）
   function xRefresh(p){
-    if(p.level===1){if(p.mesh){ xCover(p,false);xRemove(p); }return;}
+    if(p.level===1){if(p.mesh){ xCover(p,false);xRemove(p); }if(p.seat)p.seat();p.seat=undefined;return;}
     // 四つの 区画が 会う かどにも、となりと 同じ 高さを 使う。
     const l=p.x-1,r=p.x+2*p.n,t=p.y-1,b=p.y+2*p.m;
-    const edges=[xPatch(p.x+1,t),xPatch(r,p.y+1),xPatch(p.x+1,b),xPatch(l,p.y+1),
+    const near=[xPatch(p.x+1,t),xPatch(r,p.y+1),xPatch(p.x+1,b),xPatch(l,p.y+1),
       xPatch(l,t),xPatch(r,t),xPatch(l,b),xPatch(r,b)].map(o=>o?o.level:1);
-    const key=p.level+edges.map((e,i)=>Math.min(e,i<4?p.level:2)).join("");
-    if(!p.mesh||p.key!==key){ xBuild(p,p.level,edges);p.key=key; }
+    const one=near.map(e=>e===1),key=p.level+"."+one.map(Number).join("");
+    if(!p.mesh||p.key!==key){ const seat=p.seat===undefined?frTrackSeat(p):p.seat;xBuild(p,p.level,one);p.key=key;if(seat)seat(); }
+    p.seat=undefined;
+    const ix=xIndex(p.n*p.level,p.m*p.level,near.slice(0,4).map(e=>p.level/Math.min(p.level,e)));
+    if(p.mesh.geometry.index!==ix)p.mesh.geometry.setIndex(ix);
   }
   function xPlan(){
     for(const c of XC){
@@ -1781,14 +1852,15 @@ function build3D(THREE,img,litImg,forImg,treImg){
       let count=0;
       for(const p of work){
         if(count>=1&&p.dist>18)break;
-        p.level=p.goal;changed.add(p);count++;
+        p.seat=frTrackSeat(p);p.level=p.goal;changed.add(p);count++; // シュプールの 高さは かわる 前に 読む
       }
       for(const p of changed)xRefresh(p);
       xPending=count<work.length;
       if(count){
         needDraw=true;
+        if(work[0].dist<70&&pwSheet)pwSheet.x=Infinity;
         if(work[0].dist<50){
-          nearDirty=true;if(pwSheet)pwSheet.x=Infinity;
+          nearDirty=true;
           if(FR.on&&!RPL.on&&!FR.air&&!FR.lift&&!FR.jib&&!FR.sk&&!FR.pipe&&!FR.ramp)FR.y=hTop(FR.x,FR.z);
         }
       }
@@ -1816,24 +1888,38 @@ function build3D(THREE,img,litImg,forImg,treImg){
     for(let j=0;j<gh;j++) for(let i=0;i<gw;i++) bNor(i+I0,j+J0,nor,(j*gw+i)*3);
     EXTon=true; return true; }
   // かたまりの 網（s＝何点ごと。1＝ぜんぶ）。ふちは いつも ぜんぶの 点
-  function xcGeo(c,s){ const ni=c.i1-c.i0, nj=c.j1-c.j0, idx=new Map(), P=[], NN=[], UV=[], U1=[], LT=[], I=[], nv=[0,0,0], E=EG, w=E.gw, Lr=c.L;
-    const V=(i,j)=>{ const key=j*4096+i;
-      if(s!==1&&idx.has(key))return idx.get(key);
-      const v=P.length/3; if(s!==1)idx.set(key,v);
-      const ii=c.i0+i, jj=c.j0+j, k=jj*w+ii, mx=BXo.x+2*ii, my=BXo.y+2*jj, X=(mx-W2)*M, Z=(my-H2)*M;
-      P.push(X,(E.H[k]-hmin)*EX,Z); bNor(ii,jj,nv,0); NN.push(nv[0],nv[1],nv[2]); UV.push((X-Lr.x0)/Lr.w,1-(Z-Lr.z0)/Lr.h); U1.push((mx-c.x0)/(c.x1-c.x0),1-(my-c.y0)/(c.y1-c.y0)); LT.push(LG.L[k*2]/255,LG.L[k*2+1]/255); return v; };
-    const tri=(a,b,d)=>{ const ux=P[b*3]-P[a*3], uz=P[b*3+2]-P[a*3+2], vx=P[d*3]-P[a*3], vz=P[d*3+2]-P[a*3+2]; if(uz*vx-ux*vz>=0) I.push(a,b,d); else I.push(a,d,b); };
-    if(s===1){ for(let j=0;j<=nj;j++) for(let i=0;i<=ni;i++) V(i,j);
-      for(let j=0;j<nj;j++) for(let i=0;i<ni;i++){ const a=j*(ni+1)+i, b=a+1, cc=b+ni, d=cc+1; I.push(a,cc,b,b,cc,d); } }
-    else { const ix=[], jx=[]; for(let t=s;t<ni;t+=s) ix.push(t); for(let t=s;t<nj;t+=s) jx.push(t);
-      for(let b=0;b<jx.length-1;b++) for(let a=0;a<ix.length-1;a++){ const p=V(ix[a],jx[b]), q=V(ix[a+1],jx[b]), r=V(ix[a],jx[b+1]), t=V(ix[a+1],jx[b+1]); I.push(p,r,q,q,r,t); }
-      const rg=(a,b)=>{ const o=[]; if(a<=b) for(let t=a;t<=b;t++) o.push(t); else for(let t=a;t>=b;t--) o.push(t); return o; }, i0=ix[0], j0=jx[0], iL=ix[ix.length-1], jL=jx[jx.length-1];
+  //  v793：点の 番号と 表を 先に 数えて じかに 書く（滑って いる 途中で 作っても 引っかからない）
+  function xcGeo(c,s){
+    const ni=c.i1-c.i0,nj=c.j1-c.j0,E=EG,w=E.gw,h=E.gh,H=E.H,L=c.L,K=ni+1,all=K*(nj+1),id=s===1?null:new Int32Array(all).fill(-1),at=s===1?null:[];
+    const V=(i,j)=>{const k=j*K+i;if(id[k]<0){id[k]=at.length;at.push(k);}return id[k];};
+    let I;
+    if(s===1){
+      I=new Uint16Array(ni*nj*6);let n=0;
+      for(let j=0;j<nj;j++)for(let i=0;i<ni;i++){const a=j*K+i,b=a+1,d=a+K;I[n++]=a;I[n++]=d;I[n++]=b;I[n++]=b;I[n++]=d;I[n++]=d+1;}
+    }else{
+      I=[];const ix=[],jx=[];for(let t=s;t<ni;t+=s)ix.push(t);for(let t=s;t<nj;t+=s)jx.push(t);
+      for(let b=0;b<jx.length-1;b++)for(let a=0;a<ix.length-1;a++){const p=V(ix[a],jx[b]),q=V(ix[a+1],jx[b]),r=V(ix[a],jx[b+1]),t=V(ix[a+1],jx[b+1]);I.push(p,r,q,q,r,t);}
+      const rg=(a,b)=>{const o=[];if(a<=b)for(let t=a;t<=b;t++)o.push(t);else for(let t=a;t>=b;t--)o.push(t);return o;},i0=ix[0],j0=jx[0],iL=ix[ix.length-1],jL=jx[jx.length-1];
       const A4=[rg(0,ni).map(i=>V(i,0)),rg(0,nj).map(j=>V(ni,j)),rg(ni,0).map(i=>V(i,nj)),rg(nj,0).map(j=>V(0,j))];
       const B4=[ix.map(i=>V(i,j0)),jx.map(j=>V(iL,j)),ix.slice().reverse().map(i=>V(i,jL)),jx.slice().reverse().map(j=>V(i0,j))];
-      for(let sd=0;sd<4;sd++){ const A=A4[sd], B=B4[sd]; let a=0, b=0; // ふち（細かい）と 内がわの ふち（あらい）を ジッパーのように
-        while(a<A.length-1||b<B.length-1){ if(b>=B.length-1||(a<A.length-1&&(a+1)/(A.length-1)<=(b+1)/(B.length-1))){ tri(A[a],B[b],A[a+1]); a++; } else { tri(A[a],B[b],B[b+1]); b++; } } } }
-    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(P,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(NN,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(UV,2)); g.setAttribute("uv1",new THREE.Float32BufferAttribute(U1,2)); g.setAttribute("lit",new THREE.Float32BufferAttribute(LT,2));
-    g.setIndex(I); g.computeBoundingSphere(); return g; }
+      const tri=(a,b,d)=>{const A=at[a],B=at[b],D=at[d],ax=A%K,az=(A-ax)/K,bx=B%K,dx=D%K;if(((B-bx)/K-az)*(dx-ax)-(bx-ax)*((D-dx)/K-az)>=0)I.push(a,b,d);else I.push(a,d,b);};
+      for(let sd=0;sd<4;sd++){const A=A4[sd],B=B4[sd];let a=0,b=0; // ふち（細かい）と 内がわの ふち（あらい）を ジッパーのように
+        while(a<A.length-1||b<B.length-1){if(b>=B.length-1||(a<A.length-1&&(a+1)/(A.length-1)<=(b+1)/(B.length-1))){tri(A[a],B[b],A[a+1]);a++;}else{tri(A[a],B[b],B[b+1]);b++;}}}
+    }
+    const N=s===1?all:at.length,P=new Float32Array(N*3),Q=new Float32Array(N*3),U=new Float32Array(N*2),U1=new Float32Array(N*2),T=new Float32Array(N*2),flat=12*M,o=[0,0,0];
+    for(let v=0;v<N;v++){
+      const g=s===1?v:at[v],i=g%K,ii=c.i0+i,jj=c.j0+(g-i)/K,k=jj*w+ii,mx=BXo.x+2*ii,my=BXo.y+2*jj,X=(mx-W2)*M,Z=(my-H2)*M,a=v*3,b=v*2;
+      P[a]=X;P[a+1]=(H[k]-hmin)*EX;P[a+2]=Z;
+      if(ii>0&&jj>0&&ii<w-1&&jj<h-1){
+        const l=H[k-1],r=H[k+1],u=H[k-w],d=H[k+w],ur=H[k-w+1],dl=H[k+w-1],nx=(2*(l-r)+dl-d+u-ur)*EX,nz=(2*(u-d)+l-dl+ur-r)*EX,f=1/Math.sqrt(nx*nx+flat*flat+nz*nz);
+        Q[a]=nx*f;Q[a+1]=flat*f;Q[a+2]=nz*f;
+      }else{bNor(ii,jj,o,0);Q[a]=o[0];Q[a+1]=o[1];Q[a+2]=o[2];}
+      U[b]=(X-L.x0)/L.w;U[b+1]=1-(Z-L.z0)/L.h;U1[b]=(mx-c.x0)/(c.x1-c.x0);U1[b+1]=1-(my-c.y0)/(c.y1-c.y0);T[b]=LG.L[k*2]/255;T[b+1]=LG.L[k*2+1]/255;
+    }
+    const g=new THREE.BufferGeometry();
+    for(const [name,A,d] of [["position",P,3],["normal",Q,3],["uv",U,2],["uv1",U1,2],["lit",T,2]])g.setAttribute(name,new THREE.BufferAttribute(A,d));
+    g.setIndex(s===1?new THREE.BufferAttribute(I,1):I);g.boundingSphere=c.box.getBoundingSphere(new THREE.Sphere());return g;
+  }
   function xcSet(c,s){ if(c.parts)xRelease(c); const g=c.g[s]||(c.g[s]=xcGeo(c,s)); c.mesh.geometry=g; c.s=s; for(const k of [1,2,4]) if(k!==s&&c.g[k]){ c.g[k].dispose(); c.g[k]=null; } needDraw=true; }
   // 近い ほど 細かく（600m・1.4km・3km）。かわる ときは 少し よゆう（行ったり来たりしない）。1回に 3つまで
   let xFocus;
@@ -1847,7 +1933,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       c.range=FR.on?Math.sqrt(dx*dx+dz*dz):c.d;
       const d=Math.min(c.d,c.range), s=d<600*(c.s<=1?k:1)?1:d<1400*(c.s<=2?k:1)?2:d<3000*(c.s<=4?k:1)?4:8; if(s!==c.s) L.push([c,s]); }
     L.sort((a,b)=>a[0].range-b[0].range);
-    for(let i=0;i<L.length&&(i<3||L[i][0].range<50);i++)xcSet(L[i][0],L[i][1]);
+    for(let i=0;i<L.length&&(i<(FR.on?1:3)||L[i][0].range<50);i++)xcSet(L[i][0],L[i][1]); // すべって いる 間は 1回に 1つ
     xPlan();
   }
   // 箱の ふち（上・右・下・左。loopOf と 同じ 回り方）
@@ -1887,7 +1973,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const ch=[]; for(let b=0;b<NCY;b+=8) for(let a=0;a<NCX;a+=8){ const t={a,b,n:0,im:null,box:new THREE.Box3()};
       for(let gy=b;gy<Math.min(NCY,b+8);gy++) for(let gx=a;gx<Math.min(NCX,a+8);gx++){ const k=gy*NCX+gx; for(let p=cs[k];p<cs[k+1];p++){ t.n++; t.box.expandByPoint(_xv.set((X[p]-W2)*M,(elev(X[p],Y[p])-hmin)*EX,(Y[p]-H2)*M)); } }
       if(t.n){ t.box.expandByScalar(30); ch.push(t); } }
-    XT={n,x:X,y:Y,s:S,c:C,cs,ncx:NCX,ncy:NCY,ch}; nearDirty=true; detT=0; needDraw=true; }
+    XT={n,x:X,y:Y,s:S,c:C,cs,ncx:NCX,ncy:NCY,ch}; nearDirty=true; detT=0; needDraw=true; if(pwSheet) pwSheet.x=Infinity; }
   const xtEach=(cx,cy,r,f)=>{ const T=XT; if(!T.n) return false; const a0=Math.max(0,Math.floor((cx-r-BXo.x)/16)), a1=Math.min(T.ncx-1,Math.floor((cx+r-BXo.x)/16)), b0=Math.max(0,Math.floor((cy-r-BXo.y)/16)), b1=Math.min(T.ncy-1,Math.floor((cy+r-BXo.y)/16));
     for(let b=b0;b<=b1;b++) for(let a=a0;a<=a1;a++){ const k=b*T.ncx+a; for(let p=T.cs[k];p<T.cs[k+1];p++) if(f(p)) return true; } return false; };
   function xtBuild(t){ const T=XT, L=[]; for(let gy=t.b;gy<Math.min(T.ncy,t.b+8);gy++) for(let gx=t.a;gx<Math.min(T.ncx,t.a+8);gx++){ const k=gy*T.ncx+gx; for(let p=T.cs[k];p<T.cs[k+1];p++) L.push(p); }
@@ -1897,7 +1983,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; im.visible=false; scene.add(im); t.im=im; }
   function xtUpd(fr){ const cp=camera.position, on=show3d(); let built=0;
     for(const t of XT.ch){ const d=t.box.distanceToPoint(cp), v=on&&(sgWatch?sgWatch.inRange(t.box):d<TFD)&&fr.intersectsBox(t.box);
-      if(v&&!t.im){ if(built>=2) continue; xtBuild(t); built++; }
+      if(v&&!t.im){ if(built>=(FR.on?1:2)) continue; xtBuild(t); built++; }
       if(!t.im) continue;
       if(!v&&d>TFX&&!(sgWatch&&sgWatch.inRange(t.box))){ scene.remove(t.im); t.im.dispose(); t.im=null; continue; } // 遠くなったら 手ばなす
       const dx=Math.max(Math.abs(cp.x-t.box.min.x),Math.abs(cp.x-t.box.max.x)), dy=Math.max(Math.abs(cp.y-t.box.min.y),Math.abs(cp.y-t.box.max.y)), dz=Math.max(Math.abs(cp.z-t.box.min.z),Math.abs(cp.z-t.box.max.z)), dM=Math.sqrt(dx*dx+dy*dy+dz*dz);
@@ -4901,12 +4987,21 @@ void main(){ float b=vD.x*.5, s=0.;
   // x,y,z,横位置,雪の柔らかさ,荷重,ずれ,光の向き。左右は個別に地表をサンプル。
   const cutPos=[-1.48,-.74,-.57,-.41,0,.41,.57,.74,1.48];
   const cutY=[0,.40,1,.12,0,.12,1,.40,0];
-  const cutSize=8,cutRow=cutSize*cutPos.length;
+  const cutSize=9,cutRow=cutSize*cutPos.length;
+  // v793：その 場所の 雪の 明るさ（平らで 日なたの 雪を 1）。日かげ・日の 当たらない 斜面では、シュプールも まわりの 雪と 同じだけ 暗く する
+  //  （前は どこでも 同じ 明るさで、暗い 斜面では 白い 帯に 見えた）
+  const _gn=new THREE.Vector3();
+  function snowGlow(x,z){
+    const d=1.6,sl=snowLit.value,lit=litAt(x,z),sky=.72+.5*sst(.55,.93,skyAt(x,z)),hyo=snowU.value*hyoSun.value;
+    _gn.set(hMesh(x-d,z)-hMesh(x+d,z),2*d,hMesh(x,z-d)-hMesh(x,z+d)).normalize();
+    const S=skyU.uSunDir.value,sunny=(.25*sl.x+.6*sl.y+.15*sl.z)*sun.intensity,air=hemi.intensity*sl.w;
+    return Math.min(1.08,(sunny*Math.max(0,_gn.dot(S))*(lit+(.66+.34*lit-lit)*hyo)+air*sky*(.6+.4*_gn.y))/(sunny*S.y+air*1.15));
+  }
   function snowRows(x,z,h,slip,sep,acc,land){
     const ex=-Math.cos(h),ez=Math.sin(h),brd=gear===1;
     const depth=pwAt(x,z),soft=depth*2,turn=Math.tanh(acc/11),edge=Math.abs(turn);
     const blade=deck(),slide=slip*deckLength(blade,brd);
-    const height=pipeCur.length&&pipeAt(x,z)?hTop:hMesh;
+    const height=pipeCur.length&&pipeAt(x,z)?hTop:hMesh,glow=snowGlow(x,z);
     const sunAcross=ex*SUNV.x+ez*SUNV.z;
     const scratch=Math.sin(x*3.3+z*4.8)+.52*Math.sin(z*9-x*7);
     const pow=sst(.03,.12,depth),wide=pow?.2*Math.abs(Math.tanh(acc/5))*pwApex(x,z,Math.sin(h),Math.cos(h)):0;
@@ -4937,7 +5032,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const at=i*cutSize;
         row[at]=px;row[at+1]=height(px,pz)+.012+cutY[i]*lip*pushed*irregular;row[at+2]=pz;
         row[at+3]=u;row[at+4]=soft;row[at+5]=force*(1+.26*sd*turn);
-        row[at+6]=slip;row[at+7]=sunAcross;
+        row[at+6]=slip;row[at+7]=sunAcross;row[at+8]=glow;
       }
       rows.push(row);
     }
@@ -4948,6 +5043,7 @@ void main(){ float b=vD.x*.5, s=0.;
     g.setAttribute("position",new THREE.InterleavedBufferAttribute(buffer,3,0));
     g.setAttribute("crossPos",new THREE.InterleavedBufferAttribute(buffer,1,3));
     g.setAttribute("cut",new THREE.InterleavedBufferAttribute(buffer,4,4));
+    g.setAttribute("glow",new THREE.InterleavedBufferAttribute(buffer,1,8));
     const index=new Uint32Array(n*(cols-1)*12);
     let at=0;
     for(let k=0;k<n*2;k++)for(let r=0;r<cols-1;r++){
@@ -4962,11 +5058,11 @@ void main(){ float b=vD.x*.5, s=0.;
     return new THREE.ShaderMaterial({
       uniforms:{lit:trailLight,relief:snowRelief,dug:pwDug,shadows:innerU.uTSh,shadowOn:innerU.uTShOn,
         mapST:{value:new THREE.Vector4(1/(M*FW),1/(M*FH),W2/FW,H2/FH)},detail:snowDetail},
-      vertexShader:`attribute float crossPos;attribute vec4 cut;
-        varying float lateral;varying vec3 world;varying vec4 profile;
-        void main(){lateral=crossPos;profile=cut;world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      vertexShader:`attribute float crossPos,glow;attribute vec4 cut;
+        varying float lateral,here;varying vec3 world;varying vec4 profile;
+        void main(){lateral=crossPos;profile=cut;here=glow;world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader:`uniform sampler2D relief,shadows;uniform vec4 mapST;uniform float shadowOn,detail;
-        uniform vec3 lit;uniform vec4 dug; varying float lateral;varying vec3 world;varying vec4 profile;
+        uniform vec3 lit;uniform vec4 dug; varying float lateral,here;varying vec3 world;varying vec4 profile;
         void main(){
           float far=smoothstep(dug.z*.8,dug.z+.01,distance(world.xz,dug.xy));
           if(profile.x>.08&&far<=0.)discard;
@@ -4989,7 +5085,7 @@ void main(){ float b=vD.x*.5, s=0.;
           float scrape=(.032+.07*skid)*stripes+churn;
           vec2 q=world.xz*mapST.xy+mapST.zw;
           float shadow=texture2D(shadows,clamp(q,0.,1.)).r*shadowOn*step(0.,min(q.x,q.y))*step(max(q.x,q.y),1.);
-          vec3 base=mix(vec3(.735,.818,.934),vec3(.63,.733,.865),soft);
+          vec3 base=mix(vec3(.735,.818,.934),vec3(.63,.733,.865),soft)*mix(vec3(.77,.835,.94),vec3(1.),smoothstep(.5,.95,here)); // かげの 中の みぞは 底が 青く 暗い
           vec3 groove=base*(1.+scrape)*(1.-.205*cutEdge);
           vec3 sunlit=mix(vec3(.755,.846,.975),lit*1.52,clamp(shine,0.,1.));
           vec3 c=mix(groove,sunlit,smoothstep(.415,.58,r));
@@ -5011,6 +5107,7 @@ void main(){ float b=vD.x*.5, s=0.;
           alpha=max(alpha,.85*max(dusk,.6*dawn));
           // 遠くでは細い両縁をまとめて描き、点線状の明滅を防ぐ。
           c=mix(c,mix(base,vec3(.42,.52,.70),.6*deep)*(.96-.45*shadow),farFade);
+          c*=here*mix(vec3(.94,1.,1.13),vec3(1.),smoothstep(.4,.95,here)); // まわりの 雪と 同じ 明るさに（かげは 少し 青い）
           alpha=mix(alpha,(.4+.16*soft+.2*deep)*(1.-smoothstep(.22,.86,r)),farFade);
           alpha*=min(1.2,.38+.74*load)*(1.-smoothstep(115.,340.,d))*(profile.x>.08?far:1.);
           gl_FragColor=vec4(c,clamp(alpha,0.,.92));
@@ -6422,6 +6519,22 @@ void main(){ float b=vD.x*.5, s=0.;
     frTA.needsUpdate=true;frTAll=true;frTMesh.visible=false;
   }
   function frTrackBreak(){frTPrev=null;frPoint=null;FR.tl=null}
+  // v793：雪面の 網が 細かく・あらく なった ときに、もう 引いた シュプールの 高さも 合わせる（うもれたり ういたり しない）。
+  //  作りかえる 前に よび、もどり値を 作りかえた 後に よぶ
+  function frTrackSeat(p){
+    const n=Math.min(FRT_N,frTG.drawRange.count/frIndices);if(!n)return null;
+    const x0=(p.x-W2)*M-.3,x1=(p.x+2*p.n-W2)*M+.3,z0=(p.y-H2)*M-.3,z1=(p.y+2*p.m-H2)*M+.3,at=[],was=[],half=4*cutSize;
+    for(let k=0;k<n*4;k++){const o=k*cutRow+half,x=frTP[o],z=frTP[o+2];if(x>x0&&x<x1&&z>z0&&z<z1&&frTP[o+1]){at.push(k*cutRow);was.push(hMesh(x,z));}}
+    return at.length?()=>{let lo=1e9,hi=-1;at.forEach((o,i)=>{const d=hMesh(frTP[o+half],frTP[o+half+2])-was[i];if(Math.abs(d)<.004)return;
+      for(let q=0;q<cutPos.length;q++)frTP[o+q*cutSize+1]+=d;const s=o/frStride|0;if(s<lo)lo=s;if(s>hi)hi=s;});
+      if(hi>=0){if(!frTAll)frTA.addUpdateRange(lo*frStride,(hi-lo+1)*frStride);frTA.needsUpdate=true;}}:null;
+  }
+  // 日の 向き・光を かえた とき：引いて ある シュプールの 明るさも なおす
+  function frTrackGlow(){
+    const n=Math.min(FRT_N,frTG.drawRange.count/frIndices);if(!n)return;
+    for(let k=0;k<n*4;k++){const o=k*cutRow,x=frTP[o+4*cutSize],z=frTP[o+4*cutSize+2];if(!x&&!z)continue;const g=snowGlow(x,z);for(let q=0;q<cutPos.length;q++)frTP[o+q*cutSize+8]=g;}
+    frTA.clearUpdateRanges();frTA.needsUpdate=true;frTAll=true;
+  }
   const frTrkK=(sk,bk,ts,yaw=0)=>Math.min(1,Math.max(.68*(sk||0),bk||0,Math.abs(ts||0)*1.5,Math.abs(Math.sin(yaw))));
   const frTrkO=ti=>gear!==1&&(ARMS[armIdx]||{}).bogen?bogW(rBk):.114+.066*Math.min(1,ti||0); // v772：ボーゲンの シュプールは 足の 位置（ハの字の はば）
   const frTrkP=p=>rP.powder?0:.5*Math.min(1.5,p||0); // v782：押した 所は みぞを 深く・広く
@@ -8420,14 +8533,14 @@ void main(){ float b=vD.x*.5, s=0.;
     const skyAngle=[62,46,57,55,27,38][lightMode]*Math.PI/180;
     const [sx,sz]=sunXZ(sunK), [ax,az]=sunRot(.8,-.6,sunK);
     sun.position.set(sx,Math.tan(skyAngle),sz).normalize(); SUNV.set(sx,SHT,sz).normalize(); SHV.copy(SUNV); SUN[0]=-sx; SUN[1]=-sz;
-    sunShU.uAway.value.set(ax,az); sunShU.uSunW.value=sunK?0:1; if(sunK) sunShade();
+    sunShU.uAway.value.set(ax,az); sunShU.uSunW.value=sunK?0:1; if(sunK) sunShade(); if(pwSheet) pwSheet.x=Infinity; // 日の 向きが かわったら、雪の 皮の 日当たりも 調べなおす
     skyU.uSunDir.value.copy(sun.position);sun.position.multiplyScalar(2000);
     sun.color.set(L[2]);sun.intensity=L[3];hemi.color.set(L[4]);hemi.intensity=L[5];
     hemi.groundColor.set(lightMode===5?0x354567:0x6c788c);sideMat.color.set(L[4]);
     trailLight.value.set(L[2]).lerp(hemi.color,.28);
     sgFarU.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity/Math.PI);
     sgFarU.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity/Math.PI);sgFarU.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity/Math.PI);
-    storm.value=L[9];wsInit=false;needDraw=true;
+    storm.value=L[9];wsInit=false;needDraw=true;frTrackGlow();
   }
   const tiltGlass=document.createElement("div");
   tiltGlass.className="snow-lens";tiltGlass.hidden=true;vig.after(tiltGlass);
