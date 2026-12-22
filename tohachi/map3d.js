@@ -261,6 +261,22 @@ function build3D(THREE,img,litImg,forImg,treImg){
       a=t; step=Math.min(t<6000?36:160,step*1.05); if(qv.y<-1000||(d.y>=0&&qv.y>2600)) break; }
     return null; }
 
+  // 空気の かすみ（v781）：遠い 山ほど 青く かすみ、もっと 遠くで 地平線の 色に とける。山・木・リフトなど どれも 同じ。
+  //  くもり・雪・夜（霧の はじまりが 近い）は 灰色に。滑走中の 吹雪（見える はんいが 短い）では 足さない。計算は 頂点だけで すませて、画素ごとには 混ぜるだけ（前より 軽い）
+  THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
+  uniform vec3 fogColor; uniform float fogNear, fogFar; varying vec4 vFog;
+#endif`;
+  THREE.ShaderChunk.fog_vertex=`#ifdef USE_FOG
+  { float d=-mvPosition.z, s=smoothstep(fogNear,fogFar,d), far=smoothstep(3000.,7000.,fogFar), a=(1.-exp(-max(0.,d-700.)*.62/fogFar))*far;
+    vec3 tint=mix(vec3(.80,.86,.95),vec3(.58,.75,.97),smoothstep(90.,360.,fogNear));
+    vFog=vec4(fogColor*mix(vec3(1.),tint,far*(1.-smoothstep(0.,.85,s))),s+a-s*a); }
+#endif`;
+  THREE.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG
+  varying vec4 vFog;
+#endif`;
+  THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,vFog.rgb,vFog.a);
+#endif`;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,stencil:true,powerPreference:"high-performance"});
   let lightMode=Math.max(0,Math.min(5,store.get("mountainLight",0)|0));
   const snowDetail={value:Math.max(0,Math.min(2,store.get("mountainDetail",1)|0))},trailLight={value:new THREE.Color(0xffeedd)},storm={value:0};
@@ -854,7 +870,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
         // 陰は 青く。ふちには まわりから 入る 光を 少し 足す。
         powderLight+=weight*(cut*(uDetail<.5?.24:.43)+glow*.94);
         detailLight=powderLight;
-        snow=vec3(1.01,.954,.93);
+        snow=vec3(.966,.95,.962);
         snow*=mix(vec3(1.),vec3(.92,.96,1.),.7*shade);
         snow*=mix(vec3(1.),vec3(.77,.88,1.),weight*(1.-sunlit)*.55);
         snow+=vec3(.035,.048,.067)*weight*(.7*(1.-sunlit)+max(0.,cut));
@@ -908,7 +924,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       B[b+4]=(B[b-w*5+1]-B[b+w*5+1])/(A[j+1]-A[j-1]);
     }
     const {position,layer,lit,normal}=S.mesh.geometry.attributes;
-    const r=S.row;
+    const r=S.row, up=skyAt(S.x,S.z);
     k=0;
     for(let j=0;j<n;j++){
       const v=mix[j][0],b=mix[j][1],z=A[v]+(b?(A[v+1]-A[v])*b:0);
@@ -920,7 +936,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
         position.setXYZ(k,S.x+x,c*r[l+1]+a*r[h+1],S.z+z);
         normal.setXYZ(k,c*r[l+3]+a*r[h+3],1,c*r[l+4]+a*r[h+4]);
         layer.setX(k,c*r[l]+a*r[h]);
-        lit.setXY(k,c*r[l+2]+a*r[h+2],1);k++;
+        lit.setXY(k,c*r[l+2]+a*r[h+2],up);k++;
       }
     }
     position.needsUpdate=normal.needsUpdate=layer.needsUpdate=lit.needsUpdate=true;
@@ -940,6 +956,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
   }
   // 雪の細かな凹凸。周期の異なるノイズを合成し、傾き・高さ・氷粒を一枚に格納。
   // 地形の標高や接雪判定は変えない。mipmapで遠景の粒のちらつきを抑える。
+  const DCAP=matchMedia("(pointer: coarse)").matches?8:16, TFD=DCAP===8?1800:2050; // 細かい 写真の 数、立体の 木を 出す 遠さ（m）
   const snowRelief=(()=>{
     const n=256, h=new Float32Array(n*n), data=new Uint8Array(n*n*4);
     let seed=773;
@@ -967,7 +984,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
     t.needsUpdate=true;return {value:t};
   })();
-  const hyoSun={value:1};
+  const hyoSun={value:1}, snowLit={value:new THREE.Vector4(1.3,1.36,1.5,.6)}; // snowLit：雪に あたる 日の 強さ（赤・緑・青）と、空からの 光の 強さ
   // v762：南南西 以外の 日の 向きでは、山の 影（前もって 焼いた 赤）の かわりに、高さの 表から その場で 計算した 影を 使う
   const sunShU={uSunSh:{value:new THREE.DataTexture(new Uint8Array([255,255]),1,1,THREE.RGFormat)},uSunBox:{value:new THREE.Vector4(0,0,1,0)},uSunN:{value:new THREE.Vector2(1,1)},uSunW:{value:1},uAway:{value:new THREE.Vector2(.8,-.6)}};
   sunShU.uSunSh.value.needsUpdate=true;
@@ -985,35 +1002,37 @@ function build3D(THREE,img,litImg,forImg,treImg){
     sunShU.uSunBox.value.set((E.ox-W2)*M,(E.oy-H2)*M,1/d,0); sunShU.uSunN.value.set(w,h); }
   function winterOBC(sh){
     // 氷ノ山周辺に限り、日中の直射光を高い角度から入れて北斜面を照らす。
-    sh.uniforms.uHyoSun=hyoSun; Object.assign(sh.uniforms,sunShU);
+    sh.uniforms.uHyoSun=hyoSun; sh.uniforms.uSnowLit=snowLit; Object.assign(sh.uniforms,sunShU);
 
     sh.uniforms.uRelief=snowRelief;
     sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform sampler2D uSunSh;\nuniform vec4 uSunBox;\nuniform vec2 uSunN;\nuniform float uSunW;\nfloat sunLx(float b,vec2 p){ if(uSunW>.5) return b; vec2 g=(p-uSunBox.xy)*uSunBox.z; if(g.x<0.||g.y<0.||g.x>uSunN.x-1.||g.y>uSunN.y-1.) return 1.; return texture2D(uSunSh,(g+.5)/uSunN).r; }\nuniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vLit.x=sunLx(lit.x,transformed.xz); vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.fragmentShader="uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
-      .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=mix(vLit.x,.82+.18*vLit.x,uSnow*uHyoSun)*(1.-(.86-.32*uHyoSun)*tShd);"))
-      .replace("#include <lights_fragment_end>","#if defined( RE_IndirectDiffuse )\n irradiance*=mix(mix(.3,1.,vLit.y),1.12,snowAmt*.8);\n#endif\n#include <lights_fragment_end>")
+    sh.fragmentShader="uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
+      .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=mix(vLit.x,.66+.34*vLit.x,uSnow*uHyoSun)*(1.-(.86-.24*uHyoSun)*tShd)*mix(vec3(1.),uSnowLit.rgb*(.82+.18*sky),snowAmt);"))
+      .replace("#include <lights_fragment_end>","#if defined( RE_IndirectDiffuse )\n irradiance*=mix(vec3(mix(.3,1.,vLit.y)),uSnowLit.w*(.72+.5*sky)*mix(vec3(.90,.98,1.12),vec3(1.),sky),snowAmt);\n#endif\n#include <lights_fragment_end>")
       .replace("#include <tonemapping_fragment>","{ vec3 c=gl_FragColor.rgb; float m=max(max(c.r,c.g),c.b); if(m>.78){ gl_FragColor.rgb=c*((.78+.22*(1.-exp(-(m-.78)/.22)))/m); } float k=detailLight*snowAmt; gl_FragColor.rgb*=1.+clamp(k,-.56,.45)*vec3(.94,.85,.68); }")
       .replace("#include <map_fragment>",`#include <map_fragment>
-    float snowAmt=0., tShd=0., detailLight=0.;
+    float snowAmt=0., tShd=0., detailLight=0., sky=smoothstep(.55,.93,vLit.y); // sky：空の 見え方（尾根は 明るく、谷は 青く 暗く）
     vec2 summit=(vec2(-494.,1292.)-uPwOrigin)*uPwM;
     float hyo=uHyoSun*uSnow*(1.-smoothstep(1350.,2300.,distance(vWxz,summit)));
     { vec3 c=diffuseColor.rgb;
       if(uParOn>.5){ float e=min(min(vWxz.x-uOwn.x,uOwn.z-vWxz.x),min(vWxz.y-uOwn.y,uOwn.w-vWxz.y)); float wg=1.-smoothstep(0.,uBlend,e); if(wg>.001) c=mix(c,texture2D(uParTex,vPar).rgb,wg); }
       float l=dot(c,vec3(.2126,.7152,.0722)), gr=c.g-max(c.r,c.b), sea=1.-step(2.,vHm);
-      float fl=smoothstep(.93,.99,vNy)*smoothstep(.025,.06,l);
-      float open=max(smoothstep(.09,.24,l)*(1.-smoothstep(.06,.16,gr)),fl*.85)*(1.-sea);
-      float lcF=0.;
-      if(uLandOn>.5){ vec2 q2=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); float fz=texture2D(uLand,q2*uLmap).r, ed=min(min(vWxz.x-uFad.x,uFad.z-vWxz.x),min(vWxz.y-uFad.y,uFad.w-vWxz.y)), wl=smoothstep(30.,300.,ed), lc=smoothstep(.38,.62,fz);
-        open=mix(open,max((1.-lc)*(1.-sea),open*.7),wl); lcF=lc*wl; tShd=texture2D(uTSh,q2*uLmap).r*uTShOn*uSnow; }
-      if(uMaskOn>.5){ vec2 q=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); open=max(open,texture2D(uMask,vec2((q.x*(uMsz.x-1.)+.5)/uMsz.x,1.-(q.y*(uMsz.y-1.)+.5)/uMsz.y)).a*(1.-sea)); }
-      // ゲレンデ（圧雪）：明るく なめらか。圧雪車の レーン（6.72m）と 細かい すじ。ゲレンデの外は 少し青く、新雪の むら
       vec4 lanes=vec4(0.);
       if(uPisteOn>.5){
         vec2 qp=(vWxz/uPwM+uPwOrigin)/vec2(920.,480.);
         if(all(greaterThanEqual(qp,vec2(0.)))&&all(lessThan(qp,vec2(1.)))) lanes=texture2D(uPiste,qp);
       }
+      vec4 brush=vec4(.5); if(lanes.r<.94) brush=texture2D(uRelief,vWxz*vec2(.0137,.0171)); // やぶ・こずえの こまかい むら（圧雪の 所では 調べない）
+      // 平らな 所の 雪：写真の こまかい 明るさで ふちを 決める（ぼんやりした まだらに しない）
+      float fl=smoothstep(.36,.64,smoothstep(.93,.99,vNy)+(l-.11)*2.2+(brush.b-.5)*.9)*smoothstep(.025,.06,l);
+      float open=max(smoothstep(.09,.24,l)*(1.-smoothstep(.06,.16,gr)),fl*.85)*(1.-sea);
+      float lcF=0.;
+      if(uLandOn>.5){ vec2 q2=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); float fz=texture2D(uLand,q2*uLmap).r, ed=min(min(vWxz.x-uFad.x,uFad.z-vWxz.x),min(vWxz.y-uFad.y,uFad.w-vWxz.y)), wl=smoothstep(30.,300.,ed), lc=smoothstep(.34,.66,fz+(brush.b-.5)*.55);
+        open=mix(open,max((1.-lc)*(1.-sea),open*.7),wl); lcF=lc*wl; tShd=texture2D(uTSh,q2*uLmap).r*uTShOn*uSnow; }
+      if(uMaskOn>.5){ vec2 q=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); open=max(open,texture2D(uMask,vec2((q.x*(uMsz.x-1.)+.5)/uMsz.x,1.-(q.y*(uMsz.y-1.)+.5)/uMsz.y)).a*(1.-sea)); }
+      // ゲレンデ（圧雪）：明るく なめらか。圧雪車の レーン（6.72m）と 細かい すじ。ゲレンデの外は 少し青く、新雪の むら
       float pst=lanes.r*(1.-sea);
       float fresh=0.;
       if(pwDepth>0.){
@@ -1040,7 +1059,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       // 山の 遠くまで 新雪で やさしく 包む。木の かげは 残す。
       if(fresh>0.){
         float blanket=fresh*(1.-smoothstep(160.,650.,dist));
-        snow=mix(snow,vec3(1.01,.954,.93),blanket);
+        snow=mix(snow,vec3(.966,.95,.962),blanket);
         open=max(open,blanket);
       }
       // 新雪を のぞいた 所（集落・駅・建物の まわり）は ふみかためた 雪で おおう。写真の 地面は 出さない（新雪の 所は 前と 同じ）
@@ -1048,7 +1067,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       float shade=smoothstep(.02,.48,dot(vNxz,uAway));
       snow*=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
       // 木の影の青みと圧雪の縁。コース外の吹きだまりへ連続的につなぐ。
-      snow*=mix(vec3(1.),vec3(.70,.83,1.),.34*tShd);
+      snow*=mix(vec3(1.),vec3(.70,.83,1.),.58*tShd);
       snow*=1.-.13*pst*(1.-groom)*4.;
 
       float reliefEnd=(uDetail>1.5?410.:(uDetail>.5?245.:140.))*uReliefBudget;
@@ -1115,14 +1134,21 @@ function build3D(THREE,img,litImg,forImg,treImg){
         snow*=1.+.25*detailLight;
       }
       float hi=smoothstep(450.,1250.,vHm);
-      vec3 fo=mix(c,vec3(l)*vec3(1.12,.98,.88)*1.25,.6*(1.-sea)); fo=mix(fo,vec3(.72,.76,.82),(.05+.14*hi)*(1.-sea));
-      fo=mix(fo,vec3(.6,.64,.7)*(.9+.1*smoothstep(.02,.2,l)),.62*lcF*smoothstep(2000.,1100.,length(vViewPosition)));
+      // 遠くの 林：写真で 暗い 所は 杉（濃い 緑）、明るい 所は 葉の 落ちた 林（雪の すける 灰茶）
+      float con=smoothstep(.125,.045,l);
+      vec3 fo=mix(c,mix(vec3(1.18,1.,.90)*(.03+l*1.15),vec3(.62,1.,.80)*(.018+l*.62),con),.88*(1.-sea));
+      fo=mix(fo,vec3(.62,.67,.75),(.10+.16*hi+.12*(1.-con))*(1.-sea));
+      float woods=smoothstep(${TFD.toFixed(1)},${(TFD*.55).toFixed(1)},dist);
+      fo=mix(fo,vec3(.47,.54,.66)*(.62+.76*brush.b+.1*smoothstep(.02,.2,l)),.62*lcF*woods);
+      fo*=.86+.28*brush.a*(1.-smoothstep(300.,1500.,dist))+.14*smoothstep(300.,1500.,dist);
       vec3 w=mix(fo,snow,open);
+      // 立体の 木を 出さない 遠さでは、木の かげの 絵を 木の 色に かえて、林が 消えない ように する
+      w=mix(w,vec3(.050,.082,.066),.8*tShd*(1.-woods)*(1.-sea));
       diffuseColor.rgb=mix(c,w,uSnow); snowAmt=open*uSnow;
       if(uPwShow>.5){ vec2 gu=((vWxz/uPwM+uPwOrigin)*2.+20.5)/vec2(1940.,1000.);
         if(all(greaterThan(gu,vec2(0.)))&&all(lessThan(gu,vec2(1.)))){ float pf=smoothstep(.19,.71,texture2D(pwMap,gu).r)*(1.-sea), eg=1.-smoothstep(0.,1.6*fwidth(pf)+1e-4,abs(pf-.5));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.56,1.),.5*pf); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.04,.28,.74),.85*eg); snowAmt*=1.-.6*pf; } } }`); }
-  const winterMat=(map,U)=>{ const m=new THREE.MeshStandardMaterial({map,roughness:1,metalness:0}); m.userData.U=U; m.onBeforeCompile=winterOBC; return m; };
+  const winterMat=(map,U)=>{ const m=new THREE.MeshLambertMaterial({map}); m.userData.U=U; m.onBeforeCompile=winterOBC; return m; };
   const blankTex=new THREE.DataTexture(new Uint8Array([214,224,236,255]),1,1); blankTex.needsUpdate=true;
   const IX0=pos[0], IZ0=pos[2], IX1=pos[(gw-1)*3], IZ1=pos[(gh-1)*gw*3+2];
   // 雪をぬった所（地形の1マス＝約7.8mごと。透明度が雪の強さ）
@@ -1144,7 +1170,8 @@ function build3D(THREE,img,litImg,forImg,treImg){
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)
         aabb.expandByPoint(tmp.fromBufferAttribute(v,nx*j+i));
       // 道路の東端では道幅が変化する。端で折り返さない範囲に抑える。
-      const maxStep=!dense?1:nx===481&&i1===nx-1&&(j0===0||j1===ny-1)?2:4;
+      // 8マスずつは、割りきれて 端の 形が 変わらない 区画だけ（余りが 出ると すき間に なる）
+      const maxStep=!dense?1:nx===481&&i1===nx-1?j0===0||j1===ny-1?2:4:(i1-i0)%8||(j1-j0)%8?4:8;
       for(let step=1;step<=maxStep;step*=2){
         const start=ix.length;
         for(let j=j0;j<j1;j+=step)for(let i=i0;i<i1;i+=step){
@@ -1184,9 +1211,47 @@ function build3D(THREE,img,litImg,forImg,treImg){
       mesh.visible=frus.intersectsBox(aabb);
       if(!mesh.visible||ranges.length===1)continue;
       const d=aabb.distanceToPoint(camera.position)/scale;
-      const next=Math.min(ranges.length-1,d>(level===2?460:525)?2:d>(level>0?165:195)?1:0);
+      const next=Math.min(ranges.length-1,d>(level>2?1000:1100)?3:d>(level>1?460:525)?2:d>(level>0?165:195)?1:0);
       if(next!==level){mesh.geometry.setDrawRange(...ranges[next]);tile.level=next;}
     }
+    // まんなかの 網（7.8m）も、遠ければ 2マス・4マスずつ
+    for(const c of chunks){
+      const d=c.box.distanceToPoint(camera.position)/scale,l=c.level;
+      const next=d>(l>1?1900:2050)?2:d>(l>0?860:950)?1:0;
+      if(next!==l){c.mesh.geometry.setDrawRange(...c.ranges[next]);c.level=next;}
+    }
+  }
+  // 四角の 網の 番号を、1・2・4マスずつの 3とおり ならべる。ふちと ぬけた 所の まわりは いつも 1マス刻みに して、となりと すき間を 作らない。
+  function gridLod(nx,ny,has){
+    const ix=[],ranges=[];
+    for(let s=1;s<=4;s*=2){
+      const start=ix.length,W=Math.ceil((nx-1)/s),H=Math.ceil((ny-1)/s),full=new Uint8Array(W*H);
+      for(let v=0;v<H;v++)for(let u=0;u<W;u++){
+        let ok=(u+1)*s<nx&&(v+1)*s<ny;
+        for(let j=0;ok&&j<s;j++)for(let i=0;ok&&i<s;i++)ok=has(u*s+i,v*s+j);
+        full[v*W+u]=ok?1:0;
+      }
+      const at=(u,v)=>u>=0&&v>=0&&u<W&&v<H&&full[v*W+u]===1;
+      for(let v=0;v<H;v++)for(let u=0;u<W;u++){
+        const i0=u*s,j0=v*s;
+        if(!at(u,v)||s===1){
+          for(let j=j0;j<Math.min(j0+s,ny-1);j++)for(let i=i0;i<Math.min(i0+s,nx-1);i++){
+            if(!has(i,j))continue;
+            const a=j*nx+i;ix.push(a,a+nx,a+1,a+1,a+nx,a+nx+1);
+          }
+          continue;
+        }
+        const a=j0*nx+i0,b=a+s,c=a+nx*s,d=c+s,m=(a+d)/2;
+        const left=at(u-1,v)?s:1,bottom=at(u,v+1)?s:1,right=at(u+1,v)?s:1,top=at(u,v-1)?s:1;
+        if(left+bottom+right+top===4*s){ix.push(a,c,b,b,c,d);continue;}
+        for(let k=0;k<s;k+=left)ix.push(m,a+nx*k,a+nx*(k+left));
+        for(let k=0;k<s;k+=bottom)ix.push(m,c+k,c+k+bottom);
+        for(let k=0;k<s;k+=right)ix.push(m,d-nx*k,d-nx*(k+right));
+        for(let k=0;k<s;k+=top)ix.push(m,b-k,b-k-top);
+      }
+      ranges.push([start,ix.length-start]);
+    }
+    return {ix,ranges};
   }
   const roadMesh=(()=>{
     const g=new THREE.BufferGeometry(),P=[],UV=[],I=[],lit=[],mask=[];
@@ -1272,18 +1337,18 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const CW=64, BPX=CW*G.step, chunks=[];
   for(let cy=0;cy*CW<gh-1;cy++) for(let cx=0;cx*CW<gw-1;cx++){
     const i0=cx*CW, i1=Math.min(i0+CW,gw-1), j0=cy*CW, j1=Math.min(j0+CW,gh-1), nx=i1-i0+1, ny=j1-j0+1, bx0=cx*BPX, by0=cy*BPX, bw=Math.min(BPX,G.w-bx0), bh=Math.min(BPX,G.h-by0);
-    const P=new Float32Array(nx*ny*3), N=new Float32Array(nx*ny*3), U0=new Float32Array(nx*ny*2), U1=new Float32Array(nx*ny*2), LT=new Float32Array(nx*ny*2), I=[];
+    const P=new Float32Array(nx*ny*3), N=new Float32Array(nx*ny*3), U0=new Float32Array(nx*ny*2), U1=new Float32Array(nx*ny*2), LT=new Float32Array(nx*ny*2);
     for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const k=j*gw+i, q=(j-j0)*nx+(i-i0);
       for(let t=0;t<3;t++){ P[q*3+t]=pos[k*3+t]; N[q*3+t]=nor[k*3+t]; } LT[q*2]=LIT[k*2]; LT[q*2+1]=LIT[k*2+1];
       U0[q*2]=uv[k*2]; U0[q*2+1]=uv[k*2+1]; U1[q*2]=(i*G.step-bx0)/bw; U1[q*2+1]=1-(j*G.step-by0)/bh; }
-    for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){ if(i+i0>=248&&i+i0<400&&j+j0>=92&&j+j0<188) continue; if(i+i0>=350&&j+j0>=16&&j+j0<87) continue; if(i+i0>=320&&i+i0<350&&j+j0>=70&&j+j0<92)continue; const a=j*nx+i,b=a+1,c=a+nx,d=c+1; I.push(a,c,b,b,c,d); }
+    const lod=gridLod(nx,ny,(i,j)=>{ i+=i0; j+=j0; return !(i>=248&&i<400&&j>=92&&j<188||i>=350&&j>=16&&j<87||i>=320&&i<350&&j>=70&&j<92); });
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(P,3)); g.setAttribute("normal",new THREE.BufferAttribute(N,3));
-    g.setAttribute("uv",new THREE.BufferAttribute(U0,2)); g.setAttribute("uv1",new THREE.BufferAttribute(U1,2)); g.setAttribute("lit",new THREE.BufferAttribute(LT,2)); g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
+    g.setAttribute("uv",new THREE.BufferAttribute(U0,2)); g.setAttribute("uv1",new THREE.BufferAttribute(U1,2)); g.setAttribute("lit",new THREE.BufferAttribute(LT,2)); g.setIndex(lod.ix); g.setDrawRange(...lod.ranges[0]); g.computeBoundingBox(); g.computeBoundingSphere();
     const mesh=new THREE.Mesh(g,baseMat); scene.add(mesh);
-    chunks.push({mesh,box:g.boundingBox.clone(),cx,cy,i0,j0,nx,ny,url:`img/d18/${cx}_${cy}.jpg`,base:baseMat,U:innerU,det:null,loading:false,failed:false,d:1e9,vis:false});
+    chunks.push({mesh,ranges:lod.ranges,level:0,box:g.boundingBox.clone(),cx,cy,i0,j0,nx,ny,url:`img/d18/${cx}_${cy}.jpg`,base:baseMat,U:innerU,det:null,loading:false,failed:false,d:1e9,vis:false});
   }
   // 細かい写真の読みこみ：画面に見えていて、近い所から（同時に2つまで）。遠くなったら手ばなす
-  const DCAP=matchMedia("(pointer: coarse)").matches?8:16, TFD=DCAP===8?1250:2050, TFX=TFD+950, tThin=d=>Math.max(.22,Math.min(1,1-(d/detailBudget-500)/(TFD-550)*.78)), frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
+  const TFX=TFD+950, tThin=d=>Math.max(.34,Math.min(1,1-(d/detailBudget-700)/(TFD-550)*.66)), frusD=new THREE.Frustum(), mPVD=new THREE.Matrix4(), mInvD=new THREE.Matrix4(); let detBusy=0, detT=0;
   function dropDetail(c){ c.mesh.material=c.base; c.det.tex.dispose(); c.det.mat.dispose(); c.det=null; needDraw=true; }
   function loadDetail(c){ c.loading=true; detBusy++;
     texL(c.url,t=>{ detBusy--; c.loading=false; t.colorSpace=THREE.SRGBColorSpace; t.channel=1; t.anisotropy=ANISO;
@@ -1673,7 +1738,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
   }).catch(e=>{ console.warn("3D outer:",e); outerDone(); });
 
   // ===== 空（上は青く、地平線は かすみの色。うすい雲と、日の光） =====
-  const skyU={uTop:{value:new THREE.Color(0x5d9ad9)},uHor:{value:new THREE.Color(0xdfeaf5)},uSunDir:{value:SUNV.clone()},uSun:{value:1},uCloud:{value:.75},uCC:{value:new THREE.Color(0xf4f7fb)}};
+  const skyU={uTop:{value:new THREE.Color(0x5d9ad9)},uHor:{value:new THREE.Color(0xdfeaf5)},uSunDir:{value:SUNV.clone()},uSun:{value:1},uCloud:{value:.75},uCC:{value:new THREE.Color(0xf4f7fb)},uRelief:snowRelief};
   const sky=new THREE.Mesh(new THREE.SphereGeometry(20000,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
     vertexShader:"varying vec3 vD;\nvoid main(){ vD=position; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }",
     fragmentShader:`uniform vec3 uTop;
@@ -1682,14 +1747,15 @@ uniform vec3 uSunDir;
 uniform float uSun;
 uniform float uCloud;
 uniform vec3 uCC;
+uniform sampler2D uRelief;
 varying vec3 vD;
-float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-float ns(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1.,0.)),u.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),u.x),u.y); }
-float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*ns(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
-void main(){ vec3 d=normalize(vD); float h=d.y;
-  vec3 col=mix(uHor,uTop,1.-exp(-max(h,0.)*5.));
+void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
+  vec3 col=mix(uHor,uTop,1.-exp(-q*q*8./(q+.06)));
   float s=max(dot(d,uSunDir),0.); col+=uSun*(vec3(1.,.96,.88)*pow(s,700.)*1.6+vec3(1.,.92,.8)*pow(s,12.)*.22);
-  if(h>0.){ vec2 p=d.xz/(h+.1); float n=fbm(p*.9+vec2(4.,2.)); float cl=smoothstep(.52,.82,n)*smoothstep(0.,.2,h)*uCloud; col=mix(col,uCC,cl); }
+  if(h>0.){ vec2 p=d.xz/(h+.12);
+    vec4 a=texture2D(uRelief,p*.052+vec2(.31,.12)), b=texture2D(uRelief,p*vec2(.12,.26)+(a.rg-.5)*.16);
+    float n=a.b*.62+b.b*.38, ov=step(.99,uCloud); // ov：くもり・雪の 日は 空 ぜんたいに うすい むら
+    float cl=smoothstep(mix(.47,.28,ov),mix(.71,.76,ov),n)*mix(uCloud,.62,ov)*smoothstep(0.,.16,h); col=mix(col,uCC*(1.-.12*smoothstep(.56,.8,n)),cl); }
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
 }`}));
@@ -1949,6 +2015,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   const shB=[], shS=[], SUN=[-sunXZ(sunK)[0],-sunXZ(sunK)[1]]; // 影：まるい影／支柱の 影（柱と 腕。日の光と同じ向き）
   const litAt=(x,z)=>{ const E=LG, gx=Math.max(0,Math.min(E.gw-1.001,(x/M+W2-E.ox)/G.step)), gy=Math.max(0,Math.min(E.gh-1.001,(z/M+H2-E.oy)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, w=E.gw, k=j*w+i, ss=sunK&&SS.L&&SS.gw===E.gw&&SS.gh===E.gh, L=ss?SS.L:E.L;
     return ((L[k*2]*(1-fx)+L[k*2+2]*fx)*(1-fy)+(L[(k+w)*2]*(1-fx)+L[(k+w)*2+2]*fx)*fy)*(ss?1/255:E.s); }; // 日なた=1、山の影=0
+  const skyAt=(x,z)=>{ const E=LG, i=Math.max(0,Math.min(E.gw-1,Math.round((x/M+W2-E.ox)/G.step))), j=Math.max(0,Math.min(E.gh-1,Math.round((z/M+H2-E.oy)/G.step))); return E.L[(j*E.gw+i)*2+1]*E.s; }; // 空の 見え方（尾根=1、谷は 小さい）
   // 支柱：柱の 上に 腕（ワイヤーより 上）。腕の はしから 内がわを 下りる 金具で、ワイヤーの 下の 滑車（4こずつ）を つる。
   //  いすと 乗っている人は ワイヤーの 外がわ・下を 通るので、腕・金具・足場は その 通り道に 出ない（いすの 目線で ぶつからない）
   // 駅と建物の看板を共通のテクスチャにまとめ、編集時も同じ文字を再利用する。
@@ -3379,8 +3446,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     LABELS.forEach(L=>{ if(L.lift&&liftObj[L.lift]) L.p.copy(liftObj[L.lift].curve.getPoint(.5)).add(new THREE.Vector3(0,10,0)); });
     Object.entries(liftObj).forEach(([lid,o])=>o.set(ed.on&&ed.tool==="lift"?lid===edLiftSel.value:lid===PAGE.selected)); needDraw=true; }
   // ===== 杉（スギ）の木：葉の かたまり（いつもカメラを向く小さな絵）＋暗い芯＋幹。高さ 18m（大きさ 1 のとき）=====
-  //  カメラから 約100m までは くわしく、約260m までは中くらい、その先は かんたんに（木ごとに少しずつ ずらして切りかえる）
-  const SG={H:18,cb:.19,rm:.135,near:100,mid:260}, sgLin=h=>{ const c=new THREE.Color(h); return [c.r,c.g,c.b]; }, sgMix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), sgMul=(a,k)=>a.map(v=>v*k);
+  //  カメラから 約100m までは くわしく、約170m までは中くらい、その先は 絵 1枚に（木ごとに少しずつ ずらして切りかえる）
+  const SG={H:18,cb:.19,rm:.135,near:100,mid:170}, sgLin=h=>{ const c=new THREE.Color(h); return [c.r,c.g,c.b]; }, sgMix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), sgMul=(a,k)=>a.map(v=>v*k);
   // 葉の絵：512×512 に 4しゅるい。R＝明るさ、G＝雪、A＝形（なわのような細い枝に、とがった葉が らせんに ならぶ。先は少したれる）
   function sugiTexture(){ const R=rng(5), S=512, cA=document.createElement("canvas"), cS=document.createElement("canvas"); cA.width=cA.height=cS.width=cS.height=S;
     const a=cA.getContext("2d",{willReadFrequently:true}), s=cS.getContext("2d",{willReadFrequently:true}); a.lineCap="round";
@@ -3396,22 +3463,23 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     const A=a.getImageData(0,0,S,S).data, SN=s.getImageData(0,0,S,S).data, out=new Uint8Array(S*S*4);
     for(let i=0;i<S*S;i++){ const al=A[i*4+3], sn=SN[i*4+3]; out[i*4]=al?A[i*4]:0; out[i*4+1]=sn; out[i*4+3]=Math.max(al,Math.round(sn*.85)); }
     const t=new THREE.DataTexture(out,S,S,THREE.RGBAFormat); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.anisotropy=Math.min(4,ANISO); t.needsUpdate=true; return t; }
-  // 形：lod 0＝近く（かたまり 170こ）、1＝中くらい（44こ）、2＝遠く（10こ）。下の枝は 横に広がって少したれ、上へは 細い円すい
+  // 形：lod 0＝近く（かたまり 206こ）、1＝中くらい（54こ）。遠くは 下の sgFarMat（絵 1枚）。下の枝は 横に広がって少したれ、上へは 細い円すい
   function sugiGeo(lod,seed){ const R=rng(seed), H=SG.H, CB=SG.cb*H, RM=SG.rm*H, Lc=H-CB;
-    const cCore=sgLin(0x14251a), cMid=sgLin(0x24392a), cBronze=sgLin(0x4a4430), cBark=sgLin(0x4a3f37), cBarkD=sgLin(0x2e2620);
+    const cMid=sgLin(0x2b4430), cBronze=sgLin(0x504938), cBark=sgLin(0x4a3f37), cBarkD=sgLin(0x2e2620);
     const env=u=>u<.12?RM*(.8+.2*Math.pow(u/.12,.6)):RM*Math.pow((1-u)/.88,.92);
     const P=[], NO=[], C=[], CO=[], SZ=[], UV=[], SP=[], SW=[], I=[];
     const vtx=(p,n,c,co,sz,uv,sp,sw)=>{ P.push(...p); NO.push(...n); C.push(...c); CO.push(...co); SZ.push(sz); UV.push(...uv); SP.push(sp); SW.push(sw); };
     const lathe=(prof,ns,colf)=>{ const st=P.length/3; prof.forEach(([y,r],j)=>{ for(let i=0;i<ns;i++){ const th=i/ns*6.2832; vtx([r*Math.sin(th),y,r*Math.cos(th)],[Math.sin(th),.3,Math.cos(th)],colf(j),[0,0],0,[0,0],0,0); } });
       for(let j=0;j<prof.length-1;j++){ const A=st+j*ns, B=A+ns; for(let i=0;i<ns;i++){ const i1=(i+1)%ns; I.push(A+i,A+i1,B+i, A+i1,B+i1,B+i); } } };
-    const nr=[5,3,1][lod], core=[]; for(let j=0;j<=nr;j++){ const u=j/nr*.98; core.push([CB+u*Lc,Math.max(.04,env(u)*[.42,.4,.78][lod])]); }
-    lathe(core,[7,5,3][lod],()=>cCore); lathe(lod===2?[[-1,.34],[CB+1.2,.2]]:[[-1,.36],[.5,.3],[CB+1.6,.19]],[7,3,3][lod],j=>(lod===2?[cBarkD,cBark]:[cBarkD,cBark,sgMul(cBark,.55)])[j]);
-    const n=[170,44,12][lod], k0=[1,1.7,2.85][lod], cl=[]; let g=0;
-    while(cl.length<n&&g++<50000){ const u=R()*.985; if(R()>Math.pow(env(u)/RM,.7)*.85+.15) continue; cl.push(u); }
-    if(lod===2)cl.length=Math.min(cl.length,10); // 元の枝の位置は維持
-    cl.forEach(u=>{ const th=R()*6.2832, re=env(u), dep=.6+.4*R(), r=re*dep, y=CB+u*Lc-.15-.25*R(), sz=k0*(.5+.3*R())*(.55+.45*Math.min(1,re/RM*1.3)), nn=new THREE.Vector3(Math.sin(th),.35+.5*u,Math.cos(th)).normalize();
-      const col=sgMul(sgMix(cMid,cBronze,R()*.4),.6+.45*(dep-.6)/.4), cell=Math.floor(R()*4), cu=(cell%2)*.5, cv=(cell>>1)*.5, flip=R()<.5, rot=(R()-.5)*.6, cs=Math.cos(rot), sn=Math.sin(rot), sw=.55+.45*R(), p=[r*Math.sin(th),y,r*Math.cos(th)], b=P.length/3;
-      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,yy])=>vtx(p,[nn.x,nn.y,nn.z],col,[x*cs-yy*sn,x*sn+yy*cs],sz,[cu+((flip?-x:x)*.5+.5)*.5,cv+(.5-yy*.5)*.5],1,sw)); I.push(b,b+1,b+2, b,b+2,b+3); });
+    // 幹は てっぺん近くまで 細く 通し、奥は 暗い 葉の かたまりで うめる（黒い 円すいは 使わない。三角形の 数は 前と 同じくらい）
+    lathe([[-1,.36],[.5,.3],[CB+1.6,.19],[H*.95,.04]],[7,3][lod],j=>[cBarkD,cBark,sgMul(cBark,.55),sgMul(cBark,.45)][j]);
+    const k0=[1,1.7][lod], cl=[], nOut=[150,38][lod], nIn=[42,11][lod], nTop=[14,5][lod]; let g=0; // [高さ, 幹からの 遠さ, 向き, 大きさ, 明るさ]
+    while(cl.length<nOut&&g++<50000){ const u=R()*.985; if(R()>Math.pow(env(u)/RM,.7)*.85+.15) continue; cl.push([u,.6+.4*R(),R()*6.2832,1,1]); }
+    for(let k=0;k<nIn;k++) cl.push([.02+.8*(k+R())/nIn,.1+.32*R(),k*2.4,1.2,.5]);
+    for(let k=0;k<nTop;k++){ const f=(k+.6)/nTop; cl.push([.78+.215*f,(.4+.4*R())*(1-.6*f),k*2.4+1,1-.5*f,.9]); }
+    cl.forEach(([u,dep,th,ks,kd])=>{ const re=env(u), r=re*dep, y=CB+u*Lc-.15-.25*R(), sz=k0*ks*(.5+.3*R())*(.55+.45*Math.min(1,re/RM*1.3)), nn=new THREE.Vector3(Math.sin(th),.35+.5*u,Math.cos(th)).normalize();
+      const col=sgMul(sgMix(cMid,cBronze,R()*.4),(.6+.45*Math.max(0,dep-.6)/.4)*kd), cell=Math.floor(R()*4), cu=(cell%2)*.5, cv=(cell>>1)*.5, flip=R()<.5, rot=(R()-.5)*.6, cs=Math.cos(rot), sn=Math.sin(rot), sw=(.55+.45*R())*(kd<.6?.45:1), side=ks===1&&kd===1?1:.75, p=[r*Math.sin(th),y,r*Math.cos(th)], b=P.length/3;
+      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,yy])=>vtx(p,[nn.x,nn.y,nn.z],col,[x*cs-yy*sn,x*sn+yy*cs],sz,[cu+((flip?-x:x)*.5+.5)*.5,cv+(.5-yy*.5)*.5],side,sw)); I.push(b,b+1,b+2, b,b+2,b+3); });
     const geo=new THREE.BufferGeometry(), F=(v,k)=>new THREE.Float32BufferAttribute(v,k);
     geo.setAttribute("position",F(P,3)); geo.setAttribute("normal",F(NO,3)); geo.setAttribute("color",F(C,3)); geo.setAttribute("corner",F(CO,2)); geo.setAttribute("csz",F(SZ,1)); geo.setAttribute("cuv",F(UV,2)); geo.setAttribute("spr",F(SP,1)); geo.setAttribute("snw",F(SW,1)); geo.setIndex(I); return geo; }
   // シェーダー：カメラからの距離で、その木を この くわしさで描くか決める。かたまりは カメラのほうを向く。雪は 上を向いた所に
@@ -3438,8 +3506,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     sgBody.set(x,y,foot,.83/Math.min(foot,head)+.021);
     sgAxis.set(dx,dy,1/Math.max(1e-8,dx*dx+dy*dy),head);
   }
-  const sgU={uSgFixed:{value:false},uSgRun:{value:sgRun},uSgFrame:{value:sgFrame},uSgMask:{value:null},uSgBody:{value:sgBody},uSgAxis:{value:sgAxis},uLR:{value:snowDetail.value===0?new THREE.Vector2(75,210):new THREE.Vector2(SG.near,SG.mid)},uSnowT:snowU,uTex:{value:null}};
-  function sugiMat(lod){ const m=new THREE.MeshLambertMaterial({vertexColors:true}), keep=["step(dd,r0)","step(r0,dd)*step(dd,r1)","step(r1,dd)*smoothstep(2000.,1100.,dd)"][lod];
+  const sgU={uSgFixed:{value:false},uSgRun:{value:sgRun},uSgFrame:{value:sgFrame},uSgMask:{value:null},uSgBody:{value:sgBody},uSgAxis:{value:sgAxis},uLR:{value:snowDetail.value===0?new THREE.Vector2(75,140):new THREE.Vector2(SG.near,SG.mid)},uSnowT:snowU,uTex:{value:null}};
+  // 葉の ふちを なめらかに：葉の 絵の こさを、画素の 中の 点の 数に かえる（重い 半透明や 並べかえは いらない）。画面の 透明度は 1 の まま
+  const SOFT={alphaToCoverage:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.ZeroFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor};
+  function sugiMat(lod){ const m=new THREE.MeshLambertMaterial({vertexColors:true,...SOFT}), keep=["step(dd,r0)","step(r0,dd)*step(dd,r1)"][lod];
     m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,sgU);
       sh.vertexShader="uniform bool uSgFixed;\nuniform vec4 uSgRun;\nvarying float vPass;\nuniform vec2 uLR;\nattribute vec2 corner;\nattribute float csz;\nattribute vec2 cuv;\nattribute float spr;\nattribute float snw;\nvarying vec2 vCuv;\nvarying float vSpr;\nvarying float vSnw;\nvarying float vNy;\nvarying float vInB;\n"+sh.vertexShader
         .replace("#include <begin_vertex>",`#include <begin_vertex>
@@ -3447,7 +3517,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
           // 枝の 先では なく、根もとから 進んだ 分を 木ごとに 測る。
           float passed=dot(uSgRun.xy-ip.xz,uSgRun.zw);
           vPass=smoothstep(${sgPass.toFixed(1)},${(sgPass+1.4).toFixed(1)},passed);
-          kp=uSgFixed?1.:${keep}; transformed*=kp; vCuv=cuv; vSpr=spr; vSnw=snw; vNy=normalize(mat3(instanceMatrix)*objectNormal).y; vInB=1.;
+          kp=uSgFixed?1.:${keep}; transformed*=kp;
+          // うしろ側の 枝は 前の 枝に かくれるので、小さく たたんで ぬらない（真上から 見る ときは 出す）
+          if(spr>.9){ vec3 nw=mat3(instanceMatrix)*objectNormal; kp*=smoothstep(-.62,-.3,dot(normalize(vec3(nw.x,.17*length(nw.xz),nw.z)),normalize(cameraPosition-ip.xyz))); }
+          vCuv=cuv; vSpr=spr; vSnw=snw; vNy=normalize(mat3(instanceMatrix)*objectNormal).y; vInB=1.;
           #ifdef USE_INSTANCING_COLOR
           vInB=dot(instanceColor,vec3(.3333));
           #endif
@@ -3477,12 +3550,79 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
             if(around>.58) discard;
           }
         }
-        { float snM=0.; if(vSpr>.5){ vec4 tx=texture2D(uTex,vCuv); if(tx.a<${[.45,.38,.3][lod]}) discard; diffuseColor.rgb*=.22+1.25*tx.r; snM=tx.g/max(tx.a,.01); }
+        { float snM=0.; if(vSpr>.5){ vec4 tx=texture2D(uTex,vCuv); float ta=(tx.a-${[.45,.38][lod]})/max(fwidth(tx.a),.04)+.5; if(ta<.1) discard; diffuseColor.a=min(1.,ta); diffuseColor.rgb*=.22+1.25*tx.r; snM=tx.g/max(tx.a,.01); }
           float s=clamp(smoothstep(.12,.66,snM)*vSnw*1.36*smoothstep(-.33,.24,vNy)*uSnowT,0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.91,.96)*vInB,s); }`)
         .replace("#include <opaque_fragment>",`if(rim>0.) outgoingLight=mix(vec3(.68,.78,.86),vec3(.14,.23,.27),rim);
         #include <opaque_fragment>`); };
     m.customProgramCacheKey=()=>"sugi"+lod; return m; }
-  const sgGeo=[[sugiGeo(0,11),sugiGeo(0,23),sugiGeo(0,37)],sugiGeo(1,12),sugiGeo(2,13)], sgMat=[0,1,2].map(sugiMat); sgU.uTex.value=sugiTexture();
+  // 遠くの 木（v781）：近くの 木を はじめに 1回だけ 4つの 高さから 写し、その 絵を カメラを 向く 板（三角形 2つ）で 見せる。前の かんたんな 形（32こ）より 軽く、枝ぶりは 近くと 同じ。板は 木に 合わせて 上が せまい
+  //  絵：よこ 4本 × たて 4つの 高さ。R＝葉の 明るさ、G＝雪、B＝面の 左右の 向き、A＝形（色は 形の こさを かけた 値）
+  const SGF={w:3.7,h:9.9,c:8.9,el:[6,25,46,70].map(d=>d*Math.PI/180)}; // 板の 半分の はば・高さ、まんなかの 高さ（m）、写す 角度
+  const sgFarU={...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),uLR:sgU.uLR,uSgFixed:sgU.uSgFixed,uSnowT:snowU,uImp:{value:null},uSunD:skyU.uSunDir,uSgRun:sgU.uSgRun,uSgBody:sgU.uSgBody,uSgAxis:sgU.uSgAxis,uSunC:{value:new THREE.Color()},uSky:{value:new THREE.Color()},uGnd:{value:new THREE.Color()}};
+  function sgFarGeo(){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,.38,1,0,-.38,1,0],3)); g.setIndex([0,1,2,0,2,3]); return g; }
+  function sgFarMat(){ return new THREE.ShaderMaterial({uniforms:sgFarU,fog:true,...SOFT,
+    vertexShader:`uniform vec2 uLR; uniform bool uSgFixed; uniform vec3 uSunD; uniform vec4 uSgRun;
+varying vec2 vUv; varying vec3 vSd; varying vec2 vIn; varying vec3 vAt;
+#include <fog_pars_vertex>
+void main(){
+  vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+  float hs=fract(sin(dot(ip.xz*.01,vec2(12.9898,78.233)))*43758.5453), h2=fract(hs*57.31), dd=distance(ip.xyz,cameraPosition);
+  float kp=uSgFixed?1.:step(uLR.y*(.85+.3*hs),dd)*smoothstep(${TFD.toFixed(1)},${(TFD*.62).toFixed(1)},dd);
+  float w=length(instanceMatrix[0].xyz), h=length(instanceMatrix[1].xyz);
+  vec3 c=ip.xyz+vec3(0.,${SGF.c}*h,0.), n=normalize(cameraPosition-c), r=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.)), u=cross(n,r);
+  // 見下ろす 角度に いちばん 近い 絵を えらぶ（さかいは 木ごとに 少し ずらす）
+  float e=n.y+(h2-.5)*.09, row=step(.27,e)+step(.58,e)+step(.83,e), flip=h2>.5?-1.:1.;
+  vec3 p=c+(r*position.x*${SGF.w.toFixed(2)}*w+u*position.y*${SGF.h.toFixed(2)}*mix(h,w,n.y*n.y))*kp;
+  vUv=vec2((floor(hs*4.)+.5+position.x*flip*.496)*.25,(row+.5+position.y*.498)*.25);
+  vSd=vec3(dot(uSunD,r)*flip,dot(uSunD,n),dot(uSunD,u));
+  vIn=vec2(1.,smoothstep(2.,3.4,dot(uSgRun.xy-ip.xz,uSgRun.zw)));
+  #ifdef USE_INSTANCING_COLOR
+  vIn.x=instanceColor.r;
+  #endif
+  vec4 mvPosition=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mvPosition; vAt=vec3(mvPosition.xy,-mvPosition.z);
+  #include <fog_vertex>
+}`,
+    fragmentShader:`uniform sampler2D uImp; uniform vec3 uSunC,uSky,uGnd; uniform float uSnowT; uniform vec4 uSgBody,uSgAxis;
+varying vec2 vUv; varying vec3 vSd; varying vec2 vIn; varying vec3 vAt;
+#include <fog_pars_fragment>
+void main(){
+  vec4 t=texture2D(uImp,vUv); if(t.a<.42) discard;
+  // 人より 手前の 木は、人の まわりだけ すかす
+  if(uSgBody.z>0.&&vIn.y>0.&&vAt.z<max(uSgBody.z,uSgAxis.w)){
+    vec2 q=vAt.xy/vAt.z-uSgBody.xy; float k=clamp(dot(q,uSgAxis.xy)*uSgAxis.z,0.,1.);
+    if((1.-smoothstep(.78,1.94,length(q-k*uSgAxis.xy)/uSgBody.w))*vIn.y>fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard;
+  }
+  t.rgb/=t.a; float x=t.b*2.-1., sn=smoothstep(.12,.62,t.g)*.7*uSnowT;
+  vec3 c=mix(vec3(.30,.48,.28)*(t.r*t.r),vec3(.88,.91,.96),sn);
+  float d=x*vSd.x+(1.-.55*x*x)*vSd.y*.75+vSd.z*(.3+.5*sn);
+  c*=(mix(uGnd,uSky,.62+.2*sn)+uSunC*clamp((d+.12)*.95,0.,1.))*vIn.x;
+  gl_FragColor=vec4(c,clamp((t.a-.42)*3.+.2,0.,1.));
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`}); }
+  const sgGeo=[[sugiGeo(0,11),sugiGeo(0,23),sugiGeo(0,37)],sugiGeo(1,12),sgFarGeo()], sgMat=[sugiMat(0),sugiMat(1),sgFarMat()]; sgU.uTex.value=sugiTexture();
+  // 写した 絵は ふつうの 絵（512×1024）に うつして、描く ための 入れ物は すぐ 手ばなす（描画が 途切れて もどった ときも そのまま 使える）
+  { const W=512, H=1024, rt=new THREE.WebGLRenderTarget(W,H,{samples:4}), sc=new THREE.Scene(), m=new THREE.Matrix4(), q=new THREE.Quaternion(), one=new THREE.Vector3(1,1,1), at=new THREE.Vector3();
+    // 1本ごとの 場所（instanceMatrix の 位置）に、絵の ます目（よこ・たて）と 見下ろす 角度を 入れる
+    const mat=new THREE.ShaderMaterial({uniforms:{uTex:sgU.uTex},
+      vertexShader:`attribute vec2 corner,cuv; attribute float csz,spr,snw; attribute vec3 color; varying vec2 vC, vN; varying vec3 vD;
+void main(){ mat3 R=mat3(instanceMatrix); vec4 cell=instanceMatrix[3]; float ce=cos(cell.z), se=sin(cell.z);
+  vec3 p=R*position-vec3(0.,${SGF.c},0.), v=vec3(p.x+corner.x*csz,p.y*ce-p.z*se+corner.y*csz,p.y*se+p.z*ce);
+  vC=cuv; vN=(R*normal).xy; vD=vec3(dot(color,vec3(.2126,.7152,.0722))/.0576,spr,snw);
+  gl_Position=vec4((cell.x+.5+v.x/${(2*SGF.w).toFixed(2)})*.5-1.,(cell.y+.5+v.y/${(2*SGF.h).toFixed(2)})*.5-1.,-v.z*.05,1.); }`,
+      fragmentShader:`uniform sampler2D uTex; varying vec2 vC, vN; varying vec3 vD;
+void main(){ float b=vD.x*.5, s=0.;
+  if(vD.y>.5){ vec4 t=texture2D(uTex,vC); if(t.a<.42) discard; b*=.22+1.25*t.r; s=t.g/max(t.a,.01); }
+  else b*=.6;
+  s=clamp(smoothstep(.12,.66,s)*vD.z*1.36*smoothstep(-.33,.24,vN.y),0.,1.);
+  gl_FragColor=vec4(min(b,1.),s,clamp(vN.x*.5+.5,0.,1.),1.); }`});
+    [0,1,2,0].forEach((g,k)=>{ const im=new THREE.InstancedMesh(sgGeo[0][g],mat,4); im.frustumCulled=false; q.setFromAxisAngle(UPV,k*2.1);
+      SGF.el.forEach((a,r)=>im.setMatrixAt(r,m.compose(at.set(k,r,a),q,one))); sc.add(im); });
+    const old=renderer.getRenderTarget(), col=renderer.getClearColor(new THREE.Color()), al=renderer.getClearAlpha(), px=new Uint8Array(W*H*4);
+    renderer.setRenderTarget(rt); renderer.setClearColor(0,0); renderer.clear(); renderer.render(sc,new THREE.Camera()); renderer.readRenderTargetPixels(rt,0,0,W,H,px);
+    renderer.setRenderTarget(old); renderer.setClearColor(col,al); sc.children.forEach(o=>o.dispose()); mat.dispose(); rt.dispose();
+    const t=sgFarU.uImp.value=new THREE.DataTexture(px,W,H); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.needsUpdate=true; }
+  renderer.domElement.addEventListener("webglcontextrestored",()=>{ needDraw=true; }); // 描画が 途切れて もどった ときは、さわらなくても 描き直す
   // 1本の木の置き方（向き・はば・高さは 場所から決める）。地面より 0.7m 下から
   const _sq=new THREE.Quaternion(), _ss=new THREE.Vector3(), sgH1=(x,y)=>((x*7.13+y*3.31)%1+1)%1, sgH2=(x,y)=>((x*1.71+y*5.37)%1+1)%1;
   function sgMatrix(x,y,sc,m){ _sq.setFromAxisAngle(UPV,(x*12.9898+y*78.233)%6.2832); const w=sc*(.85+.3*sgH2(x,y)); _ss.set(w,sc*(.85+.35*sgH1(x,y)),w); return m.compose(P3(x,y,-.7),_sq,_ss); }
@@ -3785,7 +3925,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
         // コースぞいは 元の 3しゅるいの 杉。はなれた 林も、残す 木を 場所で 決める。
         const seed=sgH1(x,z);
         lod[i]=d2<close*close?Math.floor(seed*3):d2<middle*middle?3:
-          d2<=TFD*TFD&&seed<Math.max(.22,1-Math.max(0,Math.sqrt(d2)-420)*.78/(TFD-500))?4:5;
+          d2<=TFD*TFD&&seed<Math.max(.34,1-Math.max(0,Math.sqrt(d2)-620)*.66/(TFD-500))?4:5;
       }
       cache.set(src,{version:a.version,lod}); return lod;
     }
@@ -7795,7 +7935,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     [0x070e27,0x344d81,0xb4d9ff,1.12,0x6780b6,1.62,.16,120,4400,0]
   ];
   function theme(){
-    const L=looks15[lightMode];hyoSun.value=[1,.72,.36,.19,.38,0][lightMode];
+    const L=looks15[lightMode];hyoSun.value=[1,.72,.36,.19,.38,0][lightMode]; snowLit.value.set(...[[1.3,1.36,1.5,.6],[1.05,1.16,1.4,.78],[1.1,1.1,1.1,.92],[1,1,1,1],[1.15,1.2,1.3,.76],[1.15,1.15,1.15,.9]][lightMode]);
     skyU.uTop.value.set(L[0]);skyU.uHor.value.set(L[1]);skyU.uCloud.value=L[6];
     skyU.uSun.value=L[9]?.1:lightMode===5?.42:1;
     skyU.uCC.value.set(lightMode===5?0x52678f:lightMode===4?0xe6abb0:0xf4f7fb);
@@ -7808,6 +7948,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
     sun.color.set(L[2]);sun.intensity=L[3];hemi.color.set(L[4]);hemi.intensity=L[5];
     hemi.groundColor.set(lightMode===5?0x354567:0x6c788c);sideMat.color.set(L[4]);
     trailLight.value.set(L[2]).lerp(hemi.color,.28);
+    sgFarU.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity/Math.PI);
+    sgFarU.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity/Math.PI);sgFarU.uGnd.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity/Math.PI);
     storm.value=L[9];wsInit=false;needDraw=true;
   }
   const tiltGlass=document.createElement("div");
@@ -7824,7 +7966,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   function updateBudget(value){
     detailBudget=reliefBudget.value=value;
     const lite=snowDetail.value===0;
-    sgU.uLR.value.set((lite?75:SG.near)*value,(lite?210:SG.mid)*value);
+    sgU.uLR.value.set((lite?75:SG.near)*value,(lite?140:SG.mid)*value);
     detT=-1e8;needDraw=true;
   }
   function tuneQuality(now,elapsed){
@@ -7919,7 +8061,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y;
   if(/[?&]dbg3d/.test(location.search)) window.__m3d={ri:()=>{ const o={core:0,xc:0,inst:0,other:0,n:0}, cs=new Set(chunks.map(c=>c.mesh)), xs=new Set(XC.map(c=>c.mesh).concat(Array.from(xActive,p=>p.mesh))); // しらべ用：見えている 三角形の 数
       scene.traverseVisible(m=>{ if(!m.isMesh) return; const g=m.geometry, t=Math.min(g.drawRange.count,(g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)-g.drawRange.start)/3; o.n++;
         if(m.isInstancedMesh) o.inst+=t*m.count; else if(cs.has(m)) o.core+=t; else if(xs.has(m)) o.xc+=t; else o.other+=t; }); for(const k in o) o[k]=Math.round(o[k]); o.geo=renderer.info.memory.geometries; o.tex=renderer.info.memory.textures; return o; },xseam:()=>{ const E=new Map(), key=(p,a)=>Math.round(p[a*3]*100)+","+Math.round(p[a*3+2]*100)+","+Math.round(p[a*3+1]*100); let bad=0, flip=0, tot=0, open=0; const ex=[]; // しらべ用：かたまりの すき間・うら返し
-    chunks.map(c=>c.mesh).concat(XC.map(c=>c.mesh),Array.from(xActive,p=>p.mesh)).forEach(m=>{ const g=m.geometry, I=g.index.array, p=g.attributes.position.array, cnt=new Map();
+    chunks.map(c=>c.mesh).concat(XC.map(c=>c.mesh),Array.from(xActive,p=>p.mesh)).forEach(m=>{ const g=m.geometry, dr=g.drawRange, I=g.index.array.slice(dr.start,Math.min(g.index.array.length,dr.start+dr.count)), p=g.attributes.position.array, cnt=new Map();
       for(let t=0;t<I.length;t+=3){ const a=I[t], b=I[t+1], c=I[t+2]; if(a===b&&b===c)continue; const ux=p[b*3]-p[a*3], uz=p[b*3+2]-p[a*3+2], vx=p[c*3]-p[a*3], vz=p[c*3+2]-p[a*3+2]; if(uz*vx-ux*vz<=0) flip++;
         for(let e=0;e<3;e++){ const A=key(p,I[t+e]), B=key(p,I[t+(e+1)%3]), k=A<B?A+"|"+B:B+"|"+A; cnt.set(k,(cnt.get(k)||0)+1); } }
       cnt.forEach((v,k)=>{ if(v===1) E.set(k,(E.get(k)||0)+1); else if(v>2) bad++; }); });
