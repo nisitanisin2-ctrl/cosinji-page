@@ -3027,7 +3027,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
                 <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。</p>
                 <p><b>スキー</b>　「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
                 <p><b>沈みこみ</b>（スキー）は、ターンの入りで外の板に体重をかける深さです。0〜25cm。時速60km以上で設定した深さ、時速30kmで約半分が目安です。足首の曲がり方によって浅くなることがあります。</p>
-                <p><b>腕の広がり</b> を大きくすると、体を傾けるほど両手が外へ開きます（0〜25cm）。<b>足の開き</b> はターン中の両足の間隔で、20〜60cmの範囲で指定します。基本は36cmです。</p>
+                <p><b>二の腕の開き</b>（スキー）を大きくすると、体を傾けるほど、肩からひじまでが外へ開きます。「わきの開き」に足す角度で、0〜50°。手の位置だけを変えるときは「もっと細かく」の <b>手の開き</b> を使います。<b>足の開き</b> はターン中の両足の間隔で、20〜60cmの範囲で指定します。基本は36cmです。</p>
                 <p><b>基本にもどす</b> で、選んでいる滑り方の初期設定に戻ります。</p>
               </details>
             </dd>
@@ -3571,7 +3571,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=56c1d135"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=6eff62e7"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
