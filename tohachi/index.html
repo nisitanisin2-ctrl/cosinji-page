@@ -968,7 +968,7 @@ details.acc.check label:last-child{ border-bottom:0; margin-bottom:10px; }
 .tile .ttx{ flex:1; min-width:0; display:flex; flex-direction:column; padding:0; }
 .tile .ttx b{ padding:0; font-size:.95rem; font-weight:700; line-height:1.4; }
 .tile .ttx span{ padding:0; font-size:.75rem; line-height:1.5; color:var(--sub); }
-.tile .chev{ flex:none; width:18px; height:18px; fill:none; stroke:var(--sub); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tile .chev, .set-row .chev{ flex:none; width:18px; height:18px; fill:none; stroke:var(--sub); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
 /* コース制覇：数と 棒、コースの 丸い スタンプ、バッジ */
 .stampcard{ border-radius:18px; }
@@ -1397,6 +1397,9 @@ small{ font-size:max(.75rem, .83em); }
 .rc-pick input{ position:absolute; inset:-10px; width:calc(100% + 20px); height:calc(100% + 20px); padding:0; border:0; opacity:0; cursor:pointer; }
 .rc-sw[aria-pressed="true"], .rc-pick.on{ outline:3px solid var(--acc); outline-offset:2px; }
 .rc-pick:focus-within{ outline:3px solid var(--acc); outline-offset:2px; }
+.rc-looks{ display:flex; flex-wrap:wrap; gap:7px; }
+.rc-look{ min-height:40px; padding:0 13px; border-radius:20px; border:1px solid color-mix(in srgb, var(--text) 24%, transparent); background:var(--panel); color:var(--text); font:inherit; font-weight:700; font-size:.86rem; cursor:pointer; }
+.rc-look[aria-pressed="true"]{ outline:3px solid var(--acc); outline-offset:1px; }
 @media (max-width:359px){ .rc-box{ flex-direction:column; } .rc-pv{ width:100%; } .rc-pv svg{ width:80px; margin:0 auto; } }
 
 /* はじめての 案内（3つ）：まわりを 暗く して、その ボタンだけ 明るく */
@@ -1891,7 +1894,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 :root[data-design=b] #about-app{padding-top:20px}
 :root[data-design=b] #about-app h2{margin:0 0 10px}
 :root[data-design=b] #about-app .dsg-h{font-size:.9rem;color:var(--text)}
-:root[data-design=b] #about-app :is(.dsg-list,.set-list) button{background:var(--panel)}
+:root[data-design=b] #about-app :is(.dsg-list,.set-list) button:not(.rc-sw){background:var(--panel)}
 :root[data-design=b] #about-app .dsg-list button[aria-pressed=true]{background:var(--panel2)}
 :root[data-design=b] .lead{line-height:1.75;font-size:.945rem}
 :root[data-design=b] .keyfacts>div{border-radius:14px}
@@ -2478,6 +2481,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <div class="st-row"><span id="stGearL">種目</span><div class="st-seg" id="stGear" role="group" aria-labelledby="stGearL"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
   <label class="st-row"><span>板</span><select id="stDeck"></select></label>
   <label class="st-row"><span>滑り方</span><select id="stStyle"></select></label>
+  <label class="st-row"><span>人の形</span><select id="stLook"><option value="0">今までの形</option><option value="1">A スポーツ</option><option value="2">B アニメ</option><option value="3">C ゲームヒーロー</option><option value="4">D ロングヘア</option></select></label>
   <div class="st-row" id="stFootRow" hidden><span id="stFootL">前の足</span><div class="st-seg" id="stFoot" role="group" aria-labelledby="stFootL"><button type="button" data-v="0" aria-pressed="false">左足</button><button type="button" data-v="1" aria-pressed="false">右足</button></div></div>
   <label class="st-row"><span>コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label>
   <label class="st-row" hidden><span>雪質</span><select id="pwKindStudio"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label>
@@ -2930,7 +2934,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <p class="dsg-note">エディターが OFF の あいだは、地図に エディターの ボタンが 出ません。作った コースや 木・建物は 消えずに 残ります。</p>
   </section>
   <section class="m3dset rcset" id="rcSet" aria-labelledby="rcSetH">
-    <p class="dsg-h" id="rcSetH"><b>3Dの 人の 色</b>：フリーランや コースを すべる 人の 色を かえます。この 端末に 覚えます。</p>
+    <p class="dsg-h" id="rcSetH"><b>3Dの 人の 形と 色</b>：フリーランや コースを すべる 人の 形と 色を かえます。この 端末に 覚えます。</p>
     <div class="rc-tabs" role="tablist" aria-label="スキー と スノボ">
       <button type="button" role="tab" id="rcTabSki" aria-selected="true" aria-controls="rcList">🎿 スキー</button><button type="button" role="tab" id="rcTabBoard" aria-selected="false" aria-controls="rcList" tabindex="-1">🏂 スノボ</button>
     </div>
@@ -2950,7 +2954,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <div class="set-list rc-list" id="rcList" role="tabpanel" aria-labelledby="rcTabSki"></div>
     </div>
     <div class="btnrow"><button type="button" class="btn ghost" id="rcReset">もとの 色に もどす</button></div>
-    <p class="dsg-note">肩は 肌の 色の まま です。ひざは ズボン、ひじは 服と 同じ 色に なります。いま すべって いる 人にも すぐ つきます。</p>
+    <p class="dsg-note">いま すべって いる 人にも すぐ つきます。形は 地図の「すべりの設定」でも えらべて、見本で うごきを 見られます。</p>
   </section>
   <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
     <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
@@ -3535,10 +3539,11 @@ const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"l
 const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a00"};
 // v731：3Dの 人の 色（設定で かえる。スキー・スノボ べつ。map3d の 人に わたす）
 const RC3D={def:{ski:{helmet:"#3b3e44",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
+  LOOK:["今まで","A スポーツ","B アニメ","C ゲームヒーロー","D ロングヘア"], lookOk(n){ return Number.isInteger(n)&&n>=0&&n<this.LOOK.length; }, // v794：人の 形（0＝今まで。スキー・スノボ べつ）
   ok:h=>typeof h==="string"&&/^#[0-9a-f]{6}$/i.test(h),
-  get(){ const s=store.get("rider3d",null), o={}; for(const g of ["ski","board"]){ o[g]={}; for(const k in this.def[g]){ const v=s&&s[g]&&s[g][k]; o[g][k]=this.ok(v)?v.toLowerCase():this.def[g][k]; } } return o; },
-  set(g,k,v){ if(!this.def[g]||!(k in this.def[g])||!this.ok(v)) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=v.toLowerCase(); store.set("rider3d",s); },
-  reset(g){ const s=store.get("rider3d",null)||{}; delete s[g]; store.set("rider3d",s); } };
+  get(){ const s=store.get("rider3d",null), o={}; for(const g of ["ski","board"]){ o[g]={}; for(const k in this.def[g]){ const v=s&&s[g]&&s[g][k]; o[g][k]=this.ok(v)?v.toLowerCase():this.def[g][k]; } const n=s&&s[g]&&s[g].look; o[g].look=this.lookOk(n)?n:0; } return o; },
+  set(g,k,v){ if(!this.def[g]||!(k==="look"?this.lookOk(v):k in this.def[g]&&this.ok(v))) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=k==="look"?v:v.toLowerCase(); store.set("rider3d",s); },
+  reset(g){ const s=store.get("rider3d",null)||{}, n=s[g]&&s[g].look; delete s[g]; if(this.lookOk(n)&&n) s[g]={look:n}; store.set("rider3d",s); } }; // 色だけ もどす（形は そのまま）
 const RUN3D={openbahn:[],kids:[]}; // コースは、選んだコースだけを滑る（ほかのコースへは つなげない）
 const SHOW3D={skyvalley:["sv_dia","sv_fox","sv_eagle","sv_thunder"]}; // 3Dで、エリアを選んだときに出すコース
 var T3D=null, t3dLoading=null;
@@ -3584,7 +3589,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=7a040b02"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=2379ebdc"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -3923,11 +3928,13 @@ $("#setGuide").onclick=()=>{ showTab("map"); setTimeout(()=>GUIDE.start(true),re
   const apply=()=>{ if(T3D&&T3D.riderColors) T3D.riderColors(); };
   const pv=C=>{ const s=$("#rcPv"); if(!s) return; s.querySelectorAll("[data-p]").forEach(e=>e.setAttribute("fill",C[e.dataset.p])); s.querySelector(".rc-ski").style.display=g==="ski"?"":"none"; s.querySelector(".rc-bd").style.display=g==="board"?"":"none"; };
   function render(){ const C=RC3D.get()[g]; tS.setAttribute("aria-selected",String(g==="ski")); tB.setAttribute("aria-selected",String(g==="board")); tS.tabIndex=g==="ski"?0:-1; tB.tabIndex=g==="board"?0:-1; list.setAttribute("aria-labelledby",g==="ski"?"rcTabSki":"rcTabBoard");
-    list.innerHTML=PARTS.map(([k,n])=>{ const cur=C[k], d0=RC3D.def[g][k], cs=[[d0,"もとの 色"]].concat(PAL.filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur), nm=k==="gear"?(g==="ski"?"板（スキー）":"板（ボード）"):n; // 先頭は もとの 色
+    list.innerHTML=`<div class="rc-row" role="group" aria-label="人の 形"><b>人の 形</b><div class="rc-looks">`+RC3D.LOOK.map((n,i)=>`<button type="button" class="rc-look" data-l="${i}" aria-pressed="${C.look===i}">${n}</button>`).join("")+`</div></div>`+PARTS.map(([k,n])=>{ const cur=C[k], d0=RC3D.def[g][k], cs=[[d0,"もとの 色"]].concat(PAL.filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur), nm=k==="gear"?(g==="ski"?"板（スキー）":"板（ボード）"):n; // 先頭は もとの 色
       return `<div class="rc-row" role="group" aria-label="${nm}"><b>${nm}</b><div class="rc-sws">`+cs.map(([c,cn])=>`<button type="button" class="rc-sw" style="--c:${c}" data-k="${k}" data-c="${c}" aria-pressed="${c===cur}" aria-label="${nm}：${cn}" title="${cn}"></button>`).join("")
         +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label></div></div>`; }).join("");
     pv(C); }
-  list.addEventListener("click",e=>{ const b=e.target.closest(".rc-sw"); if(!b) return; RC3D.set(g,b.dataset.k,b.dataset.c); render(); apply(); const n=list.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
+  RC3D.show=render; // 地図の「すべりの設定」で かえた とき
+  list.addEventListener("click",e=>{ const l=e.target.closest(".rc-look"); if(l){ RC3D.set(g,"look",+l.dataset.l); render(); apply(); list.querySelector(`.rc-look[data-l="${l.dataset.l}"]`).focus(); return; }
+    const b=e.target.closest(".rc-sw"); if(!b) return; RC3D.set(g,b.dataset.k,b.dataset.c); render(); apply(); const n=list.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
   list.addEventListener("input",e=>{ const i=e.target.closest("input[type=color]"); if(!i) return; RC3D.set(g,i.dataset.k,i.value); pv(RC3D.get()[g]); apply(); }); // 色を えらんで いる 間は 見本と 3Dだけ（入力は こわさない）
   list.addEventListener("change",e=>{ if(e.target.matches("input[type=color]")) render(); });
   const tab=x=>{ g=x; render(); (g==="ski"?tS:tB).focus(); };
