@@ -3067,6 +3067,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
                 <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。<b>入れる前に戻す</b> で元の形に戻せます。</p>
+                <p><b>体のバランス</b>（スノーボード）は、体の重さと板の動きから、つりあいを取る動きを計算します。板を切り替えると上体が少し遅れてついてきて、雪の凸凹と着地は脚で吸い、崩れそうになると腕を広げて立て直します。「ターンのとき」のつまみで大きさを変えられ、0で止まります。滑る道と速さは変わりません。<b>板のねじれ</b>（「もっと細かく」の「連動」）は、前足と後ろ足を別々に傾けて板をねじる量です。</p>
                 <p><b>スキー</b>　基本・技術選・レースは、胸を谷へ向けたまま、脚と板だけを左右に動かします。ターンでは外側の脚を伸ばして板に乗り、内側の脚をたたんで腰を低くします。基本は、背中を丸めて両手を前に置き、体が起きる切り替えで両足を寄せます。「腰の高さ」を変えると、外側の脚のひざが伸び縮みします。「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
                 <p><b>ターンの沈み</b> は、ターンで外の板に体重をかけるときの腰の落とし方だけを変えます。スキーは「もっと細かく」の「腰・脚」、スノーボードは「連動」にあります。</p>
                 <p><b>場面ごとの形</b>（スキー）　ターンを、切り替え・導入・前半・最大荷重・後半の5つに分けて、場面ごとに外ひざの曲げ、すねと上体の傾き、外の手・内の手の位置、ストックの向きを決めます。場面を選ぶと見本がそこで止まるので、写真や動画の形を見ながら合わせられます。左右のターンに同じだけ効きます。片側だけ変えるときは「もっと細かく」の「左ターン」「右ターン」を使います。</p>
@@ -3629,7 +3630,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=9f80a83e"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=cc9b9abe"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
