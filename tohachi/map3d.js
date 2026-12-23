@@ -6236,7 +6236,7 @@ void main(){ float b=vD.x*.5, s=0.;
       // つまみの 強さを かけて、人の 体が 動く はんいで やわらかく 止める（左右は 体の 向きに そろえる）
       const x=BL.x, o=BL.o, W=(1-sit)*(1-(P.sk||0))*(1-(P.sym||0)), G=1-(P.grab||0), A=S*W, L=Math.max(1,.6+.4*S), fo=u.follow/100, ab=Math.min(1.3,u.absorb/75), ai=1-(P.air||0);
       o.e=m*blLim(A*BL.s[0][0],.17*L)*ai; o.ep=blLim(A*BL.s[1][0],.14*L); o.tx=m*blLim(A*G*x[0],.32*L); o.ty=m*blLim(A*G*x[1],.36*L); o.tz=blLim(A*G*x[2],.3*L); { const y=A*G*ab*x[3]*ai; o.h=y<0?blLim(y,.13*L):blLim(y,.05*L); } o.z=blLim(A*G*x[4],.04*L)*ai; o.pt=blLim(A*G*ab*x[5],.16*L);
-      o.tw=m*blLim(Math.min(1,S)*W*G*ai*(u.twist/100)*x[6],.075); o.ar=m*blLim(A*fo*x[7],.8*L); o.af=blLim(A*fo*x[8],.8*L); o.op=blLim(A*fo*x[9],.4*L); o.o=Math.max(0,1-S);
+      o.tw=m*(u.twist/100)*blLim(Math.min(1,S)*W*G*ai*x[6],.075); o.ar=m*blLim(A*fo*x[7],.8*L); o.af=blLim(A*fo*x[8],.8*L); o.op=blLim(A*fo*x[9],.4*L); o.o=Math.max(0,1-S);
       for(let k=0;k<2;k++){ const i=10+3*k; o.H[k].set(m*x[i],x[i+1],x[i+2]).multiplyScalar(A*fo); { const l=o.H[k].length(); if(l>1e-6) o.H[k].multiplyScalar(blLim(l,.17*L)/l); } o.W[k].set(m*x[i+6],x[i+7],x[i+8]).multiplyScalar(A*G*fo); { const l=o.W[k].length(); if(l>1e-6) o.W[k].multiplyScalar(blLim(l,.55*L)/l); } }
       return o; }
     // 腕：手の 位置 F（前）・R（後ろ）に、おくれ（H）・倒れる 向きに 回す 分（ar 横・af 前後）・開く 分（op）を 足す。d＝体の 軸の かたむき、w＝きく 強さ（雪を なでる・つかむ ときは 弱く）
