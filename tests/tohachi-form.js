@@ -7,10 +7,11 @@
 //
 // 角度の 決まり
 //   ひざ＝ももと すねの 間（180°＝まっすぐ）／すね＝板に 垂直な 線から 前へ たおれた 角度／上体＝腰の まん中 → 肩の まん中が 雪に 垂直な 線から 前へ たおれた 角度
-// 目標の もと
-//   最大荷重の 外の ひざ・内の ひざ：大回転の 実測。上級レーサー 1人＝外 95〜138°（力が かかる 間は 約135°）・内 67〜113°（Kröll ほか「Kinetic and kinematic comparison of alpine ski racing disciplines」）、
-//   フランス代表 20人＝外の 最大 132±9°・内の 最小 64±9°（Alhammoud ほか 2020, doi:10.3389/fspor.2020.00056）。ほかの 場面・「基本」・すね・上体は 目安。
-//   上手な 人の 動画から 角度を 測ったら、ここと leg の 表を 入れかえる
+//   脚の横・上体の横＝谷（いちばん 下る 向き）から 見て、外の 足首 → 外の 腰・腰の まん中 → 肩の まん中 が 横へ たおれた 角度（ターンの 内がわが ＋）
+// 目標の もと（v798）
+//   見本の 動画 20コマ（左右 1回ずつの ターン）を 1コマずつ 骨組みに して 読んだ：脚の横 切り替え 5°・2割の 所 44°・まん中 63°・8割 47°、上体の横は その 4〜7割、むねは いつも 谷、
+//   外の 脚は 前半が いちばん 長く 踏み込みで 少し 曲がる、弧の きつさは 切り替えで ほぼ 0 で まん中に 集まる。写真から じかに 測れない ひざ・すね・前傾は、この 見えかたに 合う ように 決めた。
+//   最大荷重の 内の ひざは 大回転の 実測とも 合う：上級レーサー 67〜113°（Kröll ほか「Kinetic and kinematic comparison of alpine ski racing disciplines」）、フランス代表 20人の 最小 64±9°（Alhammoud ほか 2020, doi:10.3389/fspor.2020.00056）
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.resolve(__dirname, '..');
@@ -22,16 +23,22 @@ catch (_) { try { ({ chromium } = require('playwright')); } catch (__) { console
 const AT = [0, 50, 110, 250, 400];                   // 見本の つまみの 位置（0〜500＝左ターン 1回）
 const SCENE = ['切り替え', '10%', '22%', '50%（最大荷重）', '80%'];
 const STYLES = ['基本', '技術選', 'レース'];           // 滑り方の 番目（ボーゲンは 表が ない）
+// 見本の 動画の 同じ 場面：脚の横 7・24・46・63・47、上体の横 3・11・20・33・31（基本を これに 合わせる。技術選は 上体を 起こし ぎみ、レースは より 低く 前へ）
 const GOAL = {
-  基本:   { 外ひざ: [126, 140, 141, 136, 128], 内ひざ: [126, 130, 118,  98, 112], すね: [23, 19, 19, 21, 23], 上体: [27, 25, 26, 32, 32] },
-  技術選: { 外ひざ: [112, 139, 139, 135, 130], 内ひざ: [112, 125,  91,  72,  90], すね: [27, 19, 21, 22, 24], 上体: [32, 28, 32, 36, 35] },
-  レース: { 外ひざ: [102, 138, 138, 134, 130], 内ひざ: [102, 122,  87,  72,  87], すね: [29, 20, 21, 23, 24], 上体: [38, 34, 39, 42, 41] },
+  基本:   { 外ひざ: [127, 156, 154, 142, 124], 内ひざ: [128, 113,  85,  70,  73], すね: [22, 13, 14, 19, 23], 上体: [13, 12, 15, 23, 18], 脚の横: [ 9, 27, 48, 64, 45], 上体の横: [-1, 12, 25, 35, 23] },
+  技術選: { 外ひざ: [119, 154, 151, 138, 120], 内ひざ: [120, 112,  84,  70,  72], すね: [24, 14, 15, 21, 25], 上体: [21, 19, 22, 31, 25], 脚の横: [ 9, 28, 50, 66, 47], 上体の横: [-4,  9, 20, 31, 23] },
+  レース: { 外ひざ: [109, 152, 149, 136, 112], 内ひざ: [110, 110,  81,  68,  68], すね: [27, 15, 16, 22, 27], 上体: [29, 28, 32, 40, 34], 脚の横: [10, 29, 52, 69, 49], 上体の横: [-7,  7, 21, 37, 29] },
 };
 const OK = 5;                                        // 見本は ±5°
-const RUN = [130, 140], HOP = 12;                    // フリーラン：ターン中の 外の ひざの まん中の 値・1コマ（1/60秒）で かわって よい 角度（v796 は 最大 15.7°）
+// フリーラン（板が 谷から 20° それたら 反対の 矢印を 押す＝谷へ むかって ターンを つなぐ。行きすぎて 約40° まで 横を 向く）
+const RUN = { 基本: [138, 152], 技術選: [133, 147], レース: [130, 144] }; // ターン中の 外の ひざの まん中の 値
+const HOP = 12;                                      // 1コマ（1/60秒）で ひざが かわって よい 角度（v796 は 最大 15.7°）
+const LATE = .1;                                     // 体が 反対へ たおれるのは、道が 反対へ 曲がり はじめてから この 秒数まで（v797 は 0.2秒 おくれて いた＝体が 板に ふられて 見える）
+const SOFT = .5, PEAK = 1.5;                         // 弧：ターンの 2割の 所の きつさは いちばん きつい 所の 5割まで（入りは ゆるく）、いちばん きつい 所は 平均の 1.5倍から（踏んで 曲がる）。見本の 動画は 3割・2倍
+const FACE = 15;                                     // 板が 谷から 25°より 横を 向いて いる ときの、むねの 向き（谷から。まん中の 値）：脚と 板だけが 左右に 動き、むねは 谷を 向いた まま
 
 // ページの 中で 測る（three.js の 名前は 使わず、行列から じかに 計算する）
-function measure() {
+function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
   const LT = .42, LS = .41, D = 180 / Math.PI, B = window.__m3d.rig().SB;   // もも・すねの 長さ（map3d.js の RIG と 同じ）
   let top = B.pelvis; while (top.parent) top = top.parent; top.updateMatrixWorld(true);
   const pt = (o, y) => { const e = o.matrixWorld.elements; return [e[4] * y + e[12], e[5] * y + e[13], e[6] * y + e[14]]; };
@@ -45,7 +52,9 @@ function measure() {
     return { knee: ang(sub(hip[k], kn), sub(an, kn)), shin: Math.atan2(dot(s, axis(ski, 2)), dot(s, axis(ski, 1))) * D, fw: axis(ski, 2), gap: Math.hypot(...sub(kn, kn2)) };
   });
   const t = sub(mid(...sh), mid(...hip)), f = [leg[0].fw[0] + leg[1].fw[0], 0, leg[0].fw[2] + leg[1].fw[2]], fl = Math.hypot(...f);
-  return { leg, trunk: Math.atan2(dot(t, f) / fl, t[1]) * D };
+  const R = [Math.cos(fall), 0, -Math.sin(fall)], lat = v => Math.atan2(dot(v, R), v[1]) * D, w = sub(sh[0], sh[1]), c = Math.atan2(-w[2], w[0]) - fall; // R：谷を 向いた 人の 左
+  leg.forEach((l, k) => { l.side = lat(sub(hip[k], pt(B.shin[k], LS / 2))); });
+  return { leg, trunk: Math.atan2(dot(t, f) / fl, t[1]) * D, side: lat(t), body: lat(sub(mid(...sh), mid(pt(B.shin[0], LS / 2), pt(B.shin[1], LS / 2)))), chest: Math.atan2(Math.sin(c), Math.cos(c)) * D };
 }
 
 function serve() {   // この リポジトリの ファイルを そのまま 出す
@@ -88,9 +97,9 @@ async function open(browser, url, style) {
       for (const at of AT) {
         await page.evaluate(v => { const t = document.querySelector('#stTime'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }, at);
         await page.waitForTimeout(250);
-        const m = await page.evaluate(measure);
+        const m = await page.evaluate(measure, 0);
         if (m.leg.some(l => l.gap > .01)) throw new Error('もも・すねの 長さが map3d.js と ちがう（measure の LT・LS を 直す）');
-        rows.push({ 外ひざ: m.leg[1].knee, 内ひざ: m.leg[0].knee, すね: m.leg[1].shin, 上体: m.trunk });
+        rows.push({ 外ひざ: m.leg[1].knee, 内ひざ: m.leg[0].knee, すね: m.leg[1].shin, 上体: m.trunk, 脚の横: m.leg[1].side, 上体の横: m.side });
       }
       console.log(`\n── 見本：${STYLES[k]}（左ターン。測った 角度／目標。✕＝${OK}°より ちがう）──`);
       for (const key of Object.keys(G)) console.log('  ' + key.padEnd(4, '　') + rows.map((r, i) => `${f(r[key])}／${G[key][i]}${mark(r[key], G[key][i])}`).join('  '));
@@ -100,27 +109,32 @@ async function open(browser, url, style) {
     await page.context().close();
 
     if (!process.argv.includes('--studio')) {
-      console.log('\n── フリーラン（センターD・時速47km〜・1.2秒ごとに 左右）──');
+      console.log('\n── フリーラン（約13° の 斜面・時速47km〜・ターンを つなぐ）──');
       for (let k = 0; k < STYLES.length; k++) {
         const { page, errs } = await open(browser, url, k);
         const log = await page.evaluate(async src => {
-          const measure = eval('(' + src + ')'), F = window.__fr, K = window.__clk, frame = () => new Promise(requestAnimationFrame), key = (t, k) => window.dispatchEvent(new KeyboardEvent(t, { key: k, code: k, bubbles: true }));
+          const measure = eval('(' + src + ')'), F = window.__fr, gr = F.ground, fall = o => Math.atan2(gr(o.x - 18, o.z) - gr(o.x + 18, o.z), gr(o.x, o.z - 18) - gr(o.x, o.z + 18)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI, K = window.__clk, frame = () => new Promise(requestAnimationFrame), key = (t, k) => window.dispatchEvent(new KeyboardEvent(t, { key: k, code: k, bubbles: true }));
           for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; // 絵は 描かない（計算だけ。はやい）
-          K.t = 1e5; K.on = true; F.go('course:centerD'); for (let i = 0; i < 90; i++) await frame();
-          const log = []; let side = '';
+          K.t = 1e5; K.on = true; F.go('course:centerD'); for (let i = 0; i < 90; i++) await frame(); F.tp(398, -11, 1.75);
+          const log = []; let side = '', to = 1;                     // to：左 ＋1・右 −1
           for (let i = 0; i < 540 && F.FR.on; i++) {
-            const g = i / 60, want = g < .5 ? '' : Math.floor((g - .5) / 1.2) % 2 ? 'ArrowLeft' : 'ArrowRight';
+            const g = i / 60; if (wrap(F.FR.h - fall(F.FR)) * to > 20) to = -to; const want = g < .5 ? '' : to > 0 ? 'ArrowLeft' : 'ArrowRight';
             if (want !== side) { if (side) key('keyup', side); if (want) key('keydown', want); side = want; }
             if (F.FR.v < 13) F.FR.v = 13;
-            await frame(); const a = measure().leg.map(l => l.knee);
-            if (g > 1.5 && !F.FR.crash && !F.FR.air) log.push([Math.max(...a), Math.min(...a)]);
+            await frame(); const o = F.FR, dn = fall(o), m = measure(dn), a = m.leg.map(l => l.knee);
+            if (g > 1.5 && !o.crash && !o.air) log.push([Math.max(...a), Math.min(...a), o.w, m.body, wrap(o.h - dn), m.chest]); // 外の ひざ・内の ひざ・曲がる 速さ・体の 横の たおれ・板の 向き・むねの 向き（谷から）
           }
           if (side) key('keyup', side); K.on = false; return log;
         }, measure.toString());
-        const turn = log.filter(a => a[0] - a[1] > 20), med = i => turn.map(a => a[i]).sort((x, y) => x - y)[turn.length >> 1], out = med(0); // 左右の ひざの 差が 20°より 大きい ＝ ターン中
+        const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1], S = STYLES[k], R = RUN[S];
+        const turn = log.filter(a => a[0] - a[1] > 20), out = mid(turn.map(a => a[0])), inn = mid(turn.map(a => a[1]));   // 左右の ひざの 差が 20°より 大きい ＝ ターン中
         let hop = 0; for (let i = 1; i < log.length; i++) hop = Math.max(hop, Math.abs(log[i][0] - log[i - 1][0]), Math.abs(log[i][1] - log[i - 1][1]));
-        const ok = out >= RUN[0] && out <= RUN[1] && hop <= HOP && !errs.length; if (!ok) bad++;
-        console.log(`  ${STYLES[k].padEnd(3, '　')} 外の ひざ ${f(out, 3)}（目標 ${RUN.join('〜')}）${ok ? '' : ' ✕'}　内の ひざ ${f(med(1), 3)}　1コマの かわり 最大 ${hop.toFixed(1)}°（${HOP}° まで）${errs.length ? '　エラー：' + errs[0] : ''}`);
+        const cross = j => log.map((a, i) => i).filter(i => i && (log[i - 1][j] > 0) !== (log[i][j] > 0)).filter((i, n, a) => !n || i - a[n - 1] > 20); // ＋と − が 入れかわる コマ
+        const W = cross(2), L = cross(3), late = mid(W.map(i => L.reduce((b, l) => Math.abs(l - i) < Math.abs(b - i) ? l : b, 1e9) - i)) / 60;     // 道が 反対へ 曲がり はじめて → 体が 反対へ たおれる
+        const arc = W.slice(1).map((e, n) => { const a = log.slice(W[n], e).map(r => Math.abs(r[2])), M = Math.max(...a); return [a[Math.round(a.length * .2)] / M, M * a.length / a.reduce((x, y) => x + y)]; });
+        const soft = mid(arc.map(a => a[0])), peak = mid(arc.map(a => a[1])), chest = mid(log.filter(a => Math.abs(a[4]) > 25).map(a => Math.abs(a[5])));
+        const X = c => c ? '' : (bad++, ' ✕'); if (errs.length) { bad++; console.log('  ✕ ページの エラー：' + errs[0]); }
+        console.log(`  ${S.padEnd(3, '　')} ひざ 外 ${f(out, 3)}（${R.join('〜')}）${X(out >= R[0] && out <= R[1])}・内 ${f(inn, 3)}・1コマの かわり 最大 ${hop.toFixed(1)}°（${HOP} まで）${X(hop <= HOP)}　体の 入れかえ ${late.toFixed(2)}秒（${LATE} まで）${X(late <= LATE)}　弧 2割の 所 ${soft.toFixed(2)}（${SOFT} まで）${X(soft <= SOFT)}・山 ${peak.toFixed(2)}倍（${PEAK} から）${X(peak >= PEAK)}　むね ${f(chest, 2)}°（${FACE} まで）${X(chest <= FACE)}`);
         await page.context().close();
       }
     }
