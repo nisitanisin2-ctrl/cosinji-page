@@ -4716,19 +4716,21 @@ void main(){ float b=vD.x*.5, s=0.;
       slx.strokeStyle=`rgba(40,58,84,${(a*.3).toFixed(3)})`; slx.lineWidth=L.w*3*dpr; slx.beginPath(); slx.moveTo(px,py); slx.lineTo(x1,y1); slx.stroke(); // 雪の 上でも 見える よう 少し 影を
       slx.strokeStyle=`rgba(255,255,255,${a.toFixed(3)})`; slx.lineWidth=L.w*1.3*dpr; slx.beginPath(); slx.moveTo(px,py); slx.lineTo(x1,y1); slx.stroke(); } }
   // ===== 雪けむり（ターンで 板の 外がわから。目線・後ろから 共通）=====
-  const SPN2=320, spP=new Float32Array(SPN2*3), spL=new Float32Array(SPN2).fill(1), spSz=new Float32Array(SPN2), spVel2=new Float32Array(SPN2*3), spAge=new Float32Array(SPN2), spMax=new Float32Array(SPN2); let spHead=0, spAny=false;
+  const SPN2=560, spK2=new Uint8Array(SPN2), spP=new Float32Array(SPN2*3), spL=new Float32Array(SPN2).fill(1), spSz=new Float32Array(SPN2), spVel2=new Float32Array(SPN2*3), spAge=new Float32Array(SPN2), spMax=new Float32Array(SPN2); let spHead=0, spAny=false;
   const spG2=new THREE.BufferGeometry(); spG2.setAttribute("position",new THREE.BufferAttribute(spP,3)); spG2.setAttribute("life",new THREE.BufferAttribute(spL,1)); spG2.setAttribute("psize",new THREE.BufferAttribute(spSz,1));
-  const spMat2=new THREE.ShaderMaterial({uniforms:{uScale:{value:500},tint:trailLight},transparent:true,depthWrite:false,
-    vertexShader:`attribute float life;attribute float psize;uniform float uScale;
-      varying float age;varying float mist;varying float seed;
+  const spMat2=new THREE.ShaderMaterial({uniforms:{uScale:{value:500},uMax:{value:94},uMe:{value:new THREE.Vector3()},tint:trailLight},transparent:true,depthWrite:false,
+    vertexShader:`attribute float life;attribute float psize;uniform float uScale;uniform float uMax;uniform vec3 uMe;
+      varying float age;varying float mist;varying float seed;varying float hang;varying float dim;
       void main(){
         age=life;mist=smoothstep(.135,.31,psize);
-        seed=fract(psize*331.7);
+        seed=fract(psize*331.7);hang=step(.37,psize);
         vec4 mv=modelViewMatrix*vec4(position,1.);
-        gl_PointSize=life>=1.?0.:min(94.,psize*(1.+mist*life*4.3)*uScale/max(.5,-mv.z));
+        gl_PointSize=life>=1.?0.:min(mix(94.,uMax,hang),psize*(1.+mist*(hang>.5?sqrt(life)*3.4:life*4.3))*uScale/max(.5,-mv.z));
         gl_Position=projectionMatrix*mv;
+        vec3 me=(viewMatrix*vec4(uMe+vec3(0.,.7,0.),1.)).xyz; float q=mv.z/min(-.5,me.z); // ただよう 雪けむりが カメラと 人の 間に 来たら うすく（すべる 形を かくさない）
+        dim=1.-.85*hang*(1.-smoothstep(.85,1.04,q))*(1.-smoothstep(.5,1.6,length(mv.xy/max(.05,q)-me.xy)));
       }`,
-    fragmentShader:`varying float age;varying float mist;varying float seed;uniform vec3 tint;
+    fragmentShader:`varying float age;varying float mist;varying float seed;varying float hang;varying float dim;uniform vec3 tint;
       void main(){
         if(age>=1.)discard;
         vec2 p=gl_PointCoord-.5;
@@ -4736,20 +4738,21 @@ void main(){ float b=vD.x*.5, s=0.;
         if(r>.5)discard;
         float swirl=sin(p.x*16.+seed*12.+age*3.)*cos(p.y*14.+age*4.);
         float feather=1.-smoothstep(.04,.5,r+swirl*.052*mist);
-        float alpha=feather*(1.-age)*(1.-age)*mix(.95,.64,mist);
+        float alpha=feather*(1.-age)*mix((1.-age)*mix(.95,.64,mist),.5*smoothstep(0.,.07,age),hang)*dim;
         vec3 cloud=mix(vec3(.37,.50,.73),tint*1.55,clamp(.73-p.y*1.24+.15*swirl,0.,1.));
         gl_FragColor=vec4(cloud,alpha);
         #include <colorspace_fragment>
       }`});
   const spPts2=new THREE.Points(spG2,spMat2); spPts2.frustumCulled=false; spPts2.renderOrder=7; scene.add(spPts2);
-  function sprayEmit(n,p,vx,vy,vz,spread,size){ for(let k=0;k<n;k++){ const i=spHead; spHead=(spHead+1)%SPN2;
+  // v798：hang＝踏み込んだ ときの 雪けむり。軽い 粉で、空気に すぐ 止められて その場に ただよい、ふくらんで 消える（約1〜2秒）
+  function sprayEmit(n,p,vx,vy,vz,spread,size,hang){ for(let k=0;k<n;k++){ const i=spHead; spHead=(spHead+1)%SPN2; spK2[i]=hang?1:0;
       spP[i*3]=p.x+(Math.random()-.5)*spread; spP[i*3+1]=p.y+Math.random()*.05; spP[i*3+2]=p.z+(Math.random()-.5)*spread;
       const j=.6+Math.random()*.8; spVel2[i*3]=vx*j+(Math.random()-.5)*1.4; spVel2[i*3+1]=vy*(.5+Math.random())+.3; spVel2[i*3+2]=vz*j+(Math.random()-.5)*1.4;
-      spAge[i]=0; spMax[i]=(size>.2?.84:.4)+Math.random()*.55; spSz[i]=size*(.55+Math.random()*.9); spL[i]=0; } spAny=true; }
-  function sprayTick(dt){ if(!spAny) return; let any=false; const dr=Math.exp(-dt*2.4);
+      spAge[i]=0; spMax[i]=(size>.2?.84:.4)+Math.random()*.55; spSz[i]=size*(.55+Math.random()*.9); spL[i]=0; if(hang){ spMax[i]=1+Math.random()*.95; spSz[i]=size*(.86+Math.random()*.28); } } spAny=true; }
+  function sprayTick(dt){ if(!spAny) return; let any=false; const dr=Math.exp(-dt*2.4), dh=Math.exp(-dt*3.6);
     for(let i=0;i<SPN2;i++){ if(spL[i]>=1) continue; spAge[i]+=dt; const l=spAge[i]/spMax[i]; if(l>=1){ spL[i]=1; continue; } any=true; spL[i]=l;
-      spVel2[i*3+1]-=(spSz[i]>.2?4.6:7.8)*dt; spVel2[i*3]*=dr; spVel2[i*3+2]*=dr; spP[i*3]+=spVel2[i*3]*dt; spP[i*3+1]+=spVel2[i*3+1]*dt; spP[i*3+2]+=spVel2[i*3+2]*dt; }
-    spG2.attributes.position.needsUpdate=spG2.attributes.life.needsUpdate=spG2.attributes.psize.needsUpdate=true; spMat2.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360)); spAny=any; needDraw=true; }
+      if(spK2[i]){ spVel2[i*3+1]=(spVel2[i*3+1]-1.5*dt)*dh; spVel2[i*3]*=dh; spVel2[i*3+2]*=dh; } else { spVel2[i*3+1]-=(spSz[i]>.2?4.6:7.8)*dt; spVel2[i*3]*=dr; spVel2[i*3+2]*=dr; } spP[i*3]+=spVel2[i*3]*dt; spP[i*3+1]+=spVel2[i*3+1]*dt; spP[i*3+2]+=spVel2[i*3+2]*dt; }
+    spG2.attributes.position.needsUpdate=spG2.attributes.life.needsUpdate=spG2.attributes.psize.needsUpdate=true; spMat2.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360)); spMat2.uniforms.uMax.value=Math.max(94,.17*renderer.domElement.height); spMat2.uniforms.uMe.value.copy(riderM.position); spAny=any; needDraw=true; }
   // ===== 新雪の 雪煙（v750・v751、v789 で 細かい 粒に）=====
   //  外がわは 実際の 進路の 曲がり（向きの かわる 速さ×速さ＝横の 力。左ターンが ＋）で 決める。スティックや 体の かたむきでは 決めない
   //  雪は 外スキーの 外の エッジ（ボードは 外がわの ふち）から 外・上へ 飛ぶ。粉は ふくらみながら その場で ゆっくり 落ち、うすく なって 消える
@@ -5305,21 +5308,26 @@ void main(){ float b=vD.x*.5, s=0.;
   //  o・i＝ターンの 外・内の 手の ずらし（外, 上, 前）、yw＝上体の ひねりに ついていく 量
   //  v740：a0＝この 形の 基本の 腕の 角度（👐 で 決めた もの：二の腕 前後・開き、ひじから 先 上下・内外。°）、u0＝ターンで 二の腕（肩 → ひじ）を 開く 角度（°。v783。前は 手を 外へ 広げる 量 cm）、k0＝ターンで 腰を 落として 板に 荷重を かける 量（cm。v742。ボーゲンは もとから ターンで しずむので 0）。
   //  f・d・w・el は「ゆっくり → 速い」の ちがいを とる もとの 形（v739 の 案：1＝0・2＝14・3＝8・4＝14・5＝12・6＝8）
-  //  v797：leg＝ターンの 脚の 角度の 表（°。ボーゲンは なし）。turnMotion の 5つの 場面［切り替え, 導入, 前半・伸展, 最大荷重, 後半・解放］を なめらかに まぜ、poseSki が 外の 脚から 腰の 位置を 決める。
-  //   kn＝外の 脚の ひざ（180＝まっすぐ）、sh＝外の 脚の すねの 前傾（板に 垂直な 線から）、tr＝上体の 前傾。内の 脚は 雪の 面に 合わせて 曲がる（表は いらない）。eye＝目線の カメラを 前へ 出す 量（m）。f0＝足の 開きの 基本（cm。ないと 36）。
-  //   最大荷重は 実測から：大回転の 上級レーサー（外の ひざ 95〜138°、力が かかる 間は 約135°・内の ひざ 67〜113°。Kröll ほか）、フランス代表 20人（外の 最大 平均 132°・内の 最小 平均 64°。Alhammoud ほか 2020）。
-  //   ほかの 場面と「基本」は 目安。上手な 人の 腰が 低いのは、体が たおれて 内の 脚が たたまれる から：「腰を 落とす」で 外の ひざを 曲げると 両脚の スクワットに なる（v742〜796 は 外の ひざが いつも 約110°）。
+  //  v797：leg＝ターンの 形の 表（ボーゲンは なし）。turnMotion の 5つの 場面［切り替え, 導入, 前半・伸展, 最大荷重, 後半・解放］を なめらかに まぜ、poseSki が 外の 脚から 腰の 位置を 決める。
+  //   kn＝外の 脚の ひざ（°。180＝まっすぐ）、sh＝外の 脚の すねの 前傾（板に 垂直な 線から）、tr＝上体の 前傾。内の 脚は 雪の 面に 合わせて 曲がる（表は いらない）。eye＝目線の カメラを 前へ 出す 量（m）。f0＝足の 開きの 基本（cm。ないと 36）。
+  //  v798：lt＝上体の 横の たおれ（脚の たおれの 何割）、arm＝外の 腕を 広げる 量（0〜1。「深回り」の「外腕を横へ」「外ストック」に かける）、st＝切りかえでの 足の 間の 半分（m）、face＝むねを 谷へ 向ける 割合（1＝いつも 谷）。
+  //   数字の もと：見本の 動画 20コマ（左右 1回ずつの ターン）から 読んだ 骨組み。雪の もようで カメラの 動きを ひいて、道の 曲がりも 測った（下の PRSK）。真正面から 見て：
+  //    脚の たおれ（外の 足首 → 腰）　切りかえ 5°・2割の 所 44°・まん中 63°・8割 47°。入りから すばやく たおれ、深い ところが 長い
+  //    上体の たおれ（腰 → 肩）　　　　切りかえ 3°・2割 18°・まん中 33°・8割 31°。脚の 4〜7割で、入りは 脚だけが 先に 出て、上体は あとから。肩の 線は それより 水平に 近い（23〜28°）。むねは いつも 谷（カメラ）を 向く
+  //    外の 脚は 前半が いちばん 長い（ほぼ まっすぐ）→ 踏み込みで 少し 曲がり、終わりで ゆるむ。外の 手は 前半から 肩の 高さで 横へ、終わりで 腰の 前へ。内の 手は 雪の すぐ 上（約15cm）
+  //   最大荷重の 内の ひざは 実測とも 合う（大回転の 上級レーサー 67〜113°：Kröll ほか、フランス代表 20人の 最小 平均 64°：Alhammoud ほか 2020）。技術選・レースは 同じ 動きで、より 低く・上体は 技術選が 起こし ぎみ、レースが 前へ。
+  //   上手な 人の 腰が 低いのは、体が たおれて 内の 脚が たたまれる から：「腰を 落とす」で 外の ひざを 曲げると 両脚の スクワットに なる（v742〜796 は 外の ひざが いつも 約110°）。
   //   角度を たしかめる：node tests/tohachi-form.js
   // v772：ボーゲンの ハの字は 板の 先が 重ならない はばで：先の すき間 約 6cm（板の 先の いちばん 広い 所で はかる。ターンで 片方の 板が 前に 出ても 6cm 以上）。
   //  足の 間の 半分（m）を ハの字の 角度（片方 .25×(.8＋.2×ブレーキ) rad：ふだん 11.5°、ブレーキで 14.3°）から 決める（足の 間 約 46cm → 54cm）。前は 先が 約 5cm 重なって いた
   const bogW=bk=>.078+.772*Math.sin(.25*(.8+.2*Math.max(0,Math.min(1,bk||0))));
   const ARMS=[
-    {no:2,rp:0,pk:.68,n:"基本（手は体の前）",f:[.22,.23],d:[.25,.26],w:[.18,.18],el:[[.5,-.8,-.2],[.52,-.78,-.25]],pd:[[.15,-.62,-.77],[.2,-.5,-.84]],o:[.05,.09,.06],i:[.05,-.05,-.1],yw:.85,a0:[-24,30,44,24],u0:20,k0:10,
-      leg:{kn:[126,132,140,138,128],sh:[23,22,20,21,23],tr:[38,37,34,37,40],eye:.15}},
+    {no:2,rp:0,pk:.84,n:"基本（踏み込むカービング）",f:[.22,.23],d:[.25,.26],w:[.18,.18],el:[[.5,-.8,-.2],[.52,-.78,-.25]],pd:[[.15,-.62,-.77],[.2,-.5,-.84]],o:[.05,.09,.06],i:[.05,-.05,-.1],yw:.85,a0:[-24,30,44,24],u0:20,k0:10,f0:45,
+      leg:{kn:[128,148,156,146,126],sh:[20,16,13,18,22],tr:[20,19,19,22,23],lt:[.5,.74,.72,.62,.6],arm:[.05,.15,.7,.95,.1],st:.17,face:.9,eye:.1}},
     {no:3,rp:1,pk:.92,n:"技術選（大回り・前で少し広め）",f:[.28,.3],d:[.24,.27],w:[.29,.31],el:[[.956,-.118,-.06],[.954,-.109,-.074]],pd:[[.24,-.6,-.76],[.3,-.45,-.84]],o:[.06,.1,.08],i:[.05,-.06,-.09],yw:.75,a0:[12,44,48,42],u0:25,k0:12,f0:45,
-      leg:{kn:[112,124,137,137,120],sh:[26,24,21,22,24],tr:[44,42,39,43,46],eye:.1}},
+      leg:{kn:[120,140,150,142,122],sh:[23,19,16,20,24],tr:[31,29,28,32,33],lt:[.45,.5,.46,.4,.42],arm:[.08,.25,.85,1,.2],st:.16,face:.8,eye:.1}},
     {no:7,rp:3,pk:.98,n:"レース（低く前）",f:[.3,.33],d:[.3,.33],w:[.26,.27],el:[[.959,-.164,-.026],[.942,-.14,-.054]],pd:[[.16,-.5,-.85],[.19,-.35,-.92]],o:[.05,.06,.07],i:[.05,-.04,-.1],yw:.7,a0:[-33,40,36,-9],u0:28,k0:14,f0:45,
-      leg:{kn:[102,118,135,136,112],sh:[28,25,22,22,26],tr:[52,49,46,51,54],eye:.1}},
+      leg:{kn:[110,132,146,140,114],sh:[26,22,18,21,26],tr:[42,40,38,42,44],lt:[.5,.6,.56,.52,.5],arm:[.05,.15,.6,.8,.15],st:.15,face:.68,eye:.1}},
     {no:11,rp:5,pk:.22,n:"ボーゲン（ハの字ですべる）",bogen:1,f:[.22,.22],d:[.18,.18],w:[.19,.19],el:[[.681,-.618,-.274],[.681,-.618,-.274]],pd:[[.16,-.55,-.82],[.16,-.5,-.85]],o:[.06,.04,.03],i:[.05,-.02,-.05],yw:.5,a0:[12,33,25,-1],u0:18,k0:0}
   ]; let armIdx=0;
   const armOfRp=r=>Math.max(0,ARMS.findIndex(A=>A.rp===r)); // リプレイの 番号（rp）→ 今の 番目。けした 形（2・4）で のこした リプレイは 基本の 形で 見せる
@@ -5348,13 +5356,15 @@ void main(){ float b=vD.x*.5, s=0.;
   // v783：前の「腕の広がり」（s、cm：手だけを 外へ 広げて いた）は 二の腕の 角度へ 引きつぐ（1cm ≒ 2.5°：手が 外へ 出る はばが だいたい 同じ）
   function armOldS(all,backup){ let c=false; if(all&&typeof all==="object") for(const id in all){ const S=all[id]; if(!S||typeof S!=="object"||!("s" in S)) continue; const v=+S.s; if(S.u==null&&S.s!=null&&isFinite(v)) S.u=armUpDg(v*2.5); delete S.s; if(!Object.keys(S).length){ if(backup) all[id]=null; else delete all[id]; } c=true; } return c; }
   if(armOldS(armAdj)) store.set("armAdj",armAdj);
-  // v797：脚を 角度の 表（leg）で 決める ように したので、脚と 腰の つまみ（前は ほとんど 効いて いなかった）と 前傾の 覚えを 1回だけ 基本に もどす。手・顔・足の 開きなどは そのまま。前の 値は armAdj796 に のこす
-  if(store.get("legForm",0)!==1){
-    const moved=/^(deep|k|sink|height|shift|extend|pull|advance|timing|pitch|phase\d\d(lift|fore|pitch))$/, old=JSON.parse(JSON.stringify(armAdj)); let changed=false;
-    for(const id of [2,3,7]){ const S=armAdj[id]; if(!S||typeof S!=="object") continue; for(const k of Object.keys(S)) if(moved.test(k)){ delete S[k]; changed=true; } if(!Object.keys(S).length) delete armAdj[id]; }
-    if(changed){ store.set("armAdj796",old); store.set("armAdj",armAdj); }
-    store.set("legForm",1);
-  }
+  // v797：脚を 角度の 表（leg）で 決める ように したので、脚と 腰の つまみ（前は ほとんど 効いて いなかった）と 前傾の 覚えを 1回だけ 基本に もどす。前の 値は armAdj796 に のこす
+  // v798：腕の 出し入れ・上体の 向き・足の 開きも 表で 決める ように した（見本の 動画に 合わせた 形）。この つまみも 1回だけ 基本に もどす。前の 値は armAdj797 に のこす。手の 細かい 位置・ひじ・顔などは そのまま
+  { const done=+store.get("legForm",0)||0;
+    if(done<2){
+      const leg=/^(deep|k|sink|height|shift|extend|pull|advance|timing|pitch|phase\d\d(lift|fore|pitch))$/, arm=/^(bank|touch|wing|poleOut|counter|level|f)$/, old=JSON.parse(JSON.stringify(armAdj)); let changed=false;
+      for(const id of [2,3,7]){ const S=armAdj[id]; if(!S||typeof S!=="object") continue; for(const k of Object.keys(S)) if(done<1&&leg.test(k)||arm.test(k)){ delete S[k]; changed=true; } if(!Object.keys(S).length) delete armAdj[id]; }
+      if(changed){ store.set(done<1?"armAdj796":"armAdj797",old); store.set("armAdj",armAdj); }
+      store.set("legForm",2);
+    } }
   const ARM_SKX=25, armSkCm=v=>{ v=+v; return isFinite(v)?Math.max(0,Math.min(ARM_SKX,Math.round(v))):0; }; // v742：ターンで 腰を 落として 板に 荷重を かける 量（cm。0＝落とさない）
   const ARM_FTN=20, ARM_FTX=60, ARM_FT0=36, armFtCm=v=>{ v=+v; return isFinite(v)?Math.max(ARM_FTN,Math.min(ARM_FTX,Math.round(v))):ARM_FT0; }; // v743：ターンで 足を 開く 最大（雪の 上の 左右の ブーツの 中心の 間 cm。基本 36＝v731 からの 上限）
   const armCur=A=>{ const S=armAdj[A.no]||{}, add=k=>deepAdd(A.no,k,deepOf(S)); return {a:(armOk(S.a)?S.a:A.a0).map((x,i)=>Math.max(ARMA[i][0],Math.min(ARMA[i][1],x+add("a"+i)))),u:armUpDg((S.u!=null?+S.u:A.u0)+add("u")),k:armSkCm((S.k!=null?+S.k:A.k0)+add("k")),f:armFtCm((S.f!=null?+S.f:A.f0||ARM_FT0)+add("f"))}; };
@@ -5362,12 +5372,12 @@ void main(){ float b=vD.x*.5, s=0.;
   const formProfiles={
     2:[[-4,-1,2,-2,-1],19,97,69,45,{
       phase00pitch:5,phase10pitch:5,phase00wide:-7,phase10wide:-6,
-      bank:0,sink:3,touch:0,wing:0,poleOut:0,pull:0,extend:1,advance:1,timing:0,
-      height:-4,shift:0,inside:6,lead:-2,pitch:0,counter:-7,level:-12,look:0,
+      bank:6,sink:3,touch:45,wing:90,poleOut:80,pull:0,extend:1,advance:1,timing:0,
+      height:-4,shift:0,inside:6,lead:-2,pitch:0,counter:0,level:0,look:0,
       innerF:5,innerY:4,innerW:4,innerP:0,outerF:4,outerY:0,outerW:-1,outerP:0
     }],
-    3:[[-7,-2,3,-4,-2],16,92,75,75,{inside:4,counter:10,bank:17,lead:3,wing:30,touch:20,poleOut:20,innerF:5,innerY:4,innerW:2}],
-    7:[[-8,-3,3,-5,-3],18,94,60,85,{pitch:7,height:-3,inside:4,lead:4,counter:8,bank:20,wing:25,touch:20,look:6,innerF:5,innerY:3}],
+    3:[[-7,-2,3,-4,-2],16,92,75,75,{inside:4,counter:4,bank:17,lead:3,wing:70,touch:45,poleOut:55,innerF:5,innerY:4,innerW:2}],
+    7:[[-8,-3,3,-5,-3],18,94,60,85,{pitch:7,height:-3,inside:4,lead:4,counter:4,bank:20,wing:32,touch:45,poleOut:40,look:6,innerF:5,innerY:3}],
     11:[[-1,0,1,-2,-1],6,88,110,48,{inside:-3,pitch:3,level:5,outerF:4}],
     free:[[-5,-2,2,-2,-1],12,84,95,62,{Hrise:8,Htilt:6,Tout:7,Tfan:40,Ttouch:25}],
     duck:[[-7,-3,1,-2,-3],8,78,120,86,{flex:5,follow:82,Hfan:35,Tfan:35,Ttouch:0}],
@@ -5940,7 +5950,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // v797：ひざの 角度 a（rad、π＝まっすぐ）→ 腰の つけねから 足首までの 長さ。長さ L → 足首から 見た「脚の 線」と すねの 間の 角度
     const kneeL=a=>Math.sqrt(LT*LT+LS*LS-2*LT*LS*Math.cos(a)), shinA=L=>Math.acos(Math.max(-1,Math.min(1,(LS*LS+L*L-LT*LT)/(2*LS*L))));
     function poseSki(P){ romS=0; const cs0=P.cs||0, vS0=sst(5,13,P.v||0), Bw=(ARMS[armIdx]||{}).bogen?(1-(P.sk||0))*(1-P.air):0, B=SB, c=P.c, tk=P.tk, ai=P.air, s=P.s, ti=P.ti, plow=Bw*(.8+.2*P.bk), dc=P.dc||0, gr=P.grab||0, sk=P.sk||0, ph=P.ph||0, q=ph%1, dk=(P.dk||0)*(1-sk), dkH=dk*(1-gr),
-        th=Math.max(-1.45,Math.min(1.45,P.lean+cs0)), cTh=Math.cos(th), sTh=Math.sin(th), lw0=.1+.008*ti-.008*P.bk*(1-Bw)+.012*dc*(1-Bw), Wx0=(ARMS[armIdx]||{}).lwx||LWX, Wx=(ARMS[armIdx]||{}).f0?LWX+(Wx0-LWX)*(1-P.bk):Wx0, lwS=lw0+(Math.min(Wx,Math.max(lw0/Math.max(.3,cTh),Wx>LWX?lw0+(Wx-lw0)*sst(.1,.75,Math.abs(th)):0))-lw0)*(1-ai), // v743：Wx＝👐 の「足の 開き」（半分）。36cm より 広く すると 体が たおれるほど（約43°で）その はばまで 開く
+        th=Math.max(-1.45,Math.min(1.45,P.lean+cs0)), cTh=Math.cos(th), sTh=Math.sin(th), lw0=.1+.008*ti-.008*P.bk*(1-Bw)+.012*dc*(1-Bw)+(((ARMS[armIdx]||{}).leg||{}).st-.1||0)*(1-sk)*(1-ai)*(1-tk)*(1-gr)*(1-P.bk), Wx0=(ARMS[armIdx]||{}).lwx||LWX, Wx=(ARMS[armIdx]||{}).f0?LWX+(Wx0-LWX)*(1-P.bk):Wx0, lwS=lw0+(Math.min(Wx,Math.max(lw0/Math.max(.3,cTh),Wx>LWX?lw0+(Wx-lw0)*sst(.1,.75,Math.abs(th)):0))-lw0)*(1-ai), // v743：Wx＝👐 の「足の 開き」（半分）。36cm より 広く すると 体が たおれるほど（約43°で）その はばまで 開く
         lw=bogW(P.bk)*Bw+lwS*(1-Bw), // v772：ボーゲンは 板の 先が 重ならない はば（bogW）。v738：Lw＝踏んばり（速い ターンの 横の 力。体が 新しい ターンの 内へ たおれてから）：外の 脚を のばし（ひざ 約36°）、腰を 内へ、板を もっと たおす。v731：th＝体から 見た 雪の 面の かたむき。lw＝雪の 上で はかる 板と 板の 間の 半分：体から 見た 足の 間（腰の はば 約20cm）は かえず、雪が かたむく（急な 斜面・深い ターン）と 雪の 上では ひろがる。ただし LWX まで。ボーゲンの ハの字は べつ
         Lw=Math.max(0,Math.min(1,P.ld||0))*(1-sk)*(1-Bw)*(1-ai)*(1-tk), sgB=P.lean>0?1:P.lean<0?-1:0, hcS=(ARMS[armIdx]||{}).bogen?0:skHC(P.lean,s,ti,P.ld,sk,ai,tk,1,P.v), eA=(.07+.1*dc)*ti*(1-sk)*(1-Bw)*(1-ai), eL=.1*Lw*sgB, fa=P.v2===0?0:Math.max(-.05,Math.min(.09,.55*(P.ps||0)))*(1-sk)*(1-ai)*(1-Bw), spF=sst(8.3,16.7,P.vP>=0?P.vP:P.v||0)*(1-sk)*(1-ai)*(1-Bw)*(1-tk), D=(P.snk||0)*(1-sk)*(1-ai)*(1-tk), // v730：eA＝板を 体より 深く たおす（v731：雪に 対して 70° まで）、fa＝前後の 重心（加速で 前。減速でも うしろへは 少しだけ）。v741：spF＝速さ（時速 30km → 60km）で 腰を 落とし、上体を 前へ たたむ（写真の 速い カービング。v742：速さが 落ちても ゆっくり もどす）。v742：D＝ターンの 沈み込み（m）
         fw=(P.fw!=null?P.fw:.7*sst(4,18,P.v||0))*(1-sk)*(1-ai)*(1-Bw), cO=.22+.5*ti+.1*Math.max(0,Math.min(1,((P.v||0)-8)/14)), cP=Math.max(c,cO); // v731：fw＝速さ・急な 斜面で 前傾（記録に ない ときは 速さから）、cP＝ターンの 中も 前の 版の 曲げで 上体を 前へ
@@ -5962,7 +5972,7 @@ void main(){ float b=vD.x*.5, s=0.;
           g.position.x-=dy*sTh; g.position.y+=dy*cTh;
         }
         const rz=sd*f[4]*sk+sd*.1*plow-s*eA-eL-hcS; g.rotation.set(-.14*ai*(1-dk)+.04*dk-.08*gr-(P.powder?P.nose:0),-sd*.25*plow+sd*f[3]*sk,rz+(th+Math.max(-1.22,Math.min(1.22,rz-th))-rz)*(1-sk)); g.updateMatrix(); } // v731：板の 開き（ヨー）は ハの字・スケーティング だけ。雪に 対する 板の たおれは 70° まで // ハの字は 内エッジで。カービングは 板を ターンの 内へ もう少し たおす
-      for(let k=0;k<2;k++) skiBend(k,.05*(P.snL||0)*(1+.6*(P.prs||0))*(1+.35*dpH-.3*dpL)*Math.tan(Math.min(1.05,Math.abs(th)))*((k?-1:1)===-s?1:.4)*(1-sk)*(1-ai)*(1-.7*Bw)); // v742：荷重で 板が たわむ（外の 板ほど。エッジ角の tan に 比例＝サイドカーブの 板が 雪に 食いこむ 形。たおすほど 大きく、最大 約9cm）
+      for(let k=0;k<2;k++) skiBend(k,.05*(P.snL||0)*(1+.6*Math.min(P.prs||0,1.6))*(1+.35*dpH-.3*dpL)*Math.tan(Math.min(1.05,Math.abs(th)))*((k?-1:1)===-s?1:.4)*(1-sk)*(1-ai)*(1-.7*Bw)); // v742：荷重で 板が たわむ（外の 板ほど。エッジ角の tan に 比例＝サイドカーブの 板が 雪に 食いこむ 形。たおすほど 大きく、最大 約9cm）
       const t=P.t||0; let hipZ=(-.095-.04*c+.04*ti*(1-.5*Bw)-.07*tk+.02*plow+.03*ai)*(1-sk)+.06*sk+.35*fa+.035*xo+.015*fw, hipX=(s*.05*ti+sgB*.06*Lw)*(1-sk)*(1-2*Bw)+hx; let hipY=.84-.17*Math.max(c,.85*cO*(1-.6*sst(.35,.95,Math.abs(th))*(1-Bw)))-(.27-.16*ai)*tk-.07*plow-.1*ai-.04*gr+.045*sk-.2*dc-dip*.8+.007*nz(t,1.3)*(1-sk)-.025*fw-.045*spF*(1-.5*dc)-D; // ボーゲンの ターンは 腰を 外の 板の 上へ。v731：切りかえは 腰を 前へ（次の ターンへ ぬける）。v735：腰を うしろへ 引かない（ターン・深い ターン・ボーゲンでも 足の 上。すねと 上体は ほぼ 平行）
       let yT=P.cr+.2*hx+.03*nz(t,.7)*(1-sk), kU=.86-.06*dc,pT=.47+.22*cP+.6*tk+.08*ai+.25*gr+.11*sk+.3*cr+.1*Bw+.04*dc+.07*fw+.07*spF-.18*Lw*(1-.55*spF)+1.1*D+.02*nz(t,.9), roll=P.lean*kU-.6*hx+s*.07*ti*Bw; // v735：上体は かたむきの 86% を もどして 起こす（アンギュレーション。肩の 線を 水平に 近く、上体は 外の スキーの 上）。深い ターンは 少しだけ 内へ。ボーゲンも すねと 平行に 近く 前へ
       hipY+=adj.height*.01*freePose+P.motion.y; hipZ+=adj.shift*.01*freePose+P.motion.z;
@@ -5970,7 +5980,10 @@ void main(){ float b=vD.x*.5, s=0.;
       pT+=adj.pitch*radB*freePose+P.motion.pitch;
       yT-=s*adj.counter*radB*turnPose;
       roll+=s*adj.level*radB*turnPose;
-      const pel=[.45*Math.max(0,pT-.08),P.cr*.4+.9*hx,P.lean*.36-.4*hx], pq=pelQ(new THREE.Quaternion(),pel,0,0,0,"ZYX"), An=[0,1].map(k=>V().set(0,SKA,-.092).applyMatrix4(SK[k].matrix)), hj=[0,1].map(k=>V().set(k?-HJ:HJ,0,0).applyQuaternion(pq)); // 骨盤（むねの 前の かたむきの 45%・ひねりの 4割。v735：かたむきの 36% を もどす＝腰も 水平に 近く）と 脚の つけね
+      // v798：上体の 横の たおれは 表（lt）で：脚の たおれの 何割か（入りは 脚だけ 先に 内へ。つまみの「外傾」は その上に 足す）。aU＝上体を 起こす 角度（腕も いっしょに 回る）
+      const LG=ARMS[armIdx].leg, legW=B.legW=LG?freePose*(1-P.bk):0, atS=a=>a.reduce((v,x,i)=>v+x*P.motion.stage[i],0); let aU=P.lean*kU;
+      if(legW>0&&LG.lt){ const q=(P.lean*(1-atS(LG.lt))-aU)*legW; aU+=q; roll+=q; }
+      const pel=[.45*Math.max(0,pT-.08),P.cr*(.4+.25*legW)+.9*hx,P.lean*(.36-.2*legW)-.4*hx], pq=pelQ(new THREE.Quaternion(),pel,0,0,0,"ZYX"), An=[0,1].map(k=>V().set(0,SKA,-.092).applyMatrix4(SK[k].matrix)), hj=[0,1].map(k=>V().set(k?-HJ:HJ,0,0).applyQuaternion(pq)); // 骨盤（むねの 前の かたむきの 45%・ひねりの 4割。v735：かたむきの 36% を もどす＝腰も 水平に 近く。v798：表が ある 形は ひねりの 6.5割・もどすのは 16%＝腰も 谷へ 向け、脚と いっしょに たおし、肩の 線だけ 水平に 近づける）と 脚の つけね
       { const wO=Math.max(sst(.45,1.05,Math.abs(th))*ti,Lw)*(1-sk)*(1-Bw)*(1-ai)*(1-tk); if(wO>0){ const kO=Lw>.05&&sgB?(sgB>0?1:0):(th>0?1:0), A=An[kO], dx=hipX+hj[kO].x-A.x, dz=hipZ+hj[kO].z-A.z, rO=.77+.02*Lw-.07*spF-.95*D, r=rO*rO-dx*dx-dz*dz; if(r>0){ const yO=A.y-hj[kO].y+Math.sqrt(r); if(yO>hipY) hipY+=(yO-hipY)*wO; } } } // v731：深く たおす ターン・急な 斜面では 下（外）の 脚を 長く（v732：ひざ 約45°。腰を かがめて すわらない）して 雪を おし、内の 脚を たたむ（板を はなさずに）
       hipZ+=.01*adj.advance*cross;
       hipY+=.01*(adj.extend*extendPhase-adj.pull*cross-adj.sink*apex);
@@ -6001,12 +6014,11 @@ void main(){ float b=vD.x*.5, s=0.;
       // v797：ターンの 脚は 角度の 表（ARMS の leg）で 決める：外の 脚の ひざと すねの 角度から 腰の 位置を じかに 出し、内の 脚は 雪の 面に 合わせて 曲げる（下の legs）。
       //  上の 計算（腰の 高さを 足し引き して、すねが ブーツの はんい BFX に おさまる 所まで 上げる）だけだと、いつも BFX に はりついて 外の ひざが 約110° の まま・腰の つまみも 効かなかった。
       //  クローチング・ブレーキ・空中・こぎ出しは 上の 計算の まま（legW で なめらかに 入れかわる）
-      const LG=ARMS[armIdx].leg, legW=B.legW=LG?freePose*(1-P.bk):0;
-      if(legW>0){ const X=ARMS[armIdx], W=P.motion.stage, at=a=>a.reduce((v,x,i)=>v+x*W[i],0)*DG, df=k=>adj[k]-X.base[k], d=P.dt||0, kn=at(LG.kn), sh=at(LG.sh);
+      if(legW>0){ const X=ARMS[armIdx], at=a=>atS(a)*DG, df=k=>adj[k]-X.base[k], d=P.dt||0, kn=at(LG.kn), sh=at(LG.sh);
         const c0=.3+.12*Math.max(0,Math.min(1,((P.v||0)-8)/14))-.06*ti+.36*xo; SKF.cb=d>0&&d<.25&&SKF.cb!=null?SKF.cb+(c0-SKF.cb)*(1-Math.exp(-d*7)):c0; // ふだんの 曲げ（riderPose の rC と 同じ 式）。これを こえる ぶん＝着地・くぼみ・登りで ひざを 曲げる
         const give=Math.max(0,c-SKF.cb-.05), more=(P.snk||0)-(P.snL||0)*snV(P.vP>=0?P.vP:P.v||0)*(X.k0||0)*.01; // 「ターンの沈み」を 基本から 動かした 分
         let L=kneeL(kn)+P.motion.y+.01*(df("height")+df("extend")*extendPhase-df("pull")*cross-df("sink")*apex)-more-.34*give**1.5+.003*nz(t,1.3);
-        L=-softTo(-softTo(L,.785,.806),-.6,-.53); // ひざは 約150°（のばしきらない）〜 約80° まで
+        L=-softTo(-softTo(L,.795,.816),-.6,-.53); // ひざは 約158°（のばしきらない）〜 約80° まで
         const z0=LS*Math.sin(sh)-LT*Math.sin(Math.PI-kn-sh)+.35*fa+.01*(df("shift")+df("advance")*cross)+P.motion.z, sa=shinA(L), z=Math.max(L*Math.sin(.07-sa),Math.min(L*Math.sin(BFX-.03-sa),z0)); // 腰の 前後（足首から）。すねは ブーツの はんいの 中：深く 曲げた ときは 腰を うしろへ、上体を 前へ
         const az=[0,1].map(k=>An[k].z-hj[k].z), hz=az[0]+(az[1]-az[0])*(.5+.5*Math.tanh(P.lean/.05))+z; let y=9; // 外の 脚（下の 脚）が この 長さに なる 高さ＝両脚で 低い ほう
         for(let k=0;k<2;k++){ const dx=hipX+hj[k].x-An[k].x, dz=hz-az[k]; y=Math.min(y,An[k].y-hj[k].y+Math.sqrt(Math.max(.02,L*L-dx*dx-dz*dz))); }
@@ -6051,7 +6063,7 @@ void main(){ float b=vD.x*.5, s=0.;
         //  どれも 小さく（体を ひねらない・内へ 乗らない）。止まる ときは 両手を 前（谷）へ
         //  v736：速い ターンでも はばは ほぼ そのまま（約70cm）。内の 手は 上体の ひねりに 半分だけ ついていき（体の まん中へ 寄らない）、内・外の ずらしは かたむき e に 合わせる（小回りの 切りかえで 片手だけ 開かない）
         const e=Math.min(1,Math.abs(P.lean)/.5), eo=sst(0,.12,e)*.35+.65*e, yH=yT*AR.yw*(1-.55*out-.5*ins), cy=Math.cos(yH), syw=Math.sin(yH), swg=fin*(s===-sd?ti:0), enI=ent*ins, cmp=1-.03*ti*vS0;
-        const iw=Math.max(0,Math.min(1,sd*P.lean/.12)), ow=Math.max(0,Math.min(1,-sd*P.lean/.12)), kA=kU-.12*iw+.08*ow, cA=Math.cos(P.lean*kA), sA=Math.sin(P.lean*kA);
+        const iw=Math.max(0,Math.min(1,sd*P.lean/.12)), ow=Math.max(0,Math.min(1,-sd*P.lean/.12)), aA=aU+P.lean*(-.12*iw+.08*ow), cA=Math.cos(aA), sA=Math.sin(aA);
         // v783：ターンで 二の腕を 開く（フォームの「二の腕の開き」、0＝開かない）。ニュートラル（まっすぐ・切りかえ）では ふつうの 位置、ターンで 体が かたむくほど ひじを 外へ 開いて バランスを とる（v739〜782 は 手だけを 外へ 動かして いて、ひじから 先が 開いて 見えた）
         let opA=(AR.up||0)*DG*sst(.04,.5,Math.abs(P.lean))*freePose*(1-.45*dc*ins);
         const ax=sd*(g(AR.w)+AR.o[0]*eo*out+AR.i[0]*e*ins)*cmp, ay=-g(AR.d)+.02*pl+AR.o[1]*eo*out+AR.i[1]*e*ins+.015*swg+.01*enI-.015*xo, az=g(AR.f)+.05*pl+AR.o[2]*eo*out+(AR.i[2]+.03)*e*ins+.14*P.bk+.05*swg+.03*enI+.03*xo, bx=ax*cy+az*syw;
@@ -6069,14 +6081,15 @@ void main(){ float b=vD.x*.5, s=0.;
         hand.add(V().set(sd*adj[part+"W"],adj[part+"Y"],adj[part+"F"]).multiplyScalar(.01*amt));
         hand.sub(sh).multiplyScalar(1-(1-ARK)*(1-gr)).add(sh); // v739：腕が 短く なった ぶん 手も 肩へ（グラブで 板を つかむ 手は そのまま）
         // 雪面の接線と法線に沿って両手を配置。左右が入れ替わる間は基本姿勢へ。
-        const deep=s*th>0?apex:0;
+        const deep=s*th>0?apex:0, wg=LG&&LG.arm&&s*th>0?deep+(atS(LG.arm)*sst(.03,.16,Math.abs(P.lean))-deep)*legW:deep; // v798：wg＝外の 腕を 広げる 量。表（arm）が ある 形は 場面で：入りで すぐ 広げ、後半で 体の 前へ もどす
         if(deep>0 && sd===s && adj.touch){
           const height=sh.y*cTh-sh.x*sTh;
           const down=Math.max(0,height-.055);
           const width=Math.min(.29,Math.sqrt(Math.max(0,(.535*ARK)**2-down*down)));
           hand.lerp(V().set(sh.x+down*sTh+sd*width*cTh,sh.y-down*cTh+sd*width*sTh,sh.z+.035),deep*adj.touch*.01); opA*=1-deep*adj.touch*.01; // 雪に さわる 手・横へ のばす 外の 腕は そのまま
-        }else if(deep>0 && adj.wing){
-          hand.lerp(V().set(sh.x+sd*.52*cTh,sh.y+sd*.52*sTh,sh.z+.08),deep*adj.wing*.01); opA*=1-deep*adj.wing*.01;
+        }else if(wg>0 && adj.wing && !(LG&&LG.arm&&sd===s)){
+          const lo=LG&&LG.arm?.13:0;
+          hand.lerp(V().set(sh.x+sd*.52*cTh+lo*sTh,sh.y+sd*.52*sTh-lo*cTh,sh.z+.08+.5*lo),wg*adj.wing*.01); opA*=1-wg*adj.wing*.01;
         }
         if(dpH>0){ const up=.05+.08*dpH*sst(.7,1.1,Math.abs(th))-(hand.y*cTh-hand.x*sTh); if(up>0){ hand.x-=up*sTh; hand.y+=up*cTh; hand.z+=.6*Math.min(.3,up); } } // v785：沈み込みを 深く しても 手は 雪に うまらない（雪から 5〜13cm。上げた ぶん 前へ 出す：肩の 真下に 来て 腕の 向きが ひっくり返らない）
         if(sk<.5) hand=reach(sh,hand,.545*ARK); // v731：ひじを つっぱらない（いつも 少し 曲げて やわらかく）
@@ -6086,9 +6099,9 @@ void main(){ float b=vD.x*.5, s=0.;
         const mx=j=>AR.pd[0][j]+(AR.pd[1][j]-AR.pd[0][j])*vS, wx=sd*mx(0), poleAngle=adj[part+"P"]*radB*amt, poleZ=mx(2)+.4*swg,
           wy=mx(1)*Math.cos(poleAngle)+poleZ*Math.sin(poleAngle), wz=poleZ*Math.cos(poleAngle)-mx(1)*Math.sin(poleAngle), wl=Math.hypot(wx,wy,wz), ex=(wx*cA-wy*sA)/wl, ey=(wx*sA+wy*cA)/wl, ez=wz/wl;
         const tip=V().set(hand.x+ex*SKP,hand.y+ey*SKP,hand.z+ez*SKP), eh=Math.hypot(ex,ez)||1;
-        if(deep && sd!==s && adj.poleOut){
+        if(wg && sd!==s && adj.poleOut){
           const direction=V().set(sd*.85*cTh+.2*sTh,sd*.85*sTh-.2*cTh,-.48).normalize();
-          tip.lerp(direction.multiplyScalar(SKP).add(hand),deep*adj.poleOut*.01);
+          tip.lerp(direction.multiplyScalar(SKP).add(hand),wg*adj.poleOut*.01);
           tip.sub(hand).normalize().multiplyScalar(SKP).add(hand);
         }
         for(let it=0;it<2;it++){ const gy=snowY(tip.x,P.lean+cs0)+.01; if(tip.y>=gy) break; const dy=Math.max(0,hand.y-gy), r=Math.sqrt(Math.max(0,SKP*SKP-dy*dy)); tip.set(hand.x+ex/eh*r,gy,hand.z+ez/eh*r); }
@@ -6337,7 +6350,7 @@ void main(){ float b=vD.x*.5, s=0.;
       const Q=Object.assign({},P), m=sw?-1:1, w1=1-w; for(const k of swL) if(Q[k]!=null) Q[k]*=m*w1; for(const k of swU) if(Q[k]!=null) Q[k]*=w1;
       Q.s=(P.s|0)*m; if(sw&&Q.tw!=null) Q.tw=1-Q.tw; return Q; }
     // 傾きと角速度から入りと抜けを区別。直進中や空中ではフェーズ補正を消す。
-    let lastAngle=0,rate=0,prevStyle="",armSpread=0,compression=0,longRise=0;
+    let lastAngle=0,rate=0,prevStyle="",armSpread=0,compression=0,longRise=0,ripe=0,ripeSide=0;const stS=[1,0,0,0,0];
     function turnMotion(P,board,dt){
       const id=board?BDST[bdIdx].id:ARMS[armIdx].no;
       const u=board?BDST[bdIdx].u:ARMS[armIdx].pose;
@@ -6351,6 +6364,16 @@ void main(){ float b=vD.x*.5, s=0.;
       const enter=sst(-.33,.33,Math.sign(angle)*rate),strong=sst(.26,.68,magnitude);
       const peak=Math.max(strong,turn*(1-travel)),early=sst(.09,.35,magnitude);
       const w=[cross,turn*(1-peak)*enter*(1-early),turn*(1-peak)*enter*early,turn*peak,turn*(1-peak)*(1-enter)];
+      // v798：脚の 表が ある スキーは、深く たおれて いる 間を「前半・伸展」（板に 乗りこむ）と「最大荷重」（踏み込む）に 分ける。ripe＝同じ がわに たおれ つづけた 長さ（0〜1）
+      if(!board&&ARMS[armIdx].leg){
+        const side=Math.sign(angle),deep=sst(.16,.5,magnitude);
+        if(P.ripe!=null) ripe=P.ripe;
+        else if(reset||side!==ripeSide) ripe=0;
+        else if(dt>0) ripe+=(deep-ripe)*(1-Math.exp(-dt*(deep>ripe?1.7:9)));
+        ripeSide=side;
+        const late=sst(.3,.72,ripe),out=sst(.15,1.1,-side*rate)*(1-sst(.72,1,magnitude)); // out＝起き上がり はじめたら、まだ 深くても「後半・解放」へ
+        w[2]+=w[3]*(1-late)*(1-out);w[4]+=w[3]*out;w[3]*=late*(1-out);
+      }
       const sum=w.reduce((a,b)=>a+b,0)||1;
       const active=(1-(P.sk||0))*(1-(P.air||0))*(1-(P.tk||0))*(1-(P.grab||0))*(1-(P.bk||0))*(1-(P.sym||0))*(1-(P.sit||0))*sst(1,6,P.v||0);
       const strength=active*Math.min(1,sum)*(turn||cross?1:0);
@@ -6367,6 +6390,7 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       const total=w.reduce((a,b)=>a+b,0),stage=w.map(x=>x/Math.max(1,total));
       stage[0]+=Math.max(0,1-total); // まっすぐ すべる 間は 切り替えの 形
+      if(base) for(let i=0;i<5;i++) stage[i]=stS[i]=P.studioRate!=null||reset||!(dt>0)?stage[i]:stS[i]+(stage[i]-stS[i])*(1-Math.exp(-dt*12)); // v798：場面の 入れかわりを 約0.1秒で なめらかに（ひざと 腕が 一瞬で のびない）
       const arm=value("wide")*.01;
       armSpread+=(arm-armSpread)*(u.lag&&dt>0?1-Math.exp(-1000*dt/u.lag):1);
       const {x,z}=riderM.position,dir=V().set(0,0,1).applyQuaternion(riderM.quaternion);
@@ -6374,7 +6398,7 @@ void main(){ float b=vD.x*.5, s=0.;
       const bump=P.studioRate!=null?0:active*Math.max(-.035,Math.min(.085,hAt(x,z)-.5*(hAt(x+dx,z+dz)+hAt(x-dx,z-dz))));
       compression+=(bump-compression)*(dt>0?1-Math.exp(-dt*14):1);
       longRise+=(compression-longRise)*(dt>0?1-Math.exp(-dt*2):1); // v797：長く 続く ふくらみ（0.5秒より 長い）では 外の 脚を 曲げない。短い 起伏だけ 脚で うける
-      return {stage,y:value("lift",base)*.01-(base?Math.max(-.012,compression-longRise):compression)*active*u.absorb*.01,z:value("fore",base)*.01,
+      return {stage,ripe,y:value("lift",base)*.01-(base?Math.max(-.012,compression-longRise):compression)*active*u.absorb*.01,z:value("fore",base)*.01,
         pitch:value("pitch",base)*radB,wide:armSpread*active,
         head:active*u.gaze*radB*Math.tanh(2.2*angle+.3*rate),steady:u.steady*.01};
     }
@@ -6448,11 +6472,19 @@ void main(){ float b=vD.x*.5, s=0.;
   //  ゆるめる・反対へ たおすと 約0.2秒で ぬけて、体が 少し 軽く なる（pop 0〜1）。前へ 進む 力は 足さない（v740：板が 自分で 進む ように 見えた）
   //  PRS：なし・ふつう・強め＝[入りで 弧を ゆるめる わりあい, 押しきった ときに きつく する わりあい, 体・雪・音・カメラの 強さ]。1回 1秒くらいの ターンでは 平均の 弧が 前（v777）と ほぼ 同じ
   const PRS=[[0,0,0],[.1,.24,1],[.18,.4,1.6]];
+  //  v798：カービングの スキーは はっきり（PRSK）：入りは 角を 立てるだけで 弧は ゆるく、板に 乗りこんで 踏むと ぐっと きつく、谷を すぎて 板が 横を 向くと 少しずつ ぬける。
+  //   見本の 動画（20コマ・ターン 2回）を 測ると、弧の きつさは 切りかえで ほぼ 0、ターンの まん中に 集まる（sin² の 形。いちばん きつい 所は 平均の 2倍）。体の たおれは それより 先に 深く なる。
+  //   1回 1.5秒くらいの ターンでは 平均の 弧は 前と ほぼ 同じ。小さく たおした とき（向きの 直し）は 入りも ゆるめない
+  const PRSK=[[0,0,0],[.6,.46,1.3],[.68,.66,1.9]], prsK=()=>(frCv()?PRSK:PRS)[pressK];
+  // いちばん 下る 向きから どれだけ それて いるか（a：左が ＋、rad）と 坂の きつさ g
+  const fallOff=(x,z,h)=>{ const e=4, gx=(hAt(x+e,z)-hAt(x-e,z))/(2*e), gz=(hAt(x,z+e)-hAt(x,z-e))/(2*e), d=h-Math.atan2(-gx,-gz); return {a:Math.atan2(Math.sin(d),Math.cos(d)),g:Math.hypot(gx,gz)}; };
+  // 踏む 力の めあて（左へ ＋・右へ −。フリーランと リプレイで 同じ）。o＝fallOff（カービングの スキーだけ）：角が 入れかわって 新しい 向きに 曲がり はじめてから（w）踏み、谷を すぎて 板が 横を 向くほど ぬく
+  const prsTg=(o,w,sx,v)=>{ const sg=-Math.sign(sx), t=sg*sst(.08,.95,Math.abs(sx))*prsV(v); return o?t*sst(-.12,.2,sg*w)*(1-.62*sst(.35,.95,o.a*sg)*sst(.05,.15,o.g)):t; };
   let pressK=(k=>k>=0&&k<=2?k:1)(Math.round(+store.get("pressK",1)));
   const prsNew=()=>({l:0,r:0,lv:0,rv:0,pop:0}), prsOf=(o,sg)=>sg>0?o.l:sg<0?o.r:0, prsV=v=>sst(3.5,9,v); // prsV：おそい ときは 効かせない（弧が 小さく なりすぎて 人が ふり回される）
-  function pressUpd(o,tg,dt){ // tg：左へ 押す ＋・右へ 押す −（−1〜1）。ためるのは ゆっくり（はじめは とくに ゆっくり）、ぬくのは はやく。どちらも ばね（とび出さない）
+  function pressUpd(o,tg,dt,kU){ // tg：左へ 押す ＋・右へ 押す −（−1〜1）。ためるのは ゆっくり（はじめは とくに ゆっくり）、ぬくのは はやく。どちらも ばね（とび出さない）
     if(!(dt>0)) return; let rel=0;
-    for(let i=0;i<2;i++){ const K=i?"r":"l", V=i?"rv":"lv", t=Math.max(0,i?-tg:tg), p=o[K], k=t>=p?4.5:13, x=p-t, e=Math.exp(-k*dt), c=o[V]+k*x; let n=t+(x+c*dt)*e, v=(o[V]-c*k*dt)*e; if(n<1e-4&&!t) n=v=0; o[K]=n; o[V]=v; rel+=Math.max(0,p-n); }
+    for(let i=0;i<2;i++){ const K=i?"r":"l", V=i?"rv":"lv", t=Math.max(0,i?-tg:tg), p=o[K], k=t>=p?kU||4.5:13, x=p-t, e=Math.exp(-k*dt), c=o[V]+k*x; let n=t+(x+c*dt)*e, v=(o[V]-c*k*dt)*e; if(n<1e-4&&!t) n=v=0; o[K]=n; o[V]=v; rel+=Math.max(0,p-n); }
     o.pop=Math.min(1,o.pop*Math.exp(-dt*5)+rel); if(o.pop<1e-3) o.pop=0; }
   // 板・スキーが 雪に しずまない ように（v718）：底の 角と まん中（6点）が 雪より 下なら、人ごと その ぶん 上げる（深い エッジング・坂の 変わり目でも 埋まらない）。下げる ときは ゆっくり
   const GC=new Map(), gcV=new THREE.Vector3(); let gLift=0;
@@ -6469,13 +6501,13 @@ void main(){ float b=vD.x*.5, s=0.;
     riderM.position.copy(P3(q[0],q[1],0));
     const hz=Math.hypot(fwd.x,fwd.z); if(hz<1e-6) return; const hd=Math.atan2(fwd.x,fwd.z), pitch=Math.atan2(-fwd.y,hz);
     if(rHd==null) rTH=hd; else if(dt>0) rTH+=Math.atan2(Math.sin(hd-rTH),Math.cos(hd-rTH))*(1-Math.exp(-dt*2.4)); // 上体の 向き：板の 向きに 少し おくれて ついていく
-    if(rHd!=null&&dt>0){ const dh=Math.atan2(Math.sin(hd-rHd),Math.cos(hd-rHd)); rRate+=(dh/dt-rRate)*(1-Math.exp(-dt*6)); } rHd=hd;
-    const bog=gear!==1&&!!(ARMS[armIdx]||{}).bogen, v=FR.on?FR.v:(anim&&anim.v||12), crash=FR.on&&FR.crash, wT=FR.on?-FR.sx*(FR.pipe?1:TURNK*(FR.pk||1))*Math.min(Math.min(2.2,.9+9/(FR.v+5)),(gear!==1&&!bog?CVA:12.3)/Math.max(FR.v,.5)):0;
+    let dHd=0; if(rHd!=null&&dt>0){ const dh=dHd=Math.atan2(Math.sin(hd-rHd),Math.cos(hd-rHd)); rRate+=(dh/dt-rRate)*(1-Math.exp(-dt*6)); } rHd=hd;
+    const bog=gear!==1&&!!(ARMS[armIdx]||{}).bogen, v=FR.on?FR.v:(anim&&anim.v||12), crash=FR.on&&FR.crash, wT=FR.on?-FR.sx*(FR.pipe?1:TURNK*(gear!==1&&!bog?Math.max(.62,FR.pk||1):FR.pk||1))*Math.min(Math.min(2.2,.9+9/(FR.v+5)),(gear!==1&&!bog?CVA:12.3)/Math.max(FR.v,.5)):0;
     // 横の 力（左ターンが ＋）：フリーランは 実際の 曲がりと、円で たおした 向き（これから 曲がる）を まぜる＝体が 先に かたむく（v740：スキーは 実際の 曲がりを 6割に：エッジが 立つ 前に 体だけ 内へ たおれこまない）。コースは 少し 先の 道の 曲がり
     // 新雪では 進路が 変わるのを 待ってから 体を たおす。
     const snow=!pwDepth.value||crash||FR.on&&(FR.air||FR.ramp||FR.jib||FR.pipe||FR.sk)?0:pwAt(riderM.position.x,riderM.position.z);
-    const ahead=(gear===1?.4:bog?.55:.4)*(1-1.24*snow); // v778：スノボは 先に たおす ぶんを 少し へらす（.55 → .4）
-    let acc=FR.on?(crash||FR.jib||FR.air&&FR.pa?0:FR.air?.6*FR.v*FR.w:FR.v*((1-ahead)*FR.w+ahead*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*12)); acc=rAccS; } else rAccS=acc;
+    const lgP=gear!==1&&!bog&&(ARMS[armIdx]||{}).leg, ahead=(gear===1?.4:bog?.55:lgP?.8:.4)*(1-1.24*snow); // v778：スノボは 先に たおす ぶんを 少し へらす（.55 → .4）
+    let acc=FR.on?(crash||FR.jib||FR.air&&FR.pa?0:FR.air?.6*FR.v*FR.w:FR.v*((1-ahead)*FR.w+ahead*wT)):(anim&&anim.stop?anim.stop.acc||0:anim&&anim.kind==="ski"&&anim.W?bankAcc():v*rRate); if(dt>0){ rAccS+=(acc-rAccS)*(1-Math.exp(-dt*(lgP?16:12))); acc=rAccS; } else rAccS=acc;
     // v737：上から 見る 再生（すべる人を 見る）は 早送り（体の 計算では 時速 300km を こえる）で、道の 小さな 切りかえが 1秒に 4〜5回 来る。そのまま 体に 伝えると 0.2秒ごとに 左右の 手が 入れかわって とび、
     //  ストックも つきっぱなしで 腕が いそがしい。早送りの 間は 横の 力を コースの 大きな 曲がり（まん中の 線の 曲がり Kc に ふつうの 速さ 16m/秒）だけに して、上体と 腕は しずかに 下を 向いた まま、板だけ 左右に ふる（上手な 人の 小回りの 形）
     const ffW=!FR.on&&!follow&&anim&&anim.kind==="ski"&&!anim.stop?sst(1.5,3,v/16):0; if(ffW>0){ const W=anim.W, vr=Math.min(v,16), aC=W&&W.Kc&&anim.sM!=null?vr*vr*wLin(W,W.Kc,anim.sM+8):0; if(dt>0) rAccW+=(aC-rAccW)*(1-Math.exp(-dt*6)); else rAccW=aC; acc+=(rAccW-acc)*ffW; } else rAccW=acc;
@@ -6491,7 +6523,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const kc=!brd&&!bog&&!crash?sst(3.5,8,v):0; // v732：カービングの 板：ふつうの 速さ（時速 13〜29km から 上）でも 体を 物理の かたむき（横の 力と 重さの 合力）に そって たおす＝エッジに 乗って 曲がる（v740：その 9割。おそい ときは やわらかく 頭打ち）
     // v740：スキーの 重心は 物理の かたむきの 9割・47° まで（v739 は 102%・52°。腰も 内へ 入るので 大きな ターンで たおれすぎて 見えた）。のこりは 脚・ひざ・板の たおし（アンギュレーション）で
     //  v741：速い（時速 30km → 60km）ほど 物理の かたむきに 近く（100%・50° まで）
-    if(dt>0&&!brd){ const sV=sst(8.3,16.7,v), l0=.56*Math.tanh(.85*Math.atan2(acc,gV)/.56), l1=Math.sign(acc)*Math.min(.8+.08*sV,(.9+.1*sV)*Math.atan2(Math.abs(acc),gV)), lnT=crash?0:(bog?.3:1)*(l0+(l1-l0)*Math.max(rDC,kc)), K=8, m=Math.max(1,Math.ceil(dt/.02)), h=dt/m; for(let i=0;i<m;i++){ rLnV+=(K*K*(lnT-rLn)-2*K*rLnV)*h; rLn+=rLnV*h; } }
+    if(dt>0&&!brd){ const sV=sst(8.3,16.7,v), l0=.56*Math.tanh(.85*Math.atan2(acc,gV)/.56), l1=Math.sign(acc)*Math.min(.8+.08*sV,(.9+.1*sV)*Math.atan2(Math.abs(acc),gV)), lnT=crash?0:(bog?.3:1)*(l0+(l1-l0)*Math.max(rDC,kc)), K=lgP?9.5:8, m=Math.max(1,Math.ceil(dt/.02)), h=dt/m; for(let i=0;i<m;i++){ rLnV+=(K*K*(lnT-rLn)-2*K*rLnV)*h; rLn+=rLnV*h; } }
     // スノボ（v716）：重心の かたむき（rPh、まっすぐ 上から）は 物理で 決まる 角度（雪の 面に 対して thC）に、体の 重さの ある ばね（少し おくれ、ほんの 少し ゆれ戻る）で ついていく。ブレーキは かかとの エッジで 止まる ぶん うしろへ。
     //  板の かたむき＝重心の かたむき＋アンギュレーション（rAn）：上手な 人は ひざ・腰を 曲げて 板だけを 深く たおし、上体は 起こす（ヒールは とくに。写真の ように 体を 起こし、ひざで 遠心力を おさえる）
     let ti, s, rEA=0;
@@ -6504,7 +6536,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const es=rPh+cs, u=Math.min(1,Math.abs(es)/thM), anT=es>=0?(.06+.04*rDC)*u:-(.16+.08*rDC)*u; rAn+=(anT*bST.u.edge/100-rAn)*(1-Math.exp(-dt*9));
         rFA+=(Math.max(-1,Math.min(1,.4*Math.tanh(rPh/.06)*rPhV))-rFA)*(1-Math.exp(-dt*6)); rEAs+=(rEA-rEAs)*(1-Math.exp(-dt*10)); } // 体重の 前後：ターンの 入り（かたむきが 深く なる）は 前足、ぬけは 後ろ足
       const es=rPh+cs; ti=Math.min(1,1.09*Math.tan(Math.min(1.2,Math.abs(es)))); s=es>(rS>0?.015:.045)?1:(es<-(rS<0?.015:.045)?-1:0); }
-    else { ti=Math.min(1,Math.abs(acc)/9); s=acc>(rS>0?.3:.7)?1:(acc<-(rS<0?.3:.7)?-1:0); } rS=s; if(dt>0) rTiS+=(ti-rTiS)*(1-Math.exp(-dt*1.5)); else rTiS=ti; // rTiS：ターンの 強さを ゆっくり ならした 値（v737：コースの クローチングは まっすぐが しばらく 続く ときだけ。ターンごとに 出たり 入ったり しない） // 左右の 切りかえは しきいに 幅を もたせる（さかいめで 行ったり 来たり しない）
+    else { ti=Math.min(1,Math.abs(acc)/9); s=acc>(rS>0?.3:.7)?1:(acc<-(rS<0?.3:.7)?-1:0); if(lgP&&!crash){ ti=Math.min(1,1.22*Math.tan(Math.min(1,Math.abs(rLn)))); s=rLn>(rS>0?.01:.04)?1:(rLn<-(rS<0?.01:.04)?-1:0); } } rS=s; if(dt>0) rTiS+=(ti-rTiS)*(1-Math.exp(-dt*1.5)); else rTiS=ti; // rTiS：ターンの 強さを ゆっくり ならした 値（v737：コースの クローチングは まっすぐが しばらく 続く ときだけ。ターンごとに 出たり 入ったり しない） // 左右の 切りかえは しきいに 幅を もたせる（さかいめで 行ったり 来たり しない）
     const lnM=.62+(brd?.3+.12*Math.max(bsl,bST.dl||0):.2+.1*sst(8.3,16.7,v))*Math.max(rDC,.6*kc), ln=Math.max(-lnM,Math.min(lnM,rLn));
     // 前後の つりあい：板は 斜面の 向きに 前へ かたむくが、体は 重力と 進む 向きの 加速の 合力に 立つ（速さが 一定なら まっすぐ、加速中は 前へ、ブレーキでは うしろへ）。rPs＝板の 垂直から
     if(dt>0){ const a1=(v-rVp)/dt; if(rVp>=0&&Math.abs(a1)<30) rAT+=(a1-rAT)*(1-Math.exp(-dt*3)); rVp=v;
@@ -6533,7 +6565,7 @@ void main(){ float b=vD.x*.5, s=0.;
     { const ldT=!brd&&!bog&&!crash&&rAir<.5?sst(.25,.9,sst(6,11,v)*Math.min(1.5,Math.abs(acc0)/9.8))*sst(.1,.35,s*ln)*(1-rBk)*(1-ffW):0; rLd=spr("ld",ldT,ldT>(SPR.ld?SPR.ld.x:0)?4:7,dt); } // 強さ（0〜1）は 横の 力から、のばす ときは 約0.4秒 かけて なめらかに（一気に のびて とびあがるように 見えない）、ぬく ときは はやく // 体が 新しい ターンの 内へ たおれてから ためる（切りかえの 間に 新しい 外の 脚を いきなり のばさない） // 2次の ばね（ボタンの オン・オフでも カクッと しない）
     rSn=brd||crash||(FR.on&&FR.jib)?spr("sn",0,3.5,dt):snLoad("sn",ti,v,s*ln,bog,1-(1-rBk)*(1-ffW)*(1-rAir),dt,-Math.sign(ln)*rLnV); rVP=vpUpd(rVP,v,dt); // v742：沈み込み・形の 速さ
     // v782：板を 押す 強さ（体・板・雪けむり）。フリーランは 物理の 値、コースを 見る ときは 横の 力から。体が まだ 前の がわに かたむいて いる 間は 出さない（切りかえは ニュートラルの まま）
-    const pS=FR.on?FR.prs:rPrD, pK2=PRS[pressK][2]; if(!FR.on) pressUpd(rPrD,pK2&&!crash&&!(anim&&anim.stop)&&rAir<.3?Math.sign(acc)*sst(.25,.9,ti)*prsV(v)*(1-ffW):0,dt);
+    const pS=FR.on?FR.prs:rPrD, pK2=prsK()[2]; if(!FR.on) pressUpd(rPrD,pK2&&!crash&&!(anim&&anim.stop)&&rAir<.3?Math.sign(acc)*sst(.25,.9,ti)*prsV(v)*(1-ffW):0,dt);
     { const w=crash||(FR.on&&(FR.jib||FR.sk||FR.pipe))?0:pK2*(1-rAir)*(1-rTk)*(1-.7*rBk)*(1-.7*sst(.05,.3,snow)), ph=brd?rPh:rLn;
       rPr=spr("prs",w*prsOf(pS,ph)*sst(.04,.3,Math.abs(ph)),11,dt); rPop=spr("pop",w*pS.pop,12,dt); }
     const jb=FR.on&&FR.jib, skT=jb?-jb.st*(gear===1?1.571:1.45):rBk*rBS*(gear===1?1.25:(!bog?1.2:0)); 
@@ -6569,10 +6601,13 @@ void main(){ float b=vD.x*.5, s=0.;
     // 上体の ひねり：板が すばやく 向きを かえると 上体は おくれて 下を 向いた まま（ターンが 続くほど 下りへ）。まっすぐ すべれば 板と 同じ 向き。スケーティングは 前を 向く
     let crT=Math.max(-.45,Math.min(.45,Math.atan2(Math.sin(rTH-hd),Math.cos(rTH-hd))))*.85;
     if(fwdC&&fwdC.lengthSq()>1e-6&&ti>.15){ const hc=Math.atan2(fwdC.x,fwdC.z); crT+=Math.max(-.3,Math.min(.3,Math.atan2(Math.sin(hc-hd),Math.cos(hc-hd))))*.25*ti; }
+    // v798：スキーの 上体は 谷（いちばん 下る 向き）を 向いた まま、脚と 板だけが 左右に 動く（写真の 上手な 人は むねが いつも 下を 向く）。ターンを くりかえして いる 間だけ。まっすぐな 斜滑降・ゆるい 所では 板の 向きへ もどる
+    if(lgP&&lgP.face&&!crash){ const g=Math.hypot(rGx,rGz), dw=Math.atan2(-rGx,-rGz)-hd, tw=Math.atan2(Math.sin(dw),Math.cos(dw)), w=sst(.05,.16,g)*sst(.12,.45,rTiS)*sst(3,8,v)*(1-sst(1.4,2.2,Math.abs(tw))); crT+=(Math.max(-.68,Math.min(.68,lgP.face*tw))-crT)*w;
+      const n=rCr-w*lgP.face*dHd*(1-rAir)*(1-(FR.on?frSkS:0)); if(Math.abs(n)<Math.max(.68,Math.abs(rCr))) rCr=n; } // 板が 回った 分は すぐ 打ち消す（下の なめらかに する 式だけだと 約0.17秒 おくれて、むねが 20° くらい 板に ついて いく）
     crT*=1-(FR.on?frSkS:0); if(gear!==1) crT-=rSkid*.85;
     // スノボの フリー（v730）：上体（肩・頭）が 板より 先に ターンの 方へ 回る（約0.2秒 先）。カービング・スラロームは 逆ひねりの まま
     const ldS=brd&&!bsl?(bST.ld||0)*(1-rBk)*(1-(FR.on?frSkS:0)):0; if(ldS>0){ const iR=FR.on?.55*wT+.45*rRate:rRate; crT+=ldS*(Math.max(-.5,Math.min(.5,.3*iR))-crT); }
-    rCr+=(crT-rCr)*(1-Math.exp(-dt*(ldS>.3?9:4)));
+    rCr+=(crT-rCr)*(1-Math.exp(-dt*(ldS>.3?9:lgP&&lgP.face?6:4)));
     const sg=acc>1?1:(acc<-1?-1:0); if(sg&&rPrev&&sg!==rPrev&&rPlant.t>.7&&ffW<.5){ rPlant.side=sg; rPlant.t=0; } if(sg) rPrev=sg; rPlant.t+=dt; rPlant.k=rPlant.t<.45?Math.sin(Math.PI*rPlant.t/.45):0; // 新しい ターンの 内がわの ストック
     rP.c=rC; rP.ld=rLd; rP.cr=rCr; rP.plant=rPlant; rP.lean=lean; rP.dc=rDC; rP.s=s; rP.ti=ti; rP.tk=rTk; rP.bk=rBk; rP.air=rAir; rP.dk=rDk; rP.v=v; rP.sk=FR.on?frSkS:0; rP.ph=FR.skPh; rP.grab=FR.on?trkGrab():0; rP.sit=crash?frK(FR.crash):0; rP.sitSide=crash?-FR.crash.side:1; rP.phi=brd?rPh:lean; rP.ea=rEAs; rP.drag=brd?spr("drag",sst(9,11,v)*Math.max(0,Math.min(1,(ti-.88)/.12)),5,dt):0; rP.tw=brd?spr("tw",s<0?1:(s>0?0:(SPR.tw?SPR.tw.x:0)),6,dt):0; rP.fa=rFA; rP.cs=csB; rP.ps=rPs; rP.tsk=tskV; rP.v2=1; rP.snL=brd?0:rSn; rP.snk=brd?0:rSn*snV(rVP)*((ARMS[armIdx]||{}).snk||0); rP.vP=rVP; rP.prs=rPr; rP.pop=rPop;
     { const stp=Math.atan(Math.hypot(rGx,rGz)), fwT=crash||rAir>.5||(FR.on&&FR.jib)?0:Math.min(1,.7*sst(4,18,v)+.4*sst(.15,.55,stp)); if(dt>0) rFw+=(fwT-rFw)*(1-Math.exp(-dt*2.5)); else rFw=fwT; rP.fw=Math.min(1,rFw+.19*uphill); } // v731：前傾＝速いほど・急な 斜面ほど 前へ（ゆっくり 変わる）
@@ -6588,6 +6623,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }else if(rP.pw){rP.pw=null;pwDemoRun.pw=null}
     RIG.update(dt,rP); // 転んだ 向きの がわに すわる。drag＝深い ターンで 雪を なでる 手（なめらかに：3コマで ぱっと 動かない）
     if(ti>.25&&v>4&&!rAir&&!crash){ const n=Math.min(8,Math.floor((ti-.2)*v*dt*(5+18*Math.abs(rTSk))*(1+.7*rDC)*(1-sst(.03,.12,rP.powder||0))*(pK2?.6+1.4*rPr:1)+Math.random())); if(n>0) edgeSpray(n,acc>0?-1:1,v,hd,fwd.x/hz,fwd.z/hz,rTSk,rDC,gear===1,rPr); } // 雪けむり（圧雪。新雪では pwSpray）。v782：押す ほど 多く・高く
+    if(lgP&&!rAir&&!crash) edgePlume(dt,(s||Math.sign(acc))>0?-1:1,v,hd,fwd.x/hz,fwd.z/hz,rPr,rP.powder);
     if(pK2&&dt>0){ if(pS.pop>.34&&!rPuff){ rPuff=Math.sign(acc)||1; if(!rAir&&!crash&&v>4&&!(rP.powder>.03)) edgeSpray(Math.round(4*pK2),rPuff>0?-1:1,v*.8,hd,fwd.x/hz,fwd.z/hz,rTSk,rDC,gear===1,1.4); } else if(pS.pop<.08) rPuff=0; } } // 押した 板が ぬける とき、終わる ターンの 外へ 雪を はらう
   // 雪けむり（v730）：外がわの エッジの 3か所（うしろ・まん中・前）から 外へ 扇の ように。うしろほど 多く・強く。深い カービングは 大きく 高く
   //  [前後の 位置, ここまでの 割合（たまる）, 外への 強さ, 前への 速さ（×速さ）]
@@ -6596,6 +6632,11 @@ void main(){ float b=vD.x*.5, s=0.;
     for(let i=0;i<n;i++){ const r=Math.random(), p=r<Z[0][1]?Z[0]:r<Z[1][1]?Z[1]:Z[2]; rTmp.set(out*.16,.03,p[0]); riderM.localToWorld(rTmp);
       sprayEmit(1,rTmp,ox*w*p[2]+fx*v*p[3],vy*(.7+.3*p[2]),oz*w*p[2]+fz*v*p[3],.12+.1*dc,sz);
       if(k>.25&&Math.random()<.2*k) sprayEmit(1,rTmp,ox*w*.6*p[2]+fx*v*.42,vy*.75,oz*w*.6*p[2]+fz*v*.42,.2,.25); } } // v782：強く 押して いる 間は、やわらかい 雪けむりも 少し
+  // v798：踏み込んだ 外の 板から 上がる 雪けむりの 帯（圧雪・カービングの スキー）。踏む 力 pr と 速さで 増え、外の 板の うしろ半分から 外・上へ。その場に 1〜2秒 ただようので、すべった 弧に そって のこる
+  let plm=0;
+  function edgePlume(dt,out,v,h,fx,fz,pr,soft){ if(!(dt>0)||gear===1||!frCv()) return; plm+=dt*68*sst(.2,1.1,pr)*sst(5,13,v)*(1-sst(.03,.12,soft||0)); if(plm<1) return; const n=Math.min(5,Math.floor(plm)); plm=Math.min(1,plm-n);
+    const ox=Math.cos(h)*out, oz=-Math.sin(h)*out, k=sst(.2,1.2,pr), w=1.4+2.6*k;
+    for(let i=0;i<n;i++){ const r=Math.random(), b=-.75+.75*r; rTmp.set(out*.2,.04,b); riderM.localToWorld(rTmp); sprayEmit(1,rTmp,ox*w+fx*v*(.2+.25*r),1.7+3.1*k*(1.15-.6*r),oz*w+fz*v*(.2+.25*r),.3,.44,true); } }
   // 目線の カメラを ターンの 内がわへ 少し かたむける（体重移動）。横の 力（速さ×曲がり）に 合わせ、少し 先の 曲がりを 見て おくれない ように。
   //  ばねで なめらかに 動かすので、ターンの 切りかえで カクッと しない。板の エッジも 同じ 動きで
   const bnkD=new THREE.Vector3(); let bnkR=0, bnkV=0;
@@ -7007,9 +7048,10 @@ void main(){ float b=vD.x*.5, s=0.;
     //  慣性：横の 力は 約1.25Gまで（v740：カービングの スキーは 約1.1G。v777：どちらも TURNK 倍。横すべりしながらでも、それより 急には 曲がれない）。食いつき（frGrip）を こえる ぶんは 板が 横すべりして 速さが へる（FR.skid＝その 強さ 0〜1）
     //  ハーフパイプの 中は 丸い 雪の 面に おしつけられるので 少し 強く 曲がれる（約1.6G）
     const pp=FR.air||!pipeCur.length?null:pipeAt(FR.x,FR.z), inP=!!(pp&&!pp.out);
-    const soft=FR.air||inP||FR.ramp?0:pwAt(FR.x,FR.z); const pK=PRS[pressK], pOn=pK[2]>0&&!FR.air&&!inP&&!FR.ramp&&!(FR.edgeRelease>0&&sy<0), pV=pOn?prsV(FR.v):0;
-    pressUpd(FR.prs,pOn?-Math.sign(sx)*sst(.08,.95,Math.abs(sx))*pV:0,dt);
-    const pe=prsOf(FR.prs,-sx), pk=1+pV*(1-.9*Math.min(.5,soft))*(pK[1]*pe-pK[0]*(1-pe)); FR.pk=pk; // v782：pk＝押した 分の 弧の きつさ（新雪は 雪の 力が 主役なので 6割。v786：4割 → 6割）
+    const soft=FR.air||inP||FR.ramp?0:pwAt(FR.x,FR.z); const pK=prsK(), pOn=pK[2]>0&&!FR.air&&!inP&&!FR.ramp&&!(FR.edgeRelease>0&&sy<0), pV=pOn?prsV(FR.v):0;
+    const cvK=frCv(), fo=cvK&&pOn?fallOff(FR.x,FR.z,FR.h):null; // v798：小回り（前の ターンが 短い）ほど すばやく 踏む
+    pressUpd(FR.prs,pOn?prsTg(fo,FR.w,sx,FR.v):0,dt,cvK?5.4+2.6*(1-sst(.7,1.5,FR.trnP||1.5)):0);
+    const pe=prsOf(FR.prs,-sx), pk=1+pV*(1-.9*Math.min(.5,soft))*(pK[1]*pe-pK[0]*(cvK?sst(.2,.75,Math.abs(sx)):1)*(1-pe)); FR.pk=pk; // v782：pk＝押した 分の 弧の きつさ（新雪は 雪の 力が 主役なので 6割。v786：4割 → 6割）
     const cv=frCv(), cvG=cv&&!FR.air&&!inP, tk=FR.air||inP?1:TURNK*pk, wMax=Math.min(2.2,.9+9/(FR.v+5))*(FR.air?.35:tk), wC=FR.air?wMax:Math.min(wMax,(inP?16:(cv?CVA:12.3)*tk)/Math.max(FR.v,.5)), dem=FR.air?0:Math.abs(sx)*(cv?wC:wMax)*FR.v, ag=frGrip()*tk; FR.dem=dem; // v777：tk＝曲がる 強さ（TURNK）
     // v740：カービングの 板は エッジが 少しずつ 立って 曲がりが 強く なる（速いほど ゆっくり：時速 20km で 約0.1秒、50km で 約0.2秒）
     // 横にずれたまま進路だけが反転しないよう、エッジ解放中は旋回速度をゼロへ近づける。
@@ -7017,7 +7059,7 @@ void main(){ float b=vD.x*.5, s=0.;
     let turn=release?0:-sx*wC*(FR.air||inP?1:Math.pow(deck().period,-.65));
     // v778：スノボの 切りかえ：曲がる 向きが 逆に なる ときは 板が 平らを 通る ぶん、曲がりの 入れかわりを 少し ゆっくり。終わる ターンが 長いほど ゆっくり（新しい 向きの 8割 まで 約0.3〜0.4秒。前は いつも 約0.25秒）。
     //  FR.trnT＝今の ターンが 続いた 時間、FR.trnS＝その 向き（v779：シュプールの 前の 位置 FR.tl とは 別の 名前に）、FR.revT＝この 入れかわりの 時間（切りかえ 始めに 決める）
-    { const ls=!FR.air&&FR.v>1&&Math.abs(FR.w)>.09?Math.sign(FR.w):0; if(ls!==FR.trnS){ FR.trnS=ls; if(ls) FR.trnT=0; } if(!FR.air) FR.trnT=(FR.trnT||0)+dt; }
+    { const ls=!FR.air&&FR.v>1&&Math.abs(FR.w)>.09?Math.sign(FR.w):0; if(ls!==FR.trnS){ if(ls&&FR.trnT>.25) FR.trnP=Math.min(3,FR.trnT); FR.trnS=ls; if(ls) FR.trnT=0; } if(!FR.air) FR.trnT=(FR.trnT||0)+dt; }
     if(gear===1&&!FR.air&&!inP&&!release&&turn*FR.w<0&&Math.abs(FR.w)>.1){ if(!FR.flip) FR.revT=Math.max(.3,Math.min(.4,.1+.2*(FR.trnT||1))); FR.flip=true; }
     else if(FR.flip&&(gear!==1||FR.air||inP||release||!turn||turn*FR.w>0&&Math.abs(FR.w)>=.8*Math.abs(turn))) FR.flip=false;
     let response=release?18:cvG?9-4.5*sst(6,14,FR.v):FR.flip?2.3/FR.revT:9;
@@ -7056,7 +7098,8 @@ void main(){ float b=vD.x*.5, s=0.;
     }
     if(inP){ clearEdge(); frPipeStep(dt,pp); return; } // ハーフパイプの 中
     // v732：カービングの 板：エッジが 雪を 切る じゃま（le：強い ターンほど ふえる）。v740：＋半径 CVR より 急な ぶんの 横すべり（横の 力の 35% で へる）
-    let le=0; if(cv&&!FR.air){ const al=Math.abs(FR.w*FR.v)*wq; le=al*(CVL[0]+CVL[1]*Math.min(1.5,al/(12.3*tk))**2*sst(5,11,FR.v))+.35*cvX; }
+    let le=0; if(cv&&!FR.air){ const al=Math.abs(FR.w*FR.v)*wq; le=al*(CVL[0]+CVL[1]*Math.min(1.5,al/(12.3*tk))**2*sst(5,11,FR.v))+.35*cvX;
+      if(cvK&&pK[2]>0){ const q=sst(.1,.42,fo?fo.g:0); le=le*(1-q*(.12+.45*(1-pe)))+al*.05*q*pe*pe*sst(5,12,FR.v); } } // v798：急な 斜面ほど、踏み込んだ ところで 速さが 落ち、切りかえで もどる（1回の ターンで へる 速さの 平均は ほぼ 前の まま）
     FR.pv=null; FR.pipe=FR.pa?FR.pa.o:null;
     if(FR.pa){ const P=FR.pa; P.t+=dt; FR.h=wrapA(P.h0+wrapA(P.h1-P.h0)*ss3((P.t/P.T-.1)/.75)); } // パイプから とんだ：空中で 向きを かえて 壁へ もどる
     else FR.h=wrapA(FR.h+FR.w*dt); // 空中は frAirTurn の 少しの 曲がりだけ（v771。それまでは 進路を そのまま 保った）
@@ -7282,7 +7325,7 @@ void main(){ float b=vD.x*.5, s=0.;
       if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { if(body) baseC.copy(frW); else baseC.lerp(frW,1-Math.exp(-dt*16)); baseT.lerp(frL,1-Math.exp(-dt*7)); }
       if(k>0&&FR.crash.t<.5&&dt>0){ const j=.14*k*(1-FR.crash.t/.5); baseC.x+=(Math.random()-.5)*j; baseC.y+=(Math.random()-.5)*j; baseC.z+=(Math.random()-.5)*j; } // ドスン
       headTurn(baseC,baseT); bank(baseC,baseT,dt); if(TRK.on&&TRK.spin!==3){ trkRot(trkQ); trkV.copy(controls.target).sub(camera.position).applyQuaternion(trkQ); controls.target.copy(camera.position).add(trkV); camera.up.applyQuaternion(trkQ); } if(k>0){ frD.copy(controls.target).sub(camera.position).normalize(); camera.up.applyAxisAngle(frD,FR.crash.side*k*.8); } }
-    else { const nr=m==="near", A=chCur()||CH0, zf=A.z, mini=m==="diorama",back=(mini?14:nr?8.5:17)*zf, up=(mini?22:nr?3.3:6.5)*zf, ah=(mini?3:nr?16:30)*zf, P=FR.pipe, sr=1/Math.sqrt(zf); let bx=FR.x, bz=FR.z; // zf：指で かえた 人までの きょり（近いほど カメラの おくれも 小さく）
+    else { const nr=m==="near", A=chCur()||CH0, zf=A.z, mini=m==="diorama",back=(mini?14:nr?8.5-(frCv()?.4*Math.min(1.3,(RPL.on?RPL.P:rP).prs||0):0):17)*zf, up=(mini?22:nr?3.3:6.5)*zf, ah=(mini?3:nr?16:30)*zf, P=FR.pipe, sr=1/Math.sqrt(zf); let bx=FR.x, bz=FR.z; // zf：指で かえた 人までの きょり（近いほど カメラの おくれも 小さく）
       let pv=0; if(P){ pv=(FR.x-P.x)*P.cx+(FR.z-P.z)*P.cz; bx-=P.cx*pv*.4; bz-=P.cz*pv*.4; } // ハーフパイプ：少し まん中から 見る
       frP.set(FR.x,g,FR.z); frW.set(bx-fx*back,0,bz-fz*back);if(mini){frW.x+=fz*6*zf;frW.z-=fx*6*zf} frW.y=Math.max(g,hCam(frW.x,frW.z))+up;
       frL.set(bx+fx*ah,0,bz+fz*ah); frL.y=Math.min(g,hCam(frL.x,frL.z))+(nr?1:-.5)*zf;
@@ -7524,7 +7567,7 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       T(ly.glG.gain,(1+.45*muffled+.18*puff-.74*float)*kS*(.16+.12*s)*glide*(1+.18*rough)*(brd?1.15:1)); T(ly.glF.frequency,((brd?1300:1800)+v*(brd?150:200))*(1-.68*muffled));
       // v782：板を 押す ほど エッジの 音が 太く 低く なり、足もとの 低い 音が ふえる
-      const pq=fr&&gnd?PRS[pressK][2]*prsOf(F.prs,F.w)*(1-.7*muffled):0, pc=fr&&PRS[pressK][2]?.72+.5*Math.min(1.5,pq):1;
+      const pK3=prsK()[2], pq=fr&&gnd?pK3*prsOf(F.prs,F.w)*(1-.7*muffled):0, pc=fr&&pK3?.72+.5*Math.min(1.5,pq):1;
       T(ly.ruG.gain,kS*glide*(.5*(.25+.75*s)*(1-.62*float)+.41*puff+.3*pq)*(brd?1.4:1),puff?.035:.06);
       T(ly.ruF.frequency,120+v*5+185*puff+70*pq);
       T(ly.caG.gain,(1-.72*muffled)*(1-.5*float)*kS*1.3*carve*pc*(brd?1.2:1),.04); T(ly.caF.frequency,((brd?1500:2200)+v*50+aL*15)*(1-.2*Math.min(1.5,pq))); T(ly.caS.playbackRate,.75+.025*v,.1); if(ly.caP) T(ly.caP.pan,Math.max(-.45,Math.min(.45,F.w*.3)),.1);
@@ -7538,7 +7581,7 @@ void main(){ float b=vD.x*.5, s=0.;
         if(!pv.air&&air) shot(WB,"bandpass",800,2400,1.1,.14+.32*Math.min(1,FR.v/14),.04,.28); // とび出し
         if(!pv.crash&&cr){ const k=Math.min(1,.45+pv.v/14); thump(k); shot(WB,"bandpass",480,220,1.2,.5*k,.004,.25); shot(GB,"bandpass",950,450,.6,.35*k,.01,.9); } // 転ぶ
         if(TRK.on&&!pv.trk) shot(WB,"bandpass",380,1600,2.2,.5,TRK.T*.5,TRK.T); // トリック
-        if(fr&&PRS[pressK][2]&&gnd&&F.prs.pop>.34&&(pv.pop||0)<=.34&&v>4) shot(GB,"bandpass",1500,3000,.9,.1*PRS[pressK][2]*(1-.7*muffled),.015,.2); // v782：押した 板が ぬける 音
+        if(fr&&pK3&&gnd&&F.prs.pop>.34&&(pv.pop||0)<=.34&&v>4) shot(GB,"bandpass",1500,3000,.9,.1*pK3*(1-.7*muffled),.015,.2); // v782：押した 板が ぬける 音
         if(rail&&!pv.rail){ shot(GB,"bandpass",3400,2600,3,.32,.002,.12); thump(.22); } } // レールに 乗る「カツン」
       else if(FR.lift.tw){ let d=99; for(const p of FR.lift.tw) d=Math.min(d,Math.hypot(camera.position.x-p[0],camera.position.z-p[1])); // リフト：いすの つかむ 所が 支柱の 滑車（4つ）を 通るたびに「コトン」
         const al=Math.sqrt(Math.max(0,d*d-4.45)); if(d<4) for(const w of [1.25,.42]) if((pv.tw-w)*(al-w)<0){ shot(GB,"bandpass",1500,1500,2.5,.1,.002,.06); shot(WB,"bandpass",420,420,1.5,.12,.003,.08); thump(.1); } // 目は 支柱から 約2.1m 横
@@ -7874,7 +7917,7 @@ void main(){ float b=vD.x*.5, s=0.;
     { if(d>0&&d<.25&&RPL.l0!=null) RPL.lr=(RPL.lr||0)+(Math.max(-5,Math.min(5,(P.lean-RPL.l0)/d))-(RPL.lr||0))*(1-Math.exp(-d*12)); RPL.l0=P.lean; const sn=g46&1?spr("snR",0,3.5,d):snLoad("snR",P.ti||0,FR.v,(P.s||0)*(P.lean||0),!!(ARMS[armIdx]||{}).bogen,1-(1-(P.bk||0))*(1-(P.air||0))*(P.sit>0||FR.jib?0:1),d,-Math.sign(P.lean||0)*(RPL.lr||0)); P.snL=g46&1?0:sn; RPL.vP=vpUpd(RPL.vP==null?-1:RPL.vP,FR.v,d); P.vP=RPL.vP; P.snk=P.snL*snV(RPL.vP)*((ARMS[armIdx]||{}).snk||0); } // v742：沈み込み（記録に ないので 動きから）
     P.powder=pwDepth.value&&!(fl&135)&&!(N(48)&16)&&!FR.pipe?pwAt(FR.x,FR.z):0;
     rpPress(R,i,u,seg||!(d>0),d,fl);
-    { const K=PRS[pressK][2], w=fl&(2|4)||FR.pipe?0:K*(1-(P.air||0))*(1-(P.tk||0))*(1-.7*(P.bk||0))*(1-.7*sst(.05,.3,P.powder||0)), a1=g46&1?P.phi:P.lean, x=w*prsOf(FR.prs,a1)*sst(.04,.3,Math.abs(a1)), y=w*FR.prs.pop;
+    { const K=prsK()[2], w=fl&(2|4)||FR.pipe?0:K*(1-(P.air||0))*(1-(P.tk||0))*(1-.7*(P.bk||0))*(1-.7*sst(.05,.3,P.powder||0)), a1=g46&1?P.phi:P.lean, x=w*prsOf(FR.prs,a1)*sst(.04,.3,Math.abs(a1)), y=w*FR.prs.pop;
       if(!(d>0)){ for(const [k,z] of [["prsR",x],["popR",y]]) if(SPR[k]){ SPR[k].x=z; SPR[k].v=0; } } P.prs=spr("prsR",x,11,d); P.pop=spr("popR",y,12,d); }
     // 途中から 見ても 同じ 深さ。空中や 区切りを またいで 沈みを つながない。
     if(P.powder){
@@ -7897,9 +7940,9 @@ void main(){ float b=vD.x*.5, s=0.;
     riderShadow(riderM.position.x,riderM.position.z,A(19)); // 影（向きは 記録した まま）
     rpTracks(fl); if(d>0) rpFx(fl,d); RPL.pf=fl; RPL.v0=FR.v; }
   // v782：板を 押す 力：つづけて 見て いる 間は そのまま 進め、とんだ とき・止めた ときは 1.6秒 前から 計算しなおす
-  function rpPress(R,i,u,fresh,d,fl){ const a=R.a, tgt=(o,sx,v)=>PRS[pressK][2]&&!(a[o+44]&(1|2|4|128))&&a[o+49]<0?-Math.sign(sx)*sst(.08,.95,Math.abs(sx))*prsV(v):0;
-    if(fresh){ FR.prs=prsNew(); let j=i; while(j>0&&i-j<32&&!(a[j*RN+44]&8)) j--; for(;j<i;j++){ const o=j*RN, h=Math.min(.25,a[o+RN]-a[o]); for(let k=0;k<4;k++) pressUpd(FR.prs,tgt(o,a[o+14],a[o+12]),h/4); } if(u>0&&i<R.n-1) pressUpd(FR.prs,tgt(i*RN,FR.sx,FR.v),Math.min(.25,(a[(i+1)*RN]-a[i*RN])*u)); }
-    else pressUpd(FR.prs,tgt(i*RN,FR.sx,FR.v),Math.min(.1,d)); }
+  function rpPress(R,i,u,fresh,d,fl){ const a=R.a, cv=frCv(), kU=cv?5.4:0, tgt=(o,sx,v)=>PRS[pressK][2]&&!(a[o+44]&(1|2|4|128))&&a[o+49]<0?prsTg(cv?fallOff(a[o+1],a[o+3],a[o+11]):null,a[o+13],sx,v):0;
+    if(fresh){ FR.prs=prsNew(); let j=i; while(j>0&&i-j<32&&!(a[j*RN+44]&8)) j--; for(;j<i;j++){ const o=j*RN, h=Math.min(.25,a[o+RN]-a[o]); for(let k=0;k<4;k++) pressUpd(FR.prs,tgt(o,a[o+14],a[o+12]),h/4,kU); } if(u>0&&i<R.n-1) pressUpd(FR.prs,tgt(i*RN,FR.sx,FR.v),Math.min(.25,(a[(i+1)*RN]-a[i*RN])*u),kU); }
+    else pressUpd(FR.prs,tgt(i*RN,FR.sx,FR.v),Math.min(.1,d),kU); }
   // シュプール：すべった とおりに 少しずつ（とぶ・ジブ・台・転ぶ で 切る）
   function rpTracks(fl){ if(fl&(1|2|4|128)){ if(RPL.tl){ frTrackBreak(); RPL.tl=null; } return; } if(FR.v<=.4) return;
     const L=RPL.tl; if(!L||Math.hypot(FR.x-L[0],FR.z-L[1])>.55){ frTrackAdd(FR.x,FR.z,FR.h,frTrkK(FR.skid,RPL.P.bk,RPL.P.tsk,rShH-FR.h),frTrkO(RPL.P.ti),FR.w*FR.v,Math.max(FR.land,RPL.P.powder?0:.5*Math.min(1.5,RPL.P.prs||0))); RPL.tl=[FR.x,FR.z]; } }
@@ -7917,8 +7960,9 @@ void main(){ float b=vD.x*.5, s=0.;
     else if((fl&1)&&!(pf&1)) frBurst(5,.5);
     else if(!(fl&1)&&(pf&1)&&!(fl&4)) frBurst(6+Math.min(14,Math.round(Math.max(0,(FR.land-.35)/.09)*2)),.8);
     if(fl&(1|4)) return;
-    if(P.ti>.25&&v>4&&P.air<.5){ const out=(gear===1?P.lean:P.s||P.lean)>0?-1:1, n=Math.min(8,Math.floor((P.ti-.2)*v*d*(5+18*Math.abs(P.tsk))*(1+.7*(P.dc||0))*(1-sst(.03,.12,P.powder||0))*(PRS[pressK][2]?.6+1.4*(P.prs||0):1)+Math.random()));
+    if(P.ti>.25&&v>4&&P.air<.5){ const out=(gear===1?P.lean:P.s||P.lean)>0?-1:1, n=Math.min(8,Math.floor((P.ti-.2)*v*d*(5+18*Math.abs(P.tsk))*(1+.7*(P.dc||0))*(1-sst(.03,.12,P.powder||0))*(prsK()[2]?.6+1.4*(P.prs||0):1)+Math.random()));
       if(n>0) edgeSpray(n,out,v,FR.h,fx,fz,P.tsk,P.dc||0,gear===1,P.prs||0); }
+    if(gear!==1&&P.air<.5&&!(fl&2)) edgePlume(d,(P.s||P.lean)>0?-1:1,v,FR.h,fx,fz,P.prs||0,P.powder);
     if(!(fl&2)) frBrakeSpray(P,d,fx,fz,eye);
   }
   // カメラ：🎥 追いかけ・🚁 遠く・👀 目線 は フリーランと 同じ。🛰 上から（真上に 近い 所から 追う）・📺 テレビ（先の 横に すえて ズームで 追う）
@@ -9197,7 +9241,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }
     stPos.needsUpdate=true;
   }
-  let stRenderer,stSaved,stRunning=true,phase=0,stDistance=0,orbit=0;
+  let stRenderer,stSaved,stRunning=true,phase=0,stDistance=0,stSide=0,orbit=0;
   // v782：すべりの設定＝板と雪・操作・景色・フォーム・色（v795）の 見出し。見本は いつも 上に 出て、かえると すぐ 見本に 出る
   const stTabs=[...document.querySelectorAll("#stTabs button")];
   let stTab="gear";
@@ -9456,30 +9500,32 @@ void main(){ float b=vD.x*.5, s=0.;
   function stDraw(dt){
     const d=deck(),step=stRunning?dt*+$("#stRate").value:0;
     const period=3.3*d.period,v=14*d.speed,bog=!gear&&ARMS[armIdx].bogen;
-    if(step){phase=(phase+step/period)%1;stTime.value=Math.round(phase*1000);stDistance=(stDistance+v*step)%1}
-    const t=phase*2*Math.PI,s=Math.sin(t),ti=Math.abs(s),side=Math.sign(s),c=Math.cos(t);
+    if(step){phase=(phase+step/period)%1;stTime.value=Math.round(phase*1000)}
+    // v798：カービングの スキーは 見本の 動画から 測った 形で：体は すばやく たおれて 深い ところが 長く（たいら）、向きは ターンの まん中で 一気に かわる
+    const t=phase*2*Math.PI,s0=Math.sin(t),lg=!gear&&ARMS[armIdx].leg,sh=Math.tanh(1.1*s0),s=lg?sh/.8005:s0,ti=Math.abs(s),side=Math.sign(s),c=Math.cos(t)*(lg?1.374*(1-sh*sh):1);
     const peak=bog?.22:gear?[.69,.61,.97,.73,.92][bdIdx]:ARMS[armIdx].pk;
-    const ln=peak*s, yaw=-.39*c, r=phase*2%1;
+    const ln=peak*s, r=phase*2%1, yaw=lg?(phase<.5?1:-1)*(pwDepth.value?.39:.56)*(2*(r-Math.sin(2*Math.PI*r)/(2*Math.PI))-1):-.39*c, go=lg&&!pwDepth.value;
+    if(step){stDistance=(stDistance+v*step*(go?Math.cos(yaw):1))%1;stSide=(stSide+(go?v*step*Math.sin(yaw):0)+1)%1}
     // 倒しこみ（スキー）・角付け（スノボ）は、その 滑り方の 基本からの 差だけ 見本の かたむきに 足す
     const A=ARMS[armIdx],bs=BDST[bdIdx],bu=Math.min(1,Math.abs(ln)/(bs.th||(bs.sl?.86:.66)));
     const lean=gear?ln+(ln>=0?.06+.034*ti:-(.16+.069*ti))*bu*(bs.u.edge-formDefault(bs.id,"edge",100))/100:
       bog?ln:Math.max(-1.15,Math.min(1.15,ln+(A.pose.bank-formDefault(A.no,"bank",0))*radB*side*sst(.1,.45,Math.abs(ln))));
-    const load=gear?0:sst(.12,.75,.92*ti),press=PRS[pressK][2]*(1-.7*sst(.05,.3,pwDepth.value));
+    const load=gear?0:sst(.12,.75,.92*ti),press=prsK()[2]*(1-.7*sst(.05,.3,pwDepth.value));
     riderM.position.set(0,0,0);riderM.rotation.set(0,yaw,-lean,"YXZ");
     const puff=stPowder(step,period,v,peak);
-    RIG.update(step,{powder:pwDepth.value,pw:puff,studioRate:peak*c*2*Math.PI/period,v,v2:1,lean,phi:gear?ln:lean,s:side,ti,snL:load,snk:load*snV(v)*A.snk,vP:v,prs:press*sst(.12,.62,r)*(1-sst(.86,1,r)),pop:press*.5*sst(0,.05,r)*(1-sst(.1,.32,r)),ld:ti,dc:ti*.86,
-      c:bog?.25+.44*ti:gear?.26+.5*ti+.12*Math.exp(-((ln/.25)**2)):.35-.06*ti+.3*Math.exp(-((ln/.3)**2)),cr:-yaw*.5,fw:.53,ea:lean,cs:0,ps:0,
+    RIG.update(step,{powder:pwDepth.value,pw:puff,studioRate:peak*c*2*Math.PI/period,v,v2:1,lean,phi:gear?ln:lean,s:side,ti,snL:load,snk:load*snV(v)*A.snk,vP:v,prs:press*(lg?sst(.14,.55,r)*(1-sst(.72,.97,r)):sst(.12,.62,r)*(1-sst(.86,1,r))),ripe:lg?1-Math.exp(-2.9*Math.max(0,r-.12)):null,pop:press*.5*sst(0,.05,r)*(1-sst(.1,.32,r)),ld:ti,dc:ti*.86,
+      c:bog?.25+.44*ti:gear?.26+.5*ti+.12*Math.exp(-((ln/.25)**2)):.35-.06*ti+.3*Math.exp(-((ln/.3)**2)),cr:-yaw*(lg?lg.face:.5),fw:.53,ea:lean,cs:0,ps:0,
       plant:{side:side||1,k:Math.sin(Math.PI*Math.min(1,r*4))},sk:0,tk:0,air:0,bk:0,grab:0,sit:0,ph:0});
     riderM.updateMatrixWorld(true);let low=Infinity;
     for(const m of RIG.gear())for(const p of gearCorners(m))low=Math.min(low,gcV.copy(p).applyMatrix4(m.matrixWorld).y);
     riderM.position.y=.005-(puff?puff.sink+Math.max(0,low):low);
-    grid.visible=!pwDepth.value;grid.position.z=-stDistance;shade.rotation.z=yaw;
+    grid.visible=!pwDepth.value;grid.position.z=-stDistance;grid.position.x=-stSide;shade.rotation.z=yaw;
     const w=stView.clientWidth,h=stView.clientHeight;if(!w||!h)return;
     if(stCam.aspect!==w/h||stView.dataset.size!==w+"x"+h){
       stView.dataset.size=w+"x"+h;stRenderer.setSize(w,h,false);stCam.aspect=w/h;stCam.updateProjectionMatrix();
     }
     riderM.updateMatrixWorld(true);stLook(orbit*Math.PI/180,lean,dt);
-    $("#stPhase").textContent=(pwDepth.value?Math.round(puff.sink*100)+" cm 沈下 ｜ ":"")+(gear?(s>=0?"ヒール":"トゥ"):(s>=0?"左":"右"))+" ・ "+stageNames[r<.055||r>.945?0:r<.15?1:r<.32?2:r<.66?3:4];
+    $("#stPhase").textContent=(pwDepth.value?Math.round(puff.sink*100)+" cm 沈下 ｜ ":"")+(gear?(s>=0?"ヒール":"トゥ"):(s>=0?"左":"右"))+" ・ "+stageNames[r<.055||r>.945?0:r<.15?1:r<(lg?.38:.32)?2:r<(lg?.74:.66)?3:4];
     studioSnow(s,yaw,pwDepth.value,v,puff);
     if(marking)drawMarked(s);else stRenderer.render(stWorld,stCam);
   }
