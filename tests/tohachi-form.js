@@ -48,9 +48,12 @@ const FACE = 15;                                     // 板が 谷から 25°よ
 // 足の 幅（v799〜。左右の ブーツの 間 cm、雪の 上）：ふだんは せまく、速い ターンだけ 開く（v800：基本は 見本に 合わせて 38cm まで）。[速さ m/秒, 曲げるか, 下, 上]
 const WIDE = [['まっすぐ 時速50km', 14, 0, 20, 24], ['ゆっくり 曲がる 時速18km', 5, 1, 20, 28], ['速く 曲がる 時速58km', 16, 1, 35, 41]];
 
+// つまみ「谷足のひざ開き」「山足のひざ開き」（v804〜）：[名前, 谷足 cm, 山足 cm]。見本の 最大荷重で、動かした 方の ひざだけが その 向きへ 3〜7cm 動き（もう 片方は .7cm まで）、ひざの 曲げは 3°・腰の 高さは 1cm までしか かわらない。左右の ターンで 同じ
+const KNEE = [['谷足 ＋5', 5, 0], ['谷足 −5', -5, 0], ['山足 ＋5', 0, 5], ['山足 −5', 0, -5]];
+
 // ページの 中で 測る（three.js の 名前は 使わず、行列から じかに 計算する）
 function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
-  const LT = .42, LS = .41, D = 180 / Math.PI, B = window.__m3d.rig().SB;   // もも・すねの 長さ（map3d.js の RIG と 同じ）
+  const D = 180 / Math.PI, B = window.__m3d.rig().SB, LT = B.LT, LS = B.LS;   // もも・すねの 長さは 人の 骨組み（map3d.js の RIG）から
   let top = B.pelvis; while (top.parent) top = top.parent; top.updateMatrixWorld(true);
   const pt = (o, y) => { const e = o.matrixWorld.elements; return [e[4] * y + e[12], e[5] * y + e[13], e[6] * y + e[14]]; };
   const axis = (o, i) => { const e = o.matrixWorld.elements, v = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2]], l = Math.hypot(...v); return v.map(x => x / l); };
@@ -117,6 +120,23 @@ async function open(browser, url, style) {
       console.log(`\n── 見本：${STYLES[k]}（左ターン。測った 角度／目標。✕＝${OK}°より ちがう${G.外の手 ? `。手は 肩から 外・下・谷へ cm（${CM}cm まで）、足の幅は ${FEET}cm まで` : ''}）──`);
       for (const key of Object.keys(G)) console.log('  ' + key.padEnd(4, '　') + rows.map((r, i) => Array.isArray(G[key][i]) ? `${r[key].map(x => x.toFixed(0)).join(',')}／${G[key][i].join(',')}${mark(Math.max(...r[key].map((x, n) => Math.abs(x - G[key][i][n]))), 0, CM)}` : `${f(r[key])}／${G[key][i]}${mark(r[key], G[key][i], key === '足の幅' ? FEET : OK)}`).join('  '));
       if (k === 0) console.log('  （左から ' + SCENE.join('・') + '）');
+    }
+    console.log('\n── ひざの 開きの つまみ（基本・最大荷重。0 の 形から 動いた cm。＋＝開く）──');
+    await page.evaluate(() => { const s = document.querySelector('#stStyle'); s.selectedIndex = 0; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#stTabs [data-t="form"]').click(); });
+    for (const [side, at, o] of [['左ターン', 250, 1], ['右ターン', 750, 0]]) {     // o：谷足（外の 足）の 番号。左足 0・右足 1
+      const read = async (O, I) => {
+        await page.evaluate(([at, O, I]) => { const put = (e, v, n) => { e.value = v; e.dispatchEvent(new Event(n, { bubbles: true })); };
+          for (const [k, v] of [['kneeO', O], ['kneeI', I]]) for (const n of ['input', 'change']) put(document.querySelector(`#fmMain input[data-key="${k}"]`), v, n); put(document.querySelector('#stTime'), at, 'input'); }, [at, O, I]);
+        await page.waitForTimeout(250);
+        return page.evaluate(() => { const B = window.__m3d.rig().SB, pt = (o, y) => { const e = o.matrixWorld.elements; return [e[4] * y + e[12], e[5] * y + e[13], e[6] * y + e[14]]; }; let top = B.pelvis; while (top.parent) top = top.parent; top.updateMatrixWorld(true); return [0, 1].map(k => { let g = window.__m3d.rig().boots().ski[k]; while (g.parent !== B.thigh[k].parent) g = g.parent; const e = g.matrixWorld.elements, l = Math.hypot(e[8], e[9], e[10]); return [pt(B.thigh[k], -B.LT / 2), pt(B.thigh[k], B.LT / 2), pt(B.shin[k], B.LS / 2), [e[8] / l, e[9] / l, e[10] / l]]; }); }); // 腰の つけね・ひざ・足首・板の 前
+      };
+      const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a.reduce((t, x, i) => t + x * b[i], 0), len = a => Math.hypot(...a), bend = L => Math.acos(dot(sub(L[0], L[1]), sub(L[2], L[1])) / len(sub(L[0], L[1])) / len(sub(L[2], L[1]))) * 180 / Math.PI;
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const A = await read(0, 0), side1 = [0, 1].map(k => { const v = cross(sub(A[k][0], A[k][2]), A[k][3]), l = len(v), g = Math.sign(dot(v, sub(A[k][2], A[1 - k][2]))); return v.map(x => x / l * g); }); // 脚と 板の 前に 直角な 横（もう 片方の 足と 反対が ＋）
+      const off = (L, k) => { const d = sub(L[k][0], L[k][2]), v = sub(L[k][1], L[k][2]), t = dot(v, d) / dot(d, d); return dot(v.map((x, i) => x - d[i] * t), side1[k]) * 100; }; // 腰の つけね → 足首の 線から ひざまで
+      console.log(`  ${side}　` + (await KNEE.reduce(async (p, [n, O, I]) => { const out = await p, L = await read(O, I), d = [o, 1 - o].map(k => off(L, k) - off(A, k)), g = O ? 0 : 1, dir = Math.sign(O || I), kn = Math.max(...[0, 1].map(k => Math.abs(bend(L[k]) - bend(A[k])))), hip = Math.max(...[0, 1].map(k => Math.abs(L[k][0][1] - A[k][0][1]))) * 100;
+        const ok = d[g] * dir >= 3 && d[g] * dir <= 7 && Math.abs(d[1 - g]) <= .7 && kn <= 3 && hip <= 1; if (!ok) bad++; return [...out, `${n} → 谷足 ${d[0].toFixed(1)}・山足 ${d[1].toFixed(1)}（曲げ ${kn.toFixed(1)}°・腰 ${hip.toFixed(1)}cm）${ok ? '' : ' ✕'}`]; }, Promise.resolve([]))).join('　'));
+      const Z = await read(0, 0), back = Math.max(...Z.flat().flatMap((p, i) => p.map((x, j) => Math.abs(x - A.flat()[i][j])))) * 100; if (back > .05) { bad++; console.log(`  ✕ 0 に もどしても 元の 形に ならない（${back.toFixed(2)}cm）`); }
     }
     if (errs.length) { bad++; console.log('  ✕ ページの エラー：' + errs[0]); }
     await page.context().close();
