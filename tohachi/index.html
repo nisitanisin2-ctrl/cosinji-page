@@ -2732,7 +2732,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     </div>
     <div class="card tech">
       <h3>リフトの乗り方</h3>
-      <img class="ph" id="liftAnim" src="img/real/lift.webp" width="900" height="600" loading="lazy" decoding="async" alt="2人乗りの リフトで 上がる 2人。足の 板は 前に そろえて いる。うしろに 雪の 山なみ">
+      <img class="ph" id="liftAnim" src="img/real/lift.webp" width="900" height="600" loading="lazy" decoding="async" alt="2人乗りの リフトで 上がる スキーと スノボの 2人。安全バーを 下ろし、ストックは 片手に、スノボは 前の 足だけ 板に つけている。うしろに 雪の 山なみ">
       <ol class="liftsteps">
         <li><b>振り返る</b>：乗り場の線で待ち、うしろを見てイスを確認</li>
         <li><b>ゆっくり座る</b>：スノボは前足だけ装着。ストックは片手に</li>
@@ -3040,7 +3040,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     </section>
     <section class="ht-sec" id="ht-eye" aria-labelledby="ht-eye-h">
       <h3 id="ht-eye-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 滑走を見る・視点の切り替え</h3>
-      <p>コースを選んで <b>滑走を見る</b> を押すと、カメラが滑る人を自動で追いかけます。視点のボタンで、滑る人の目線にも切り替えられます。リフトでは <b>目線で乗る</b> を選びます。<b>終了</b> で地図に戻ります。</p>
+      <p>コースを選んで <b>滑走を見る</b> を押すと、カメラが滑る人を自動で追いかけます。視点のボタンで、滑る人の目線にも切り替えられます。リフトでは <b>目線で乗る</b> を選びます（なぞると見回せて、下を見ると自分の板や手が見えます）。<b>終了</b> で地図に戻ります。</p>
       <div class="ht-row">
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg>目線</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg>遠く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>ジオラマ</span></div>
         <div>
@@ -3611,7 +3611,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=7790d4ac"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=78966171"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
