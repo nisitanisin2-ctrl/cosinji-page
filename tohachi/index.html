@@ -1489,7 +1489,7 @@ small{ font-size:max(.75rem, .83em); }
 .stwrap[data-tab=form] #stView{flex:0 0 clamp(150px,25dvh,235px)}
 #stP-form:not([hidden]){flex:1 1 0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
 #stP-form .armpk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#fmMain .armpk-gh,#fmFold{margin-top:7px}
+#fmMain .armpk-gh,.fm-fold{margin-top:7px}
 .fm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px;font-size:12px;line-height:1.35;color:var(--sub)}
 .fm-line button{flex:none;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--text);font:600 12px sans-serif;cursor:pointer}
 /* v785：いちばん 上の つまみ「体の沈み込み」：1段目 名前と 値、2段目 軽く ―●― 深く、3段目 ひとこと */
@@ -1508,10 +1508,13 @@ small{ font-size:max(.75rem, .83em); }
 #studio #armPk .fm-deep.st-mark small{color:#07516c}
 .fm-mine{flex:none;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--sub);font-size:11px;font-weight:700}
 .armpk:not(.mine) .fm-mine{display:none}
-#fmFold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
-#fmFold>summary::-webkit-details-marker{display:none}
-#fmFold>summary::before{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
-#fmFold[open]>summary::before{transform:rotate(45deg)}
+.fm-fold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
+.fm-fold>summary::-webkit-details-marker{display:none}
+.fm-fold>summary::before{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.fm-fold[open]>summary::before{transform:rotate(45deg)}
+/* 場面ごとの形（v800）：場面の ボタンは つまみを 下へ 送っても 上に 残る */
+.fm-scn{position:sticky;top:-10px;z-index:2;margin-bottom:2px;box-shadow:0 5px 7px -5px #0009}
+.fm-scn button{min-height:36px;padding:0;font-size:12.5px}
 #stView span{font-size:11px;padding:3px 6px}
 
 @media(max-width:540px){#studio{border-radius:0}.stwrap{height:100dvh;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:7px}#studio .st-play>select{font-size:13px;padding:4px}}
@@ -2522,7 +2525,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  </div>
  <div class="st-pane" id="stP-form" role="tabpanel" aria-labelledby="stT-form" hidden>
   <div class="st-play"><button type="button" id="stPlay"></button><input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0"><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
-  <div class="armpk" id="armPk"><div class="armpk-hd"><b id="armPkT"></b><span class="fm-mine">調整ずみ</span></div><div id="fmTop"></div><div id="fmMain"></div><details id="fmFold"><summary>もっと細かく</summary><div id="fmSub"></div></details><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本にもどす</button></div>
+  <div class="armpk" id="armPk"><div class="armpk-hd"><b id="armPkT"></b><span class="fm-mine">調整ずみ</span></div><div id="fmTop"></div><div id="fmMain"></div><details id="fmScene" class="fm-fold"><summary>場面ごとの形</summary><div id="fmScn"></div></details><details id="fmFold" class="fm-fold"><summary>もっと細かく</summary><div id="fmSub"></div></details><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本にもどす</button></div>
  </div>
  </div>
 </dialog>
@@ -3064,10 +3067,12 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
                 <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。<b>入れる前に戻す</b> で元の形に戻せます。</p>
-                <p><b>スキー</b>　基本・技術選・レースは、胸を谷へ向けたまま、脚と板だけを左右に動かします。ターンでは外側の脚を伸ばして板に乗り、内側の脚をたたんで腰を低くします。「腰の高さ」を変えると、外側の脚のひざが伸び縮みします。「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
+                <p><b>スキー</b>　基本・技術選・レースは、胸を谷へ向けたまま、脚と板だけを左右に動かします。ターンでは外側の脚を伸ばして板に乗り、内側の脚をたたんで腰を低くします。基本は、背中を丸めて両手を前に置き、体が起きる切り替えで両足を寄せます。「腰の高さ」を変えると、外側の脚のひざが伸び縮みします。「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
                 <p><b>ターンの沈み</b> は、ターンで外の板に体重をかけるときの腰の落とし方だけを変えます。スキーは「もっと細かく」の「腰・脚」、スノーボードは「連動」にあります。</p>
+                <p><b>場面ごとの形</b>（スキー）　ターンを、切り替え・導入・前半・最大荷重・後半の5つに分けて、場面ごとに外ひざの曲げ、すねと上体の傾き、外の手・内の手の位置、ストックの向きを決めます。場面を選ぶと見本がそこで止まるので、写真や動画の形を見ながら合わせられます。左右のターンに同じだけ効きます。片側だけ変えるときは「もっと細かく」の「左ターン」「右ターン」を使います。</p>
+                <p><b>背中の丸み</b>（上体）は、腰を起こしたまま胸から上を前へ丸めます。<b>ひじの張り</b>（腕）は、手の位置を変えずにひじを外へ張ります。<b>足をとじる</b>（切り替え）は、体が起きたときに両足を寄せる強さです。どれも「もっと細かく」の中にあります。</p>
                 <p><b>二の腕の開き</b>（スキー）を大きくすると、体を傾けるほど、肩からひじまでが外へ開きます。「わきの開き」に足す角度で、0〜50°。手の位置だけを変えるときは「もっと細かく」の <b>手の開き</b> を使います。</p>
-                <p><b>足の幅</b>（スキー）は、まっすぐ滑る時やゆっくり曲がる時の両足の間隔で、18〜40cm。はじめは22cmです。<b>足の開き</b> は、速いターンで体を深く傾けた時に開く間隔で、20〜60cm。はじめは45cmです。時速23kmあたりから少しずつ開き、時速50kmで決めた幅になります。幅の広い板では、板どうしが重ならない幅までにします。ボーゲンの足の幅は変わりません。</p>
+                <p><b>足の幅</b>（スキー）は、まっすぐ滑る時やゆっくり曲がる時の両足の間隔で、18〜40cm。はじめは22cmです。<b>足の開き</b> は、速いターンで体を深く傾けた時に開く間隔で、20〜60cm。はじめは基本が38cm、技術選とレースが45cmです。技術選とレースは、時速23kmあたりから少しずつ開き、時速50kmで決めた幅になります。基本は、体の傾きに合わせて開き、体が起きるとすぐ閉じます（強さは「足をとじる」）。幅の広い板では、板どうしが重ならない幅までにします。ボーゲンの足の幅は変わりません。</p>
                 <p><b>基本にもどす</b> で、選んでいる滑り方の初期設定に戻ります。</p>
               </details>
             </dd>
@@ -3623,7 +3628,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=b8473526"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=8c5af466"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
