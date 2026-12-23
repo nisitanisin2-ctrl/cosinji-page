@@ -5687,7 +5687,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // 体（服・ヘルメット・ゴーグル・手袋）。D：形と 色の 役（pal＝役ごとの はじめの 色）
     function body(par,D){ const [lt,ls]=D.lg||[LT,LS], B={LT:lt,LS:ls,geos:[],pal:D.pal.map(h=>C(h||0))}, o3=()=>{ const o=new THREE.Object3D(); par.add(o); return o; }, G=g=>{ B.geos.push(g); return g; };
       B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.thigh=[0,1].map(()=>mk(G(limbG(lt,...D.th,y=>y>.105/.42*lt&&y<.159/.42*lt?11:2)),mBody,par)); // もも（腰 → ひざ）
-      B.shin=[0,1].map(()=>mk(G(mg([ball(D.kn,-ls/2,D.knR),limbG(ls,...D.sh,y=>y<-.095/.41*ls?11:y>ls/2-.13?14:2),role(new THREE.CylinderGeometry(D.cf[1],D.cf[0],D.cf[2],14).translate(0,ls/2-D.ct,0),2)])),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき。ブーツの 中（足首から 13cm）は 黒（v802：かかとの すき間から ズボンの 色が 見えて いた）
+      B.shin=[0,1].map(()=>mk(G(mg([ball(D.kn,-ls/2,D.knR),limbG(ls,...D.sh,y=>y<-.095/.41*ls?11:D.lg&&y>ls/2-.13?14:2),role(new THREE.CylinderGeometry(D.cf[1],D.cf[0],D.cf[2],14).translate(0,ls/2-D.ct,0),2)])),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき。スキーは ブーツの 中（足首から 13cm）を 黒に（v802：かかとの すき間から ズボンの 色が 見えて いた）
       B.knee=[o3(),o3()]; B.cuff=[o3(),o3()]; // ひざ・すその 位置（形は すねと いっしょ）
       B.pelvis=mk(G(role(new THREE.SphereGeometry(.15,14,10),2)),mBody,par); B.pelvis.scale.set(1.12+D.bg,.82,(D.pz||1)+D.bg); // v737：スキーは 前後を うすく（上着の 前・うしろから 約2cm はみ出して いた）
       // 上着：背骨の 3つの 骨（腰・おなか・むね）で 曲がる・ねじれる（スキン）。腰の 骨が 腰の 関節（原点）、おなか 12cm 上、むね さらに 16cm 上
