@@ -8,10 +8,17 @@
 // 角度の 決まり
 //   ひざ＝ももと すねの 間（180°＝まっすぐ）／すね＝板に 垂直な 線から 前へ たおれた 角度／上体＝腰の まん中 → 肩の まん中が 雪に 垂直な 線から 前へ たおれた 角度
 //   脚の横・上体の横＝谷（いちばん 下る 向き）から 見て、外の 足首 → 外の 腰・腰の まん中 → 肩の まん中 が 横へ たおれた 角度（ターンの 内がわが ＋）
-// 目標の もと（v798）
+//   外の手・内の手＝その 腕の 肩から 見た 手の 場所（cm）[体の 外へ, 下へ, 谷へ]（上下は まっすぐの 上下。体が たおれても かわらない）／足の幅＝左右の ブーツの 間（cm、雪の 上）
+// 目標の もと（v798。技術選・レースは いまも これ。基本は v800 で 下の 見本に かえた）
 //   見本の 動画 20コマ（左右 1回ずつの ターン）を 1コマずつ 骨組みに して 読んだ：脚の横 切り替え 5°・2割の 所 44°・まん中 63°・8割 47°、上体の横は その 4〜7割、むねは いつも 谷、
 //   外の 脚は 前半が いちばん 長く 踏み込みで 少し 曲がる、弧の きつさは 切り替えで ほぼ 0 で まん中に 集まる。写真から じかに 測れない ひざ・すね・前傾は、この 見えかたに 合う ように 決めた。
 //   最大荷重の 内の ひざは 大回転の 実測とも 合う：上級レーサー 67〜113°（Kröll ほか「Kinetic and kinematic comparison of alpine ski racing disciplines」）、フランス代表 20人の 最小 64±9°（Alhammoud ほか 2020, doi:10.3389/fspor.2020.00056）
+// 基本の 目標の もと（v800）
+//   ふつうの 中回りを つなぐ 見本の 動画 60コマ（前から 40・後ろと 横から 20。左右の ターンの 平均）を 1コマずつ 骨組みに して 読んだ。ターン 1回の 0・8・20・35・50・60・72・88% で：
+//   外ひざ 120・132・142・148・146・136・124・107／上体 31・34・42・46・47・47・45・36／上体の横 3・6・12・17・25・31・25・17／脚の横 2・14・38・52・64・65・52・25／足の幅 23・23・27・32・40・41・34・25cm
+//   手は 腕の 長さの 比（この 人の 腕は 見本の 0.93倍）を かけた。内ひざの 10%・22% は 外の 脚に かくれて 読めないので 前後を つないだ 値。
+//   脚の横は 前の 見本（v798 の 20コマ：5・24・46・63・47）と 今度の 見本（2・18・40・64・39）の 間。10% だけ、画面の 見本が 少し 早く たおれる 分 大きい
+//   読み方：背中の 上の ほうを 丸めて 頭は 起こす、両手は いつも 体の 前。外の 手は ターンの 中で 横 → 前 → 体の 前へ 入り、切り替えで 横へ もどる。内の 手は 低く 谷の 方。足は 体が 起きると すぐ よる
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.resolve(__dirname, '..');
@@ -23,19 +30,23 @@ catch (_) { try { ({ chromium } = require('playwright')); } catch (__) { console
 const AT = [0, 50, 110, 250, 400];                   // 見本の つまみの 位置（0〜500＝左ターン 1回）
 const SCENE = ['切り替え', '10%', '22%', '50%（最大荷重）', '80%'];
 const STYLES = ['基本', '技術選', 'レース'];           // 滑り方の 番目（ボーゲンは 表が ない）
-// 見本の 動画の 同じ 場面：脚の横 7・24・46・63・47、上体の横 3・11・20・33・31（基本を これに 合わせる。技術選は 上体を 起こし ぎみ、レースは より 低く 前へ）
+// v798 の 見本の 動画の 同じ 場面：脚の横 7・24・46・63・47、上体の横 3・11・20・33・31（技術選は これより 上体を 起こし ぎみ、レースは より 低く 前へ）
 const GOAL = {
-  基本:   { 外ひざ: [127, 156, 154, 142, 124], 内ひざ: [128, 113,  85,  70,  73], すね: [22, 13, 14, 19, 23], 上体: [13, 12, 15, 23, 18], 脚の横: [ 9, 27, 48, 64, 45], 上体の横: [-1, 12, 25, 35, 23] },
+  基本:   { 外ひざ: [120, 134, 143, 144, 114], 内ひざ: [120, 130, 106,  76,  80], すね: [18, 11, 13, 17, 23], 上体: [31, 35, 42, 47, 40], 脚の横: [ 5, 26, 44, 63, 40], 上体の横: [ 1,  7, 14, 28, 21],
+            外の手: [[33, 31, 22], [32, 25, 23], [31, 22, 26], [21, 20, 33], [-6, 23, 24]], 内の手: [[-6, 34, 16], [-2, 39, 17], [1, 41, 20], [9, 45, 16], [20, 39, 19]], 足の幅: [23, 24, 28, 40, 30] },
   技術選: { 外ひざ: [119, 154, 151, 138, 120], 内ひざ: [120, 112,  84,  70,  72], すね: [24, 14, 15, 21, 25], 上体: [21, 19, 22, 31, 25], 脚の横: [ 9, 28, 50, 66, 47], 上体の横: [-4,  9, 20, 31, 23] },
   レース: { 外ひざ: [109, 152, 149, 136, 112], 内ひざ: [110, 110,  81,  68,  68], すね: [27, 15, 16, 22, 27], 上体: [29, 28, 32, 40, 34], 脚の横: [10, 29, 52, 69, 49], 上体の横: [-7,  7, 21, 37, 29] },
 };
-const OK = 5;                                        // 見本は ±5°
+const OK = 5, CM = 6, FEET = 4;                      // 見本は ±5°・手は ±6cm・足の 幅は ±4cm
 // フリーラン（板が 谷から 20° それたら 反対の 矢印を 押す＝谷へ むかって ターンを つなぐ。行きすぎて 約40° まで 横を 向く）
-const RUN = { 基本: [138, 152], 技術選: [133, 147], レース: [130, 144] }; // ターン中の 外の ひざの まん中の 値
+const RUN = { 基本: [135, 149], 技術選: [133, 147], レース: [130, 144] }; // ターン中の 外の ひざの まん中の 値
 const HOP = 12;                                      // 1コマ（1/60秒）で ひざが かわって よい 角度（v796 は 最大 15.7°）
 const LATE = .1;                                     // 体が 反対へ たおれるのは、道が 反対へ 曲がり はじめてから この 秒数まで（v797 は 0.2秒 おくれて いた＝体が 板に ふられて 見える）
 const SOFT = .5, PEAK = 1.5;                         // 弧：ターンの 2割の 所の きつさは いちばん きつい 所の 5割まで（入りは ゆるく）、いちばん きつい 所は 平均の 1.5倍から（踏んで 曲がる）。見本の 動画は 3割・2倍
 const FACE = 15;                                     // 板が 谷から 25°より 横を 向いて いる ときの、むねの 向き（谷から。まん中の 値）：脚と 板だけが 左右に 動き、むねは 谷を 向いた まま
+
+// 足の 幅（v799〜。左右の ブーツの 間 cm、雪の 上）：ふだんは せまく、速い ターンだけ 開く（v800：基本は 見本に 合わせて 38cm まで）。[速さ m/秒, 曲げるか, 下, 上]
+const WIDE = [['まっすぐ 時速50km', 14, 0, 20, 24], ['ゆっくり 曲がる 時速18km', 5, 1, 20, 28], ['速く 曲がる 時速58km', 16, 1, 35, 41]];
 
 // ページの 中で 測る（three.js の 名前は 使わず、行列から じかに 計算する）
 function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
@@ -54,7 +65,9 @@ function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
   const t = sub(mid(...sh), mid(...hip)), f = [leg[0].fw[0] + leg[1].fw[0], 0, leg[0].fw[2] + leg[1].fw[2]], fl = Math.hypot(...f);
   const R = [Math.cos(fall), 0, -Math.sin(fall)], lat = v => Math.atan2(dot(v, R), v[1]) * D, w = sub(sh[0], sh[1]), c = Math.atan2(-w[2], w[0]) - fall; // R：谷を 向いた 人の 左
   leg.forEach((l, k) => { l.side = lat(sub(hip[k], pt(B.shin[k], LS / 2))); });
-  return { leg, trunk: Math.atan2(dot(t, f) / fl, t[1]) * D, side: lat(t), body: lat(sub(mid(...sh), mid(pt(B.shin[0], LS / 2), pt(B.shin[1], LS / 2)))), chest: Math.atan2(Math.sin(c), Math.cos(c)) * D };
+  const V = [Math.sin(fall), 0, Math.cos(fall)], hand = [0, 1].map(k => { const h = sub(pt(B.farm[k], .125), sh[k]); return [(k ? -1 : 1) * dot(h, R), -h[1], dot(h, V)].map(x => x * 100); }); // V：谷の 向き
+  const feet = [0, 1].map(k => { let o = window.__m3d.rig().boots().ski[k]; while (o.parent !== B.thigh[k].parent) o = o.parent; return o.position; });
+  return { leg, hand, feet: Math.hypot(feet[0].x - feet[1].x, feet[0].y - feet[1].y) * 100, trunk: Math.atan2(dot(t, f) / fl, t[1]) * D, side: lat(t), body: lat(sub(mid(...sh), mid(pt(B.shin[0], LS / 2), pt(B.shin[1], LS / 2)))), chest: Math.atan2(Math.sin(c), Math.cos(c)) * D };
 }
 
 function serve() {   // この リポジトリの ファイルを そのまま 出す
@@ -87,7 +100,7 @@ async function open(browser, url, style) {
 (async () => {
   const srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  let bad = 0; const f = (x, n = 5) => x.toFixed(0).padStart(n), mark = (x, g) => Math.abs(x - g) <= OK ? ' ' : (bad++, '✕');
+  let bad = 0; const f = (x, n = 5) => x.toFixed(0).padStart(n), mark = (x, g, tol = OK) => Math.abs(x - g) <= tol ? ' ' : (bad++, '✕');
   try {
     const { page, errs } = await open(browser, url, 0);
     await page.evaluate(() => document.querySelector('#mmStudio').click()); await page.waitForTimeout(800);
@@ -99,10 +112,10 @@ async function open(browser, url, style) {
         await page.waitForTimeout(250);
         const m = await page.evaluate(measure, 0);
         if (m.leg.some(l => l.gap > .01)) throw new Error('もも・すねの 長さが map3d.js と ちがう（measure の LT・LS を 直す）');
-        rows.push({ 外ひざ: m.leg[1].knee, 内ひざ: m.leg[0].knee, すね: m.leg[1].shin, 上体: m.trunk, 脚の横: m.leg[1].side, 上体の横: m.side });
+        rows.push({ 外ひざ: m.leg[1].knee, 内ひざ: m.leg[0].knee, すね: m.leg[1].shin, 上体: m.trunk, 脚の横: m.leg[1].side, 上体の横: m.side, 外の手: m.hand[1], 内の手: m.hand[0], 足の幅: m.feet });
       }
-      console.log(`\n── 見本：${STYLES[k]}（左ターン。測った 角度／目標。✕＝${OK}°より ちがう）──`);
-      for (const key of Object.keys(G)) console.log('  ' + key.padEnd(4, '　') + rows.map((r, i) => `${f(r[key])}／${G[key][i]}${mark(r[key], G[key][i])}`).join('  '));
+      console.log(`\n── 見本：${STYLES[k]}（左ターン。測った 角度／目標。✕＝${OK}°より ちがう${G.外の手 ? `。手は 肩から 外・下・谷へ cm（${CM}cm まで）、足の幅は ${FEET}cm まで` : ''}）──`);
+      for (const key of Object.keys(G)) console.log('  ' + key.padEnd(4, '　') + rows.map((r, i) => Array.isArray(G[key][i]) ? `${r[key].map(x => x.toFixed(0)).join(',')}／${G[key][i].join(',')}${mark(Math.max(...r[key].map((x, n) => Math.abs(x - G[key][i][n]))), 0, CM)}` : `${f(r[key])}／${G[key][i]}${mark(r[key], G[key][i], key === '足の幅' ? FEET : OK)}`).join('  '));
       if (k === 0) console.log('  （左から ' + SCENE.join('・') + '）');
     }
     if (errs.length) { bad++; console.log('  ✕ ページの エラー：' + errs[0]); }
@@ -137,6 +150,26 @@ async function open(browser, url, style) {
         console.log(`  ${S.padEnd(3, '　')} ひざ 外 ${f(out, 3)}（${R.join('〜')}）${X(out >= R[0] && out <= R[1])}・内 ${f(inn, 3)}・1コマの かわり 最大 ${hop.toFixed(1)}°（${HOP} まで）${X(hop <= HOP)}　体の 入れかえ ${late.toFixed(2)}秒（${LATE} まで）${X(late <= LATE)}　弧 2割の 所 ${soft.toFixed(2)}（${SOFT} まで）${X(soft <= SOFT)}・山 ${peak.toFixed(2)}倍（${PEAK} から）${X(peak >= PEAK)}　むね ${f(chest, 2)}°（${FACE} まで）${X(chest <= FACE)}`);
         await page.context().close();
       }
+    }
+
+    if (!process.argv.includes('--studio')) {
+      const { page, errs } = await open(browser, url, 0);
+      const w = await page.evaluate(async L => {
+        const F = window.__fr, K = window.__clk, frame = () => new Promise(r => requestAnimationFrame(r)), out = [];
+        for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {};
+        K.t = 1e5; K.on = true; F.go('course:centerD'); for (let i = 0; i < 90; i++) await frame();
+        const at = k => { let o = window.__m3d.rig().boots().ski[k]; const top = window.__m3d.rig().SB.thigh[k].parent; while (o.parent !== top) o = o.parent; return o.position; };
+        for (const [, v, turn] of L) {
+          F.tp(398, -11, 1.75); let s = 0, n = 0; if (turn) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+          for (let i = 0; i < 100; i++) { const o = F.FR; o.v = v; o.x = 398; o.z = -11; if (!turn) { o.h = 1.75; o.w = 0; } await frame(); if (i >= 80) { const a = at(0), b = at(1); s += Math.hypot(a.x - b.x, a.y - b.y); n++; } } // 同じ 所で 速さを たもつ
+          if (turn) window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true })); out.push(s / n * 100);
+        }
+        K.on = false; return out;
+      }, WIDE);
+      console.log('\n── 足の 幅（基本・はじめの 設定）──');
+      WIDE.forEach(([n, , , a, b], i) => console.log(`  ${n}：${w[i].toFixed(0)}cm（${a}〜${b}）${w[i] >= a && w[i] <= b ? '' : (bad++, ' ✕')}`));
+      if (errs.length) { bad++; console.log('  ✕ ページの エラー：' + errs[0]); }
+      await page.context().close();
     }
   } finally { await browser.close(); srv.close(); }
   console.log(bad ? `\n✕ ${bad}か所 目標と ちがう` : '\n○ ぜんぶ 目標の とおり');
