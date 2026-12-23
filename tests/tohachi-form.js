@@ -37,6 +37,9 @@ const LATE = .1;                                     // 体が 反対へ たお�
 const SOFT = .5, PEAK = 1.5;                         // 弧：ターンの 2割の 所の きつさは いちばん きつい 所の 5割まで（入りは ゆるく）、いちばん きつい 所は 平均の 1.5倍から（踏んで 曲がる）。見本の 動画は 3割・2倍
 const FACE = 15;                                     // 板が 谷から 25°より 横を 向いて いる ときの、むねの 向き（谷から。まん中の 値）：脚と 板だけが 左右に 動き、むねは 谷を 向いた まま
 
+// 足の 幅（v799〜。左右の ブーツの 間 cm、雪の 上）：ふだんは せまく、速い ターンだけ 開く。[速さ m/秒, 曲げるか, 下, 上]
+const WIDE = [['まっすぐ 時速50km', 14, 0, 20, 24], ['ゆっくり 曲がる 時速18km', 5, 1, 20, 28], ['速く 曲がる 時速58km', 16, 1, 42, 47]];
+
 // ページの 中で 測る（three.js の 名前は 使わず、行列から じかに 計算する）
 function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
   const LT = .42, LS = .41, D = 180 / Math.PI, B = window.__m3d.rig().SB;   // もも・すねの 長さ（map3d.js の RIG と 同じ）
@@ -137,6 +140,26 @@ async function open(browser, url, style) {
         console.log(`  ${S.padEnd(3, '　')} ひざ 外 ${f(out, 3)}（${R.join('〜')}）${X(out >= R[0] && out <= R[1])}・内 ${f(inn, 3)}・1コマの かわり 最大 ${hop.toFixed(1)}°（${HOP} まで）${X(hop <= HOP)}　体の 入れかえ ${late.toFixed(2)}秒（${LATE} まで）${X(late <= LATE)}　弧 2割の 所 ${soft.toFixed(2)}（${SOFT} まで）${X(soft <= SOFT)}・山 ${peak.toFixed(2)}倍（${PEAK} から）${X(peak >= PEAK)}　むね ${f(chest, 2)}°（${FACE} まで）${X(chest <= FACE)}`);
         await page.context().close();
       }
+    }
+
+    if (!process.argv.includes('--studio')) {
+      const { page, errs } = await open(browser, url, 0);
+      const w = await page.evaluate(async L => {
+        const F = window.__fr, K = window.__clk, frame = () => new Promise(r => requestAnimationFrame(r)), out = [];
+        for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {};
+        K.t = 1e5; K.on = true; F.go('course:centerD'); for (let i = 0; i < 90; i++) await frame();
+        const at = k => { let o = window.__m3d.rig().boots().ski[k]; const top = window.__m3d.rig().SB.thigh[k].parent; while (o.parent !== top) o = o.parent; return o.position; };
+        for (const [, v, turn] of L) {
+          F.tp(398, -11, 1.75); let s = 0, n = 0; if (turn) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+          for (let i = 0; i < 100; i++) { const o = F.FR; o.v = v; o.x = 398; o.z = -11; if (!turn) { o.h = 1.75; o.w = 0; } await frame(); if (i >= 80) { const a = at(0), b = at(1); s += Math.hypot(a.x - b.x, a.y - b.y); n++; } } // 同じ 所で 速さを たもつ
+          if (turn) window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true })); out.push(s / n * 100);
+        }
+        K.on = false; return out;
+      }, WIDE);
+      console.log('\n── 足の 幅（基本・はじめの 設定）──');
+      WIDE.forEach(([n, , , a, b], i) => console.log(`  ${n}：${w[i].toFixed(0)}cm（${a}〜${b}）${w[i] >= a && w[i] <= b ? '' : (bad++, ' ✕')}`));
+      if (errs.length) { bad++; console.log('  ✕ ページの エラー：' + errs[0]); }
+      await page.context().close();
     }
   } finally { await browser.close(); srv.close(); }
   console.log(bad ? `\n✕ ${bad}か所 目標と ちがう` : '\n○ ぜんぶ 目標の とおり');
