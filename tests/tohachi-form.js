@@ -50,7 +50,7 @@ const WIDE = [['まっすぐ 時速50km', 14, 0, 20, 24], ['ゆっくり 曲が�
 
 // ページの 中で 測る（three.js の 名前は 使わず、行列から じかに 計算する）
 function measure(fall) {   // fall：谷の 向き（rad。0＝＋z）
-  const LT = .42, LS = .41, D = 180 / Math.PI, B = window.__m3d.rig().SB;   // もも・すねの 長さ（map3d.js の RIG と 同じ）
+  const D = 180 / Math.PI, B = window.__m3d.rig().SB, LT = B.LT, LS = B.LS;   // もも・すねの 長さは 人の 骨組み（map3d.js の RIG）から
   let top = B.pelvis; while (top.parent) top = top.parent; top.updateMatrixWorld(true);
   const pt = (o, y) => { const e = o.matrixWorld.elements; return [e[4] * y + e[12], e[5] * y + e[13], e[6] * y + e[14]]; };
   const axis = (o, i) => { const e = o.matrixWorld.elements, v = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2]], l = Math.hypot(...v); return v.map(x => x / l); };
