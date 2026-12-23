@@ -3,6 +3,45 @@
    index.html の いちばん下で 読む（defer は 付けない。読み終わるまで 画面は「読み込み表示」の まま）。
    読めなかったときは index.html の appLoadFail() が「もう一度 読み込む」を 出す。
    版を 上げるときは、ここの APP_VERSION と service-worker.js の CACHE を そろえ、whatsnew.js の いちばん上に 足す。 */
+/* ══ 書いて すぐ 開き直す とき（v765）══
+   インポートの ように localStorage へ まとめて 書いて すぐ 開き直すと、開き直した 画面が まれに「書く 前の 古い 中身」を 読む
+   （Chrome で、端末が こんで いる ときや 中身が 大きい とき。書けたか 待っても ふせげない）。そのまま 始めると、古い 表を 上から 書いて しまう。
+   そこで 書いた 中身を 画面の 履歴（history.state）に のせて 次の 画面へ 手わたす。次の 画面は 何よりも 先に ここで 見くらべ、
+   ちがって いれば 入れ直してから 始める。開き直す ときは location.reload() では なく carryReload() を 使う。
+   ※ アンドゥ用の history 配列が ブラウザの history を 隠すので、かならず window.history と 書く */
+const CARRY='hyoCarry', CARRY_MS=120000;   // 2分より 前の ものは 使わない（あとから 直した 表を 上書き しない ように）
+let carryTell=false;                       // ほかに 開いている 画面へ「開き直して」と 知らせるか（知らせるのは FULL_BC の ところ）
+(function(){
+  let st=null, c=null;
+  try{ st=window.history.state; c=st && st[CARRY]; }catch(_){}
+  if(!c) return;
+  try{
+    const ls=c.ls||{}, ks=Object.keys(ls);
+    if(Math.abs(Date.now()-c.at)<CARRY_MS){
+      if(localStorage.length!==ks.length || ks.some(k=>localStorage.getItem(k)!==ls[k])){ window.__carryPut=1; localStorage.clear(); ks.forEach(k=>localStorage.setItem(k, ls[k])); }
+      for(const k in c.ss||{}) sessionStorage.setItem(k, c.ss[k]);
+    }
+  }catch(_){}
+  carryTell=!!c.tell;
+  const rest=Object.assign({}, st); delete rest[CARRY];
+  try{ window.history.replaceState(Object.keys(rest).length ? rest : null, ''); }catch(_){}
+})();
+/* いまの localStorage を のせて 開き直す。ss＝sessionStorage に 書く もの（開き直した あとの お知らせ）、tell＝ほかの 画面にも 開き直して もらう */
+async function carryReload(ss, tell){
+  for(const k in ss||{}) try{ sessionStorage.setItem(k, ss[k]); }catch(_){}
+  // 閉じた 窓の 分の「戻る」が まだ 走って いる 間に のせると、戻った 先の 画面には のって いない。終わるのを 待つ（長くて 1.5秒）
+  for(let i=0;i<60 && (backGuardPending>0 || backGuardSkip>0);i++) await new Promise(r=>setTimeout(r, 25));
+  backGuardPending++;   // 開き直すまで、さわられても 履歴を 足さない（backGuardOnAct）
+  let on=false;
+  try{
+    const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k!=null) ls[k]=localStorage.getItem(k); }
+    fullFreeze();       // のせた あとに いまの 画面が 書き足すと、くいちがって しまう
+    window.history.replaceState(Object.assign({}, window.history.state||{}, {[CARRY]:{at:Date.now(), ls, ss:ss||{}, tell:!!tell}}), '');
+    on=true;
+  }catch(_){}
+  if(tell && !on) fullBcPost('reload');   // のせられなかった ときは 前と 同じ（いまの 画面から 知らせる）
+  location.reload();
+}
 /* 起動の あいだは テンキーの 文字合わせ（fitNumpadLabels）を まとめて 1回に する（v603）。
    起動中は 設定を 当てる たびに 呼ばれ、そのつど 画面の 組み直しが 起きて 起動が 遅かった。
    1＝起動中・2＝起動中に 頼まれた・0＝起動が 終わった（ふつうに その場で 合わせる） */
@@ -2567,11 +2606,11 @@ async function snapRestore(id){
   if(!o){ toast('その 控えは 見つかりませんでした'); return; }
   if(!await appConfirm('「'+snapLabel(o)+'」の 表に 戻しますか？\nいまの 表は「戻す前」として 控えるので、あとから また 戻せます。', '戻す', 'やめる')) return;
   if(typeof saveSheets==='function') saveSheets();
+  if(!window.SNAP_NO_RELOAD) try{ autoRecFlush(); }catch(_){}   // 書きかけの 記録は 先に 書く（あとは 書けない。carryReload）
   try{ await snapTake('restore'); }catch(_){}
   SNAP_KEYS.forEach(k=>{ try{ if(o.v[k]!=null) localStorage.setItem(k, o.v[k]); else localStorage.removeItem(k); }catch(_){} });
-  try{ sessionStorage.setItem('excalc_snap_done', snapLabel(o)); }catch(_){}
-  if(window.SNAP_NO_RELOAD) return true;
-  location.reload();
+  if(window.SNAP_NO_RELOAD){ try{ sessionStorage.setItem('excalc_snap_done', snapLabel(o)); }catch(_){} return true; }
+  await carryReload({excalc_snap_done:snapLabel(o)});
   return true;
 }
 window.SNAP={ take:snapTake, all:snapAll, daily:snapDaily, restore:snapRestore, label:snapLabel, summary:snapSummary };
@@ -23023,8 +23062,8 @@ function fullShare(){
 function fullPickImport(){ const i=document.getElementById('fullImportInput'); if(i) i.click(); }
 /* ほかに 開いている 表電卓の 画面（タブ・窓）には、インポートの 間 書き込みを 止めて もらい、終わったら 開き直して もらう（v627）。
    止めないと、古い 中身の まま 開いていた 画面が、次の 操作で 古い 表を 書き戻して しまう */
-const FULL_BC='hyodentaku-full';
-function fullBcPost(type){ try{ const c=new BroadcastChannel(FULL_BC); c.postMessage({type}); c.close(); }catch(_){} }
+const FULL_BC='hyodentaku-full', FULL_ME=Math.random().toString(36).slice(2);   // FULL_ME＝この 画面の 印（自分の 出した 知らせは 聞かない。v765）
+function fullBcPost(type){ try{ const c=new BroadcastChannel(FULL_BC); c.postMessage({type, from:FULL_ME}); c.close(); }catch(_){} }
 function fullCover(text){
   let c=document.querySelector('.fbk-cover');
   if(!c){ c=document.createElement('div'); c.className='fbk-cover'; document.body.appendChild(c); }
@@ -23035,10 +23074,12 @@ function fullCover(text){
     const c=new BroadcastChannel(FULL_BC);
     c.onmessage=e=>{
       const t=e && e.data && e.data.type;
+      if(e.data && e.data.from===FULL_ME) return;
       if(t==='freeze'){ fullFreeze(); fullCover('⬆ 別の 画面で インポートしています…（終わったら 開き直します）'); }
       else if(t==='reload'){ fullFreeze(); location.reload(); }
     };
   }catch(_){}
+  if(carryTell) fullBcPost('reload');   // インポートして 開き直した ところ：中身を 確かめ おわったので、止まって いる ほかの 画面にも 開き直して もらう（v765）
 })();
 function fullVerNum(v){ const m=/^v(\d+)/.exec(String(v||'')); return m ? +m[1] : 0; }
 
@@ -23068,11 +23109,11 @@ async function fullRestore(p){
   const cover=fullCover('⬆ インポートしています…');
   fullBcPost('freeze');   // ほかに 開いている 画面は 書き込みを 止める
   const r=await fullRestoreData(p);
-  fullBcPost('reload');   // 終わったら（入りきらず 何も 変えなかった ときも）開き直して もらう
+  if(!r.ok || window.FULL_NO_RELOAD) fullBcPost('reload');   // 入りきらず 何も 変えなかった ときも 開き直して もらう
   if(!r.ok){ cover.remove(); alert(r.msg); return false; }
-  try{ sessionStorage.setItem('excalc_full_done', JSON.stringify({when, skip:r.skip, ver:p.ver||''})); }catch(_){}
-  if(window.FULL_NO_RELOAD){ cover.remove(); return true; }
-  location.reload();
+  const done={excalc_full_done:JSON.stringify({when, skip:r.skip, ver:p.ver||''})};
+  if(window.FULL_NO_RELOAD){ try{ sessionStorage.setItem('excalc_full_done', done.excalc_full_done); }catch(_){} cover.remove(); return true; }
+  await carryReload(done, true);   // ほかの 画面には、開き直した 画面が 中身を 確かめてから 知らせる（v765）
   return true;
 }
 /* ファイルの 中身を 書き込む。localStorage は 入りきらなければ 元に 戻す（何も 変えない） */
@@ -23236,7 +23277,8 @@ function importSaves(ev) {
           +'いっしょに読み込みますか（今の設定は置きかえます。読み込むとアプリを開き直します）','はい','いいえ')){
         restoreSettingsBundle(parsed.settings);
         for(const t of TOOL_PIC_DBS) if(parsed[t.pay]) await toolPicsPut(t, parsed[t.pay]);   // 📸見比べ・🧺洗濯表示の 写真（v605）
-        location.reload();
+        try{ commitPendingNow(); autoRecFlush(); }catch(_){}   // 書きかけは 先に 書く（あとは 書けない。carryReload）
+        await carryReload();
       }
     };
     // 野菜まわりが入っていれば、それも取り込むか聞く（v374）
