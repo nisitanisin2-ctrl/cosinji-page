@@ -19852,6 +19852,57 @@ async function runFull625(browser) {
   await A.close(); await B.close();
 }
 
+/* v765：書いて すぐ 開き直す とき（インポート・前の状態に戻す・保存データの 設定）、ブラウザが「書く 前の 古い 中身」を 新しい 画面に わたしても、
+   手わたした 中身で 入れ直してから 始める（carryReload）。古い 中身が 見える 場面は、アプリより 先に 動く スクリプトで 1回だけ 作る */
+async function runCarry765(browser) {
+  console.log('\n── 表電卓 v765：インポートして 開き直した 画面に 古い 中身が 見えても 入れ直す ──');
+  const { ctx, page, errs } = await newPage(browser); const w = ms => page.waitForTimeout(ms);
+  await page.addInitScript(() => { try {
+    if (window !== top || !window.name.startsWith('stale:')) return;
+    const o = JSON.parse(window.name.slice(6)); window.name = ''; window.__stale = 1; localStorage.clear(); for (const k in o) localStorage.setItem(k, o[k]); sessionStorage.clear(); } catch (_) {} });
+  const stale = () => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } window.name = 'stale:' + JSON.stringify(o); });
+  const left = () => page.evaluate(() => JSON.stringify(window.history.state || {}).includes('hyoCarry'));
+  const load = f => Promise.all([page.waitForEvent('load', { timeout: 20000 }), f]).then(() => w(1500));
+
+  // ── ⬆ インポート：設定の 窓を 閉じた 直後（履歴の「戻る」が まだ 走って いる）に 読み込む・もう 1つ 画面が 開いて いる ──
+  await page.evaluate(() => { window.appConfirm = async () => true; setCellVal(0, 0, '前の表'); recalcAll(); persistModes(); saveSheets(); localStorage.setItem('excalc_only_here', 'x'); });
+  const q = await ctx.newPage(); await q.goto(INDEX); await q.waitForTimeout(900); await page.bringToFront();
+  const seen = []; await page.exposeFunction('__cover', t => { seen.push(t); });
+  await page.mouse.click(200, 5); await stale();
+  await load(page.evaluate(async () => {
+    const p = await fullCollect(); delete p.st; delete p.ls.excalc_only_here;
+    for (const k of Object.keys(p.ls)) p.ls[k] = p.ls[k].split('前の表').join('もってきた表');
+    p.ls.koe_test_key = 'こえ'; p.ls.excalc_taxrate = '8'; p.info = fullInfo(p);
+    const one = fullIdbLoad; window.fullIdbLoad = async d => { await new Promise(r => setTimeout(r, 60)); window.__cover(document.querySelector('.fbk-cover').textContent); return one(d); };
+    toggleSettings(); toggleSettings(); setTimeout(() => fullRestore(p), 0); }));
+  check('  古い 中身が 見えても、インポートした 表・設定・道具の データで 始まる', await page.evaluate(() => [window.__stale, window.__carryPut, data[0][0], localStorage.getItem('excalc_taxrate'), localStorage.getItem('koe_test_key'), localStorage.getItem('excalc_only_here')].join('/')), '1/1/もってきた表/8/こえ/');
+  check('  「インポートしました」も 出る・手わたした 中身は 履歴に 残さない', await page.evaluate(() => /インポートしました（.+ の 状態）/.test((document.getElementById('appToast') || {}).textContent || '')) + '/' + await left(), 'true/false');
+  check('  インポートして いる 画面には「別の 画面で」と 出さない', [...new Set(seen)].join('/'), '⬆ インポートしています…');
+  check('  ほかに 開いて いた 画面も 開き直して 同じ 中身に（止まった ままに しない）', await q.evaluate(() => [data[0][0], localStorage.getItem('koe_test_key'), !!document.querySelector('.fbk-cover')].join('/')), 'もってきた表/こえ/false');
+  await q.close();
+  await page.reload(); await w(1200);
+  check('  もう一度 開き直しても そのまま・直した 表は 上書き しない', await page.evaluate(async () => [data[0][0], window.__carryPut].join('/')), 'もってきた表/');
+
+  // ── 古い 手わたし（2分より 前）は 使わない ──
+  await page.evaluate(() => { window.history.replaceState({ excalcBase: 1, hyoCarry: { at: Date.now() - 180000, ls: { excalc_taxrate: '99' }, ss: { excalc_full_done: '{"when":"むかし"}' }, tell: true } }, ''); });
+  await page.reload(); await w(1200);
+  check('  2分より 前の 手わたしは 使わず、履歴から 消す（ほかの 印は 残す）', await page.evaluate(() => [data[0][0], localStorage.getItem('excalc_taxrate'), JSON.stringify(window.history.state), /むかし/.test((document.getElementById('appToast') || {}).textContent || '')].join('/')), 'もってきた表/8/{"excalcBase":1}/false');
+
+  // ── 🕘 前の状態に 戻す ──
+  await page.evaluate(async () => { window.appConfirm = async () => true; setCellVal(0, 0, 'ひかえた表'); setCellVal(1, 0, '7'); recalcAll(); persistModes(); saveSheets(); const o = await SNAP.take('manual'); window.name = 'id:' + o.id; setCellVal(0, 0, 'あとの表'); recalcAll(); persistModes(); saveSheets(); });
+  const id = await page.evaluate(() => window.name.slice(3)); await stale();
+  await load(page.evaluate(i => { setTimeout(() => SNAP.restore(i), 0); }, id));
+  check('  前の状態に 戻す ときも、古い 中身が 見えても 控えの 表で 始まる・お知らせも 出る', await page.evaluate(() => [window.__stale, data[0][0], data[1][0], /戻しました/.test((document.getElementById('appToast') || {}).textContent || '')].join('/')) + '/' + await left(), '1/ひかえた表/7/true/false');
+
+  // ── 前からの「保存データ」に 入って いる 設定 ──
+  await page.evaluate(() => { window.appConfirm = async () => true; }); await stale();
+  await load(page.evaluate(() => { setTimeout(() => importSaves({ target: { files: [new File([JSON.stringify({ app: 'hyodenki', type: 'saves', version: 1, exportedAt: Date.now(), saves: [{ id: 3003, name: '足す記録', timestamp: Date.now(), rows: 5, cols: 3, data: [['x']], tab: 0, mode: null }], settings: { excalc_taxrate: '10', excalc_dark: '1' } })], 'b.json', { type: 'application/json' })], value: '' } }), 0); }));
+  check('  「保存データ」の 設定も、古い 中身が 見えても 入る', await page.evaluate(() => [window.__stale, localStorage.getItem('excalc_taxrate'), document.body.classList.contains('dark'), getSaves().some(x => x.name === '足す記録'), data[0][0]].join('/')) + '/' + await left(), '1/10/true/true/ひかえた表/false');
+  check('  JSエラーが出ていない', errs.length, 0);
+  if (errs.length) console.log('    ', errs);
+  await ctx.close();
+}
+
 /* v626：🎛 帯の ボタンを ⚙ 設定で 決める（帯の 種類ごとに 出す ボタン・並び。押しても 並びは 変わらない）・セルの バーから 表の 名前を 外す */
 async function runBand626(browser) {
   const { ctx, page, errs } = await newPage(browser);
@@ -23809,6 +23860,7 @@ const SUITES = [
   [['cellxl', 'fmtpage', 'hyo619', 'v619'], b => runHyo619(b)],
   [['cellxl', 'fmtpage', 'hyo624', 'v624'], b => runHyo624(b)],
   [['full', 'v625'], b => runFull625(b)],
+  [['full', 'carry765', 'v765'], b => runCarry765(b)],
   [['band', 'v626'], b => runBand626(b)],
   [['export627', 'v627'], b => runExport627(b)],
   [['sum628', 'v628'], b => runSum628(b)],
