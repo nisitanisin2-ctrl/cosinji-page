@@ -4,6 +4,7 @@
 // v806 までは、板が 前へ かたむく 分だけ 体も 前へ たおれて（背中が 水平に 近い）、首だけ 上へ 折れ、足もとの こまかい でこぼこの たびに むねと 頭が あちこちへ 回って いた。
 // いまは 上体を 坂の 分だけ 起こし、むねと 頭は「広い 坂」の 谷を 静かに 見る。4つの 滑り方の ちがい・ゆるい 坂の 形・ジャンプ・リプレイ・つまみ「むねを谷へ」も 見る。
 // v808：人が あそんで いる ときに 出る 形も 見る。① 前を 押した まま 曲がる ② 腰の 高さ（雪に もぐらない） ③ かべを 登る ④ 長い 落ちこみ ⑤ 転んだ あとの 起き上がり。
+// v809：手が 体の 前に ある こと・ストックの 先が 上を 向かない ことも 見る（手の 座標は 上体を 起こした 分だけ いっしょに 起きる）。
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.resolve(__dirname, '..');
@@ -27,6 +28,7 @@ const HIP = 16;                                        // 腰の 高さ（新雪
 const WALL = { かべ1: [-3988.3, 3749.4, 2.123], かべ2: [-3982.3, 2840, .816], かべ3: [-3368.8, 2956.6, 5.991] }; // 氷ノ山の 登りの かべ（38〜43°。x・z・向き）へ 時速 50km で まっすぐ
 const UP = 0;                                          // 登りで むねが うしろへ 反らない（板の 向きで 前へ 何度。低い 方の 2%。v807 は うしろへ 11〜13°）
 const DROP = [-3013.4, 3782.3, 4.264], FLY = { back: 55, knee: 70, ski: -17 }; // 2秒 落ちる 所と、空中の 形（背中・ひざの 曲がり・板の 前後。v807 は 68°・59°・-14°＝板を 水平に したまま 体を 前へ 投げだす）
+const HAND = 8, POLE = 12;                              // 両手は 肩より 前（むねの 向きへ。cm。まん中の 値。v808 は −6〜＋2）、ストックの 先は 手より 高く ならない（高い 方。まん中の 値。°。尾根の下で v808 は 基本 13・技術選 21・レース 26）
 const NOD = 12, SAME = 3;                              // とんだ とき 背中が おじぎする 角度、リプレイと 本番の 背中の ちがい（95%）
 
 // ページの 中で すべる：1.5秒ごとに 左右へ（谷から はなれすぎない ように）。木に あたった 前後は 数えない。jump＝その 秒で とぶ、rec＝すべった 記録を 再生して くらべる
@@ -36,7 +38,8 @@ function ride({ at, sec, jump, rec, fy = 0, down = 0, line = false }) {
   let top = B.pelvis; while (top.parent) top = top.parent;
   let sd = 5; Math.random = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
   const pos = o => [12, 13, 14].map(i => o.matrixWorld.elements[i]), bend = i => { const [a, k, c] = [B.thigh[i], B.knee[i], B.cuff[i]].map(pos), u = a.map((x, j) => x - k[j]), w = k.map((x, j) => x - c[j]), l = q => Math.hypot(...q); return Math.acos(Math.max(-1, Math.min(1, u.reduce((s, x, j) => s + x * w[j], 0) / l(u) / l(w)))) * D; }; // ひざの 曲がり（まっすぐ＝0）
-  const look = () => { top.updateMatrixWorld(true); const c = B.sp[2].matrixWorld.elements, h = B.headG.matrixWorld.elements, l = Math.hypot(c[4], c[5], c[6]); return { back: Math.acos(Math.max(-1, Math.min(1, c[5] / l))) * D, chest: Math.atan2(-c[2], c[0]), head: Math.atan2(h[8], h[10]),
+  const hands = a => [0, 1].map(k => { const u = B.uarm[k].matrixWorld.elements, h = pos(B.glove[k]), t = pos(B.bask[k]), d = t.map((x, j) => x - h[j]); return [((h[0] - u[12] + .14 * u[4]) * Math.sin(a) + (h[2] - u[14] + .14 * u[6]) * Math.cos(a)) * 100, Math.asin(d[1] / Math.hypot(...d)) * D]; }); // 手が 肩から むねの 向きへ 何cm・ストックの 上下の 向き
+  const look = () => { top.updateMatrixWorld(true); const c = B.sp[2].matrixWorld.elements, h = B.headG.matrixWorld.elements, l = Math.hypot(c[4], c[5], c[6]), hs = hands(Math.atan2(-c[2], c[0])); return { hand: (hs[0][0] + hs[1][0]) / 2, pole: Math.max(hs[0][1], hs[1][1]), back: Math.acos(Math.max(-1, Math.min(1, c[5] / l))) * D, chest: Math.atan2(-c[2], c[0]), head: Math.atan2(h[8], h[10]),
     fore: Math.atan2(c[4] * Math.sin(F.h) + c[6] * Math.cos(F.h), c[5]) * D, hip: (p => (p[13] - window.__fr.mesh(p[12], p[14]) - M.pw(p[12], p[14])) * 100)(B.pelvis.matrixWorld.elements), ski: Math.asin((e => e[9] / Math.hypot(e[8], e[9], e[10]))(M.rig().gear()[0].matrixWorld.elements)) * D, knee: (bend(0) + bend(1)) / 2 }; };
   if (!at) { const s = 20, q = (x, z) => [g(x - s, z) - g(x + s, z), g(x, z - s) - g(x, z + s)].map(v => v / 2 / s), way = (x, z) => { for (let k = 0; k < 14; k++) { const [a, b] = q(x, z), l = Math.hypot(a, b); if (!(l > .12 && l < .22) || !(M.pw(x, z) > .38)) return 0; x += a / l * 12; z += b / l * 12; } return 1; }; // 新雪が 160m つづく ゆるい 坂
     for (let x = -900; x < 900 && !at; x += 24) for (let z = -900; z < 900 && !at; z += 24) if (way(x, z)) at = [x, z]; if (!at) return { n: 0, back: NaN, slope: NaN }; }
@@ -46,7 +49,7 @@ function ride({ at, sec, jump, rec, fy = 0, down = 0, line = false }) {
   for (let i = 0; i < sec * 60; i++) { const dw = wrap(fall(F.x, F.z) - F.h), v = F.v; F.sx = line ? 0 : Math.max(-1, Math.min(1, (Math.floor(i / 90) % 2 ? .75 : -.75) - Math.max(-.5, Math.min(.5, dw * .5)))); F.sy = fy; if (!down) F.crash = null; if (i === jump * 60) window.__fr.jump(1); if (down && i === down * 60) window.__fr.crash(['tree', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]);
     M.step(1 / 60, 1); if (F.crash || Math.abs(F.v - v) > 1.2) { skip = 30; for (const q of log.slice(-5)) q.bad = 1; } const p = look(); log.push({ ...p, t: window.__rp.REC.t, dn: fall(F.x, F.z), dir: F.h, v: F.v, air: F.air ? 1 : 0, bad: i < 60 || skip-- > 0 ? 1 : 0 }); }
   const mid = (a, q = .5) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : NaN; }, ok = log.filter(p => !p.bad && !p.air), turn = []; for (let i = 1; i < log.length; i++) if (!log[i].bad && !log[i - 1].bad) turn.push(Math.abs(wrap(log[i].head - log[i - 1].head)) * D * 60);
-  const out = { n: ok.length, back: mid(ok.map(p => p.back)), deep: mid(ok.map(p => p.back), .95), chest: mid(ok.map(p => Math.abs(wrap(p.chest - p.dn)) * D)), head: mid(turn, .95), ski: mid(ok.map(p => Math.abs(wrap(p.chest - p.dir)) * D), .95), hip: mid(ok.map(p => p.hip), .05), v: mid(ok.map(p => p.v)) * 3.6, slope: Math.atan(Math.hypot(g(at[0] + 15, at[1]) - g(at[0] - 15, at[1]), g(at[0], at[1] + 15) - g(at[0], at[1] - 15)) / 30) * D };
+  const out = { n: ok.length, back: mid(ok.map(p => p.back)), deep: mid(ok.map(p => p.back), .95), chest: mid(ok.map(p => Math.abs(wrap(p.chest - p.dn)) * D)), head: mid(turn, .95), ski: mid(ok.map(p => Math.abs(wrap(p.chest - p.dir)) * D), .95), hip: mid(ok.map(p => p.hip), .05), hand: mid(ok.map(p => p.hand)), pole: mid(ok.map(p => p.pole)), v: mid(ok.map(p => p.v)) * 3.6, slope: Math.atan(Math.hypot(g(at[0] + 15, at[1]) - g(at[0] - 15, at[1]), g(at[0], at[1] + 15) - g(at[0], at[1] - 15)) / 30) * D };
   if (jump) { const a = log.findIndex((p, i) => i >= jump * 60 && p.air), b = log.findIndex((p, i) => i > a && !p.air); out.air = a < 0 ? 0 : (b < 0 ? log.length : b) - a; out.nod = a < 0 ? NaN : Math.max(...log.slice(a, a + out.air).map(p => p.back)) - log[a - 1].back; }
   if (line) { const up = log.filter(p => !p.air && p.ski > 15); out.up = up.length; out.fore = mid(up.map(p => p.fore), .02); const a = log.findIndex(p => p.air), b = log.findIndex((p, i) => i > a && !p.air), f = a < 0 || b < 0 ? [] : log.slice(Math.round(a + (b - a) * .4), Math.round(a + (b - a) * .85)); out.fly = { n: a < 0 || b < 0 ? 0 : b - a, back: mid(f.map(p => p.back)), knee: mid(f.map(p => p.knee)), ski: mid(f.map(p => p.ski)) }; } // 登り：板が 15°いじょう 上を 向く 間、空中：とび出しと 着地の 間の まん中へん
   if (down) out.rise = Math.max(...log.slice((down + 1.7) * 60, (down + 3.4) * 60).map(p => p.back)); // 起き上がる ころ（転んで 1.7〜3.4秒）
@@ -84,6 +87,7 @@ function serve() {   // この リポジトリの ファイルを そのまま �
     ['尾根の下', '沢の上', '山頂の東'].forEach((p, i) => { const r = A[i]; say(r.n > 250 && r.slope > 30 && r.back <= BACK.基本 && r.deep <= r.back + DEEP, `氷ノ山 ${p}（${n0(r.slope)}°・${SNOW}cm）：背中が ねて しまわない（まん中 ${BACK.基本}° まで）`, `まん中 ${n0(r.back)}°・95% ${n0(r.deep)}°・時速 ${n0(r.v)}km・${r.n}コマ`);
       say(r.head <= HEAD && r.chest <= FACE, `　　頭が ふり回されない（95% ${HEAD}°/秒 まで）・むねは 谷を 見る（まん中 ${FACE}° まで）`, `頭 ${n0(r.head)}°/秒・むね ${n0(r.chest)}°`); });
     [['技術選', C[0][0]], ['レース', C[1][0]], ['ボーゲン', bog]].forEach(([s, r]) => say(r.n > 250 && r.back <= BACK[s] && r.deep <= r.back + DEEP, `${s}：背中が ねて しまわない（まん中 ${BACK[s]}° まで）`, `まん中 ${n0(r.back)}°・95% ${n0(r.deep)}°・時速 ${n0(r.v)}km`));
+    [['基本・尾根の下', A[0]], ['基本・沢の上', A[1]], ['基本・山頂の東', A[2]], ['技術選', C[0][0]], ['レース', C[1][0]]].forEach(([s, r]) => say(r.hand >= HAND && r.pole <= POLE, `${s}：両手は 体の 前（肩より ${HAND}cm いじょう）・ストックの 先が 上を 向かない（${POLE}° まで）`, `${n0(r.hand)}cm・${n0(r.pole)}°`));
     say(C[1][0].back >= A[0].back + APART, `レースは 基本より ${APART}°いじょう 前へ 低い（滑り方の ちがいが のこる）`, `${n0(C[1][0].back)}° と ${n0(A[0].back)}°`);
     say(B[0].n > 250 && B[0].back >= EASY[0] && B[0].back <= EASY[1], `東鉢の ゆるい 坂（${n0(B[0].slope)}°）の 新雪は いままでの 形（${EASY.join('〜')}°）`, `まん中 ${n0(B[0].back)}°`);
     say(B[1].air > 10 && B[1].nod <= NOD, `とんでも 背中が おじぎしない（${NOD}° まで）`, `${n0(B[1].nod)}°（空中 ${B[1].air}コマ）`);
