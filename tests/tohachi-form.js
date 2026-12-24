@@ -51,7 +51,8 @@ const LATE = .1;                                     // 体が 反対へ たお�
 const SOFT = .5, PEAK = 1.5;                         // 弧：ターンの 2割の 所の きつさは いちばん きつい 所の 5割まで（入りは ゆるく）、いちばん きつい 所は 平均の 1.5倍から（踏んで 曲がる）。見本の 動画は 3割・2倍
 // 手（v809〜）：むねから 見た 手の 動く はんい（いちばん 動く 向き。cm。v808 は 33〜60）・速さ（平均 m/秒。v808 は .46〜.50）・ストックの 回る 速さ（平均 毎秒°。v808 は 81〜105）と、
 //  ターンの 後半（体の たおれと 板の 向きが 同じ がわ）に うでが 横へ 向く 向き（むねの 正面から 進む 方へ 何度。まん中の 値。v808 は 中の手 67〜81・外の手 −38〜＋46）
-const HAND = { はんい: 25, はやさ: .3, 棒: 60, 中の手: 48, 外の手: -15 };
+//  中の ストックも まっすぐ うしろへ（むねの まうしろから 進む 方へ 何度。いまは 12〜13、外へ 向けて いた ときは 21〜30、v808 の 基本は 39）。中の棒＝その 上限、脚＝ストックと 脚の 骨の 間（cm。ズボンの 太さ 約7cm より 近いと 当たって 見える）
+const HAND = { はんい: 25, はやさ: .3, 棒: 60, 中の手: 48, 外の手: -15, 中の棒: 18, 脚: 10 };
 const FACE = 15;                                     // 板が 谷から 25°より 横を 向いて いる ときの、むねの 向き（谷から。まん中の 値）：脚と 板だけが 左右に 動き、むねは 谷を 向いた まま
 
 // 足の 幅（v799〜。左右の ブーツの 間 cm、雪の 上）：ふだんは せまく、速い ターンだけ 開く（v800：基本は 見本に 合わせて 38cm まで）。[速さ m/秒, 曲げるか, 下, 上]
@@ -79,7 +80,9 @@ function measure(fall, snow) {   // fall：谷の 向き（rad。0＝＋z）、s
   leg.forEach((l, k) => { l.side = lat(sub(hip[k], pt(B.shin[k], LS / 2))); });
   const V = [Math.sin(fall), 0, Math.cos(fall)], hand = [0, 1].map(k => { const h = sub(pt(B.farm[k], .125), sh[k]); return [(k ? -1 : 1) * dot(h, R), -h[1], dot(h, V)].map(x => x * 100); }); // V：谷の 向き
   const arms = snow && (() => { const U = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = U(sub(sh[0], sh[1])), f = U(X(l, snow)), u = X(f, l); // 肩の 線の 左・その 上・むねの 前
-    return [0, 1].map(k => { const h = sub(pt(B.farm[k], .125), sh[k]), p = U(sub(pt(B.bask[k], 0), pt(B.glove[k], 0))); return { h: [l, u, f].map(a => dot(h, a) * 100), p: [l, u, f].map(a => dot(p, a)) }; }); })();
+    return [0, 1].map(k => { const h = sub(pt(B.farm[k], .125), sh[k]), p = U(sub(pt(B.bask[k], 0), pt(B.glove[k], 0))); const g = pt(B.glove[k], 0), b = pt(B.bask[k], 0), seg = (q, a, c) => { const d = sub(c, a), t = Math.max(0, Math.min(1, dot(sub(q, a), d) / dot(d, d))); return Math.hypot(...q.map((x, i) => x - a[i] - d[i] * t)); }; let near = 9; // near＝ストックと 脚（もも・すね）の いちばん 近い きょり
+      for (let n = 3; n <= 24; n++) { const q = g.map((x, i) => x + (b[i] - x) * n / 24); for (const j of [0, 1]) near = Math.min(near, seg(q, hip[j], pt(B.thigh[j], LT / 2)), seg(q, pt(B.shin[j], -LS / 2), pt(B.shin[j], LS / 2))); }
+      return { h: [l, u, f].map(a => dot(h, a) * 100), p: [l, u, f].map(a => dot(p, a)), near: near * 100 }; }); })();
   const feet = [0, 1].map(k => { let o = window.__m3d.rig().boots().ski[k]; while (o.parent !== B.thigh[k].parent) o = o.parent; return o.position; });
   return { leg, hand, arms, feet: Math.hypot(feet[0].x - feet[1].x, feet[0].y - feet[1].y) * 100, trunk: Math.atan2(dot(t, f) / fl, t[1]) * D, side: lat(t), body: lat(sub(mid(...sh), mid(pt(B.shin[0], LS / 2), pt(B.shin[1], LS / 2)))), chest: Math.atan2(Math.sin(c), Math.cos(c)) * D };
 }
@@ -184,7 +187,8 @@ async function open(browser, url, style) {
         const range = Math.max(...[0, 1, 2].map(j => two(k => { const v = log.map(a => a[6][k].h[j]); return pct(v, .98) - pct(v, .02); }))), speed = two(k => avg(next.map(([a, b]) => Math.hypot(...b[6][k].h.map((x, j) => x - a[6][k].h[j])) * .6)));
         const pole = two(k => avg(next.map(([a, b]) => Math.acos(Math.min(1, b[6][k].p.reduce((t, x, j) => t + x * a[6][k].p[j], 0))) * 180 / Math.PI * 60)));
         const half = log.filter(a => Math.abs(a[3]) > 7 && a[4] * Math.sign(a[3]) > 12), dirOf = inn => mid(half.map(a => { const s = Math.sign(a[3]), h = a[6][(s > 0) === inn ? 0 : 1].h; return Math.atan2(h[0] * s, h[2]) * 180 / Math.PI; })), din = dirOf(true), dout = dirOf(false); // 左ターン（s ＋）の 中の 手は 左手 0
-        console.log(`  ${'　'.repeat(3)} 手 はんい ${range.toFixed(0)}cm（${HAND.はんい} まで）${X(range <= HAND.はんい)}・速さ ${speed.toFixed(2)}m/秒（${HAND.はやさ} まで）${X(speed <= HAND.はやさ)}・ストック 毎秒${pole.toFixed(0)}°（${HAND.棒} まで）${X(pole <= HAND.棒)}　後半の 向き（進む 方へ。${half.length}コマ）中の手 ${din.toFixed(0)}°（${HAND.中の手} まで）${X(half.length > 30 && din <= HAND.中の手)}・外の手 ${dout.toFixed(0)}°（${HAND.外の手} まで）${X(half.length > 30 && dout <= HAND.外の手)}`);
+        const dp = mid(half.map(a => { const s = Math.sign(a[3]), q = a[6][s > 0 ? 0 : 1].p; return Math.atan2(q[0] * s, -q[2]) * 180 / Math.PI; })), near = Math.min(...log.flatMap(a => a[6].map(h => h.near)));
+        console.log(`  ${'　'.repeat(3)} 手 はんい ${range.toFixed(0)}cm（${HAND.はんい} まで）${X(range <= HAND.はんい)}・速さ ${speed.toFixed(2)}m/秒（${HAND.はやさ} まで）${X(speed <= HAND.はやさ)}・ストック 毎秒${pole.toFixed(0)}°（${HAND.棒} まで）${X(pole <= HAND.棒)}　後半の 向き（進む 方へ。${half.length}コマ）中の手 ${din.toFixed(0)}°（${HAND.中の手} まで）${X(half.length > 30 && din <= HAND.中の手)}・外の手 ${dout.toFixed(0)}°（${HAND.外の手} まで）${X(half.length > 30 && dout <= HAND.外の手)}・中の ストック ${dp.toFixed(0)}°（${HAND.中の棒} まで）${X(half.length > 30 && dp <= HAND.中の棒)}　ストックと 脚の 間 ${near.toFixed(0)}cm（${HAND.脚} から）${X(near >= HAND.脚)}`);
         await page.context().close();
       }
     }
