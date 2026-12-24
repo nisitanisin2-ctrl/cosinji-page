@@ -1,4 +1,4 @@
-// 東鉢ガイド（tohachi/）の スキーの テストの 道具（v812〜）。tohachi-form.js と tohachi-steep.js が 使う。
+// 東鉢ガイド（tohachi/）の スキーの テストの 道具（v812〜）。tohachi-form.js・tohachi-steep.js・tohachi-ski.js が 使う。
 //   node tests/tohachi-body.js --write   … 基準（tohachi-ski795.json）を v795 から 作りなおす（場面の 表 SCENES を かえたとき だけ。約1分）
 //
 // なぜ v795 と くらべるのか
