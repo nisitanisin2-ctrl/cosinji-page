@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 東鉢ガイド（tohachi/）の スキーが「v795（12月22日の 版）と 同じに 動く」ことを、数で たしかめる（v812〜）。
-//   node tests/tohachi-form.js      … 約40秒
+//   node tests/tohachi-form.js      … 約70秒
 // v797〜v811 で かえた フォームは どれも 不自然 だったので、すべりと 設定を v795 に もどした。角度の 良し悪しの 目標は もう 持たず、v795 を 動かして 測った 基準（tohachi-ski795.json）と くらべる。
 // 4つの 滑り方 × ゆるい坂・急な坂・でこぼこ・新雪、まっすぐ・出だし・しゃがむ・止まる・とぶ・転ぶ。とても急な 坂・沢・尾根・登りは tohachi-steep.js。
 //
-// v795 と ちがって よい のは 3つ だけ
+// v795 と ちがって よい のは 4つ だけ
 //   1. 体の 大きさ：脚と 胴を 少し 短く した（v802・v803）。そのため 脚の 角度は 数度まで ちがう。上体・頭・うで・ストック・板の 向きは 同じ
 //   2. ひざの 開きの つまみ 2つ（谷足・山足）：0 では 形を かえない
 //   3. 深い 新雪の 抵抗（v805。tohachi-powder.js が 見る）：ここでは 0 に して、同じ 速さで くらべる
+//   4. 見た目：ズボンを 少し ゆったり、ターンの ときの 板の しなりを 3割に（v813。どちらも 体の 向き・道は かえない）
 'use strict';
 const B = require('./tohachi-body'); let bad = 0;
 const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f1 = x => (x === 0 ? 0 : x).toFixed(1);
@@ -29,6 +30,12 @@ const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '
     const eff = (L, side) => B.pct(deep.map(i => { const k = side ? out(i) : 1 - out(i); return L[i][P + 5 + k] - z[i][P + 5 + k]; }), .5), rest = L => Math.max(...z.map((r, i) => Math.max(...[2, 3, 4, 5, 6, 7, 8, 9].map(j => B.ang(B.dir(r, j), B.dir(L[i], j)))))), way = L => Math.max(...z.map((r, i) => Math.hypot(r[P] - L[i][P], r[P + 1] - L[i][P + 1])));
     for (const [n, L, side, want] of [['谷足 ＋10cm', oP, 1, [6, 12]], ['谷足 −8cm', oM, 1, [-9, -3]], ['山足 ＋5cm', iP, 0, [2.5, 7]], ['山足 −10cm', iM, 0, [-12, -5]]]) { const a = eff(L, side), b = eff(L, !side); ok(n, a >= want[0] && a <= want[1] && Math.abs(b) < .5 && rest(L) < 3 && way(L) < .001, `その ひざ ${f1(a)}cm・反対の ひざ ${f1(b)}cm・上体や うで ${f1(rest(L))}°・道 ${way(L).toFixed(3)}m`); }
     const jump = L => Math.max(...L.map((r, i) => i ? Math.max(...[5, 6].map(k => Math.abs(r[P + k] - L[i - 1][P + k]))) : 0)), j = [z, oP, oM, iP, iM].map(jump); ok('つまみの はしでも、ひざの 1コマの 動きは 0 の ときより 1cm も ふえない', Math.max(...j) < j[0] + 1, j.map(f1).join('・') + 'cm'); }
+
+  console.log('ズボンの 布と 板の しなり（v813）'); {
+    const go = o => async () => { const p = await T.open({ style: o.style }), r = (await p.ride({ ...o, cloth: 1 })).cloth; await p.close(); return r; }, mx = (L, i) => Math.max(...L.map(r => r[i]));
+    const L = await B.many([go({ slope: 30, v: 14, T: 1.2, sec: 5 }), go({ slope: 48, v: 12, T: 1.2, sec: 5 }), go({ style: '技術選', slope: 40, v: 12, T: 1.2, gully: .7, sec: 5 }), go({ style: 'ボーゲン', slope: 20, v: 9, T: 1.4, sec: 5 })]);
+    ok('ターンで 外の 板の 先が 上がるのは さいだい 3〜4.6cm（v812までは 約14cm。その 3割）、内の 板は その 半分より 小さい', L.slice(0, 3).every(l => mx(l, 0) > 3 && mx(l, 0) < 4.6 && mx(l, 1) < mx(l, 0) / 2), L.map(l => `${f1(mx(l, 0))}・${f1(mx(l, 1))}`).join('｜') + 'cm');
+    ok('ブーツの 筒が ズボンの 布を つきぬけない（0.5cm まで）', L.every(l => mx(l, 2) < .5), L.map(l => f1(mx(l, 2))).join('・') + 'cm'); ok('布の しわは 脚に ついて いく（1コマに 回るのは 20°まで）', L.every(l => mx(l, 3) < 20), L.map(l => f1(mx(l, 3))).join('・') + '°'); }
 
   console.log('前の 版で 動かした つまみ'); {
     const A = { 2: { pitch: 6 }, 7: { bank: 12 } }, go = ls => async () => { const p = await T.open({ ls }), r = [await p.store('armAdj'), await p.store('armAdj811'), await p.store('legForm')]; await p.close(); return r; };

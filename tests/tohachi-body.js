@@ -7,7 +7,7 @@
 //
 // どう くらべるか
 //   地面は 式で 作った 坂（SCENES）。山の データや 木の 場所を かえても、機械の はやさが ちがっても、同じ すべりに なる。
-//   人の 指の ように 左右を 押しかえて すべり、体の 19の 向き（腰・むね・頭・うで・ストック・脚・板）を 1コマ（1/60秒）ずつ 読む。
+//   人の 指の ように 左右を 押しかえて すべり、体の 20の 向き（腰・むね・頭・うで・ストック・脚・板）を 1コマ（1/60秒）ずつ 読む。
 //   配る ファイルは かえず、テストが 読みこむ とき だけ PATCH の 行を 書きかえる。map3d.js の その 行を かえたら、ここも 直す（見つからない ときは テストが 止まる）。
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http'), os = require('os'), cp = require('child_process');
@@ -49,13 +49,21 @@ function ride(o) {   // 1コマごとに [20の 向き（x,y,z）…, x, z, 向�
   const ax = (q, i) => { const e = q.matrixWorld.elements, v = [e[i * 4], e[i * 4 + 1], e[i * 4 + 2]], l = Math.hypot(...v) || 1; return v.map(x => x / l); }, pt = (q, y) => { const e = q.matrixWorld.elements; return [e[4] * y + e[12], e[5] * y + e[13], e[6] * y + e[14]]; }, sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const knee = k => { if (!B.LT) return 0; const h = pt(B.thigh[k], -B.LT / 2), n = pt(B.thigh[k], B.LT / 2), a = pt(B.shin[k], B.LS / 2), d = sub(h, a), v = sub(n, a), t = dot(v, d) / dot(d, d); return (k ? -1 : 1) * dot(v.map((x, i) => x - d[i] * t), ax(skis[k], 0)) * 100; };
   const read = () => { top.updateMatrixWorld(true); const v = []; for (const q of [B.pelvis, B.sp[2], B.headG]) v.push(...ax(q, 1), ...ax(q, 2)); for (const p of [B.uarm, B.farm, B.pole, B.thigh, B.shin]) for (const k of [0, 1]) v.push(...ax(p[k], 1)); for (const i of [2, 1]) for (const k of [0, 1]) v.push(...ax(skis[k], i)); return v.concat(F.x - X0, F.z - Z0, F.h, F.v, F.air ? 1 : 0, knee(0), knee(1), window.__rp.REC.t); };
+  // ズボンの 布と 板の しなり（v813。o.cloth の とき だけ）：コマごとに [外の 板の 先の 上がり cm, 内の 板, ブーツの 筒が 布から 出る 量 cm（0より 小さい＝布の 中）, 布の 前の 向きが 脚の まわりに 回った 角度]
+  const N = 20, inv = (o, p) => { const e = o.matrixWorld.elements, d = [p[0] - e[12], p[1] - e[13], p[2] - e[14]]; return [0, 1, 2].map(i => (d[0] * e[i * 4] + d[1] * e[i * 4 + 1] + d[2] * e[i * 4 + 2]) / (e[i * 4] ** 2 + e[i * 4 + 1] ** 2 + e[i * 4 + 2] ** 2)); }, out3 = (o, g, j) => { const e = o.matrixWorld.elements, x = g.getX(j), y = g.getY(j), z = g.getZ(j); return [0, 1, 2].map(i => e[i] * x + e[i + 4] * y + e[i + 8] * z + e[i + 12]); };
+  const tube = o.cloth && two(k => { const g = B.shin[k].geometry.attributes.position, L = []; for (let j = 0; (j + 1) * N <= g.count; j++) { const a = Array.from({ length: N }, (_, i) => { const q = j * N + i; return [g.getY(q), Math.hypot(g.getX(q), g.getZ(q))]; }), y = a.reduce((s, p) => s + p[0] / N, 0); if (L.length && y < L[L.length - 1].y) break; L.push({ y, a }); } return L; });   // すねの 布：足の 先へ むかう 輪（20点ずつ）の [高さ, 半径]
+  const rim = (k, p) => { const L = tube[k], i = (Math.round(Math.atan2(p[0], p[2]) / 2 / Math.PI * N) + N) % N; let j = 1; while (j < L.length && L[j].a[i][0] < p[1]) j++; if (j >= L.length || p[1] < L[0].a[i][0]) return null; const [y0, r0] = L[j - 1].a[i], [y1, r1] = L[j].a[i]; return r0 + (r1 - r0) * (p[1] - y0) / Math.max(1e-6, y1 - y0); }, was = [null, null];
+  const cloth = () => { let out = -99, turn = 0; const tip = two(k => { const m = skis[k].children.find(c => c.isMesh), g = m.geometry.attributes.position, u = m.userData.y0; let t = 0; if (u) for (let j = 0; j < g.count; j++) t = Math.max(t, g.getY(j) - u[j]); return t * 100; });
+    for (const k of [0, 1]) { for (const m of R.boots().ski[k].userData.cuff.children) { const g = m.geometry.attributes.position; for (let j = 0; j < g.count; j++) { const p = inv(B.shin[k], out3(m, g, j)), r = rim(k, p); if (r !== null) out = Math.max(out, (Math.hypot(p[0], p[2]) - r) * 100); } }
+      const y = ax(B.shin[k], 1), z = ax(B.shin[k], 2), w = was[k]; if (w) { const t = sub(w.z, y.map(v => v * dot(w.z, y))), c = [t[1] * z[2] - t[2] * z[1], t[2] * z[0] - t[0] * z[2], t[0] * z[1] - t[1] * z[0]]; turn = Math.max(turn, Math.abs(Math.atan2(dot(c, y), dot(t, z))) * 180 / Math.PI); } was[k] = { y, z }; }
+    return [Math.max(...tip), Math.min(...tip), out, turn]; }, clo = [];
   for (let i = 0; i < 40; i++) { G.tp(X0, Z0, 0); F.crash = null; F.hold = false; F.v = o.v; F.sx = F.sy = 0; for (const k in F.prs) if (typeof F.prs[k] === 'number') F.prs[k] = 0; step(); }                     // 前の すべりの なごりを 消す
   if (o.rec) { const C = window.__rp.REC; C.n = 0; C.t = 0; C.acc = 0; C.cut = true; }
   const log = [], at = (a, t) => [].concat(a || []).some(q => Math.abs(q - t) < .005); let sg = 1, lt = -(o.T || 1) / 2, sx = 0;
   for (let i = 1; i <= Math.round(o.sec * 60); i++) { const t = i / 60, dw = wrap(fall(F.x, F.z) - F.h);
     if (o.T) { if (t - lt > o.T - 1e-6 || (t - lt > .35 && Math.abs(dw) > 1.4 && Math.sign(dw) === sg)) { sg = -sg; lt = t; } sx += (sg * .95 - sx) * (1 - Math.exp(-22 / 60)); }                               // 谷から はなれすぎたら はやめに 押しかえる
-    F.sx = Math.abs(sx) < .02 ? 0 : sx; F.sy = o.fy || 0; if (at(o.jump, t)) G.jump(1); if (at(o.trick, t)) G.trick(); if (at(o.down, t)) G.crash(['tree', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]); if (!o.down) F.crash = null; step(); log.push(read()); }
-  const res = { log }; if (o.rec) { const P = window.__rp, C = P.fromRec(); res.rep = []; if (C && P.open(C) !== false) { P.seek(0); P.RPL.play = true; for (let i = 0; i < o.sec * 60 && P.RPL.T < C.dur - .05; i++) { step(); const r = read(); r[r.length - 1] = P.RPL.T + C.t0; res.rep.push(r); } P.close(); } }
+    F.sx = Math.abs(sx) < .02 ? 0 : sx; F.sy = o.fy || 0; if (at(o.jump, t)) G.jump(1); if (at(o.trick, t)) G.trick(); if (at(o.down, t)) G.crash(['tree', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]); if (!o.down) F.crash = null; step(); log.push(read()); if (o.cloth) clo.push(cloth()); }
+  const res = { log, cloth: clo }; if (o.rec) { const P = window.__rp, C = P.fromRec(); res.rep = []; if (C && P.open(C) !== false) { P.seek(0); P.RPL.play = true; for (let i = 0; i < o.sec * 60 && P.RPL.T < C.dur - .05; i++) { step(); const r = read(); r[r.length - 1] = P.RPL.T + C.t0; res.rep.push(r); } P.close(); } }
   window.__pl = null; return res;
 }
 // 「すべりの設定」の フォームの つまみを ぜんぶ 読む：滑り方ごとに [組, 名前, いちばん 小さい, いちばん 大きい, はじめの 値の 文字]
@@ -100,12 +108,12 @@ async function start(root = ROOT) {
   const swap = list => list.reduce((s, [a, b]) => { if (s.split(a).length !== 2) throw new Error('テストが 書きかえる 行が map3d.js に 1つだけ ない：' + a.slice(0, 50)); return s.replace(a, () => b); }, src), flat = swap(PATCH), soft = old ? flat : SOFT.reduce((s, [a, b]) => { if (s.split(a).length !== 2) throw new Error('テストが 書きかえる 行が map3d.js に 1つだけ ない：' + a); return s.replace(a, () => b); }, flat);
   const br = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const open = async ({ style = '基本', snow = 0, ls = {}, wait = true } = {}) => {   // style＝滑り方、snow＝新雪の 深さ（cm）、ls＝ほかの 設定
-    const ctx = await br.newContext({ viewport: { width: 390, height: 780 } }), page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));
+    const ctx = await br.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));
     await page.route(u => !u.href.startsWith(url), r => r.abort());                       // 外へは つながない
-    await page.route('**/map3d.js*', r => r.fulfill({ contentType: 'text/javascript', body: soft }));
+    await page.route('**/map3d.js*', r => r.fulfill({ contentType: 'text/javascript', body: soft }));   // サービスワーカーは 止めて おく（機械が いそがしいと、書きかえて いない ファイルを 先に 出して しまう）
     await page.addInitScript(o => { try { if (!localStorage.getItem('tohachi_test')) for (const [k, v] of Object.entries(o)) if (v !== null) localStorage.setItem('tohachi_' + k, JSON.stringify(v)); localStorage.setItem('tohachi_test', '1'); } catch (_) {} }, { povGear: 0, povCam: 1, powder12: snow, powderKind40: 2, mountainDetail: 0, armNo: STYLE[style], legForm: 5, frTold: true, rpTold2: true, ...ls });
     await page.goto(url + 'tohachi/?dbg3d#map'); await page.waitForFunction(() => window.__m3d && window.__fr && window.__rp && window.__m3d.ed().ext, null, { timeout: 90000 });
-    await page.evaluate(async () => { for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); });   // 絵は 描かない（計算だけ）
+    await page.evaluate(async () => { for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); __m3d.step(1 / 60, 2); });   // 絵は 描かない（計算だけ）。さいごの 2コマ＝出発の 場所で かならず 立たせてから 始める（いそがしい 機械では 300ms の 間に 1コマも 進まない ことが あり、始めの 頭の 向きが ちがって しまう）
     return { page, ride: o => page.evaluate(ride, o), form: () => page.evaluate(readForm), put: v => page.evaluate(put, v), store: k => page.evaluate(k => JSON.parse(localStorage.getItem('tohachi_' + k)), k), close: () => ctx.close() };
   };
   return { open, errs, stop: async () => { await br.close(); srv.close(); } };

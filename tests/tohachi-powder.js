@@ -51,11 +51,11 @@ function serve() {   // この リポジトリの ファイルを そのまま �
   const br = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let bad = 0; const say = (ok, name, got) => { if (!ok) bad++; console.log(`  ${ok ? '✓' : '✗'} ${name}：${got}`); };
   try {
-    const page = await br.newPage({ viewport: { width: 200, height: 160 } }), errs = []; page.on('pageerror', e => errs.push(e.message));
+    const page = await br.newPage({ viewport: { width: 200, height: 160 }, serviceWorkers: 'block' }), errs = []; page.on('pageerror', e => errs.push(e.message));
     await page.route(u => !u.href.startsWith(url), r => r.abort());          // 外へは つながない
     await page.addInitScript(d => { try { for (const [k, v] of Object.entries({ povGear: 0, povCam: 1, powder12: d, powderKind40: 2, deck11_0: 0, mountainDetail: 0 })) localStorage.setItem('tohachi_' + k, JSON.stringify(v)); } catch (_) {} }, DEEP);
     await page.goto(url + 'tohachi/?dbg3d#map'); await page.waitForFunction(() => window.__m3d && window.__fr, null, { timeout: 60000 });
-    await page.evaluate(async () => { __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); });
+    await page.evaluate(async () => { __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); __m3d.step(1 / 60, 2); });
     for (const how of ['ターン', 'まっすぐ', 'しゃがむ']) { const r = await page.evaluate(ride, { soft: true, how }), lim = how === 'ターン' ? TURN : MAX;
       say(r.n > 600 && r.top > 25 && r.top < lim, `${DEEP}cm の 新雪・${how}：いちばん 速い 所でも 時速 ${lim}km まで`, `時速 ${r.top}km（${r.out.join(' ')}）`);
       if (how === 'ターン') say(r.bob >= FLOAT[0] && r.bob <= FLOAT[1], 'ターンの たびに 沈んで 浮く', `${r.bob}cm`); }
