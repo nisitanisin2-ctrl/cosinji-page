@@ -40,7 +40,7 @@ function ride(o) {
   const read = t => { top.updateMatrixWorld(true); const [gx, gz] = slope(F.x, F.z), sk = two(k => pt(skis[k]));
     return { t, v: F.v, h: F.h, x: F.x, z: F.z, air: F.air ? 1 : 0, lean: M.rp().lean, gx, gz, gnd: g(F.x, F.z), pw: M.pw(F.x, F.z), hip: pt(B.pelvis), hj: two(k => pt(B.thigh[k], -B.LT / 2)), kn: two(k => pt(B.thigh[k], B.LT / 2)), kn2: two(k => pt(B.shin[k], -B.LS / 2)), an: two(k => pt(B.shin[k], B.LS / 2)),
       sh: two(k => pt(B.uarm[k], -.14)), el: two(k => pt(B.uarm[k], .14)), ha: two(k => pt(B.glove[k])), tip: two(k => pt(B.bask[k])), sk, on: two(k => sk[k][1] - G.mesh(sk[k][0], sk[k][2])), X: two(k => ax(skis[k], 0)), Y: two(k => ax(skis[k], 1)), Z: two(k => ax(skis[k], 2)), cu: ax(B.sp[2], 1), cf: ax(B.sp[2], 2), hd: pt(B.headG), hu: ax(B.headG, 1), hf: ax(B.headG, 2) }; };
-  for (let i = 0; i < 40; i++) { G.tp(at[0], at[1], h0); F.crash = null; F.hold = false; F.v = o.v ?? 12; F.sx = F.sy = 0; for (const k in F.prs) if (typeof F.prs[k] === 'number') F.prs[k] = 0; F.trnT = F.trnS = F.trnP = F.lastTurn = 0; step(); }        // 前の すべりの なごりを 消す
+  for (let i = 0; i < 40; i++) { G.tp(at[0], at[1], h0); F.crash = null; F.hold = false; F.v = o.v ?? 12; F.sx = F.sy = 0; for (const k in F.prs) if (typeof F.prs[k] === 'number') F.prs[k] = 0; F.trnT = F.trnS = F.trnP = F.trnQ = F.lastTurn = 0; step(); }        // 前の すべりの なごりを 消す
   if (o.rec) { const C = window.__rp.REC; C.n = 0; C.t = 0; C.acc = 0; C.cut = true; }
   const out = []; let sg = o.side || 1, lt = -(o.T || 1.2) / 2, sx = 0, off = 0;
   for (let i = 1; i <= o.sec * 60; i++) { const t = i / 60, dw = wrap(fall(F.x, F.z) - F.h), lim = o.slope == null ? 1.25 : 9;
