@@ -179,13 +179,24 @@ function build3D(THREE,img,litImg,forImg,treImg){
     const i=Math.floor(x/2),j=Math.floor(y/2),a=x/2-i,b=y/2-j,w=G.gw,k=i+j*w;
     return (1-b)*(HGT[k]*(1-a)+HGT[k+1]*a)+b*(HGT[k+w]*(1-a)+HGT[k+w+1]*a);
   }
+  // v817：スカイバレイの ハーフパイプ（山頂ペアリフトの 乗り場の 上、フォックスの 横の「第1ボードパーク」）。国土地理院の 1m 標高に、長さ 約85m・ふちから ふち 約18m・深さ 約2.5m の 溝が はっきり ある。
+  //  まんなかの 網（7.8m）では つぶれるので、ここだけ 1.95m の 表に する（ふちは まわりの 網と 同じ 高さ）。f＝底の 線（2m おき）。溝の 中は、パイプの 雪（pipeMake）より 上に 出ない ように 低く して ある
+  const HP={x:590,y:92,nx:84,ny:56,p:[601.72,115.17,2.1194,3,6]};
+  HP.z=Float32Array.from(new Uint16Array(unpackRoad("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").buffer),v=>780+v*.01);
+  HP.f=Float32Array.from(new Uint16Array(unpackRoad("AxLbEawRdxFCEQ0R2BCkEHAQOxAGENAPmw9mDzEP/g7KDpYOYQ4rDvMNuw2DDUwNFQ3fDKkMcww+DAoM1wumC3ULRAsUC+MKsgqACk4KHgrxCcsJqgmRCQ==").buffer),v=>780+v*.01);
+  for(let j=0,k=0;j<=HP.ny;j++)for(let i=0;i<=HP.nx;i++,k++)if(!i||!j||i===HP.nx||j===HP.ny)HP.z[k]=baseHeight(HP.x+i/2,HP.y+j/2);
+  const hpArea=(x,y)=>x>=HP.x&&y>=HP.y&&x<=HP.x+HP.nx/2&&y<=HP.y+HP.ny/2;
+  function hpHeight(x,y){
+    const u=(x-HP.x)*2,v=(y-HP.y)*2,i=Math.min(HP.nx-1,Math.floor(u)),j=Math.min(HP.ny-1,Math.floor(v)),a=u-i,b=v-j,w=HP.nx+1,k=j*w+i,h=HP.z;
+    return a+b<=1?h[k]*(1-a-b)+h[k+1]*a+h[k+w]*b:h[k+w+1]*(a+b-1)+h[k+w]*(1-a)+h[k+1]*(1-b);
+  }
   function fillWaka(){
     for(let j=0;j<=88;j++)for(let i=0;i<=120;i++)
       wakaZ[j*121+i]=baseHeight(640+i/2,140+j/2)*100;
   }
   fillWaka();
   const onRoadGrid=(x,y)=>x>=700&&y>=32&&y<=174&&x<=roadEdge(y);
-  const elev=(x,y)=>{ if(cafeArea(x,y)) return cafeHeight(x,y); if(onRoadGrid(x,y)) return roadHeight(x,y); if(wakaArea(x,y)) return wakaHeight(x,y);
+  const elev=(x,y)=>{ if(cafeArea(x,y)) return cafeHeight(x,y); if(onRoadGrid(x,y)) return roadHeight(x,y); if(wakaArea(x,y)) return wakaHeight(x,y); if(hpArea(x,y)) return hpHeight(x,y);
     if(EG.ox&&(x<0||y<0||y>478)){const h=xSnowH(x,y);if(h!=null)return h;}
     const E=EG, gx=Math.max(0,Math.min(E.gw-1.001,(x-E.ox)/G.step)), gy=Math.max(0,Math.min(E.gh-1.001,(y-E.oy)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, w=E.gw, k=j*w+i, H=E.H;
     return H[k]*(1-fx)*(1-fy)+H[k+1]*fx*(1-fy)+H[k+w]*(1-fx)*fy+H[k+w+1]*fx*fy; };
@@ -1607,11 +1618,19 @@ function build3D(THREE,img,litImg,forImg,treImg){
   const CW=64, BPX=CW*G.step, chunks=[];
   for(let cy=0;cy*CW<gh-1;cy++) for(let cx=0;cx*CW<gw-1;cx++){
     const i0=cx*CW, i1=Math.min(i0+CW,gw-1), j0=cy*CW, j1=Math.min(j0+CW,gh-1), nx=i1-i0+1, ny=j1-j0+1, bx0=cx*BPX, by0=cy*BPX, bw=Math.min(BPX,G.w-bx0), bh=Math.min(BPX,G.h-by0);
-    const P=new Float32Array(nx*ny*3), N=new Float32Array(nx*ny*3), U0=new Float32Array(nx*ny*2), U1=new Float32Array(nx*ny*2), LT=new Float32Array(nx*ny*2);
+    const hp=HP.x>=bx0&&HP.x<bx0+BPX&&HP.y>=by0&&HP.y<by0+BPX, nv=nx*ny+(hp?(HP.nx+1)*(HP.ny+1):0), P=new Float32Array(nv*3), N=new Float32Array(nv*3), U0=new Float32Array(nv*2), U1=new Float32Array(nv*2), LT=new Float32Array(nv*2);
     for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const k=j*gw+i, q=(j-j0)*nx+(i-i0);
       for(let t=0;t<3;t++){ P[q*3+t]=pos[k*3+t]; N[q*3+t]=nor[k*3+t]; } LT[q*2]=LIT[k*2]; LT[q*2+1]=LIT[k*2+1];
       U0[q*2]=uv[k*2]; U0[q*2+1]=uv[k*2+1]; U1[q*2]=(i*G.step-bx0)/bw; U1[q*2+1]=1-(j*G.step-by0)/bh; }
-    const lod=gridLod(nx,ny,(i,j)=>{ i+=i0; j+=j0; return !(i>=248&&i<400&&j>=92&&j<188||i>=350&&j>=16&&j<87||i>=320&&i<350&&j>=70&&j<92); });
+    const lod=gridLod(nx,ny,(i,j)=>{ i+=i0; j+=j0; return !(i>=248&&i<400&&j>=92&&j<188||i>=350&&j>=16&&j<87||i>=320&&i<350&&j>=70&&j<92||i*2>=HP.x&&i*2<HP.x+HP.nx/2&&j*2>=HP.y&&j*2<HP.y+HP.ny/2); });
+    if(hp){ // v817：ハーフパイプの まわりの 細かい 網（この かたまりの 中に 入るので、写真も つぎ目も そのまま）。遠い ときは 1つ おき
+      const w=HP.nx+1,b=nx*ny,H=HP.z,ix=[],rg=[];
+      for(let j=0;j<=HP.ny;j++)for(let i=0;i<w;i++){ const m=j*w+i,q=b+m,x=HP.x+i/2,y=HP.y+j/2,ci=Math.floor(x/2),cj=Math.floor(y/2),a=x/2-ci,c=y/2-cj,k=cj*gw+ci,mix=(A,n,t)=>(A[k*n+t]*(1-a)+A[k*n+n+t]*a)*(1-c)+(A[(k+gw)*n+t]*(1-a)+A[(k+gw)*n+n+t]*a)*c;
+        let n=[mix(nor,3,0),mix(nor,3,1),mix(nor,3,2)]; if(i&&j&&i<HP.nx&&j<HP.ny) n=[(H[m-1]-H[m+1])*EX/M,1,(H[m-w]-H[m+w])*EX/M]; const l=Math.hypot(...n);
+        P[q*3]=(x-W2)*M; P[q*3+1]=(H[m]-hmin)*EX; P[q*3+2]=(y-H2)*M; for(let t=0;t<3;t++) N[q*3+t]=n[t]/l;
+        LT[q*2]=mix(LIT,2,0); LT[q*2+1]=mix(LIT,2,1); U0[q*2]=x/G.w; U0[q*2+1]=1-y/G.h; U1[q*2]=(x-bx0)/bw; U1[q*2+1]=1-(y-by0)/bh; }
+      lod.ranges.forEach(([s,n],l)=>{ const st=ix.length,e=l?2:1; for(let t=s;t<s+n;t++) ix.push(lod.ix[t]); for(let j=0;j<HP.ny;j+=e)for(let i=0;i<HP.nx;i+=e){ const p=b+j*w+i,r=p+w*e; ix.push(p,r,p+e,p+e,r,r+e); } rg.push([st,ix.length-st]); });
+      lod.ix=ix; lod.ranges=rg; }
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(P,3)); g.setAttribute("normal",new THREE.BufferAttribute(N,3));
     g.setAttribute("uv",new THREE.BufferAttribute(U0,2)); g.setAttribute("uv1",new THREE.BufferAttribute(U1,2)); g.setAttribute("lit",new THREE.BufferAttribute(LT,2)); g.setIndex(lod.ix); g.setDrawRange(...lod.ranges[0]); g.computeBoundingBox(); g.computeBoundingSphere();
     const mesh=new THREE.Mesh(g,baseMat); scene.add(mesh);
@@ -2092,7 +2111,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
 
   // 線をなめらかに（画素で約3pxごと）
   const smooth=(pts)=>{ const out=[]; for(let i=0;i<pts.length-1;i++){ const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
-      const m=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/(pts===G.courses.sv_gezan||pts===G.courses.sv_wakaba||wakaArea(...p1)||cafeArea(...p1) ? .35 : 1.5)));
+      const m=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/(pts===G.courses.sv_gezan||pts===G.courses.sv_wakaba||wakaArea(...p1)||cafeArea(...p1)||hpArea(...p1) ? .35 : 1.5)));
       for(let k=0;k<m;k++){ const t=k/m,t2=t*t,t3=t2*t; out.push([0,1].map(q=>.5*((2*p1[q])+(-p0[q]+p2[q])*t+(2*p0[q]-5*p1[q]+4*p2[q]-p3[q])*t2+(-p0[q]+3*p1[q]-3*p2[q]+p3[q])*t3))); } }
     out.push(pts[pts.length-1]); return out; };
   // 斜面にそわせた帯（コース）
@@ -2130,12 +2149,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     cas.frustumCulled=ln.frustumCulled=false; cas.renderOrder=ro; ln.renderOrder=ro+1; grp.add(cas,ln); return {grp,cas,ln}; }
   // ===== すべって いる 間の ガイド：雪の 上に 細い 線（ルートが 🗺・〰 の とき）=====
   //  描いて いる 地形と 同じ 三角形（1マスを a,c,b と b,c,d に 分ける。ななめは b–c）の 高さに のせ、三角形の へりを こえる 所ごとに 点を 足す（雪に もぐらず、うかない）
-  const elevT=(x,y)=>{ if(cafeArea(x,y)) return cafeHeight(x,y); if(onRoadGrid(x,y)) return roadHeight(x,y); if(wakaArea(x,y)) return wakaHeight(x,y);
+  const elevT=(x,y)=>{ if(cafeArea(x,y)) return cafeHeight(x,y); if(onRoadGrid(x,y)) return roadHeight(x,y); if(wakaArea(x,y)) return wakaHeight(x,y); if(hpArea(x,y)) return hpHeight(x,y);
     if(EG.ox&&(x<0||y<0||y>478)){const h=xSnowH(x,y);if(h!=null)return h;}
     const E=EG, gx=Math.max(0,Math.min(E.gw-1.001,(x-E.ox)/G.step)), gy=Math.max(0,Math.min(E.gh-1.001,(y-E.oy)/G.step)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, w=E.gw, k=j*w+i, H=E.H;
     return fx+fy<=1?H[k]+(H[k+1]-H[k])*fx+(H[k+w]-H[k])*fy:H[k+w+1]+(H[k+w]-H[k+w+1])*(1-fx)+(H[k+1]-H[k+w+1])*(1-fy); };
   function guideDrape(sp){ const E=EG, P=[], T=[]; let pd=null;
-    for(let n=0;n<sp.length-1;n++){ const x0=sp[n][0], y0=sp[n][1], s=knollBox(x0,y0)||knollBox(...sp[n+1])?.125:(wakaArea(x0,y0)||wakaArea(...sp[n+1])||cafeArea(x0,y0)||cafeArea(...sp[n+1])||onRoadGrid(x0,y0)||onRoadGrid(...sp[n+1])) ? 0.5 : G.step, dx=sp[n+1][0]-x0, dy=sp[n+1][1]-y0, l=Math.hypot(dx,dy), gl=l/s; if(gl<1e-3) continue;
+    for(let n=0;n<sp.length-1;n++){ const x0=sp[n][0], y0=sp[n][1], s=knollBox(x0,y0)||knollBox(...sp[n+1])?.125:(wakaArea(x0,y0)||wakaArea(...sp[n+1])||cafeArea(x0,y0)||cafeArea(...sp[n+1])||onRoadGrid(x0,y0)||onRoadGrid(...sp[n+1])||hpArea(x0,y0)||hpArea(...sp[n+1])) ? 0.5 : G.step, dx=sp[n+1][0]-x0, dy=sp[n+1][1]-y0, l=Math.hypot(dx,dy), gl=l/s; if(gl<1e-3) continue;
       const tx=dx/l, ty=dy/l, gx=(x0-E.ox)/s, gy=(y0-E.oy)/s, ts=[];
       const cut=(a,d)=>{ if(Math.abs(d)<1e-9) return; for(let v=Math.floor(Math.min(a,a+d))+1;v<Math.max(a,a+d);v++){ const t=(v-a)/d; if(t*gl>1e-3&&(1-t)*gl>1e-3) ts.push(t); } };
       cut(gx,dx/s); cut(gy,dy/s); cut(gx+gy,(dx+dy)/s); ts.sort((a,b)=>a-b); // たて・よこ・ななめの へり
@@ -3564,7 +3583,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   //   種類 0 ジャンプ台・1 ボックス・2 フラットレール・3 ダウンレール・4 キンクレール・5 レインボーレール・6 ハーフパイプ
   const JSZ=[{L:4,H:.7,W:3},{L:6,H:1.3,W:4},{L:8,H:2,W:5}], jumpG=new THREE.Group(); scene.add(jumpG); let jmpCur=[], wedCur=[], jibCur=[], pipeCur=[], pkCur=[], pkFoot=[];
   const jSnow=new THREE.MeshLambertMaterial({color:0xf3f6fa,emissive:0x6a7588,side:THREE.DoubleSide}), jLip=new THREE.MeshStandardMaterial({color:0x2f6bff,roughness:.55}), jPole=new THREE.MeshStandardMaterial({color:0xe5484d,roughness:.6});
-  const pSnow=new THREE.MeshLambertMaterial({color:0xe6ecf4,emissive:0x323c4e,side:THREE.DoubleSide}); // ハーフパイプの 雪（日の 当たる 壁と かげの 壁が わかる ように 少し おさえる）
+  let hpMat=null; const pSnow=new THREE.MeshLambertMaterial({color:0xe6ecf4,emissive:0x323c4e,side:THREE.DoubleSide}); // ハーフパイプの 雪（日の 当たる 壁と かげの 壁が わかる ように 少し おさえる）
   const jibMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3,side:THREE.DoubleSide}), ss3=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
   const jProf=(u,J)=>J.H*Math.pow(Math.max(0,Math.min(1,u/J.L)),1.6); // 台の 高さ（はじまりから u m）
   const PK_NAME=["ジャンプ台","ボックス","フラットレール","ダウンレール","キンクレール","レインボーレール","ハーフパイプ"];
@@ -3572,9 +3591,10 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   const JIB={1:[[4,.35,.35,.5],[6,.5,.5,.6],[9,.65,.65,.75]],2:[[4,.45,.45,0],[6,.6,.6,0],[9,.8,.8,0]],3:[[5,.9,.35,0],[7,1.2,.4,0],[10,1.6,.5,0]],4:[[5,.65,.35,0],[7,.85,.4,0],[10,1.05,.5,0]],5:[[5,.45,.45,0],[7,.55,.55,0],[10,.65,.65,0]]}, RB=[.45,.65,.85]; // RB＝レインボーの もり上がり
   function jibDim(t,z){ const A=JIB[t]||JIB[2], q=A[z]||A[1], box=t===1, Lr=Math.round(Math.max(1.4,q[1]*(t===3?2.8:3.2))*10)/10; return {Lj:q[0],h0:q[1],h1:q[2],wb:q[3],Lr,L:Lr+q[0],W:box?q[3]+.9:1.5,ww:box?q[3]+.6:1.3,box}; }
   // ハーフパイプ：壁の 高さ H・アール（半径）R・底の はばの 半分 F・長さ L・デッキの はば D。雪を 盛って 作る（底は 地形より 少し 上）。壁の 上は 80°（リップ）
-  const PIPE=[{H:2.4,R:2.2,F:2,L:50,D:2.5},{H:4,R:3.6,F:3,L:80,D:3},{H:6.7,R:6,F:4,L:120,D:3.5}], S80=.9848, C80=.1736, T80=5.671, PS=2;
+  const PIPE=[{H:2.4,R:2.2,F:2,L:50,D:2.5},{H:4,R:3.6,F:3,L:80,D:3},{H:6.7,R:6,F:4,L:120,D:3.5},{H:4,R:4.4,F:4.6,L:86,D:3}], S80=.9848, C80=.1736, T80=5.671, PS=2;
+  // 4つめ＝スカイバレイに はじめから ある パイプ（v817。本物は 角が けずれて 深さ 2.5m。同じ 場所・長さ・はばで、壁を 4m・80° に して 本格的に。まわりの 地面に ほりこむ。エディターの 一覧には 出ない）
   const pipeLip=(P,w)=>P.F+P.R*w*S80+(P.H-P.R*(1-C80))*w/T80; // まん中から リップ（壁の いちばん 上）まで
-  function pkDim(t,z){ if(!t){ const J=JSZ[z]||JSZ[1]; return {L:J.L,W:J.W}; } if(t===6){ const P=PIPE[z]||PIPE[1]; return {L:P.L,W:2*(pipeLip(P,1)+P.D+P.H+2.5),Wc:2*pipeLip(P,1)}; } return jibDim(t,z); }
+  function pkDim(t,z){ if(!t){ const J=JSZ[z]||JSZ[1]; return {L:J.L,W:J.W}; } if(t===6){ const P=PIPE[z]||PIPE[1]; return {L:P.L,W:z===3?2*(pipeLip(P,1)+P.D):2*(pipeLip(P,1)+P.D+P.H+2.5),Wc:2*pipeLip(P,1)}; } return jibDim(t,z); }
   // 雪の 台（上の 面・横の かべ・うしろの かべ）：prof(u)＝雪からの 高さ
   function snowBody(X,Z,h,L,W,prof,nu){ const fx=Math.sin(h), fz=Math.cos(h), lx=Math.cos(h), lz=-Math.sin(h), Pp=[], I=[];
     const at=(u,v,top)=>{ const x=X+fx*u+lx*v, z=Z+fz*u+lz*v; Pp.push(x,hAt(x,z)+(top?u<0?-.04:prof(u)+.02*Math.max(0,1-u/.8):-.3),z); return Pp.length/3-1; }; // 手前の ふちは 2cm 上げて、その 前を 雪の 中へ 入れる（v816：丸い 雪と 重なって ギザギザに 見えない ように）
@@ -3631,25 +3651,30 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   function pipeMake(X,Z,h,z,i){ const P=PIPE[z]||PIPE[1], ax=Math.sin(h), az=Math.cos(h), cx=Math.cos(h), cz=-Math.sin(h), n=Math.round(P.L/PS)+1, raw=new Float32Array(n), mid=new Float32Array(n), fl=new Float32Array(n), dm=pipeLip(P,1)+1, Lt=Math.max(6,1.4*P.H), EB=12;
     for(let k=0;k<n;k++){ const u=Math.min(P.L,k*PS); let m=-1e9; for(let du=-1;du<=1;du++) for(let j=-6;j<=6;j++){ const v=dm*j/6, x=X+ax*(u+du)+cx*v, zz=Z+az*(u+du)+cz*v; m=Math.max(m,hAt(x,zz)); } raw[k]=m; mid[k]=hAt(X+ax*u,Z+az*u); }
     for(let k=0;k<n;k++){ let s=0; for(let j=-2;j<=2;j++) s+=raw[Math.max(0,Math.min(n-1,k+j))]; const u=Math.min(P.L,k*PS), e=ss3(u/Lt)*ss3((P.L-u)/Lt); fl[k]=mid[k]+(Math.max(raw[k],s/5)-mid[k])*e+.12; } // 底：地形より 少し 上で なめらかに（入口と 出口は 地形の 高さへ）
+    if(z===3) for(let k=0;k<n;k++) fl[k]=(HP.f[k]-hmin)*EX+.04+.08*Math.min(ss3(k*PS/Lt),ss3((P.L-k*PS)/Lt)); // ほりこむ パイプ：1m 標高の 底の 線
     const o={t:6,zs:z,i,h,x:X,z:Z,ax,az,cx,cz,H:P.H,R:P.R,F:P.F,D:P.D,L:P.L,Lt,n,fl,half:pipeLip(P,1)+P.D+P.H+EB}; // 外がわの 雪の 坂は 45° で 地面まで（坂の 下がわでも 浮かない）
-    const Pp=[], I=[], LP=[], LI=[]; let nc=0, lk=-1;
+    const Pp=[], I=[], LP=[], LI=[], SK=[]; let nc=0, lk=-1; // SK＝空の 見え方（底と 壁の ねもとは 少し 青く 暗く）
     for(let k=0;k<n;k++){ const u=Math.min(o.L,k*PS), w=pipeW(o,u), H=o.H*w, R=o.R*w, f=o.F, d1=f+R*S80, y1=R*(1-C80), dl=d1+(H-y1)/T80, Fk=fl[k], bx=X+ax*u, bz=Z+az*u;
       const sd=[[0,0],[f,0]]; for(let j=1;j<=9;j++){ const th=j/9*80*Math.PI/180; sd.push([f+R*Math.sin(th),R*(1-Math.cos(th))]); } sd.push([dl,H],[dl,H],[dl+o.D,H],[dl+o.D+H+EB,-EB]); // リップは 2つ（面の 向きを 分ける）
       const cs=[]; for(let j=sd.length-1;j>0;j--) cs.push([-sd[j][0],sd[j][1]]); cs.push(...sd); nc=cs.length;
-      for(const [v,y] of cs) Pp.push(bx+cx*v,Fk+y,bz+cz*v);
-      if(w>.4){ for(const s of [-1,1]) for(const e of [0,.35]){ const v=s*(dl+e); LP.push(bx+cx*v,Fk+H+.015,bz+cz*v); } if(lk>=0) for(let s=0;s<2;s++){ const a=lk*4+s*2, b=a+1, c=a+4, d=c+1; LI.push(a,c,b, b,c,d); } lk++; } } // リップの 青い 線
+      for(const [v,y] of cs){ Pp.push(bx+cx*v,Fk+y,bz+cz*v); const e=Math.max(0,1-y/o.H)*w; SK.push(Math.abs(v)<dl+.01?1-.2*e-.1*e*ss3(Math.abs(v)/d1):1); }
+      if(w>.4){ for(const s of [-1,1]) for(const e of [0,.35]){ const v=s*(dl+e); LP.push(bx+cx*v,Fk+H+.015,bz+cz*v); } if(lk>=0) for(let s=0;s<2;s++){ const a=lk*4+s*2, b=a+1, c=a+4, d=c+1; s?LI.push(a,c,b, b,c,d):LI.push(a,b,c, b,d,c); } lk++; } } // リップの 青い 線
     for(let k=0;k<n-1;k++) for(let j=0;j<nc-1;j++){ const a=k*nc+j, b=a+1, c=a+nc, d=c+1; I.push(a,c,b, b,c,d); }
     for(const k of [0,n-1]){ const base=Pp.length/3; for(let j=0;j<nc;j++){ const q=(k*nc+j)*3, x0=Pp[q], y0=Pp[q+1], z0=Pp[q+2]; Pp.push(x0,y0,z0, x0,Math.min(y0,hAt(x0,z0)-.4),z0); } // 入口と 出口の 下の かべ（地面まで）
       for(let j=0;j<nc-1;j++){ const a=base+j*2, b=a+2; I.push(a,a+1,b, b,a+1,b+1); } }
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(Pp,3)); g.setIndex(I); g.computeVertexNormals();
-    const grp=new THREE.Group(), m=new THREE.Mesh(g,pSnow); grp.add(m);
+    if(z===3){ // まわりの 圧雪と 同じ 雪（同じ 材質）
+      const nv=Pp.length/3, UV=new Float32Array(nv*2), LT=new Float32Array(nv*2).fill(1); for(let i=0;i<nv;i++){ if(i<SK.length) LT[i*2+1]=SK[i]; UV[i*2]=(Pp[i*3]/M+W2)/G.w; UV[i*2+1]=1-(Pp[i*3+2]/M+H2)/G.h; }
+      g.setAttribute("uv",new THREE.BufferAttribute(UV,2)); g.setAttribute("lit",new THREE.BufferAttribute(LT,2)); g.setAttribute("road",new THREE.BufferAttribute(new Float32Array(nv).fill(1),1));
+      if(!hpMat){ hpMat=winterMat(tex,innerU); hpMat.side=THREE.DoubleSide; hpMat.onBeforeCompile=roadMesh.material.onBeforeCompile; } }
+    const grp=new THREE.Group(), m=new THREE.Mesh(g,z===3?hpMat:pSnow); grp.add(m);
     if(LI.length){ const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(LP,3)); lg.setIndex(LI); lg.computeVertexNormals(); const lm=new THREE.Mesh(lg,jLip); grp.add(lm); }
     o.mesh=grp; return o; }
   // パークの データ（編集中は 下書き、なければ 共有・この端末の データ。前の ジャンプ台だけの データも 読む）
   const parkList=()=>jmpEdit?jmpEdit.p:PAGE.ENV3D.park?PAGE.ENV3D.park.p:((PAGE.ENV3D.jumps||{}).j||[]).map(b=>[b[0],b[1],b[2],b[3],0]);
   function jmpBuild(){ jumpG.children.slice().forEach(k=>{ jumpG.remove(k); k.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); });
     jmpCur=[]; wedCur=[]; jibCur=[]; pipeCur=[]; pkFoot=[];
-    pkCur=parkList().map((b,i)=>{ const [x,y,h,z]=b, t=b[4]||0, c=P3(x,y,0), D=pkDim(t,z); let o;
+    pkCur=[...parkList(),HP.p].map((b,i)=>{ const [x,y,h,z]=b, t=b[4]||0, c=P3(x,y,0), D=pkDim(t,z); let o;
       if(!t){ const J=JSZ[z]||JSZ[1]; jumpG.add(jumpMesh(c.x,c.z,h,J)); o={x:c.x,z:c.z,h,J,i,lip:Math.atan(1.6*J.H/J.L)}; jmpCur.push(o); }
       else if(t===6){ o=pipeMake(c.x,c.z,h,z,i); jumpG.add(o.mesh); pipeCur.push(o); }
       else { o=jibMake(c.x,c.z,h,z,t,i); jumpG.add(o.mesh); jibCur.push(o); wedCur.push({x:c.x,z:c.z,h,J:{L:o.q.Lr,W:o.q.ww,H:o.q.h0},i,jib:o,dk:t===3?.7:1}); }
@@ -7894,7 +7919,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function frNm(k){ const p=(k||"").split(":"), t=p[0], id=p[1];
     if(t==="lift"){ const o=liftObj[id]; return o?o.Lf.name+"の 上":""; }
     if(t==="course"){ const f=findItem(id), my=PAGE.MY3D.find(c=>c.id===id); return (f?f.item.name:my?my.name:id)+"の スタート"; }
-    if(t==="side") return "コースの ふち";
+    if(t==="side") return "コースの ふち"; if(t==="pipe") return "ハーフパイプの 上";
     if(t==="spot"){ const q=XSPOT[id]; return q?q[0]:""; }
     return t==="last"?"前に 止まった 所":t==="pt"?"地図で えらんだ 所":""; }
   const frIn=(x,z)=>x>BB.x0+12&&z>BB.z0+12&&x<roadLimit(z)-12&&z<BB.z1-12; // すべれる 地形の 中（まわりの スキー場も）
@@ -7911,6 +7936,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(t==="pt"){ const x=+p[1], z=+p[2]; if(Number.isFinite(x)&&Number.isFinite(z)&&frIn(x,z)) return frSpot(x,z,null); }
     // 圧雪の となりで 新雪に 入った ときと 出た ときの ちがいを 試す。
     if(t==="side") return frSpot(930,-364,2.4182);
+    if(t==="pipe"){ const [x,y,h]=HP.p; return frSpot((x-W2)*M-Math.sin(h)*5,(y-H2)*M-Math.cos(h)*5,h); } // 入口の 5m 手前
     if(t==="spot"&&EXTon&&XSPOT[id]){ const q=XSPOT[id]; return frSpot((q[1]-W2)*M,(q[2]-H2)*M,q[3]??null); }
     return null; }
   function frDefKey(){ const f=store.get("frFrom",""), fOK=typeof f==="string"&&!!f&&!!frFromSt(f), sk=PAGE.selected?(courseObj[PAGE.selected]?"course:"+PAGE.selected:liftObj[PAGE.selected]?"lift:"+PAGE.selected:""):"";
@@ -7928,7 +7954,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const r0=sec("📍 スタート地点を指定"); add(r0,"tap","地図で選ぶ"); if(frFromSt("last")) add(r0,"last","↩ 前回の場所");
     const r1=sec("🚡 リフト降り場"); LIFTS3D.forEach(L=>{ if(liftObj[L.id]) add(r1,"lift:"+L.id,L.chip||L.name||`${L.n}号リフト`); });
     const crs=(t,list)=>{ const ok=list.filter(c=>courseObj[c.id]&&courseObj[c.id].sp&&courseObj[c.id].sp.length>1); if(!ok.length) return; const r=sec(t); ok.forEach(c=>add(r,"course:"+c.id,c.short||c.name,LVC[c.lv])); };
-    crs("🎿 コースの スタート（東鉢）",MAPS.tohachi.courses); crs("🎿 コースの スタート（スカイバレイ）",svCourses3D()); crs("🎿 じぶんの コース",PAGE.MY3D);
+    crs("🎿 コースの スタート（東鉢）",MAPS.tohachi.courses); crs("🎿 コースの スタート（スカイバレイ）",svCourses3D()); add(sec("🏂 ハーフパイプ（スカイバレイ）"),"pipe","ハーフパイプ"); crs("🎿 じぶんの コース",PAGE.MY3D);
     if(EXTon&&!pwDepth.value){ const r=sec("🏔 まわりの スキー場・山（リフトは ありません）"); for(const id in XSPOT) add(r,"spot:"+id,XSPOT[id][0]); } }
   function frPkOpen(){ if(ed.on) edEnd(); frTapEnd(); const k=frDefKey(); if(!k) { frStart(); return; } stSum(); frPkKey=k; frPkGo.replaceChildren(trailIcons.icon("play"),frNm(k).replace(/の スタート$/,"").replace(/の 上$/,"上部")+"から滑る"); frPkBuild(k);
     if(!FR.on&&!PAGE.full3d){ frPkFull=true; setFull3d(true); } // 広い 画面で えらぶ（すべると そのまま 全画面）
@@ -8109,7 +8135,7 @@ void main(){ float b=vD.x*.5, s=0.;
     a[o+40]=C?C.t:-1; a[o+41]=TRK.on?TRK.t:0; a[o+42]=TRK.on?TRK.T:1; a[o+43]=FR.pv?FR.pv.va:FR.pa&&PP?FR.pa.vx*PP.ax+FR.pa.vz*PP.az:0;
     a[o+44]=(FR.air?1:0)|(J?2:0)|(C?4:0)|(REC.cut?8:0)|(TRK.on?16:0)|(C&&C.side>0?32:0)|(TRK.dir>0?64:0)|(FR.ramp?128:0);
     a[o+45]=((pl.side|0)+1)|(((P.s|0)+1)<<2)|((P.sitSide||1)>0?16:0)|((TRK.spin&3)<<5)|(TRK.flip?128:0); // v731：v730 の しるし（256）は 1バイトに 入らず 保存で こわれた ので、gear の 欄へ
-    a[o+46]=gear|2|(P.sw?4:0)|(Math.round(Math.max(0,Math.min(1,P.fw||0))*31)<<3); a[o+47]=ARMS[armIdx].rp; a[o+48]=bdIdx; a[o+49]=PP?pipeCur.indexOf(PP):-1; a[o+50]=J&&J.o?J.o.t:-1; // gear の 欄：1＝スノボ、2＝v731 からの 記録（v730 の 意味も）、4＝スイッチ（左右反転の 形）、8〜＝前傾（0〜31）
+    a[o+46]=gear|2|(P.sw?4:0)|(Math.round(Math.max(0,Math.min(1,P.fw||0))*31)<<3); a[o+47]=ARMS[armIdx].rp; a[o+48]=bdIdx; a[o+49]=PP?PP.zs===3?100:pipeCur.indexOf(PP):-1; a[o+50]=J&&J.o?J.o.t:-1; // gear の 欄：1＝スノボ、2＝v731 からの 記録（v730 の 意味も）、4＝スイッチ（左右反転の 形）、8〜＝前傾（0〜31）
     // 板の 前と 後ろの 沈みを m で 記録。−1 は 雪に ふれて いない とき。
     const sink=P.powder&&FR.pw;
     a[o+51]=sink?sink.front:-1; a[o+52]=sink?sink.rear:-1; a[o+53]=pwKind|flexN()<<4; // v799：上の けたに 板の 硬さ（1〜10）
@@ -8141,6 +8167,8 @@ void main(){ float b=vD.x*.5, s=0.;
       const q=SKB_K.map((x,j)=>skbOk(x,w[j+1],g)); return q.every(n=>n!=null)?skbCalc(q,w[0],g):null; });
     // v816：4号の 盛り上がりが できる 前の 記録は、そこを 通ると 雪の 中に なる。その ぶんだけ 上げて 見せる（のこした 記録は そのまま）
     { const up=[]; let low=false; for(let i=0;i<n;i++){ const k=i*RN, h=knollAt(a[k+1]/M+W2,a[k+3]/M+H2)*EX; if(!h) continue; up.push([k,h]); low=low||h>.25&&a[k+2]<hAt(a[k+1],a[k+3])-.7*h; } if(low) for(const [k,h] of up){ a[k+2]+=h; a[k+5]+=h; } }
+    // v817：ハーフパイプの 地形が できる 前の 記録：この 一帯では 前の 雪面（7.8m の 網）に そって いる。いまの 雪面との 差だけ うつして 見せる
+    { const up=[]; let old=0,now=0; for(let i=0;i<n;i++){ const k=i*RN, x=a[k+1]/M+W2, y=a[k+3]/M+H2; if(!hpArea(x,y)) continue; const b=(baseHeight(x,y)-hmin)*EX, t=hTop(a[k+1],a[k+3]); up.push([k,t-b]); if(Math.abs(t-b)>.3){ if(Math.abs(a[k+2]-b)<.12) old++; if(Math.abs(a[k+2]-t)<.12) now++; } } if(old>now) for(const [k,h] of up){ a[k+2]+=h; a[k+5]+=h; } }
     for(let i=0;i<n;i++){ const k=i*RN; if(a[k+12]>R.vmax) R.vmax=a[k+12]; if(!i||(a[k+44]&8)) R.seg.push(i); } return R; }
   function rpFromRec(){ if(REC.n<RP_HZ*2) return null; const R=rpMake(REC.a.slice(0,REC.n*RN),REC.n,{live:true,at:REC.at}); if(REC.keep&&REC.sid){ R.id=REC.sid; R.name=REC.name; } return R; } // いま すべって いる 間の ぶん
   // ===== 見る =====
@@ -8171,7 +8199,7 @@ void main(){ float b=vD.x*.5, s=0.;
     FR.jib=fl&2?(RPL.jib.o.t=N(50),RPL.jib):null;
     if(fl&4){ const C=RPL.crash; C.t=ev(40,4); C.side=fl&32?1:-1; C.h0=C.h1=FR.h; FR.crash=C; } else FR.crash=null;
     TRK.ground=false; TRK.on=fl&16?1:0; if(TRK.on){ TRK.t=ev(41,16); TRK.T=Math.max(.1,N(42)); TRK.spin=(f2>>5)&3; TRK.flip=f2&128?1:0; TRK.dir=fl&64?1:-1; }
-    { const pi=N(49); FR.pipe=pi>=0&&pipeCur[pi]||null; if(FR.pipe){ RPL.pv.va=L(43); FR.pv=RPL.pv; } else FR.pv=null; }
+    { const pi=N(49); FR.pipe=pi===100?pipeCur.find(o=>o.zs===3):pi>=0&&pipeCur[pi]||null; if(FR.pipe){ RPL.pv.va=L(43); FR.pv=RPL.pv; } else FR.pv=null; }
     skFwd.set(Math.sin(FR.h),0,Math.cos(FR.h));
     if(seg){ detT=0;PWS.contact=null;baseOK=false; FR.ch=FR.h; FR.chv=0; RPL.tv=null; frTrackBreak(); RPL.tl=null; SND.stop(); RPL.pf=fl; } // 区切り（リフトを 降りた 所など）：カメラは すぐ 合わせる
     // 人：記録した 位置・向き・体の 形を そのまま
@@ -8919,7 +8947,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const objCount=()=>{ if(!isObj()) return; const s=obj.sel, dg=v=>((Math.round(v*180/Math.PI)%360)+360)%360; // えらんだ 物は 大きさと 向き（上から 見て 時計まわりに 増える）
     if(s&&(s.k==="blds")===(ed.tool==="bld")){ if(s.k==="blds"){ const b=bldCur.find(b=>b[6]===s.ref); if(b){ edObjN.textContent=`${+b[2].toFixed(1)}×${+b[3].toFixed(1)}m・${dg(b[4])}°`; return; } }
       else { const p=pkCur[s.ref]; if(p){ edObjN.textContent=`${PK_NAME[p.t]}・${["小","中","大"][p.zs]}・${dg(-p.h)}°`; return; } } }
-    if(ed.tool==="bld"){ const w=bldEdit||PAGE.ENV3D.blds||{d:[],a:[]}; edObjN.textContent=`${bldCur.length}棟`+((w.d||[]).length||(w.a||[]).length?`（消した ${(w.d||[]).length}・建てた ${(w.a||[]).length}）`:""); } else { const n=[0,0,0]; pkCur.forEach(p=>n[p.t===6?2:p.t?1:0]++); edObjN.textContent=n[1]||n[2]?`台${n[0]}・ジブ${n[1]}・パイプ${n[2]}`:`${n[0]}台`; } };
+    if(ed.tool==="bld"){ const w=bldEdit||PAGE.ENV3D.blds||{d:[],a:[]}; edObjN.textContent=`${bldCur.length}棟`+((w.d||[]).length||(w.a||[]).length?`（消した ${(w.d||[]).length}・建てた ${(w.a||[]).length}）`:""); } else { const n=[0,0,0]; pkCur.forEach(p=>p.zs<3&&n[p.t===6?2:p.t?1:0]++); edObjN.textContent=n[1]||n[2]?`台${n[0]}・ジブ${n[1]}・パイプ${n[2]}`:`${n[0]}台`; } };
   // 押した 所の 建物（bldCur の 1つ）／ジャンプ台（番号）
   function bldHitAt(X,Y,pad){ let best=null, bd=1e9; bldCur.forEach(b=>{ const [x,y,L,W,a]=b, dx=(X-x)*M, dy=(Y-y)*M, lu=dx*Math.cos(a)+dy*Math.sin(a), lv=-dx*Math.sin(a)+dy*Math.cos(a);
       if(Math.abs(lu)<L/2+pad&&Math.abs(lv)<W/2+pad){ const d=Math.hypot(dx,dy); if(d<bd){ bd=d; best=b; } } }); return best; }
