@@ -1442,7 +1442,7 @@ small{ font-size:max(.75rem, .83em); }
 .st-row+.st-row{border-top:1px solid #ffffff17}
 .st-row small{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.35;color:#a9c3d8}
 #studio .st-row select{width:100%}
-/* 板の硬さ（v799）：見出しと 値、よこ いっぱいの つまみ、両はしの 言葉、いまの 硬さの 説明 */
+/* 板の硬さ（v799。スノボだけ）：見出しと 値、よこ いっぱいの つまみ、両はしの 言葉、いまの 硬さの 説明 */
 .st-fx{grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding-top:7px;padding-bottom:7px}
 .st-fx b{text-align:right;color:#93e6f8;font-weight:700}
 .st-fx #stFlex,.st-fx .st-ends,.st-fx small{grid-column:1/-1}
@@ -1450,6 +1450,26 @@ small{ font-size:max(.75rem, .83em); }
 .st-ends{display:flex;justify-content:space-between;margin-top:-3px;font-size:11px;font-weight:500;color:#a9c3d8}
 .st-ends i{font-style:normal}
 .st-fx small{min-height:2.7em;margin-top:4px}
+/* 板の特性（v814。スキーだけ）：見出し（その板の ひとこと）を ひらくと、つまみ 6本・はね返りの めもり・さわった 所の 説明 */
+.st-spec{border-top:1px solid #ffffff17;padding:0 4px 0 6px}
+.st-spec[hidden]{display:none}
+.st-spec>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:3px 0;font:600 14px/1.35 sans-serif;cursor:pointer;list-style:none}
+.st-spec>summary::-webkit-details-marker{display:none}
+.st-spec>summary>span:first-child{flex:1 1 0;min-width:0}
+.st-spec small{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.35;color:#a9c3d8}
+.st-spec>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 6px 0 2px;border:solid #a9c3d8;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.st-spec[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.sp-mine{flex:none;padding:2px 8px;border-radius:99px;background:#21405f;color:#93e6f8;font-size:11px;font-weight:700}
+.st-spec:not(.mine) .sp-mine{display:none}
+.sp-sl{display:grid;grid-template-columns:6.3em minmax(0,1fr) 6.2em;align-items:center;gap:8px;min-height:36px;font:600 13px/1.3 sans-serif}
+.sp-sl input{width:100%;min-width:0;height:26px;margin:0;accent-color:#8be4fc;cursor:pointer}
+.sp-sl output{text-align:right;color:#93e6f8;white-space:nowrap}
+.sp-bar{height:6px;margin:0 8px;border-radius:3px;background:#0a1c2e;box-shadow:inset 0 0 0 1px #ffffff1f;overflow:hidden}
+.sp-bar i{display:block;height:100%;border-radius:3px;background:#8be4fc;transition:width .15s}
+#stSpecN{min-height:4.5em;margin:6px 0 0;font:500 12px/1.5 sans-serif;color:#cfe0ee}
+#stSpecN b{color:#fff;font-weight:700}
+.stwrap.sp-on #stView{flex:0 0 clamp(150px,27dvh,260px)}
+.st-spec .st-back{margin:6px 0 10px}
 .st-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:11px;background:#0a1c2e}
 .st-seg button{min-height:34px;padding:0 4px;border:0;border-radius:8px;background:none;color:#cfe0ee;font:600 13px sans-serif;cursor:pointer}
 .st-seg button[aria-pressed=true]{background:#93e6f8;color:#092b45;font-weight:700}
@@ -1489,7 +1509,7 @@ small{ font-size:max(.75rem, .83em); }
 .stwrap[data-tab=form] #stView{flex:0 0 clamp(150px,25dvh,235px)}
 #stP-form:not([hidden]){flex:1 1 0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
 #stP-form .armpk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#fmMain .armpk-gh,.fm-fold{margin-top:7px}
+#fmMain .armpk-gh,#fmFold{margin-top:7px}
 .fm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px;font-size:12px;line-height:1.35;color:var(--sub)}
 .fm-line button{flex:none;min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--text);font:600 12px sans-serif;cursor:pointer}
 /* v785：いちばん 上の つまみ「体の沈み込み」：1段目 名前と 値、2段目 軽く ―●― 深く、3段目 ひとこと */
@@ -1508,13 +1528,10 @@ small{ font-size:max(.75rem, .83em); }
 #studio #armPk .fm-deep.st-mark small{color:#07516c}
 .fm-mine{flex:none;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--sub);font-size:11px;font-weight:700}
 .armpk:not(.mine) .fm-mine{display:none}
-.fm-fold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
-.fm-fold>summary::-webkit-details-marker{display:none}
-.fm-fold>summary::before{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
-.fm-fold[open]>summary::before{transform:rotate(45deg)}
-/* 場面ごとの形（v800）：場面の ボタンは つまみを 下へ 送っても 上に 残る */
-.fm-scn{position:sticky;top:-10px;z-index:2;margin-bottom:2px;box-shadow:0 5px 7px -5px #0009}
-.fm-scn button{min-height:36px;padding:0;font-size:12.5px}
+#fmFold>summary{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 4px;border-top:1px solid var(--line);font:700 13px sans-serif;cursor:pointer;list-style:none}
+#fmFold>summary::-webkit-details-marker{display:none}
+#fmFold>summary::before{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+#fmFold[open]>summary::before{transform:rotate(45deg)}
 #stView span{font-size:11px;padding:3px 6px}
 
 @media(max-width:540px){#studio{border-radius:0}.stwrap{height:100dvh;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:7px}#studio .st-play>select{font-size:13px;padding:4px}}
@@ -2499,7 +2516,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  <div class="st-pane" id="stP-gear" role="tabpanel" aria-labelledby="stT-gear">
   <div class="st-row"><span id="stGearL">種目</span><div class="st-seg" id="stGear" role="group" aria-labelledby="stGearL"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
   <label class="st-row"><span>板</span><select id="stDeck"></select></label>
-  <label class="st-row st-fx"><span>板の硬さ</span><b id="stFlexO" aria-hidden="true"></b><span id="stFlex"></span><span class="st-ends" aria-hidden="true"><i>やわらかい</i><i>硬い</i></span><small id="stFlexT"></small></label>
+  <details class="st-spec" id="stSpec"><summary><span>板の特性<small id="stSpecT"></small></span><span class="sp-mine">調整ずみ</span></summary><div id="stSpecL"></div><p id="stSpecN" aria-live="polite"></p><button type="button" class="st-back" id="stSpecR"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> この板のもとの値にもどす</button></details>
+  <label class="st-row st-fx" id="stFlexRow"><span>板の硬さ</span><b id="stFlexO" aria-hidden="true"></b><span id="stFlex"></span><span class="st-ends" aria-hidden="true"><i>やわらかい</i><i>硬い</i></span><small id="stFlexT"></small></label>
   <label class="st-row"><span>滑り方</span><select id="stStyle"></select></label>
   <div class="st-row" id="stFootRow" hidden><span id="stFootL">前の足</span><div class="st-seg" id="stFoot" role="group" aria-labelledby="stFootL"><button type="button" data-v="0" aria-pressed="false">左足</button><button type="button" data-v="1" aria-pressed="false">右足</button></div></div>
   <label class="st-row"><span>コース外の新雪</span><select id="pwStudio"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label>
@@ -2525,7 +2543,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  </div>
  <div class="st-pane" id="stP-form" role="tabpanel" aria-labelledby="stT-form" hidden>
   <div class="st-play"><button type="button" id="stPlay"></button><input id="stTime" aria-label="ターンの位置" type="range" min="0" max="1000" value="0"><select id="stRate" aria-label="再生速度"><option value=".25">¼ 倍速</option><option value=".5" selected>½ 倍速</option><option value="1">等速</option></select><select id="stAngle" aria-label="見る方向"><option value="0">正面</option><option value="45">斜め前</option><option value="90">左側</option><option value="-90">右側</option><option value="180">後方</option><option disabled value="auto">自由視点</option></select></div>
-  <div class="armpk" id="armPk"><div class="armpk-hd"><b id="armPkT"></b><span class="fm-mine">調整ずみ</span></div><div id="fmTop"></div><div id="fmMain"></div><details id="fmScene" class="fm-fold"><summary>場面ごとの形</summary><div id="fmScn"></div></details><details id="fmFold" class="fm-fold"><summary>もっと細かく</summary><div id="fmSub"></div></details><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本にもどす</button></div>
+  <div class="armpk" id="armPk"><div class="armpk-hd"><b id="armPkT"></b><span class="fm-mine">調整ずみ</span></div><div id="fmTop"></div><div id="fmMain"></div><details id="fmFold"><summary>もっと細かく</summary><div id="fmSub"></div></details><button type="button" class="armpk-b" id="armPkRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> 基本にもどす</button></div>
  </div>
  </div>
 </dialog>
@@ -3068,12 +3086,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
                 <p><b>スノーボード</b>　「ヒール側」「トゥ側」で体と腕、「ヒールの動き」「トゥの動き」でターンの場面ごとの動き、「前の手」「後ろの手」で手の位置を決めます。「山手だけ上げる」で山側の腕だけを上げます。<b>入れる前に戻す</b> で元の形に戻せます。</p>
                 <p><b>体のバランス</b>（スノーボード）は、体の重さと板の動きから、つりあいを取る動きを計算します。板を切り替えると上体が少し遅れてついてきて、雪の凸凹と着地は脚で吸い、崩れそうになると腕を広げて立て直します。「ターンのとき」のつまみで大きさを変えられ、0で止まります。滑る道と速さは変わりません。<b>板のねじれ</b>（「もっと細かく」の「連動」）は、前足と後ろ足を別々に傾けて板をねじる量です。</p>
-                <p><b>スキー</b>　基本・技術選・レースは、胸を谷へ向けたまま、脚と板だけを左右に動かします。ターンでは外側の脚を伸ばして板に乗り、内側の脚をたたんで腰を低くします。基本は、背中を丸めて両手を前に置き、体が起きる切り替えで両足を寄せます。「腰の高さ」を変えると、外側の脚のひざが伸び縮みします。「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
+                <p><b>スキー</b>　「深回り」で内傾と両腕、「切り替え」で脚の伸縮、「左ターン」「右ターン」で場面ごとの姿勢、「連動」で視線と起伏吸収を調整します。</p>
                 <p><b>ターンの沈み</b> は、ターンで外の板に体重をかけるときの腰の落とし方だけを変えます。スキーは「もっと細かく」の「腰・脚」、スノーボードは「連動」にあります。</p>
-                <p><b>場面ごとの形</b>（スキー）　ターンを、切り替え・導入・前半・最大荷重・後半の5つに分けて、場面ごとに外ひざの曲げ、すねと上体の傾き、外の手・内の手の位置、ストックの向きを決めます。場面を選ぶと見本がそこで止まるので、写真や動画の形を見ながら合わせられます。左右のターンに同じだけ効きます。片側だけ変えるときは「もっと細かく」の「左ターン」「右ターン」を使います。</p>
-                <p><b>背中の丸み</b>（上体）は、腰を起こしたまま胸から上を前へ丸めます。<b>ひじの張り</b>（腕）は、手の位置を変えずにひじを外へ張ります。<b>足をとじる</b>（切り替え）は、体が起きたときに両足を寄せる強さです。どれも「もっと細かく」の中にあります。</p>
-                <p><b>二の腕の開き</b>（スキー）を大きくすると、体を傾けるほど、肩からひじまでが外へ開きます。「わきの開き」に足す角度で、0〜50°。手の位置だけを変えるときは「もっと細かく」の <b>手の開き</b> を使います。</p>
-                <p><b>足の幅</b>（スキー）は、まっすぐ滑る時やゆっくり曲がる時の両足の間隔で、18〜40cm。はじめは22cmです。<b>足の開き</b> は、速いターンで体を深く傾けた時に開く間隔で、20〜60cm。はじめは基本が38cm、技術選とレースが45cmです。技術選とレースは、時速23kmあたりから少しずつ開き、時速50kmで決めた幅になります。基本は、体の傾きに合わせて開き、体が起きるとすぐ閉じます（強さは「足をとじる」）。幅の広い板では、板どうしが重ならない幅までにします。ボーゲンの足の幅は変わりません。</p>
+                <p><b>二の腕の開き</b>（スキー）を大きくすると、体を傾けるほど、肩からひじまでが外へ開きます。「わきの開き」に足す角度で、0〜50°。手の位置だけを変えるときは「もっと細かく」の <b>手の開き</b> を使います。<b>足の開き</b> はターン中の両足の間隔で、20〜60cmの範囲で指定します。基本は36cmです。</p>
                 <p><b>谷足のひざ開き・山足のひざ開き</b>（スキー）は、ターン中にひざをどれだけ外へ開くかを、足ごとに決めます。谷足はターンの外側の足、山足は内側の足で、左右のターンで入れ替わります。0がその滑り方の形です。＋で開き、−でもう片方のひざへ寄ります。足の位置とひざの曲げは変わらず、板の角度はひざに合わせて少し変わります。両足の間を変えるときは「足の開き」を使います。</p>
                 <p><b>基本にもどす</b> で、選んでいる滑り方の初期設定に戻ります。</p>
               </details>
@@ -3098,8 +3113,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <h3 id="ht-free-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーランの始め方</h3>
       <div class="ht-row">
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上の <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さはこの画面で、板・天気・視点は <b>すべりの設定</b> で出発前に変えられます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
-      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> <b>板を押して曲がる</b>　左右に倒しつづけると、体が沈んで板がたわみ、弧がだんだんきつくなります。押している側は円の縁がふくらみます。真ん中に戻すと板がはね返り、体が軽くなって次のターンへ入れます。スキー（ボーゲン以外）は、入りはゆるく、踏み込むとぐっと曲がり、外側の板から雪煙が上がります。板が横を向くと力が抜けるので、そこで反対へ倒すとターンがきれいにつながります。強さは <b>設定</b> の「操作」にある <b>板を押す感じ</b> で、なし・ふつう・強めから選べます。振動は、対応するスマホとゲームパッドで使えます。</p>
-      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> <b>板の硬さ</b>　<b>設定</b> の「板と雪」で、1（やわらかい）から10（硬い）まで選べます。はじめは5で、スキーとボードを別々に覚えます。<b>硬い板</b> は、時速40kmくらいまで上げて踏み込むと、ターンの切り替えで強くはね返り、体ごと少し浮いて次のターンへ早く入れます。速いターンでもずれにくい反面、ゆっくりだとしならず、弧が大きくなります。<b>やわらかい板</b> は、ゆっくりでも小さく曲がれますが、はね返りは弱く、速いターンではエッジがずれて弧がふくらみます。</p>
+      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> <b>板を押して曲がる</b>　左右に倒しつづけると、体が沈んで板がたわみ、弧がだんだんきつくなります。押している側は円の縁がふくらみます。真ん中に戻すと板がはね返り、体が軽くなって次のターンへ入れます。強さは <b>設定</b> の「操作」にある <b>板を押す感じ</b> で、なし・ふつう・強めから選べます。振動は、対応するスマホとゲームパッドで使えます。</p>
+      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> <b>板の特性</b>（スキー）　<b>設定</b> の「板と雪」で <b>板の特性</b> を開くと、板ごとに6つの性質を変えられます。<b>硬さ</b> は、硬いほど速いターンでも弧がくずれず、やわらかいほどゆっくりでも小さく曲がれます。<b>ねじれにくさ</b> は、高いほど硬い斜面で食いつき、低いほど板をずらしやすくなります。<b>曲がる半径</b> は、小さいほどくびれが深く、小さな弧で曲がります。<b>反り</b> は、キャンバー寄りで食いつきとはね返りが強まり、ロッカー寄りで向きを変えやすく、新雪で早く浮きます。<b>振動の吸収</b> が低いと、速いときにエッジがはねて板が流れます。<b>重さ</b> は、軽いほど切り替えと空中がすばやく、重いほど落ちつきます。切り替えのときの <b>はね返り</b> は、硬さ・反り・振動の吸収・重さから決まります。変えた値は板ごとに残り、<b>この板のもとの値にもどす</b> で戻せます。</p>
+      <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> <b>板の硬さ</b>（スノーボード）　<b>設定</b> の「板と雪」で、1（やわらかい）から10（硬い）まで選べます。はじめは5です。<b>硬い板</b> は、時速40kmくらいまで上げて踏み込むと、ターンの切り替えで強くはね返り、体ごと少し浮いて次のターンへ早く入れます。速いターンでもずれにくい反面、ゆっくりだとしならず、弧が大きくなります。<b>やわらかい板</b> は、ゆっくりでも小さく曲がれますが、はね返りは弱く、速いターンではエッジがずれて弧がふくらみます。</p>
       <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg> <b>コース外の新雪</b> は、なし・15・30・40・45・50 cm から選びます。深さを選ぶと、<b>雪質</b>で超軽量パウダーから湿った新雪まで、4種類の滑り心地を試せます。ターンの入りで沈み、後半で板の先が浮きます。深い新雪では足で雪をかき分けるので、スキーは急な斜面でも時速50kmくらいまでです。新雪では、曲がる向きと同じ側の<b>斜め下</b>（右ターンなら右下）で<b>板の後ろに乗り</b>、先が浮きやすくなります。押して雪に力をためてから離すと、先から大きく浮きます（ターンの切りかえで離すと長く浮きます）。円をまっすぐ下に引くと減速します。<b>曲がりながら減速</b>するときは、左右に操作したまま<b>左下のブレーキを長押し</b>してください。緩い斜面で埋まったときはジャンプで少し前に進めます。新雪はシミュレーションです。現地で滑走できる範囲はスキー場の案内を確認してください。</p>
       <div class="ht-row">
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg>終了</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg>スキー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg>その他</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span><b>場所</b>（<kbd>P</kbd>）で出発地点を変更します。<b>終了</b>（<kbd>Esc</kbd>）で地図に戻ります。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span>視点のボタンでカメラを、<b>スキー</b>・<b>ボード</b> のボタンで道具を切り替えます。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>ボタンが隠れているときは <b>その他</b> を開きます。<b>再生</b>（<kbd>R</kbd>）で <button type="button" class="ht-link" data-ht="replay">リプレイ</button>、<b>音</b>（<kbd>M</kbd>）で滑走音を切り替えます。<b>設定</b> では、滑っている途中でも板・操作・景色・フォームを変えられます。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>右上のミニマップを押すと近くと全体が切り替わります。赤い矢印が自分の位置です。左下に速度とコース名が出ます。</span></li><li><span class="ht-n" aria-hidden="true">5</span><span>スマホでは、<b>設定</b> の「操作」で <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-stick"/></svg> 円</b> と <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> 傾き</b> を選べます。傾き操作では <b>まっすぐ</b> を押して今の持ち方を基準にします。</span></li></ol></div>
@@ -3630,7 +3646,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=c3621b5c"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=5ba4d22b"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
