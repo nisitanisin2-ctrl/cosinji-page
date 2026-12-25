@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// 東鉢ガイド（tohachi/）：コースを すべる 一般の スキーヤー・ボーダー（v820〜）を たしかめる。
+//   node tests/tohachi-npc.js      … 約30秒
+// ①コースごとの 道 ②80秒 すべらせて、雪に のって いる・木や 支柱に 当たらない・まがる 内がわへ かたむく ③自分を よける ④自分の すべりは かわらない ⑤描く 回数 ⑥設定の オン・オフ を 見る。
+'use strict';
+const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 2) => x.toFixed(n);
+
+function crowd() {   // 自分は いない（地図を 見て いる）とき。人の うごき だけを 80秒ぶん
+  const N = __m3d.np, C = N.courses(), o = { c: C.length, n: 0, tot: 0, nan: 0, hit: 0, look: 0, gap: 0, inn: 0, turn: 0, v: 0, kinds: new Set(), lv: new Set(), off: 0 }, P = new Map();
+  __fr.FR.on = false; for (let k = 0; k < 2400; k++) for (const n of N.step(1 / 30, 1)) {
+    if (n.x == null || n.gone) continue; o.tot++; o.kinds.add(n.k); o.lv.add(n.lv); o.v = Math.max(o.v, n.v); if (![n.x, n.y, n.z, n.h, n.lean, n.cr, n.yaw, n.up, n.sg].every(Number.isFinite)) o.nan++;
+    if (k % 10 === 0) { o.look++; if (N.hit(n.x, n.z)) o.hit++; o.gap = Math.max(o.gap, Math.abs(n.y - N.gy(n.x, n.z))); }
+    const p = P.get(n.uid), dh = p && Math.atan2(Math.sin(n.h - p), Math.cos(n.h - p)) * 30; if (p != null && n.v > 5 && n.v * Math.abs(dh) > 2 && Math.abs(dh) < 2) { o.turn++; if (dh * n.lean > 0) o.inn++; } P.set(n.uid, n.h); }
+  __fr.FR.on = true; o.n = N.NP.L.length; o.kinds = o.kinds.size; o.lv = o.lv.size; return o;
+}
+function lanes(n) {   // 人数を かえて、いつも コースの 帯の 中に いるか（自分が 追いこして 人が よける ときも）
+  const N = __m3d.np, F = __fr.FR, C = N.courses(true), o = { tot: 0, out: 0, max: 0, near: 0 }; N.NP.n = n; __fr.tp(C[0].x[50], C[0].z[50], 0); N.NP.L.length = 0;
+  for (let k = 0; k < 900; k++) { if (k % 15 === 0) { const t = N.NP.L[k / 15 % Math.max(1, N.NP.L.length)]; if (t && t.x != null) { F.x = t.x - t.D[0] * 6; F.z = t.z - t.D[1] * 6; F.h = t.h; F.v = 14; } }
+    for (const m of N.step(1 / 30, 1)) { if (m.x == null || m.gone) continue; const c = m.c, i = Math.round(m.s / 2), d = (m.x - c.x[i]) * c.nx[i] + (m.z - c.z[i]) * c.nz[i], w = __m3d.np.band(c.id, m.s); o.tot++; const e = Math.max(-d - w[0], d - w[1]); if (e > 0) { o.out++; o.max = Math.max(o.max, e); } } }
+  o.n = N.NP.L.length; N.NP.n = 0; return o;
+}
+function around(n) {   // 自分の まわり（前の 150m）に 人が いるか。センターBを 20秒 すべって 平均
+  const N = __m3d.np, F = __fr.FR, C = N.courses(true).find(c => c.id === 'centerB'), k = 20; N.NP.n = n; N.NP.L.length = 0; __fr.tp(C.x[k], C.z[k], Math.atan2(C.nz[k], -C.nx[k])); let s = 0, m = 0, first = 0;
+  for (let i = 0; i < 600; i++) { const j = Math.round((k * 2 + i / 30 * 13) / 2); F.x = C.x[j]; F.z = C.z[j]; F.h = Math.atan2(C.nz[j], -C.nx[j]); F.v = 13; N.step(1 / 30, 1); const q = N.NP.L.filter(n => n.f > .2 && Math.hypot(n.x - F.x, n.z - F.z) < 150 && (n.x - F.x) * Math.sin(F.h) + (n.z - F.z) * Math.cos(F.h) > 0).length; if (i === 60) first = q; if (i > 60) { s += q; m++; } } N.NP.n = 0; return [first, s / m];
+}
+function pass(on) {   // センターBを まっすぐ すべる。前に 6人 おく
+  const N = __m3d.np, F = __fr.FR, C = N.courses().find(c => c.id === 'centerB'), k = 60, h = Math.atan2(C.nz[k], -C.nx[k]); N.NP.on = on; N.NP.L.length = 0; N.step(1 / 60, 1);
+  __fr.tp(C.x[k], C.z[k], h); __fr.sim(.1); F.v = 12; F.hold = false; N.NP.L.slice(0, 6).forEach((n, i) => { N.spawn(n, C, k * 2 + 14 + 9 * i); n.lc = 0; n.la = 0; n.f = 1; n.v = 5; n.next = 1e9; N.at(n); });
+  let min = 1e9, draw = 0; for (let i = 0; i < 360; i++) { F.sx = 0; F.sy = 0; __m3d.step(1 / 60, 1); if (on) for (const n of N.NP.L) if (n.f > .3 && n.x != null) min = Math.min(min, Math.hypot(n.x - F.x, n.z - F.z)); }
+  return { min, crash: !!F.crash, p: [F.x, F.z, F.v] };
+}
+(async () => {
+  const T = await B.start(), t0 = Date.now(), p = await T.open({ ls: { povCam: 1 }, draw: false }), ev = (fn, a) => p.page.evaluate(fn, a);
+  const c = await ev(crowd); console.log('すべり'); ok('コースごとに 道が できる', c.c >= 18, c.c + '本'); ok('スキー・スノボ（左足前・右足前）と、うでまえ 3つが いる', c.kinds === 3 && c.lv === 3, c.n + '人'); ok('数は ぜんぶ 正しい', !c.nan && c.tot > 5e4);
+  ok('雪に のって いる', c.gap < .35, `ずれ いちばん 大きくて ${f(c.gap * 100, 0)}cm`); ok('木・支柱・建物に 当たらない', c.hit / c.look < .002, `${c.hit}/${c.look}`); ok('まがる 内がわへ かたむく', c.inn / c.turn > .93, `${f(100 * c.inn / c.turn, 0)}%`); ok('速すぎない', c.v < 17, `いちばん 速い人 時速 ${f(c.v * 3.6, 0)}km`);
+  for (const n of [10, 120]) { const q = await ev(lanes, n); ok(`人の 多さ ${n}人：いつも コースの 帯の 中`, q.n === n && !q.out && q.tot > n * 500, `はみ出し ${q.out}/${q.tot}${q.out ? '・' + f(q.max) + 'm' : ''}`); }
+  { const q = []; for (const n of [10, 42, 120]) q.push(await ev(around, n)); ok('多く する ほど、自分の まわりの 人も ふえる（前の 150m）', q[2][1] > q[1][1] * 1.6 && q[1][1] > q[0][1] * 1.6 && q[1][1] > 3 && q[2][0] > 5, q.map((x, i) => `${[10, 42, 120][i]}人→はじめ ${x[0]}・平均 ${f(x[1], 1)}`).join('、')); }
+  const a = await ev(pass, true), b = await ev(pass, false); console.log('自分が すべる とき'); ok('まっすぐ すべっても、前の 人が よける', a.min > .7, `いちばん 近くて ${f(a.min)}m`); ok('自分の 道・速さは 人が いても 同じ、転ばない', !a.crash && a.p.every((v, i) => Math.abs(v - b.p[i]) < 1e-6));
+  console.log('設定'); const s = await ev(async () => { const N = __m3d.np, w = ms => new Promise(r => setTimeout(r, ms)), q = v => document.querySelector(`#stNpc [data-v="${v}"]`), on = () => q(1).getAttribute('aria-pressed') === 'true', o = {}; N.NP.on = true; __m3d.freeze(false); await w(1200); o.ims = N.ims().filter(x => x).length; o.sum = N.ims().reduce((a, b) => a + b, 0); o.on = on(); q(0).click(); await w(400); o.off = [on(), N.NP.L.length, N.ims().reduce((a, b) => a + b, 0), localStorage.getItem('tohachi_npc')]; q(1).click(); await w(400); o.back = [on(), N.NP.L.length, localStorage.getItem('tohachi_npc')]; return o; });
+  ok('はじめは オン', s.on); ok('まとめて 描く（人数が ふえても 9回まで）', s.ims >= 1 && s.ims <= 9, `${s.sum}人を ${s.ims}回で`); ok('オフで すぐ 消えて、覚える', !s.off[0] && !s.off[1] && !s.off[2] && s.off[3] === 'false', s.off.join(' ')); ok('オンで また 出る', s.back[0] && s.back[1] > 10 && s.back[2] === 'true', s.back.join(' '));
+  const r = await ev(() => { const i = document.querySelector('#stNpcN'); i.value = 80; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, { bubbles: true })); __m3d.np.step(1 / 30, 3); const a = [__m3d.np.NP.L.length, document.querySelector('#stNpcO').textContent, localStorage.getItem('tohachi_npcN')]; document.querySelector('#stNpc [data-v="0"]').click(); return a.concat(document.querySelector('#stNpcRow').hidden); }); ok('スライダーで 人数が かわって 覚える。オフの 間は かくれる', r[0] === 80 && r[1] === '80人' && r[2] === '80' && r[3], r.join(' '));
+  await p.close(); const z = await T.open({ ls: { npc: false } }), n = await z.page.evaluate(() => { __m3d.np.step(1 / 30, 60); return [document.querySelector('#stNpc [data-v="0"]').getAttribute('aria-pressed'), __m3d.np.NP.L.length]; }); await z.close(); ok('オフの まま 開いても 出ない', n[0] === 'true' && n[1] === 0);
+  ok('ページの エラー：なし', !T.errs.length, T.errs.slice(0, 3).join(' / ')); await T.stop(); console.log(bad ? `通らなかった ${bad}` : 'ぜんぶ 通った', `（${((Date.now() - t0) / 1000).toFixed(0)}秒）`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
