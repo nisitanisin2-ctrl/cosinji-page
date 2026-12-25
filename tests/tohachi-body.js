@@ -80,6 +80,16 @@ async function put(vals) {
   document.querySelector('#stExit').click(); await wait(100); return out;
 }
 
+// 人と 同じ 道すじで「板の特性」の つまみを 動かす（gear＝0 スキー・1 スノーボード、deck＝板の 番号、v＝{ f: 1 … }、reset＝もとの 値に もどす）。いまの 値を かえす
+async function setSpec(o) {
+  const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); if (!$('#studio').open) { $('#mmStudio').click(); await wait(80); } $('#stTabs [data-t="gear"]').click(); if (o.gear != null && $(`#stGear [data-v="${o.gear}"]`).getAttribute('aria-pressed') !== 'true') { $(`#stGear [data-v="${o.gear}"]`).click(); await wait(40); }
+  const sel = $('#stDeck'); if (o.deck != null && sel.selectedIndex !== o.deck) { sel.selectedIndex = o.deck; sel.dispatchEvent(new Event('change', { bubbles: true })); } $('#stSpec').open = true;
+  if (o.reset && !$('#stSpecR').disabled) $('#stSpecR').click();
+  for (const [k, v] of Object.entries(o.v || {})) { const r = $(`#stSpecL input[data-k="${k}"]`); r.value = v; for (const e of ['input', 'change']) r.dispatchEvent(new Event(e, { bubbles: true })); }
+  const out = { q: ['f', 't', 'r', 'c', 'd', 'm'].map(k => +$(`#stSpecL input[data-k="${k}"]`).value), txt: [...document.querySelectorAll('#stSpecL output')].map(e => e.textContent), mine: $('#stSpec').classList.contains('mine'), note: $('#stSpecN').textContent, info: $('#stInfo').textContent, kept: localStorage.getItem('tohachi_skiSpec'), keptB: localStorage.getItem('tohachi_boardSpec'), rb: $('.sp-rb output').textContent };
+  $('#stExit').click(); await wait(30); return out;
+}
+
 // ── 計算 ──
 const NV = NAMES.length, dir = (r, j) => r.slice(j * 3, j * 3 + 3), ang = (a, b) => D * Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), pct = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]; };
 const jerk = log => NAMES.map((_, j) => { let m = 0; for (let i = 1; i < log.length; i++) m = Math.max(m, ang(dir(log[i - 1], j), dir(log[i], j))); return Math.round(m * 10); });       // 1コマで いちばん 大きく 動いた 角度（0.1°）
@@ -107,13 +117,13 @@ async function start(root = ROOT) {
   const srv = await serve(root), url = `http://127.0.0.1:${srv.address().port}/`, errs = [], old = root !== ROOT, src = fs.readFileSync(path.join(root, 'tohachi/map3d.js'), 'utf8');
   const swap = list => list.reduce((s, [a, b]) => { if (s.split(a).length !== 2) throw new Error('テストが 書きかえる 行が map3d.js に 1つだけ ない：' + a.slice(0, 50)); return s.replace(a, () => b); }, src), flat = swap(PATCH), soft = old ? flat : SOFT.reduce((s, [a, b]) => { if (s.split(a).length !== 2) throw new Error('テストが 書きかえる 行が map3d.js に 1つだけ ない：' + a); return s.replace(a, () => b); }, flat);
   const br = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const open = async ({ style = '基本', snow = 0, ls = {}, wait = true } = {}) => {   // style＝滑り方、snow＝新雪の 深さ（cm）、ls＝ほかの 設定
+  const open = async ({ style = '基本', snow = 0, ls = {}, draw = false } = {}) => {   // style＝滑り方、snow＝新雪の 深さ（cm）、ls＝ほかの 設定、draw＝絵も 描く（おそい。tohachi-tree.js）
     const ctx = await br.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' }), page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));
     await page.route(u => !u.href.startsWith(url), r => r.abort());                       // 外へは つながない
     await page.route('**/map3d.js*', r => r.fulfill({ contentType: 'text/javascript', body: soft }));   // サービスワーカーは 止めて おく（機械が いそがしいと、書きかえて いない ファイルを 先に 出して しまう）
     await page.addInitScript(o => { try { if (!localStorage.getItem('tohachi_test')) for (const [k, v] of Object.entries(o)) if (v !== null) localStorage.setItem('tohachi_' + k, JSON.stringify(v)); localStorage.setItem('tohachi_test', '1'); } catch (_) {} }, { povGear: 0, povCam: 1, powder12: snow, powderKind40: 2, mountainDetail: 0, armNo: STYLE[style], legForm: 5, frTold: true, rpTold2: true, ...ls });
     await page.goto(url + 'tohachi/?dbg3d#map'); await page.waitForFunction(() => window.__m3d && window.__fr && window.__rp && window.__m3d.ed().ext, null, { timeout: 90000 });
-    await page.evaluate(async () => { for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); __m3d.step(1 / 60, 2); });   // 絵は 描かない（計算だけ）。さいごの 2コマ＝出発の 場所で かならず 立たせてから 始める（いそがしい 機械では 300ms の 間に 1コマも 進まない ことが あり、始めの 頭の 向きが ちがって しまう）
+    await page.evaluate(async draw => { if (!draw) for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); __m3d.step(0, 1); __m3d.step(1 / 60, 2); }, draw);   // 絵は 描かない（計算だけ）。0秒の 1コマ＝体の つりあいの 計算を ここで 始めさせる（v815。機械の いそがしさで 始まりが 1コマ ずれ、雪の 小さな でこぼこの 位置が ちがって いた）。さいごの 2コマ＝出発の 場所で かならず 立たせてから 始める（いそがしい 機械では 300ms の 間に 1コマも 進まない ことが あり、始めの 頭の 向きが ちがって しまう）
     return { page, ride: o => page.evaluate(ride, o), form: () => page.evaluate(readForm), put: v => page.evaluate(put, v), store: k => page.evaluate(k => JSON.parse(localStorage.getItem('tohachi_' + k)), k), close: () => ctx.close() };
   };
   return { open, errs, stop: async () => { await br.close(); srv.close(); } };
@@ -125,7 +135,7 @@ async function runAll(T, set) {
   const G = {}; for (const [n, o] of Object.entries(SCENES[set])) for (const s of o.on) (G[s + '|' + (o.snow || 0)] ||= []).push([`${s}・${n}`, o]); const out = {};
   await many(Object.entries(G).map(([k, L]) => async () => { const [style, snow] = k.split('|'), p = await T.open({ style, snow: +snow }); for (const [n, o] of L) out[n] = (await p.ride(o)).log; await p.close(); })); return out;
 }
-module.exports = { start, runAll, many, diff, jerk, pct, ang, dir, wrap, readRef: () => JSON.parse(fs.readFileSync(REF, 'utf8')), SCENES, STYLE, NAMES, NV, LEG, REST, D };
+module.exports = { start, runAll, many, setSpec, diff, jerk, pct, ang, dir, wrap, readRef: () => JSON.parse(fs.readFileSync(REF, 'utf8')), SCENES, STYLE, NAMES, NV, LEG, REST, D };
 
 if (require.main === module) (async () => {   // 基準を 作りなおす
   if (process.argv[2] !== '--write') { console.log('これは 道具です。たしかめるのは tohachi-form.js と tohachi-steep.js。基準の 作りなおしは --write'); return; }
