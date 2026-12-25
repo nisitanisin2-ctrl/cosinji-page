@@ -5,19 +5,10 @@
 // はじめの 板（オールマイティ）は どれも「ふつう」で、すべりは 特性を 入れる 前と 同じ（それは tohachi-form.js と tohachi-steep.js が v795 と くらべて 見る）。
 // ここでは「すべりの設定」の つまみを 人と 同じ 道すじで 動かし、式で 作った 坂で 速さと 場所を そろえて 測る。向きと「ふつう」との 差だけを 見る（細かい 値は きめない）。
 'use strict';
-const B = require('./tohachi-body'); let bad = 0;
+const B = require('./tohachi-body'), setSki = B.setSpec; let bad = 0;
 const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 1) => x.toFixed(n), KEYS = ['f', 't', 'r', 'c', 'd', 'm'];
 
 // ── ページの 中で うごく ところ ──
-// つまみを 動かす（v＝{ f: 1 … }、deck＝板の 番号）。いまの 値を かえす
-async function setSki(o) {
-  const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms)); if (!$('#studio').open) { $('#mmStudio').click(); await wait(80); } $('#stTabs [data-t="gear"]').click();
-  const sel = $('#stDeck'); if (o.deck != null && sel.selectedIndex !== o.deck) { sel.selectedIndex = o.deck; sel.dispatchEvent(new Event('change', { bubbles: true })); } $('#stSpec').open = true;
-  if (o.reset && !$('#stSpecR').disabled) $('#stSpecR').click();
-  for (const [k, v] of Object.entries(o.v || {})) { const r = $(`#stSpecL input[data-k="${k}"]`); r.value = v; for (const e of ['input', 'change']) r.dispatchEvent(new Event(e, { bubbles: true })); }
-  const out = { q: ['f', 't', 'r', 'c', 'd', 'm'].map(k => +$(`#stSpecL input[data-k="${k}"]`).value), txt: [...document.querySelectorAll('#stSpecL output')].map(e => e.textContent), mine: $('#stSpec').classList.contains('mine'), note: $('#stSpecN').textContent, info: $('#stInfo').textContent, kept: localStorage.getItem('tohachi_skiSpec') };
-  $('#stExit').click(); await wait(30); return out;
-}
 // 測る 台：o.snow＝新雪。場所と 速さを とめた まま 曲がる・切りかえる（板の 力だけを くらべる）。そのあと ふつうに すべって 板の 形を 読む
 function lab(o) {
   const F = __fr.FR, M = __m3d, G = __fr, R = M.rig(), X0 = -880, Z0 = 2760, tn = Math.tan(.24);
@@ -83,7 +74,7 @@ function lab(o) {
   { const p = await T.open({ ls: { deck11_0: 0 } }), ev = (fn, a) => p.page.evaluate(fn, a), a = await ev(setSki, {}), S = JSON.stringify; ok('はじめの 板は どれも ふつう（R15 m）', S(a.q) === '[5,5,15,5,5,5]' && !a.mine && a.info.startsWith('R15 m') && a.txt[6] === 'ふつう', a.txt.join('・'));
     const b = await ev(setSki, { v: { f: 9, c: 2 } }), c = await ev(setSki, { deck: 2 }), d = await ev(setSki, { deck: 0 }); ok('かえた 値は その 板だけに 残る', b.mine && S(JSON.parse(b.kept)[0]) === '{"f":9,"c":2}' && !c.mine && S(c.q) === '[6,8,12,7,5,4]' && S(d.q) === '[9,5,15,2,5,5]' && d.txt[3] === 'ロッカー 3', b.kept);
     const nt = await ev(setSki, { v: { r: 11 } }); ok('さわった つまみの 説明が 出る', nt.note.startsWith('曲がる半径（サイドカーブ）') && nt.info.startsWith('R11 m'), nt.note); const e = await ev(setSki, { reset: true }); ok('「この板のもとの値にもどす」で もどる', S(e.q) === '[5,5,15,5,5,5]' && !e.mine && S(JSON.parse(e.kept)[0]) === '{}');
-    await ev(setSki, { v: { f: 9, r: 11, m: 1 } }); const h = await ev(async () => { document.querySelector('#mmStudio').click(); document.querySelector('#stGear [data-v="1"]').click(); await new Promise(r => setTimeout(r, 60)); const o = [document.querySelector('#stSpec').hidden, document.querySelector('#stFlexRow').hidden, S0()]; document.querySelector('#stGear [data-v="0"]').click(); o.push(S0()); document.querySelector('#stExit').click(); return o; function S0() { return __fr.ski()[0].join(); } }); ok('スノーボードでは 出さない・効かない（ボードは 前からの「板の硬さ」だけ）', S(h) === '[true,false,"5,5,15,5,5,5","9,5,11,5,5,1"]', S(h)); await p.close();
+    await ev(setSki, { v: { f: 9, r: 11, m: 1 } }); const h = await ev(async () => { document.querySelector('#mmStudio').click(); document.querySelector('#stGear [data-v="1"]').click(); await new Promise(r => setTimeout(r, 60)); const o = [document.querySelector('#stSpec').hidden, S0()]; document.querySelector('#stGear [data-v="0"]').click(); o.push(S0()); document.querySelector('#stExit').click(); return o; function S0() { return __fr.ski()[0].join(); } }); ok('スノーボードに かえると スノーボードの 値に なる（スキーの 値は まざらない）。スキーに もどすと 残って いる', S(h) === '[false,"5,5,8,5,5,5","9,5,11,5,5,1"]', S(h)); await p.close();
     const q = await T.open({ ls: { deck11_0: 3, skiSpec: [{ f: 2 }, 5, null, { f: 99, t: 'x', r: 11, zz: 1 }] } }), g2 = await q.page.evaluate(setSki, {}); ok('開き直しても 残る・おかしな 値は 使わない', S(g2.q) === '[9,9,11,9,8,8]', S(g2.q)); await q.close(); }
 
   console.log('リプレイ');
