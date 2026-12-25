@@ -42,6 +42,7 @@ const NAMES = ['腰', '腰の前', 'むね', 'むねの前', '頭', '頭の前',
 function ride(o) {   // 1コマごとに [20の 向き（x,y,z）…, x, z, 向き, 速さ, 空中, 左ひざ, 右ひざ, 時刻] を かえす。ひざ＝足首と ももの つけ根を むすぶ 線から 外へ 何cm か
   const F = window.__fr.FR, M = window.__m3d, G = window.__fr, R = M.rig(), B = R.SB, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), X0 = -880, Z0 = 2760, tn = Math.tan(o.slope * Math.PI / 180), sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   if (!window.__clk) { let T = 5e6; window.__clk = () => { T += 1000 / 60; }; performance.now = () => T; Date.now = () => 1.79e12 + T; window.requestAnimationFrame = () => 0; }                       // 時計も 1コマ＝1/60秒で 進める
+  if (G.up) G.up(o.up && !o.now ? 0 : 1);   // 「登りの かべ」は 登りの 直し（v821）だけを 切って v795 と 比べる。いまの 登りは now:1
   let sd = 5; Math.random = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
   window.__pl = (x, z) => { const d = z - Z0, u = x - X0; let h = 1500 - tn * d; if (o.up && d > o.up) { const e = d - o.up, k = Math.min(e, 14); h += (tn + .35) * (k * k / 28 + e - k); } return h + sm(d, 2, 14) * ((o.bump || 0) * Math.sin(d * 2 * Math.PI / (o.wave || 14)) + (o.gully || 0) * Math.min(12, Math.sqrt(4 + u * u) - 2)); };
   const g = G.ground, fall = (x, z) => Math.atan2(g(x - 15, z) - g(x + 15, z), g(x, z - 15) - g(x, z + 15)), step = () => { window.__clk(); M.step(1 / 60, 1); };

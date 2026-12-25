@@ -7307,7 +7307,7 @@ void main(){ float b=vD.x*.5, s=0.;
     FR.pipe=o; FR.ramp=null; FR.pa=null;
     const th=FR.w*dt, cs=Math.cos(th), sn=Math.sin(th), a0=P.va; P.va=a0*cs-P.wc*sn; P.wc=a0*sn+P.wc*cs; // 曲がる（左が ＋。c は パイプの 向きの 左）
     P.va-=FRG*gt*ka*dt; P.wc-=FRG*pp.gv/kv*dt; // 重力：パイプの 向きは 底の 坂（本当の 大きさ）、横は 壁の 坂
-    const sp=Math.hypot(P.va,P.wc), acc=(sy>0&&Math.abs(pp.gv)<.3?frPush(sy,dt):0)-(sp>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*sp*sp-(frCv()?.03:.035)*Math.abs(FR.w)*sp-Math.min(7,.45*Math.max(0,FR.dem-frGrip()))+(sy<0?sy*6.5:0)-(gear!==1&&ARMS[armIdx].bogen?.6*sp:0); // 雪・空気・横すべり・ブレーキ（底の 平らな 所では こげる）
+    const sp=Math.hypot(P.va,P.wc), acc=(sy>0&&Math.abs(pp.gv)<.3?frPush(sy,dt,gt):0)-(sp>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*sp*sp-(frCv()?.03:.035)*Math.abs(FR.w)*sp-Math.min(7,.45*Math.max(0,FR.dem-frGrip()))+(sy<0?sy*6.5:0)-(gear!==1&&ARMS[armIdx].bogen?.6*sp:0); // 雪・空気・横すべり・ブレーキ（底の 平らな 所では こげる）
     const sp1=Math.max(0,Math.min(26,sp+acc*dt));
     if(sp>1e-3){ P.va*=sp1/sp; P.wc*=sp1/sp; } else if(sp1>0){ const fx=Math.sin(FR.h), fz=Math.cos(FR.h); P.va=sp1*(fx*o.ax+fz*o.az); P.wc=sp1*(fx*o.cx+fz*o.cz); }
     FR.v=sp1;
@@ -7330,8 +7330,11 @@ void main(){ float b=vD.x*.5, s=0.;
     FR.pa={o,sd,vx:o.ax*vh-o.cx*sd*ci,vz:o.az*vh-o.cz*sd*ci,h0:FR.h,h1:Math.atan2(vh*o.ax-sd*vy*o.cx,vh*o.az-sd*vy*o.cz),w0:sd*Math.atan(T80),t:0,T:Math.max(.35,T)};
     FR.v=Math.hypot(vh,vy); frBurst(5,.55); frTrackBreak(); }
   // こぐ：ゆっくりの ときは スケーティング（足の けり出しと ストックで ぐっと 進む）、速く なると クラウチング。スノボは けり足で おす あいだに 進む
-  function frPush(sy,dt){ const sw=frSkW(); if(sw>0) FR.skPh=(FR.skPh+dt/(1.1+.03*FR.v))%2; const q=FR.skPh%1, pu=gear===1?xcBump(q,.24,.44)/.22:xcPu(q);
-    return sy*3.1*Math.max(0,1-FR.v/13)*frTq()*(1-sw+sw*(.4+.6*pu)); }
+  //  v821：上り坂では 人の 力（スキー 約155W、スノボは けり足だけで 約80W。60kg）が 限り。速いほど 1回で おせる 力は 小さく、急な 坂は 登れない。平らと 下りは 前の まま
+  const UPW=[2.6,1.35], UPK={k:1}; // UPK.k＝0 で 直す 前の 登り（v795 と 比べる テストだけが 使う）
+  function frPush(sy,dt,up=0){ const sw=frSkW(); if(sw>0) FR.skPh=(FR.skPh+dt/(1.1+.03*FR.v))%2; const q=FR.skPh%1, pu=gear===1?xcBump(q,.24,.44)/.22:xcPu(q);
+    const f=3.1*Math.max(0,1-FR.v/13)*frTq(), c=UPW[gear===1?1:0]/Math.max(.45,FR.v), k=up>0?sst(.01,.06,up)*UPK.k:0;
+    return sy*(f+Math.min(0,c-f)*k)*(1-sw+sw*(.4+.6*pu)); }
   // ===== 動き（1/90 秒ずつ）=====
   // ===== 慣性で とぶ（v727。v728：滑る 人 60kg で 計算しなおし）=====
   //  雪が 体を 押し上げる 力 N ＝ 60kg ×（9.8 ＋ 雪の 上下の 曲がり×横の 速さ²）× cos(坂)。
@@ -7529,6 +7532,7 @@ void main(){ float b=vD.x*.5, s=0.;
     let fx=Math.sin(FR.h), fz=Math.cos(FR.h), sW, s;
     if(pp){ const o=pp.o, ca=o.ax*fx+o.az*fz, cc=o.cx*fx+o.cz*fz; sW=ca*pp.gu+cc*pp.gv; s=ca*pp.gu/EX+cc*pp.gv; } // パイプの 外がわの 雪の 坂（本当の 大きさ）
     else { sW=frSlope(FR.x,FR.z,fx,fz); if(soft)sW=pwSlope(FR.x,FR.z,fx,fz,sW,soft); const rp0=FR.air?null:rampAt(FR.x,FR.z); s=sW/EX+(rp0?rp0.k*Math.cos(FR.h-rp0.r.h):0); } // ジャンプ台の 上は 台の 坂も
+    const sg=s+(FR.air?0:Math.max(0,pp?(pp.o.ax*fx+pp.o.az*fz)*pp.gu:sW)*(1-1/EX)*UPK.k); // v821：上りの 重力は 画面で 見える 坂（高さ EX倍）で。下りは 本当の 坂の まま（速さは かわらない）
     const natural=!FR.air&&!pp&&!FR.ramp;
     const normalLoad=natural?snowLoad(FR.x,FR.z,fx,fz,FR.v,s,soft>0):0;
     const compression=Math.max(0,normalLoad)*(1-.46*depth);
@@ -7539,7 +7543,7 @@ void main(){ float b=vD.x*.5, s=0.;
     FR.climb=(FR.climb||0)+(climb-(FR.climb||0))*(1-Math.exp(-dt*7));
     let a;
     if(FR.air){ a=0; if(FR.avh==null) FR.avh=FR.pa?Math.hypot(FR.pa.vx,FR.pa.vz):FR.v/Math.sqrt(1+s*s); FR.avh*=Math.max(0,1-airKd(FR.dk)*Math.hypot(FR.avh,FR.vt||0)*dt); } // 空中：空気の 抵抗だけ（60kg）
-    else { a=-FRG*s/Math.sqrt(1+s*s)-(FR.v>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*FR.v*FR.v-(cv?le:.035*Math.abs(FR.w)*wq*FR.v)-Math.min(7,.45*Math.max(0,dem-ag)); // 坂・雪・空気・横すべり（v710：雪と 空気の じゃまを 少し 軽く。よく すべる。v732：カービングの 板は 横すべり なし、エッジが 雪を 切る じゃまだけ）
+    else { a=-FRG*sg/Math.sqrt(1+sg*sg)-(FR.v>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*FR.v*FR.v-(cv?le:.035*Math.abs(FR.w)*wq*FR.v)-Math.min(7,.45*Math.max(0,dem-ag)); // 坂・雪・空気・横すべり（v710：雪と 空気の じゃまを 少し 軽く。よく すべる。v732：カービングの 板は 横すべり なし、エッジが 雪を 切る じゃまだけ）
       // 谷底の荷重増加で雪面抵抗が増える。上りでは減速に合わせてタックを解く。
       if(skN){ // v814：ずれる ぶんの じゃま・ふるえで にげる 力（ものさしの 板との 差）・はね返りの 強い 板は 切りかえで 少し 前へ ぬける（ものさしの 板では どれも 0）
         a-=.24*skSl*Math.abs(FR.w)*FR.v+.5*(skbChat(skS,FR.v,soft)-skbChat(SKB0,FR.v,soft)); if(skR>1) a+=.9*Math.min(1.6,skR-1)*FR.prs.pop*sst(5,11,FR.v)*(1-Math.min(1,2.5*soft)); }
@@ -7559,7 +7563,7 @@ void main(){ float b=vD.x*.5, s=0.;
         }
       }
       if(sy>0){
-        const push=frPush(sy,dt)*(FR.gliding?1-sst(0,.1,s):1);
+        const push=frPush(sy,dt,sg)*(FR.gliding?1-sst(0,.1,s):1);
         a+=soft?push*(1-depth*(.18+.55*buried)):push;
       }
       if(!soft&&sy<0) a+=sy*6.5; if(gear!==1&&ARMS[armIdx].bogen) a-=.6*FR.v; } // ブレーキ（ハの字・横すべり）。ボーゲンは ハの字の 板が いつも 少し ブレーキ（ゆるい 所で 時速 約20km）
@@ -8672,7 +8676,7 @@ void main(){ float b=vD.x*.5, s=0.;
     st:()=>({hide:RPL.hide,adj:JSON.parse(JSON.stringify(RPL.adj)),fp:[+fpTilt.toFixed(3),+fpWide.toFixed(3)],ly:+lookYaw.toFixed(3),cfov:+camera.fov.toFixed(2),front:!frontBtn.hidden,on:RPL.on,T:+RPL.T.toFixed(3),dur:RPL.R&&+RPL.R.dur.toFixed(3),i:RPL.i,cam:RPL.cam,play:RPL.play,spd:RPL.spd,n:REC.n,live:RPL.live,boot:RPL.boot,fov:RPL.fov,camIdx,gear,FR:{x:FR.x,z:FR.z,v:FR.v,h:FR.h,air:FR.air,crash:!!FR.crash,on:FR.on,hold:FR.hold},vid:RPV.on,blob:RPV.blob&&RPV.blob.size,ext:RPV.ext})};
   if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,yuki:()=>({n:YK.L.filter(o=>o.st>1).length,un:sgU.uYkN.value,hits:(RPL.on?YK.rep:YK.live).map(e=>[+e.x.toFixed(2),+e.z.toFixed(2),+e.t.toFixed(2),+e.l0.toFixed(3),+e.l1.toFixed(3)]),plan:RPL.on&&RPL.R&&RPL.R.yk?RPL.R.yk.map(e=>+e.T.toFixed(2)):null}),ski:()=>[skb().q.slice(),deck().period],AIRC,pose:()=>[rP.tk,rP.air,rP.c],ground:hAt,gpPoll:dt=>gpPoll(dt||1/60),gp:()=>({ok:GP.ok,act:GP.act,seen:GP.seen,lk:GP.lk,cir:GP.cir,cam:camIdx,ly:+lookYaw.toFixed(3),fpt:+fpTilt.toFixed(3),pk:frPkOn,rpl:RPL.on,rcam:RPL.cam,play:!!RPL.play,T:+(RPL.T||0).toFixed(2)}),snd:SND,sk:()=>({L:SKG.L,h:SKG.h,a:skW(0,0),b:skW(SKG.L,0),y0:skY(0),y1:skY(SKG.L),on:FR.sk&&Object.assign({},FR.sk),F:SKG.F.length,C:SKG.C.map(c=>c.slice())}),skW:(u,v)=>skW(u,v),skY:u=>skY(u),skHit:(x,z)=>skHit(x,z),skLoc:(x,z)=>skLoc(x,z),ch:()=>({set:JSON.parse(JSON.stringify(chSet)),cur:chCur()&&Object.assign({},chCur()),ly:lookYaw,lh:lookHome,cam:CAMS[camIdx][0],fov:camera.fov,cp:camera.position.toArray(),tg:controls.target.toArray(),fp:[fpTilt,fpWide]}),trick:()=>frTrick(),swh:()=>frSwitch(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
     tp:(x,z,h)=>{ FR.pw=null;FR.x=x; FR.z=z; FR.y=hTop(x,z); FR.ramp=null; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; rpCut(); },
-    cs:id=>frCourseStart(id), from:k=>frFromSt(k), nm:k=>frNm(k), go:k=>frGo(k), place:()=>{ frPlT=0; return frPlace(); }, pkKeys:()=>{ frPkBuild(""); return [...frPkB.querySelectorAll("button[data-k]")].map(b=>b.dataset.k); }, tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, park:()=>pkCur.map(p=>({t:p.t,zs:p.zs,x:p.x,z:p.z,h:p.h,L:p.L,W:p.W})), jibs:()=>jibCur.map(o=>({t:o.t,x:o.x,z:o.z,sx:o.sx,sz:o.sz,h:o.h,Lj:o.q.Lj,Lr:o.q.Lr,tol:o.tol})), pipes:()=>pipeCur.map(o=>({x:o.x,z:o.z,h:o.h,L:o.L,H:o.H,lip:pipeLip(o,1)})), jib:()=>FR.jib&&{t:FR.jib.o.t,u:FR.jib.u,st:FR.jib.st,off:FR.jib.off}, pa:()=>FR.pa&&{t:FR.pa.t,T:FR.pa.T,sd:FR.pa.sd}, pipe:()=>!!FR.pipe, pv:()=>FR.pv&&{va:FR.pv.va,wc:FR.pv.wc}, htop:(x,z)=>hTop(x,z), pat:(x,z)=>{ const p=pipeAt(x,z); return p&&{u:p.u,v:p.v,d:p.d,w:p.w,y:p.y,gu:p.gu,gv:p.gv,lip:p.lip,out:p.out}; }, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
+    up:k=>{ UPK.k=k; }, cs:id=>frCourseStart(id), from:k=>frFromSt(k), nm:k=>frNm(k), go:k=>frGo(k), place:()=>{ frPlT=0; return frPlace(); }, pkKeys:()=>{ frPkBuild(""); return [...frPkB.querySelectorAll("button[data-k]")].map(b=>b.dataset.k); }, tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, park:()=>pkCur.map(p=>({t:p.t,zs:p.zs,x:p.x,z:p.z,h:p.h,L:p.L,W:p.W})), jibs:()=>jibCur.map(o=>({t:o.t,x:o.x,z:o.z,sx:o.sx,sz:o.sz,h:o.h,Lj:o.q.Lj,Lr:o.q.Lr,tol:o.tol})), pipes:()=>pipeCur.map(o=>({x:o.x,z:o.z,h:o.h,L:o.L,H:o.H,lip:pipeLip(o,1)})), jib:()=>FR.jib&&{t:FR.jib.o.t,u:FR.jib.u,st:FR.jib.st,off:FR.jib.off}, pa:()=>FR.pa&&{t:FR.pa.t,T:FR.pa.T,sd:FR.pa.sd}, pipe:()=>!!FR.pipe, pv:()=>FR.pv&&{va:FR.pv.va,wc:FR.pv.wc}, htop:(x,z)=>hTop(x,z), pat:(x,z)=>{ const p=pipeAt(x,z); return p&&{u:p.u,v:p.v,d:p.d,w:p.w,y:p.y,gu:p.gu,gv:p.gv,lip:p.lip,out:p.out}; }, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
     tree:(X,Z,R)=>{ const px=X/M+W2, py=Z/M+H2, r=R/M; let b=null, bd=1e18; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-px)**2+(AF.y[i]-py)**2; if(d<bd&&d<r*r){ bd=d; b=[(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,frTreeR(AF.x[i],AF.y[i],AF.s[i])]; } } return b; }};
   function update(now,dt){ if(window.__frz) dt=0; // 確かめ用：止める
     if(!reduce) lifts.forEach(o=>{
