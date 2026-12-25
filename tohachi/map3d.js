@@ -3577,8 +3577,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   function pkDim(t,z){ if(!t){ const J=JSZ[z]||JSZ[1]; return {L:J.L,W:J.W}; } if(t===6){ const P=PIPE[z]||PIPE[1]; return {L:P.L,W:2*(pipeLip(P,1)+P.D+P.H+2.5),Wc:2*pipeLip(P,1)}; } return jibDim(t,z); }
   // 雪の 台（上の 面・横の かべ・うしろの かべ）：prof(u)＝雪からの 高さ
   function snowBody(X,Z,h,L,W,prof,nu){ const fx=Math.sin(h), fz=Math.cos(h), lx=Math.cos(h), lz=-Math.sin(h), Pp=[], I=[];
-    const at=(u,v,top)=>{ const x=X+fx*u+lx*v, z=Z+fz*u+lz*v; Pp.push(x,hAt(x,z)+(top?prof(u):-.3),z); return Pp.length/3-1; };
-    const nw=Math.max(2,Math.round(W*2)), T=[]; for(let i=0;i<=nu;i++) for(let j=0;j<=nw;j++) T.push(at(L*i/nu,W*(j/nw-.5),1)); for(let i=0;i<nu;i++) for(let j=0;j<nw;j++){ const k=i*(nw+1)+j, p=T[k], q=T[k+1], r=T[k+nw+1], t=T[k+nw+2]; I.push(p,r,q, q,r,t); } // 上の 面（v816：横も 約50cm ごとに 分けて、丸い 地面に そわせる）
+    const at=(u,v,top)=>{ const x=X+fx*u+lx*v, z=Z+fz*u+lz*v; Pp.push(x,hAt(x,z)+(top?u<0?-.04:prof(u)+.02*Math.max(0,1-u/.8):-.3),z); return Pp.length/3-1; }; // 手前の ふちは 2cm 上げて、その 前を 雪の 中へ 入れる（v816：丸い 雪と 重なって ギザギザに 見えない ように）
+    const nw=Math.max(2,Math.round(W*2)), T=[]; for(let i=-1;i<=nu;i++) for(let j=0;j<=nw;j++) T.push(at(i<0?-.1:L*i/nu,W*(j/nw-.5),1)); for(let i=0;i<=nu;i++) for(let j=0;j<nw;j++){ const k=i*(nw+1)+j, p=T[k], q=T[k+1], r=T[k+nw+1], t=T[k+nw+2]; I.push(p,r,q, q,r,t); } // 上の 面（v816：横も 約50cm ごとに 分けて、丸い 地面に そわせる）
     for(const sd of [-1,1]){ const Bw=[]; for(let i=0;i<=nu;i++){ const u=L*i/nu; Bw.push([at(u,sd*W/2,1),at(u,sd*W/2,0)]); } for(let i=0;i<nu;i++){ const [p,q]=Bw[i], [r,t]=Bw[i+1]; I.push(p,q,r, r,q,t); } } // 横の かべ
     { const p=at(L,-W/2,1), q=at(L,W/2,1), r=at(L,-W/2,0), t=at(L,W/2,0); I.push(p,q,r, q,t,r); } // うしろの かべ
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(Pp,3)); g.setIndex(I); g.computeVertexNormals();
