@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 東鉢ガイド（tohachi/）：コースを すべる 一般の スキーヤー・ボーダー（v820〜）を たしかめる。
 //   node tests/tohachi-npc.js      … 約30秒
-// ①コースごとの 道 ②80秒 すべらせて、雪に のって いる・木や 支柱に 当たらない・まがる 内がわへ かたむく ③自分を よける ④自分の すべりは かわらない ⑤描く 回数 ⑥設定の オン・オフ を 見る。
+// ①コースごとの 道 ②80秒 すべらせて、雪に のって いる・木や 支柱に 当たらない・まがる 内がわへ かたむく ③自分を よける ④自分の すべりは かわらない ⑤描く 回数 ⑥設定の オン・オフ ⑦「滑走を 見る」で 人を よける（v828）を 見る。
 'use strict';
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 2) => x.toFixed(n);
 
@@ -29,13 +29,23 @@ function pass(on) {   // センターBを まっすぐ すべる。前に 6人 �
   let min = 1e9, draw = 0; for (let i = 0; i < 360; i++) { F.sx = 0; F.sy = 0; __m3d.step(1 / 60, 1); if (on) for (const n of N.NP.L) if (n.f > .3 && n.x != null) min = Math.min(min, Math.hypot(n.x - F.x, n.z - F.z)); }
   return { min, crash: !!F.crash, p: [F.x, F.z, F.v] };
 }
+function watch(ids) {   // 「滑走を 見る」：42人の 中を すべって、近づいた 所・よけた 回数・道すじの つながりを 数える
+  const N = __m3d.np, o = { t: 0, hit: 0, plan: 0, move: 0, out: 0, step: 0, nan: 0, obs: 0, slow: 1, old: 0 }; let sd = 7; Math.random = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
+  __fr.FR.on = false; N.courses(true); for (const id of ids) { N.NP.L.length = 0; const W = N.watch(id), x0 = W.x.slice(), y0 = W.y.slice(), seen = new Set(), was = new Set(), M = 3.8948, w = (X, k) => [(X[0][k] - 460) * M, (X[1][k] - 240) * M]; let p = null;
+    for (let i = 0; i < 3600; i++) { __m3d.step(1 / 30, 1); const a = N.anim(); if (!a || a.W !== W || a.k >= 1) break; o.t += 1 / 30; const k = Math.round(a.sM), q = w([W.x, W.y], k), b = w([x0, y0], k); if (![a.v, a.br, q[0], q[1], W.K[k]].every(Number.isFinite)) o.nan++;
+      for (const n of N.NP.L) { if (n.x == null || n.f < .3) continue; if (Math.hypot(n.x - q[0], n.z - q[1]) < 1.1 && !seen.has(n.uid)) { seen.add(n.uid); o.hit++; } if (Math.hypot(n.x - b[0], n.z - b[1]) < 1.1 && !was.has(n.uid)) { was.add(n.uid); o.old++; } }
+      const X = W.X ? W.X[k] : 0, g = W.O[k] + X; if (Math.abs(X) > .3 && (g < W.ce[k] - W.hw[k] + 1 || g > W.ce[k] + W.hw[k] - 1)) o.out++; if (Math.abs(X) > .5 && N.hit(q[0], q[1]) && !N.hit(b[0], b[1])) o.obs++; o.move = Math.max(o.move, Math.abs(X)); o.slow = Math.min(o.slow, a.br); if (p) o.step = Math.max(o.step, Math.hypot(q[0] - p[0], q[1] - p[1]) / Math.max(1, k - p[2] + 1)); p = [q[0], q[1], k]; o.wn = a.wn || 0; } o.plan += o.wn || 0; }
+  return o;
+}
 (async () => {
   const T = await B.start(), t0 = Date.now(), p = await T.open({ ls: { povCam: 1 }, draw: false }), ev = (fn, a) => p.page.evaluate(fn, a);
-  const c = await ev(crowd); console.log('すべり'); ok('コースごとに 道が できる', c.c >= 18, c.c + '本'); ok('スキー・スノボ（左足前・右足前）と、うでまえ 3つが いる', c.kinds === 3 && c.lv === 3, c.n + '人'); ok('数は ぜんぶ 正しい', !c.nan && c.tot > 5e4);
-  ok('雪に のって いる', c.gap < .35, `ずれ いちばん 大きくて ${f(c.gap * 100, 0)}cm`); ok('木・支柱・建物に 当たらない', c.hit / c.look < .002, `${c.hit}/${c.look}`); ok('まがる 内がわへ かたむく', c.inn / c.turn > .93, `${f(100 * c.inn / c.turn, 0)}%`); ok('速すぎない', c.v < 17, `いちばん 速い人 時速 ${f(c.v * 3.6, 0)}km`);
+  const c = await ev(crowd); console.log('すべり'); ok('コースごとに 道が できる', c.c >= 18, c.c + '本'); ok('スキー・スノボ（左足前・右足前）と、うでまえ 3つが いる', c.kinds === 3 && c.lv === 3); ok('はじめは 22人', c.n === 22, c.n + '人'); ok('数は ぜんぶ 正しい', !c.nan && c.tot > 5e4);
+  ok('雪に のって いる', c.gap < .35, `ずれ いちばん 大きくて ${f(c.gap * 100, 0)}cm`); ok('木・支柱・建物に 当たらない', c.hit / c.look < .002, `${c.hit}/${c.look}`); ok('まがる 内がわへ かたむく', c.inn / c.turn > .93, `${f(100 * c.inn / c.turn, 0)}%`); ok('速すぎない', c.v < 18.4 /* npcStep の いちばん 速い 組み合わせ：11.4×1.15×1.395＝18.3 */, `いちばん 速い人 時速 ${f(c.v * 3.6, 0)}km`);
   for (const n of [10, 120]) { const q = await ev(lanes, n); ok(`人の 多さ ${n}人：いつも コースの 帯の 中`, q.n === n && !q.out && q.tot > n * 500, `はみ出し ${q.out}/${q.tot}${q.out ? '・' + f(q.max) + 'm' : ''}`); }
   { const q = []; for (const n of [10, 42, 120]) q.push(await ev(around, n)); ok('多く する ほど、自分の まわりの 人も ふえる（前の 150m）', q[2][1] > q[1][1] * 1.6 && q[1][1] > q[0][1] * 1.6 && q[1][1] > 3 && q[2][0] > 5, q.map((x, i) => `${[10, 42, 120][i]}人→はじめ ${x[0]}・平均 ${f(x[1], 1)}`).join('、')); }
   const a = await ev(pass, true), b = await ev(pass, false); console.log('自分が すべる とき'); ok('まっすぐ すべっても、前の 人が よける', a.min > .7, `いちばん 近くて ${f(a.min)}m`); ok('自分の 道・速さは 人が いても 同じ、転ばない', !a.crash && a.p.every((v, i) => Math.abs(v - b.p[i]) < 1e-6));
+  { const z = await T.open({ ls: { npc: true, npcN: 42 }, draw: false }), w = await z.page.evaluate(watch, ['centerB', 'centerC', 'beginner', 'champion', 'sv_fox']); await z.page.evaluate(() => { __m3d.np.NP.on = false; }); const n = await z.page.evaluate(watch, ['centerA']); await z.close(); console.log('滑走を 見る（42人）');
+    ok('ラインを かえて よける', w.plan > 20 && w.move > 2, `${w.plan}回・横へ いちばん 大きくて ${f(w.move, 1)}m`); ok('ほとんど ぶつからない（1.1m より 近い 人）', w.hit <= 3, `${w.hit}人（${f(w.t, 0)}秒）`); ok('コースの 帯の 中で、木や 支柱に 向かわない', !w.out && !w.obs, `${w.out}・${w.obs}`); ok('道すじは つながって いる', !w.nan && w.step < 1.6, f(w.step)); ok('人が いない ときは 前と 同じ 道すじ', !n.plan && !n.move && n.slow === 1); }
   console.log('設定'); const s = await ev(async () => { const N = __m3d.np, w = ms => new Promise(r => setTimeout(r, ms)), q = v => document.querySelector(`#stNpc [data-v="${v}"]`), on = () => q(1).getAttribute('aria-pressed') === 'true', o = {}; N.NP.on = true; __m3d.freeze(false); await w(1200); o.ims = N.ims().filter(x => x).length; o.sum = N.ims().reduce((a, b) => a + b, 0); o.on = on(); q(0).click(); await w(400); o.off = [on(), N.NP.L.length, N.ims().reduce((a, b) => a + b, 0), localStorage.getItem('tohachi_npc')]; q(1).click(); await w(400); o.back = [on(), N.NP.L.length, localStorage.getItem('tohachi_npc')]; return o; });
   ok('はじめは オン', s.on); ok('まとめて 描く（人数が ふえても 9回まで）', s.ims >= 1 && s.ims <= 9, `${s.sum}人を ${s.ims}回で`); ok('オフで すぐ 消えて、覚える', !s.off[0] && !s.off[1] && !s.off[2] && s.off[3] === 'false', s.off.join(' ')); ok('オンで また 出る', s.back[0] && s.back[1] > 10 && s.back[2] === 'true', s.back.join(' '));
   const r = await ev(() => { const i = document.querySelector('#stNpcN'); i.value = 80; for (const t of ['input', 'change']) i.dispatchEvent(new Event(t, { bubbles: true })); __m3d.np.step(1 / 30, 3); const a = [__m3d.np.NP.L.length, document.querySelector('#stNpcO').textContent, localStorage.getItem('tohachi_npcN')]; document.querySelector('#stNpc [data-v="0"]').click(); return a.concat(document.querySelector('#stNpcRow').hidden); }); ok('スライダーで 人数が かわって 覚える。オフの 間は かくれる', r[0] === 80 && r[1] === '80人' && r[2] === '80' && r[3], r.join(' '));
