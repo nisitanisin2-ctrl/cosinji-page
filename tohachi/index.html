@@ -2324,6 +2324,56 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 
 </style>
+<style>
+/* 情報の 中で 駐車場を 見る */
+#scr-info .subnav{grid-template-columns:1fr 1.32fr 1.14fr 1fr 1fr}
+#scr-info .subnav button{min-width:0;padding-inline:0}
+.mp-guide{border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+#marukoya-parking .mp-view{padding:5% 4%;color:#103654;background:#dff5ff url("img/parking/winter.svg") center right/cover no-repeat}
+#marukoya-parking .mp-view span{display:block;color:#126892;letter-spacing:.16em;font-weight:850;font-size:.74rem}
+#marukoya-parking .mp-view h2{color:inherit;font-size:clamp(1.62rem,4.2vw,3.2rem);margin:8px 0 0;padding:0;line-height:1.25;letter-spacing:-.045em}
+#marukoya-parking .mp-view h2:before,#marukoya-parking .mp-view h2:after{display:none}
+#marukoya-parking p{font-size:.91rem;color:inherit;line-height:1.75;margin:6px 0 16px}
+#marukoya-parking .mp-map{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#0b456b;color:white;border-radius:24px;font-weight:750;font-size:.88rem;text-decoration:none;min-height:44px;padding:8px 18px;white-space:nowrap}
+.mp-map svg{width:19px;height:19px}
+.mp-pad,.mp-price{padding:26px 4%}
+.mp-price,.mp-amenities{display:grid;grid-template-columns:repeat(3,1fr);align-items:center}
+.mp-price{border-bottom:1px solid var(--line);font-weight:700}
+#marukoya-parking h3{font-size:1.2rem;line-height:1.4;margin:0}
+.mp-price div{border-left:1px solid var(--line);font-size:.88rem;text-align:center}
+.mp-price strong{display:block;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;color:var(--acc);font-variant-numeric:tabular-nums}
+.mp-price small{font-size:.95rem}
+.mp-amenities{gap:10px;margin:0 0 28px;align-items:stretch}
+.mp-amenities article{font-size:.85rem;background:var(--panel2);padding:16px;border-radius:12px}
+.mp-amenities svg{color:var(--acc);width:30px;height:30px}
+.mp-amenities h4{font-size:1rem;margin:3px 0}
+.mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 28px}
+.mp-grid button{border:none;background:var(--panel2);cursor:zoom-in;border-radius:10px;overflow:hidden;aspect-ratio:4/3;padding:0}
+.mp-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.mp-address{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
+#marukoya-parking .mp-address p{margin-bottom:0}
+html:has(#mp-lightbox[open]){overflow:hidden}
+#mp-lightbox{background:#0e1b2c;color:#fff;padding:10px;border:none;border-radius:15px;margin:auto;width:min(96vw,940px);max-height:97dvh}
+#mp-lightbox::backdrop{background:#030b18cf}
+#mp-lightbox img{display:block;width:100%;height:auto;max-height:calc(96dvh - 135px);object-fit:contain}
+#mp-lightbox form{text-align:right}
+#mp-lightbox button{font-size:.98rem;min-height:44px;min-width:48px;background:transparent;color:inherit;border:none;cursor:pointer}
+#mp-lightbox div{display:flex;align-items:center;justify-content:space-between;font-size:.9rem}
+#mp-lightbox div button{font-size:1.8rem}
+@media(max-width:720px){
+ #marukoya-parking .mp-view{padding:24px 8px min(42vw,224px);text-align:center;background:linear-gradient(#e1f6ff 0%,#d8f2fe 46%,transparent 70%),#afe1fa url("img/parking/winter.svg") right bottom/149% auto no-repeat}
+ #marukoya-parking .mp-view h2{font-size:clamp(1.65rem,8.1vw,2.35rem)}
+ .mp-price,.mp-grid{grid-template-columns:1fr 1fr}
+ .mp-price{padding:18px 0}
+ .mp-price h3{grid-column:1/-1;text-align:center;padding-bottom:12px}
+ .mp-price div:first-of-type{border:0}
+ .mp-amenities{grid-template-columns:1fr}
+ .mp-amenities article{padding:12px}
+ .mp-amenities svg{float:left;margin:9px 14px 9px 0}
+ .mp-amenities h4{margin:0}
+ .mp-address .mp-map{width:100%}
+}
+</style>
 </head>
 <body data-tab="home">
 <svg class="trail-symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -2836,7 +2886,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 </div>
 <div class="screen" data-tab="info" data-title="情報" id="scr-info" hidden>
 <div class="wrap">
-<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="infobasic">基本</button><button type="button" data-go="access">アクセス</button><button type="button" data-go="tips">知っ得</button><button type="button" data-go="about-app">設定</button></nav>
+<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="infobasic">基本</button><button type="button" data-go="access">アクセス</button><button type="button" data-go="marukoya-parking">駐車場</button><button type="button" data-go="tips">知っ得</button><button type="button" data-go="about-app">設定</button></nav>
 <!-- ============ BASICS（いちばん 知りたい ことを 先に）============ -->
 <section id="infobasic" class="reveal">
   <p class="eyebrow" aria-hidden="true">Basics</p>
@@ -2851,7 +2901,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="i-pin"><dt>住所</dt><dd>〒667-1128 兵庫県養父市別宮（べっくう）</dd></div>
         <div class="i-tel"><dt>電話（リフト事務所）</dt><dd class="telrow"><span class="num">079-667-8201</span><a class="callbtn" href="tel:0796678201">電話する</a></dd></div>
         <div class="i-snow"><dt>シーズン</dt><dd><b class="snow-now" id="seasonState" hidden></b><span data-fact="text:season.usual">12月下旬〜3月上旬ごろ</span>（<span data-fact="text:season.last">2025-26シーズンは3月8日に終了</span>）。オープンは公式トップの「滑走状況」で発表されます。</dd></div>
-        <div class="i-park"><dt>駐車場</dt><dd><span data-fact="parking:parking">平日 1,000円／土日祝 1,500円</span>。ゲレンデのすぐ近く。<span class="note">鍵をゲレンデで落とすと見つけるのはほぼ不可能。スペアキーを持って行きましょう。（公式）</span></dd></div>
+        <div class="i-park"><dt>駐車場</dt><dd><span data-fact="parking:parking">平日 1,000円／土日祝 1,500円</span>。ゲレンデのすぐ近く。<span class="note">鍵をゲレンデで落とすと見つけるのはほぼ不可能。スペアキーを持って行きましょう。（公式）</span><br><button type="button" class="gobtn smallLink" data-go="marukoya-parking">まるこや駐車場の案内を見る<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></dd></div>
         <div class="i-bus"><dt>電車・バス</dt><dd>JR山陰本線「八鹿駅」から全但バス。出合で乗りかえて別宮方面へ（旅行サイトの案内）。本数が少ないので、全但バス村岡出張所（0796-98-1001）に確認を。</dd></div>
       </dl></div>
   <h3 class="subh">リフトの営業時間</h3>
@@ -2924,6 +2974,44 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <p class="note">図は国道9号の部分を縮めて描いています。道の名前と距離は、Googleマップのルートと同じ経由地を通るように OpenStreetMap のデータで計算した目安です。冬は雪道なので、時間に余裕をもって。</p>
     </div>
   </div>
+</section>
+<section id="marukoya-parking" class="reveal" aria-labelledby="mp-title">
+  <div class="mp-guide">
+    <div class="mp-view">
+      <span>MARUKOYA PARKING</span>
+      <h2 id="mp-title">まるこや駐車場</h2>
+      <p>兵庫県養父市・東鉢伏高原</p>
+      <a class="mp-map" href="https://maps.app.goo.gl/wJKhTYYQdA7oWViB9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>Googleマップで開く ↗</a>
+    </div>
+    <div class="mp-price">
+      <h3>駐車料金</h3>
+      <div>平日<strong>1,000<small> 円</small></strong></div>
+      <div>土・日・祝日<strong>1,500<small> 円</small></strong></div>
+    </div>
+    <div class="mp-pad">
+      <h3>設備案内</h3>
+      <p>駐車場をご利用の方は、以下の設備を自由にお使いいただけます。</p>
+      <div class="mp-amenities"><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M12 9a4 4 0 1 1 4 4v2L2 24v2h28v-2l-14-9"/></svg><h4>更衣室</h4>洗面用の水道付き</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 3v26M7 5a2 2 0 1 0 .1 0M3 20v-8h8v8M7 12v16M25 5a2 2 0 1 0 .1 0M25 10l-5 12h10ZM25 22v6"/></svg><h4>水洗トイレ</h4>場内に設置しています</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 2Q5 16 5 20a11 11 0 0 0 22 0Q27 16 16 2ZM10 20q0 5 6 5"/></svg><h4>雪落とし用の水</h4>スキー板の雪落としに</article></div>
+      <h3>場内・周辺の写真</h3>
+      <div class="mp-grid"><button type="button" aria-label="駐車場の全景を拡大"><img loading="lazy" decoding="async" src="img/parking/1.jpg" alt="駐車場の全景"></button>
+<button type="button" aria-label="東鉢の看板を拡大"><img loading="lazy" decoding="async" src="img/parking/2.jpg" alt="東鉢の看板"></button>
+<button type="button" aria-label="周辺道路を拡大"><img loading="lazy" decoding="async" src="img/parking/3.jpg" alt="周辺道路"></button>
+<button type="button" aria-label="駐車場入口を拡大"><img loading="lazy" decoding="async" src="img/parking/4.jpg" alt="駐車場入口"></button>
+<button type="button" aria-label="冬の場内周辺を拡大"><img loading="lazy" decoding="async" src="img/parking/5.jpg" alt="冬の場内周辺"></button>
+<button type="button" aria-label="施設外観を拡大"><img loading="lazy" decoding="async" src="img/parking/6.jpg" alt="施設外観"></button>
+<button type="button" aria-label="更衣室を拡大"><img loading="lazy" decoding="async" src="img/parking/7.jpg" alt="更衣室"></button></div>
+      <div class="mp-address">
+        <div><h3>駐車場へのアクセス</h3>
+        <p>〒667-1128　兵庫県養父市別宮132<br>Googleマップでの表示名は「まるこ屋」です。</p></div>
+        <a class="mp-map" href="https://maps.app.goo.gl/wJKhTYYQdA7oWViB9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>Googleマップで開く ↗</a>
+      </div>
+    </div>
+  </div>
+  <dialog id="mp-lightbox" aria-labelledby="mp-caption">
+    <form method="dialog"><button autofocus>閉じる ×</button></form>
+    <img alt="">
+    <div><button type="button" id="mp-prev" aria-label="前の写真">‹</button><span id="mp-caption" aria-live="polite"></span><button type="button" id="mp-next" aria-label="次の写真">›</button></div>
+  </dialog>
 </section>
 <!-- ============ TIPS ============ -->
 <section id="tips" class="reveal">
@@ -4713,6 +4801,27 @@ renderHome();
     if(!navigator.onLine) setTimeout(()=>toast("📴 電波が ありません。保存して ある 内容で 表示して います"),1500); }
   state(); hint();
   const ai=document.querySelector('#scr-info .subnav [data-go="about-app"]'); if(ai) ai.addEventListener("click",()=>{ state(); hint(); }); }
+})();
+</script>
+<script>
+/* 駐車場の 写真を 大きく 見る */
+(()=>{
+  const box=document.getElementById("mp-lightbox"), buttons=[...document.querySelectorAll(".mp-grid button")];
+  const image=box.querySelector("img"), caption=document.getElementById("mp-caption");
+  let pos=0;
+  function show(i){
+    pos=(i+buttons.length)%buttons.length;
+    const thumb=buttons[pos].querySelector("img");
+    image.src=thumb.src; image.alt=thumb.alt;
+    caption.textContent=thumb.alt+"　"+(pos+1)+" / "+buttons.length;
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{ show(i); box.showModal(); });
+  document.getElementById("mp-next").onclick=()=>show(pos+1);
+  document.getElementById("mp-prev").onclick=()=>show(pos-1);
+  box.onkeydown=e=>{
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.stopPropagation(); e.preventDefault(); show(pos+(e.key==="ArrowLeft"?-1:1)); }
+  };
+  box.onclick=e=>{ if(e.target===box) box.close(); };
 })();
 </script>
 </body>
