@@ -1398,6 +1398,7 @@ small{ font-size:max(.75rem, .83em); }
 .rc-pick input{ position:absolute; inset:-10px; width:calc(100% + 20px); height:calc(100% + 20px); padding:0; border:0; opacity:0; cursor:pointer; }
 .rc-sw[aria-pressed="true"], .rc-pick.on{ outline:3px solid var(--acc); outline-offset:2px; }
 .rc-pick:focus-within{ outline:3px solid var(--acc); outline-offset:2px; }
+.rc-del{ flex:none; min-height:34px; padding:0 12px; border:1px solid color-mix(in srgb, var(--text) 24%, transparent); border-radius:17px; background:transparent; color:inherit; font:inherit; font-size:.8rem; cursor:pointer; white-space:nowrap; }
 @media (max-width:359px){ .rc-box{ flex-direction:column; } .rc-pv{ width:100%; } .rc-pv svg{ width:80px; margin:0 auto; } }
 
 /* はじめての 案内（3つ）：まわりを 暗く して、その ボタンだけ 明るく */
@@ -2531,7 +2532,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  </div>
  <div class="st-pane" id="stP-col" role="tabpanel" aria-labelledby="stT-col" hidden>
   <div class="st-row"><span id="stGear2L">種目</span><div class="st-seg" id="stGear2" role="group" aria-labelledby="stGear2L"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
-  <label class="st-row"><span>上着の形</span><select id="stWearJ"><option value="0">標準</option><option value="1">スリム（フードなし）</option><option value="2">ルーズ（ゆったり）</option><option value="3">ダウン（もこもこ）</option><option value="4">ロング（後ろが長い）</option><option value="5">マウンテン（縦ポケット）</option><option value="6">マウンテン 2色（下が黒）</option></select></label>
+  <label class="st-row"><span>上着の形</span><select id="stWearJ"><option value="0">標準</option><option value="1">スリム（フードなし）</option><option value="2">ルーズ（ゆったり）</option><option value="3">ダウン（ふっくら）</option><option value="4">ロング（後ろが長い）</option><option value="5">マウンテン（縦ポケット）</option><option value="6">マウンテン 2色（下が黒）</option></select></label>
   <label class="st-row"><span>ズボンの形</span><select id="stWearP"><option value="0">標準</option><option value="1">スリム（細め）</option><option value="2">ワイド（太め）</option><option value="3">カーゴ（ポケット・ひざ切替）</option></select></label>
   <div class="st-row"><span>色</span></div>
   <div class="st-parts" id="stPart" role="group" aria-label="色を変える所"></div>
@@ -3591,13 +3592,21 @@ const RC3D={def:{ski:{helmet:"#3b3e44",goggle:"#2196e8",strap:"#232529",jacket:"
   parts:g=>[["helmet","ヘルメット"],["goggle","ゴーグルの レンズ","ゴーグル"],["strap","ゴーグルの わく・ベルト","わく・ベルト"],["jacket","服（上着・ひじ）","服"],["pants","ズボン（ひざ）","ズボン"],["boots","ブーツ（くつ）","ブーツ"],["gear",g==="ski"?"板（スキー）":"板（ボード）","板"]],
   pal:[["#f1f0ec","白"],["#2b2d31","黒"],["#7e828a","グレー"],["#c64a42","赤"],["#e06a2c","オレンジ"],["#d8a33c","からし色"],["#1f8a5b","緑"],["#2f6fdb","青"],["#1d2a48","紺"]],
   lens:[["#2196e8","青"],["#14b3a0","青みどり"],["#3aa845","緑"],["#e6b01c","金"],["#ff7a2e","オレンジ"],["#e23744","赤"],["#e2559f","ピンク"],["#7a55e2","むらさき"],["#b4c0cb","銀"],["#2b2f36","黒"]],
-  sws(g,k,nm){ const cur=this.get()[g][k], d0=this.def[g][k], cs=[[d0,"もとの 色"]].concat((k==="goggle"?this.lens:this.pal).filter(p=>p[0]!==d0)), hit=cs.some(p=>p[0]===cur);
+  // v826：「ほかの 色」で 作った 色（新しい 順に 12色まで。鍵 rider3dMine）。スキー・スノボの どの 部分でも えらべる。はじめは いま 使って いる 作った 色から
+  mine(){ let L=store.get("rider3dMine",null); if(!Array.isArray(L)){ L=[]; const C=this.get(); for(const g in C) for(const k in C[g]) if(!this.std(g,k).some(p=>p[0]===C[g][k])) L.push(C[g][k]); }
+    return [...new Set(L.filter(this.ok).map(c=>c.toLowerCase()))].slice(0,12); },
+  keep(g,k,c){ if(!this.ok(c)) return; c=c.toLowerCase(); if(this.std(g,k).some(p=>p[0]===c)) return; const L=this.mine(); if(!L.includes(c)||!Array.isArray(store.get("rider3dMine",null))) store.set("rider3dMine",[c,...L.filter(x=>x!==c)].slice(0,12)); },
+  seed(){ if(store.get("rider3dMine",null)===null){ const L=this.mine(); if(L.length) store.set("rider3dMine",L); } }, // 前から 使って いる 作った 色を、べつの 色に かえる 前に 覚える
+  drop(c){ store.set("rider3dMine",this.mine().filter(x=>x!==c)); },
+  std(g,k){ const d0=this.def[g][k]; return [[d0,"もとの 色"]].concat((k==="goggle"?this.lens:this.pal).filter(p=>p[0]!==d0)); },
+  sws(g,k,nm){ const cur=this.get()[g][k], st=this.std(g,k), my=this.mine().filter(c=>!st.some(p=>p[0]===c)), cs=st.concat(my.map((c,i)=>[c,"作った 色 "+(i+1)])), hit=cs.some(p=>p[0]===cur);
     return `<div class="rc-sws">`+cs.map(([c,cn])=>`<button type="button" class="rc-sw" style="--c:${c}" data-k="${k}" data-c="${c}" aria-pressed="${c===cur}" aria-label="${nm}：${cn}" title="${cn}"></button>`).join("")
-      +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label></div>`; },
+      +`<label class="rc-pick${hit?"":" on"}" title="ほかの 色"><input type="color" data-k="${k}" value="${cur}" aria-label="${nm}：ほかの 色"></label>`+(my.includes(cur)?`<button type="button" class="rc-del" data-k="${k}" data-c="${cur}" aria-label="${nm}：この 作った 色を 一らんから 消す">この色を消す</button>`:"")+`</div>`; },
   // 色の 一らん（el）を さわった とき：gear() の 人の 色を 覚えて、draw（作りなおす）と live（色を えらんで いる 間。入力は こわさない）を よぶ
-  bind(el,gear,draw,live){ el.addEventListener("click",e=>{ const b=e.target.closest(".rc-sw"); if(!b) return; this.set(gear(),b.dataset.k,b.dataset.c); draw(); const n=el.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
+  bind(el,gear,draw,live){ el.addEventListener("click",e=>{ const x=e.target.closest(".rc-del"); if(x){ this.drop(x.dataset.c); draw(); el.querySelector(`input[data-k="${x.dataset.k}"]`)?.focus(); toast("作った色を一覧から消しました"); return; }
+      const b=e.target.closest(".rc-sw"); if(!b) return; this.set(gear(),b.dataset.k,b.dataset.c); draw(); const n=el.querySelector(`.rc-sw[data-k="${b.dataset.k}"][data-c="${b.dataset.c}"]`); if(n) n.focus(); });
     el.addEventListener("input",e=>{ const i=e.target.closest("input[type=color]"); if(!i) return; this.set(gear(),i.dataset.k,i.value); live(); });
-    el.addEventListener("change",e=>{ if(e.target.matches("input[type=color]")) draw(); }); } };
+    el.addEventListener("change",e=>{ const i=e.target; if(i.matches("input[type=color]")){ this.keep(gear(),i.dataset.k,i.value); draw(); } }); } };
 const RUN3D={openbahn:[],kids:[]}; // コースは、選んだコースだけを滑る（ほかのコースへは つなげない）
 const SHOW3D={skyvalley:["sv_dia","sv_fox","sv_eagle","sv_thunder"]}; // 3Dで、エリアを選んだときに出すコース
 var T3D=null, t3dLoading=null;
@@ -3643,7 +3652,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=1335c174"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=854e90f3"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -3976,7 +3985,7 @@ $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!e
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
 $("#setGuide").onclick=()=>{ showTab("map"); setTimeout(()=>GUIDE.start(true),reduce?80:450); };
 // v731：3Dの 人の 色の 設定（えらぶと すぐ 3Dの 人に つく）
-{ const list=$("#rcList"), tS=$("#rcTabSki"), tB=$("#rcTabBoard");
+{ RC3D.seed(); const list=$("#rcList"), tS=$("#rcTabSki"), tB=$("#rcTabBoard");
   let g="ski";
   const apply=()=>{ if(T3D&&T3D.riderColors) T3D.riderColors(); };
   const pv=C=>{ const s=$("#rcPv"); if(!s) return; s.querySelectorAll("[data-p]").forEach(e=>e.setAttribute("fill",C[e.dataset.p])); s.querySelectorAll(".rc-sh").forEach(e=>e.setAttribute("fill",g==="ski"?C.jacket:"#262a33")); s.querySelector(".rc-ski").style.display=g==="ski"?"":"none"; s.querySelector(".rc-bd").style.display=g==="board"?"":"none"; };
