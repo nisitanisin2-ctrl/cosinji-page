@@ -2,7 +2,7 @@
 // 東鉢ガイド（tohachi/）：v823 の ジオラマの カメラ・ウェアの 形・新雪との 境目・氷ノ山の 頂上を たしかめる。
 //   node tests/tohachi-wear.js      … 約40秒
 // ①ジオラマは 近くと 遠くの 間の きょり、真後ろは 本当に 真後ろ ②上着 7つ・ズボン 4つで 形が かわり、覚えて、「標準」に もどすと もとと 同じ 形 ③圧雪との 境目は 約 0.5m で 新雪の 深さに なり、またいでも 人が ガクッと しない
-// ⑤すそ（v829）：ブーツの 筒・ハイバックが 布から 出ない、いつも くるぶしを かくす、1コマで 飛ばない、足首の 筒は 殻の 色
+// ⑤すそ（v829・v830）：ブーツの 筒・ハイバックが 布から 出ない、いつも くるぶしを かくす、1コマで 飛ばない、足首の 筒は 殻の 色。上着の すそは たくし上がらず まっすぐ 下がり、ズボンが つきぬけない
 // ④氷ノ山の 頂上は 40cm 以上で 坂まで 新雪が なく、動き出せる（35cm では 前の まま 新雪）
 'use strict';
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 1) => x.toFixed(n);
@@ -24,7 +24,7 @@ async function top() {
 }
 // すべらせて（ターン・しゃがむ・立つ）、すその 輪と ブーツを くらべる。長さは cm
 function hems(bd) {
-  const R = __m3d.rig(), F = __fr.FR, C = __m3d.np.courses().find(c => c.id === 'centerB'), B = bd ? R.B : R.SB, N = 20, o = { poke: -99, front: [], back: [], pop: 0, coat: 0, bad: 0, lo: 99, hi: -99 }; __m3d.np.NP.on = false; let was = null;
+  const R = __m3d.rig(), F = __fr.FR, C = __m3d.np.courses().find(c => c.id === 'centerB'), B = bd ? R.B : R.SB, N = 20, o = { poke: -99, front: [], back: [], pop: 0, coat: 0, bad: 0, lo: 99, hi: -99, hang: 99, fold: 0, leg: 0 }; __m3d.np.NP.on = false; let was = null;
   const at = (m, x, y, z) => { const e = m.matrixWorld.elements; return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; }, into = (m, p) => { const e = m.matrixWorld.elements, d = [p[0] - e[12], p[1] - e[13], p[2] - e[14]]; return [0, 1, 2].map(i => (d[0] * e[i * 4] + d[1] * e[i * 4 + 1] + d[2] * e[i * 4 + 2]) / (e[i * 4] ** 2 + e[i * 4 + 1] ** 2 + e[i * 4 + 2] ** 2)); };
   __fr.tp(C.x[30], C.z[30], Math.atan2(C.nz[30], -C.nx[30])); F.v = 9;
   for (let i = 0; i < 600 && !F.crash; i++) {
@@ -38,8 +38,14 @@ function hems(bd) {
       const c = bt.userData.cuff.children[0], cg = c.geometry.attributes.position; for (let j = 0; j < cg.count; j += 1) { const p = into(m, at(c, cg.getX(j), cg.getY(j), cg.getZ(j))), a = (Math.round(Math.atan2(p[0], p[2]) / 2 / Math.PI * N) + N) % N; for (let r = from; r < rows - 5; r++) { const s = r * N + a, y0 = g.getY(s), y1 = g.getY(s + N); if (p[1] < y0 || p[1] >= y1) continue; const f = (p[1] - y0) / (y1 - y0), rr = Math.hypot(g.getX(s), g.getZ(s)) * (1 - f) + Math.hypot(g.getX(s + N), g.getZ(s + N)) * f; o.poke = Math.max(o.poke, (Math.hypot(p[0], p[2]) - rr) * 100); break; } }
     }
     const J = B.jm.geometry, co = Array.from(J.attributes.position.array.slice(4 * 41 * 3, 5 * 41 * 3)); if (!co.every(isFinite)) o.bad++;
-    // 足くびが 1度 まわると すそは 2.5mm まで うごいて よい
-    if (was) { const far = (a, b) => { let d = 0; for (let q = 0; q < a.length; q += 3) d = Math.max(d, Math.hypot(a[q] - b[q], a[q + 1] - b[q + 1], a[q + 2] - b[q + 2])); return d * 100; }; for (const k of [0, 1]) { const turn = 2 * Math.acos(Math.min(1, Math.abs(qs[k].dot(was[2][k])))) * 180 / Math.PI, d = far(now.slice(k * N * 3, (k + 1) * N * 3), was[0].slice(k * N * 3, (k + 1) * N * 3)) - .25 * turn; if (d > o.pop) { o.pop = d; o.at = i; } } o.coat = Math.max(o.coat, far(co, was[1])); } was = [now, co, qs];
+    // 上着の すそ（v830）：腰の 骨から 見て、うしろの すそが 足の つけねより 下に ある・うしろと わきの 布に よこの しわが 重なって いない（たくし上げて いない。くびれの 出入り 2回まで）・ズボンが 外へ 出ない
+    const P = J.attributes.position.array, W = 41, { stop } = J.userData.hem, iq = B.sp[0].quaternion.clone().invert(), leg = [0, 1].map(k => B.pelvis.position.clone().set(0, 1, 0).applyQuaternion(B.thigh[k].quaternion).applyQuaternion(iq));
+    if (i % 6 === 0) {
+      o.hang = Math.min(o.hang, -P[4 * W * 3 + 1] * 100); for (let c = 0; c < 40; c++) { if (Math.cos(c / 40 * 2 * Math.PI) < 0) continue; let n = 0, dir = 0, top = 0; for (let r = 4; r < stop; r++) { const a = (r * W + c) * 3, x = Math.hypot(P[a], P[a + 2]) * 1000; if (r === 4) { top = x; continue; } if (dir >= 0 && x > top || dir <= 0 && x < top) { if (!dir && Math.abs(x - top) < 1.5) continue; dir = dir || Math.sign(x - top); top = x; } else if (Math.abs(x - top) > 1.5) { n++; dir = -dir; top = x; } } o.fold = Math.max(o.fold, n); }
+      const nr = J.attributes.normal.array, v = B.pelvis.position.clone(); for (const k of [0, 1]) { const m = B.thigh[k], g = m.geometry.attributes.position; for (let u = 0; u < 380; u++) { v.fromBufferAttribute(g, u).applyQuaternion(m.quaternion).add(m.position).sub(B.sp[0].position).applyQuaternion(iq); let d0 = 9, at0 = 0; for (let q = 4 * W; q < (stop - 1) * W; q++) { const d = (P[q * 3] - v.x) ** 2 + (P[q * 3 + 1] - v.y) ** 2 + (P[q * 3 + 2] - v.z) ** 2; if (d < d0) { d0 = d; at0 = q; } } if (at0 >= 6 * W) o.leg = Math.max(o.leg, 100 * ((v.x - P[at0 * 3]) * nr[at0 * 3] + (v.y - P[at0 * 3 + 1]) * nr[at0 * 3 + 1] + (v.z - P[at0 * 3 + 2]) * nr[at0 * 3 + 2])); } }
+    }
+    // 足くびが 1度 まわると すそは 2.5mm、ももが 1度 うごくと 上着の すそは 6mm まで うごいて よい
+    if (was) { const far = (a, b) => { let d = 0; for (let q = 0; q < a.length; q += 3) d = Math.max(d, Math.hypot(a[q] - b[q], a[q + 1] - b[q + 1], a[q + 2] - b[q + 2])); return d * 100; }; for (const k of [0, 1]) { const turn = 2 * Math.acos(Math.min(1, Math.abs(qs[k].dot(was[2][k])))) * 180 / Math.PI, d = far(now.slice(k * N * 3, (k + 1) * N * 3), was[0].slice(k * N * 3, (k + 1) * N * 3)) - .25 * turn; if (d > o.pop) { o.pop = d; o.at = i; } } o.coat = Math.max(o.coat, far(co, was[1]) - .6 * Math.max(...leg.map((d, k) => d.angleTo(was[3][k]))) * 180 / Math.PI); } was = [now, co, qs, leg];
   }
   const med = a => a.sort((x, y) => x - y)[a.length >> 1]; o.black = 0; for (const b of [...R.boots().ski, ...R.boots().board, R.boots().FB]) b.traverse(m => { if (m.isMesh && m.material.vertexColors && !m.geometry.attributes.color) o.black++; }); o.front = med(o.front); o.back = med(o.back); return o;
 }
@@ -53,7 +59,7 @@ function hems(bd) {
   const W = await B.many([wear(0), wear(1)], 2); W.forEach((r, g) => { console.log(g ? 'スノボの ウェア' : 'スキーの ウェア'); ok('上着 7つ・ズボン 4つ、ぜんぶ ちがう 形', r.n[0] === 7 && r.n[1] === 4 && new Set(r.j).size === 7 && new Set(r.p).size === 4); ok('「標準」に もどすと もとと 同じ 形', r.same); ok('覚えて いて、開きなおしても 同じ', r.re, r.ls); });
   const [e, t45, t35] = await B.many([() => run({ snow: 45, ls: { povCam: 1 } }, edge), () => run({ snow: 45, ls: { povCam: 1 } }, top), () => run({ snow: 30, ls: { povCam: 1 } }, top)], 3);
   const H = await B.many([0, 1].map(g => async () => { const p = await T.open({ ls: { povGear: g } }), r = await p.page.evaluate(hems, g); await p.close(); return r; }), 2);
-  H.forEach((r, g) => { console.log(g ? 'スノボの すそ' : 'スキーの すそ'); ok('ブーツの 筒が 布から 出ない、まっ黒に ならない', !r.bad && r.poke < .1 && !r.black, `いちばん 出る 所 ${f(r.poke)}cm`); ok('いつも くるぶしを かくして、板には つかない（ブーツの 底から 7〜20cm）', r.lo > 7 && r.hi < 20, `ふだん 前 ${f(r.front)}・後ろ ${f(r.back)}cm、いちばん 下 ${f(r.lo)}・上 ${f(r.hi)}cm`); ok('布だけが 1コマで 飛ばない（足の 動きの ほかに ズボン 1cm・上着 3.5cm まで）', r.pop < 1 && r.coat < 3.5, `${f(r.pop)}・${f(r.coat)}cm${r.at ? `（${r.at}コマ目）` : ''}`); });
+  H.forEach((r, g) => { console.log(g ? 'スノボの すそ' : 'スキーの すそ'); ok('ブーツの 筒が 布から 出ない、まっ黒に ならない', !r.bad && r.poke < .1 && !r.black, `いちばん 出る 所 ${f(r.poke)}cm`); ok('いつも くるぶしを かくして、板には つかない（ブーツの 底から 7〜20cm）', r.lo > 7 && r.hi < 20, `ふだん 前 ${f(r.front)}・後ろ ${f(r.back)}cm、いちばん 下 ${f(r.lo)}・上 ${f(r.hi)}cm`); ok('布だけが 1コマで 飛ばない（足の 動きの ほかに ズボン・上着とも 1cm まで）', r.pop < 1 && r.coat < 1, `${f(r.pop)}・${f(r.coat)}cm${r.at ? `（${r.at}コマ目）` : ''}`); ok('上着の すそは たくし上がらず、足の つけねより 9cm より 下まで まっすぐ 下がる', r.hang > 9 && r.fold <= 2, `つけねから ${f(r.hang, 1)}cm 下・布の 出入り ${r.fold}回`); ok('ズボンが 上着を つきぬけない', r.leg < .5, `いちばん 出る 所 ${f(r.leg)}cm`); });
   console.log('新雪との 境目'); ok('約 0.5m で 新雪の 深さに なる（前は 2.4m）', e.n > 8 && e.w < .9, `${f(e.w, 2)}m（${e.n}か所）`); ok('またいでも 人が ガクッと しない（上下 1秒に 4.2m まで）', e.m > 3 && e.vx < 4.2, `${f(e.v, 2)}・いちばん 速い 所 ${f(e.vx, 2)}m（${e.m}か所）`);
   console.log('氷ノ山の 頂上'); ok('45cm：坂まで 新雪が ない', t45.ext && Math.max(...t45.a) < .01, t45.a.map(v => f(v, 2)).join(' ')); ok('45cm：坂から 先は 新雪', Math.min(...t45.b) > .4, t45.b.map(v => f(v, 2)).join(' ')); ok('45cm：動き出せる', t45.go > 100, `15秒で ${f(t45.go, 0)}m`); ok('30cm：頂上も 前の まま 新雪', Math.min(...t35.a) > .25, t35.a.map(v => f(v, 2)).join(' '));
   ok('ページの エラー：なし', !T.errs.length, T.errs.slice(0, 3).join(' / ')); await T.stop(); console.log(bad ? `通らなかった ${bad}` : 'ぜんぶ 通った'); process.exit(bad ? 1 : 0);

@@ -5998,25 +5998,19 @@ void main(){ float b=vD.x*.5, s=0.;
         const p=prof[j-1], q=prof[j], n=Math.max(1,Math.ceil((q[0]-p[0])/(q[0]<.26?.023:.032)));
         for(let i=1;i<=n;i++) pr.push([p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n]);
       }
-      const stop=pr.findIndex(p=>p[0]>=.29), hem={len,stop,ys:pr.map(p=>p[0]),fold:new Float32Array(stop*(ns+1))};
+      const stop=pr.findIndex(p=>p[0]>=.29), hem={len,stop,ys:pr.map(p=>p[0])};
       pr.forEach(([y,r],j)=>{
         const k=sst(.46,.53,y), sx=(D.sx+(1-D.sx)*k)*(1-D.hw*(1-sst(-.02,.22,y))), sz=D.sz+(1-D.sz)*k;
         for(let i=0;i<=ns;i++){
           const a=Math.PI+i/ns*Math.PI*2, s=Math.sin(a), c=Math.cos(a), drape=y-.054*s+.031*c;
           const tuck=.008*foldAt(drape-.057,.046)-.006*foldAt(drape-.012,.023)+.006*foldAt(drape+.036,.031);
-          const rr=r+tuck*(.38+.62*s*s)*sst(.03,.11,y-start)+.008*foldAt(y-.36,.108)*s*s;
+          const rr=r+.22*tuck*(.38+.62*s*s)*sst(.03,.11,y-start)+.008*foldAt(y-.36,.108)*s*s;
           P.push(rr*s*sx,y+tu*sst(.1,.32,y),rr*c*sz);
           RL.push(j<3?14:D.col(y,s,c));
         }
       });
       for(let j=0;j<pr.length-1;j++) for(let i=0;i<ns;i++){ const a=j*(ns+1)+i, b=a+ns+1; I.push(a,a+1,b, a+1,b+1,b); }
       const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(P,3)); g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(P.length),3)); g.setIndex(I); g.computeVertexNormals(); g.userData.r=Uint8Array.from(RL);
-      // 布を たたむ 位置は 着がえた ときに 決める
-      for(let id=0;id<hem.fold.length;id++){
-        const v=Math.max(0,(hem.ys[Math.floor(id/(ns+1))]+len-.014)/(.29+len-.014));
-        const edge=3*(4*(ns+1)+id%(ns+1)), u=v+.29*P[edge]-.15*P[edge+2];
-        hem.fold[id]=.034*foldAt(u-.17,.073)-.019*foldAt(u-.27,.067)+.012*foldAt(u-.36,.085);
-      }
       g.userData.hem=hem;
       return weldN(g);
     }
@@ -6056,17 +6050,18 @@ void main(){ float b=vD.x*.5, s=0.;
         p.clearUpdateRanges(); p.addUpdateRange(0,q.length); p.needsUpdate=true;
       }
     }
-    // v829：しゃがんで ももが 上がった とき、上着の 前の すそは ももの 上に のって たるむ（ももが 布を つきぬけない）
-    const liftU=V(), liftV=V(), liftA=new Float32Array(waistN), liftB=new Float32Array(waistN);
-    function overThigh(p,o,U){ // その 点を U の 向きへ 動かして ももの 布の 外へ 出すのに いる 長さ
-      let t=0;
-      for(const a of upperLeg){
-        if(a.lift<=0) continue; liftV.set(p[o]-a.h.x,p[o+1]-a.h.y,p[o+2]-a.h.z); const u=liftV.dot(a.d); if(u<-.06) continue; liftV.addScaledVector(a.d,-u);
-        const R=a.r*(1.05+.09*sst(-.05,.08,u))+.012, e=liftV.lengthSq()-R*R; if(e>=0) continue;
-        const c=1-U.dot(a.d)**2, b=liftV.dot(U); if(c<.05) continue; const soft=a.lift*sst(-.06,.06,u)*sst(0,.3,-e/(R*R))*sst(-.11,-.02,b); /* 入りと 切りは なめらかに */ t=Math.max(t,soft*(-b+Math.sqrt(Math.max(0,b*b-c*e)))/c);
-      }
-      return .13*Math.tanh(t/.13);
+    // v830：上着の すそは たくし上げずに、もとの 丈の まま 腰から まっすぐ 下ろす。
+    // 列ごとに 上から 下へ 布を たどり、ももに ふれた 所からは ももの 面に そって 寝かせる（布の 長さは かえない。前の こまの 形も 使わない ので リプレイも 同じ）
+    const beltRing=new Float32Array((waistN+1)*3), hemP=V(), hemG=V(), hemRows=40;
+    const hemA=new Float32Array(hemRows*waistN), hemB=new Float32Array(waistN), hemU=new Float32Array(hemRows*waistN), hemY=new Float32Array(hemRows*waistN);
+    // その 点から ももの 布の 外がわまでの 長さ。hemG＝外への 向き。まわり 6cm より 遠い 所は 計算を はぶく
+    const rideUp=t=>1-.45*sst(.3,1.4,t); // ももが 上がるほど、前の 布は 足の つけねの ほうへ すべり上がる
+    function offThigh(a,p){
+      const h=a.h, d=a.d; let x=p.x-h.x, y=p.y-h.y, z=p.z-h.z; const t=Math.max(0,x*d.x+y*d.y+z*d.z); x-=d.x*t; y-=d.y*t; z-=d.z*t;
+      const R=a.r*(1.05+.09*sst(0,.08,t))+.012, q=x*x+y*y+z*z; if(q>(R+.06)*(R+.06)) return 1;
+      const l=Math.sqrt(q)||1e-6; hemG.set(x/l,y/l,z/l); return l-R;
     }
+    const hemD=[0,0], hemOut=(x,z,front)=>{ x*=1-.75*front; const l=Math.hypot(x,z)||1; hemD[0]=x/l; hemD[1]=z/l; return hemD; }; // 列が ふくらむ 向き（前は まっすぐ 前へ。横へは 広がらない）
     function fitHem(B){
       fitWrist(B);
       const g=B.jm.geometry, {hem,rest}=g.userData, {len,stop,ys}=hem, p=g.attributes.position, n=waistN, w=waistCols;
@@ -6079,43 +6074,52 @@ void main(){ float b=vD.x*.5, s=0.;
         a.h.copy(m.position).sub(spine.position).applyQuaternion(waistQ).addScaledVector(a.d,-B.LT/2);
         a.r=m.geometry.userData.topR;
       }
-      // すそは 腰に そって 巻く。ひざを 上げても わきと 背中の 丈は かえない。
-      // 前の すそだけ 左右を 一緒に 少し ゆるめ、曲げた 脚の 上では おなかの 布を たたむ
-      const flexL=sst(-.9,.16,upperLeg[0].d.y), flexR=sst(-.9,.16,upperLeg[1].d.y);
-      const flex=(flexL+flexR)*.5, hipR=upperLeg[0].r;
+      const flex=(sst(-.9,.16,upperLeg[0].d.y)+sst(-.9,.16,upperLeg[1].d.y))*.5, hipR=upperLeg[0].r, sit=.1*(sst(-.2,.4,upperLeg[0].d.y)+sst(-.2,.4,upperLeg[1].d.y)); // sit：すわる・深く しゃがむ とき
       const rx=rest[3*(w*4+n*3/4)], rz=rest[3*(w*4+n/2)+2];
-      const wide=.099+hipR+.24*(rx-.19), deep=.035+hipR+.23*(rz-.135);
+      const wide=.099+hipR+.24*(rx-.19), deep=.035+hipR+.23*(rz-.135), top0=.01-.31*len, drop=(.045+.4*len)/len; // drop：足の つけねから 下は 10〜13cm（おしりの 上の ほうまで）
+      // // 腰まわり（ズボンの 上に かぶさる 太さ）
+      const side0=wide+.012, first=4, rows=stop-first; // first＝すその 下の ふち。その 下（0〜3）は うらがわへ 折りこんだ 所
       for(let i=0;i<n;i++){
-        const edge=3*(w*4+i), side=rest[edge]/rx, face=rest[edge+2]/rz;
-        const front=sst(0,.94,face), bend=front*(flex+(flexL-flexR)*.46*side);
-        // ももの 上には 短い 余裕を 残して、両わきは ズボンに かぶせる
-        const top=.007-.31*len+.014*face+front*(.028+.012*flex);
-        for(let j=0;j<stop;j++){
-          const id=j*w+i, ix=id*3, d=ys[j]+len, t=sst(.008,.13,d);
-          const v=Math.max(0,(d-.016)/(.29+len-.016)), fade=(1-v)*(1-v*v*.37);
-          const folds=hem.fold[id]*(.43*flex+1.15*bend);
-          const ease=1+(.02+.023*bend+folds)*fade;
-          const sx=wide/rx+(ease-wide/rx)*t, sz=deep/rz+(ease-deep/rz)*t;
-          const overlap=(1-t)*(.023+.048*front)*sst(.003,.012,d);
-          p.setXYZ(id,rest[ix]*(sx+overlap),j===0?.084:rest[ix+1]+(top+len)*fade,rest[ix+2]*(sz+overlap));
-          if(!i) p.copyAt(id+n,p,id);
-        }
-      }
-      for(const a of upperLeg) a.lift=sst(-.75,-.1,a.d.y);
-      if(upperLeg[0].lift+upperLeg[1].lift>0){
-        liftU.set(0,0,0); for(const a of upperLeg){ liftU.addScaledVector(a.d,-a.d.y*a.lift); liftU.y+=a.lift; } liftU.x=0; liftU.normalize();
-        for(let i=0;i<n;i++) liftA[i]=overThigh(p.array,(4*w+i)*3,liftU)*sst(-.45,.12,rest[3*(w*4+i)+2]/rz); // 前と わきだけ
-        for(let q=0;q<7;q++){ for(let i=0;i<n;i++) liftB[i]=Math.max(liftA[i],(liftA[(i+n-1)%n]+2*liftA[i]+liftA[(i+1)%n])/4); liftA.set(liftB); }
-        for(let i=0;i<n;i++){
-          if(liftA[i]<1e-4) continue; const only=sst(-.45,.12,rest[3*(w*4+i)+2]/rz);
-          for(let j=0;j<stop;j++){
-            const o=(j*w+i)*3, v=Math.max(0,(ys[j]+len-.016)/(.29+len-.016)), t=Math.max(liftA[i]*(1-v)*(1-v),j>4?overThigh(p.array,o,liftU)*(1-v)*only:0);
-            p.array[o]+=liftU.x*t; p.array[o+1]+=liftU.y*t; p.array[o+2]+=liftU.z*t; if(!i) p.copyAt(j*w+n,p,j*w);
+        const edge=3*(w*4+i), side=rest[edge]/rx, face=rest[edge+2]/rz, front=sst(0,.94,face);
+        // ズボンの 上の ふち（上着の 中）
+        beltRing[i*3]=.93*wide*side; beltRing[i*3+1]=top0+.014*face+front*(.028+.012*flex); beltRing[i*3+2]=.93*deep*face;
+        // 列の 外への 向き（腰の だ円に 直角）
+        const [ux,uz]=hemOut(side/rx,face/rz,front);
+        const ct=((stop-1)*w+i)*3, chest=Math.hypot(rest[ct],rest[ct+2]), hemL=Math.hypot(wide*side,deep*face); // 腰の くびれを 半分 うめる：むねと すそを むすぶ 線
+        let px=0, py=0, pz=0, turn=0;
+        for(let r=rows-1;r>=0;r--){
+          const o=((r+first)*w+i)*3, y0=rest[o+1], fit=1-sst(-.02,.2,y0), line=hemL+(chest-hemL)*Math.max(0,Math.min(1,y0/ys[stop-1])), loose=1+(.5*Math.max(0,line/Math.hypot(rest[o],rest[o+2])-1)+.1*front*flex)*(sst(-.08,.08,y0)-sst(.12,.28,y0)), y=y0<0?y0*drop*(1-.13*front-.2*side*side):y0, x=rest[o]*(1+(.008+(wide+.007)/rx-1)*fit)*loose, z=rest[o+2]*(1+(.008+(deep+.007)/rz-1)*fit)*loose; // 前の すそは 少し 短く。しゃがむと おなかの 布に ゆとり
+          if(r===rows-1){ hemP.set(x,y,z); }
+          else{
+            const out=(x-px)*ux+(z-pz)*uz, dn=y-py; let want=0;
+            for(const a of upperLeg){ const d=offThigh(a,hemP); if(d>.05) continue; const up=hemG.y, ou=hemG.x*ux+hemG.z*uz, l=Math.hypot(up,ou); if(l>.05) want=Math.max(want,Math.atan2(up,ou)*sst(.05,0,d)*sst(.05,.5,l)); }
+            turn=Math.min(1.35,Math.max(0,want)); hemA[r*n+i]=turn;
+            const k=rideUp(turn)*(1-sit*front), c=Math.cos(turn)*k, q=Math.sin(turn)*k, O=out*c-dn*q, Y=dn*c+out*q; hemP.x+=ux*O; hemP.y+=Y; hemP.z+=uz*O;
+            hemU[r*n+i]=out; hemY[r*n+i]=dn;
           }
+          px=x; py=y; pz=z; if(r===rows-1){ hemA[r*n+i]=0; hemU[r*n+i]=x; hemY[r*n+i]=z; }
         }
       }
+      for(let c=0;c<3;c++) beltRing[n*3+c]=beltRing[c];
+      // となりの 列・上下と なじませて、まげた 角度から 形を 作る
+      for(let r=0;r<rows-1;r++) for(let q=1;q<4;q++){ for(let i=0;i<n;i++) hemB[i]=(hemA[r*n+(i+n-q)%n]+2*hemA[r*n+i]+hemA[r*n+(i+q)%n])/4; hemA.set(hemB,r*n); }
+      for(let q=0;q<4;q++) for(let i=0;i<n;i++){ let was=hemA[i]; for(let r=0;r<rows-1;r++){ const m=r*n+i, now=hemA[m]; hemA[m]=(was+2*now+(r<rows-2?hemA[m+n]:0))/4; was=now; } }
+      for(let i=0;i<n;i++){
+        const edge=3*(w*4+i), side=rest[edge]/rx, face=rest[edge+2]/rz, front=sst(0,.94,face), [ux,uz]=hemOut(side/rx,face/rz,front);
+        const t=(rows-1)*n+i; hemP.set(hemU[t],ys[stop-1],hemY[t]); hemP.y=rest[((stop-1)*w+i)*3+1]; let ex=0,ey=0,ez=0;
+        for(let r=rows-1;r>=0;r--){
+          if(r<rows-1){ const m=r*n+i, turn=hemA[m], k=rideUp(turn)*(1-sit*front), c=Math.cos(turn)*k, q=Math.sin(turn)*k, O=hemU[m]*c-hemY[m]*q; hemP.x+=ux*O; hemP.y+=hemY[m]*c+hemU[m]*q; hemP.z+=uz*O; }
+          ex=ey=ez=0; for(const a of upperLeg){ const d=offThigh(a,hemP); if(d<0){ const f=Math.min(.05,-d)*sst(rows-1,rows-4,r); ex+=hemG.x*f; ey+=hemG.y*f; ez+=hemG.z*f; } }
+          const X=hemP.x+ex, wideX=Math.max(0,Math.abs(X)-side0); p.setXYZ((r+first)*w+i,X-Math.sign(X)*wideX*.5,hemP.y+ey,hemP.z+ez); // 横へは 広がりすぎない
+        }
+        // 折りこんだ うらがわ：下の ふちと いっしょに 曲がる。いちばん 中は ズボンの 上の ふちへ つなぐ
+        const e=first*w+i, bx=p.getX(e), by=p.getY(e), bz=p.getZ(e), c=Math.cos(hemA[i]), q=Math.sin(hemA[i]);
+        p.setXYZ(i,beltRing[i*3]*.97,beltRing[i*3+1]+.004,beltRing[i*3+2]*.97);
+        for(let j=1;j<first;j++){ const o=(j*w+i)*3, a=((rest[o]-rest[edge])*ux+(rest[o+2]-rest[edge+2])*uz)*(j===1?.45:1), b=rest[o+1]-rest[edge+1], O=a*c-b*q; p.setXYZ(j*w+i,bx+ux*O,by+b*c+a*q,bz+uz*O); }
+      }
+      for(let j=0;j<stop;j++) p.copyAt(j*w+n,p,j*w);
       clothNormals(g,stop,n,false);
-      fitPants(B,p);
+      fitPants(B,beltRing);
     }
     // ズボンは ももの 上を 左右で 一枚に つなぐ。中心の ぬい目は 前の おなかから 股を 通り、背中まで
     const pantRows=19, pantCols=20;
@@ -6129,9 +6133,9 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       return g;
     }
-    // パンツの 上は 左右とも 同じ すその 内がわに 合わせる。
+    // パンツの 上は 左右とも 上着の 中の 同じ 輪（beltRing）に 合わせる。
     // 腰から ももまでの 布だけを 曲げるので、脚を たたんでも 上着の ふちは ひっくり返らない
-    function fitPants(B,coat){
+    function fitPants(B,ring){
       for(let k=0;k<2;k++){
         const sd=k?-1:1, g=B.thigh[k].geometry, p=g.attributes.position, rest=g.userData.rest, a=upperLeg[k];
         const flex=sst(-.92,.16,a.d.y);
@@ -6140,9 +6144,8 @@ void main(){ float b=vD.x*.5, s=0.;
           const u=Math.min(1,m/7)*Math.PI*.5, x=Math.cos(u), z=Math.sin(u);
           const rise=flex*Math.max(0,sd*x*a.d.x+sign*z*a.d.z);
           const f=waistN*(.5+sd*(.25-sign*Math.min(m,7)/28)), j0=Math.floor(f);
-          const start=2*waistCols+j0;
-          waistP.fromBufferAttribute(coat,start);
-          if(f>j0) waistP.lerp(waistNext.fromBufferAttribute(coat,start+1),f-j0);
+          waistP.fromArray(ring,j0*3);
+          if(f>j0) waistP.lerp(waistNext.fromArray(ring,j0*3+3),f-j0);
           if(m>7){
             waistP.x=0;
             waistP.y=m===8?waistP.y-.029:m===9?-.075:-.094;
@@ -6278,7 +6281,7 @@ void main(){ float b=vD.x*.5, s=0.;
       jg.userData.hem=coat.userData.hem;
       movingCloth(jg,jg.userData.hem.stop,waistCols);
       // すその 折りかえしに 細い かげと ぬい目
-      const shade=[.45,.54,.67,.76,.87,.94,.78,.97];
+      const shade=[.8,.8,.84,.88,.92,.97,.8,1];
       for(let i=0;i<shade.length;i++) jg.userData.shade.fill(shade[i],i*waistCols,(i+1)*waistCols);
       for(let i=0;i<jn;i++){ const y=jp.getY(i), lo=y<.2, u=lo?Math.max(0,(y-.01)/.19):Math.min(1,(y-.2)/(.17+tu)), w=u*u*(3-2*u); py[i]=i>=bodyCount?1:y+(TU-tu)*sst(.1,.32+tu,y)-(D.mt?20:D.qu?40:D.plain?10:0); si[i*4]=lo?0:1; si[i*4+1]=lo?1:2; sw[i*4]=1-w; sw[i*4+1]=w; } // plain：むね・背中の もようは なし（前の ファスナーだけ）
       jg.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4)); jg.setAttribute("skinWeight",new THREE.Float32BufferAttribute(sw,4)); jg.setAttribute("patY",new THREE.BufferAttribute(py,1));
@@ -7528,7 +7531,7 @@ void main(){ float b=vD.x*.5, s=0.;
   //  木・支柱・建物・ジャンプ台・ハーフパイプは、コースの はばを せまくして よける。自分（すべって いる 人）や 前の 人が 近いと、横へ よけて ゆっくりに なる。自分が ぶつかって 転ぶ ことは ない
   const NP={on:store.get("npc",!reduce)!==false,n:store.get("npcN",0)|0,L:[],C:[],key:"",t:0,uid:1e6,seen:false}, NPT=2; // C＝コースごとの 道（NPT m ごと）
   function npcSet(v){ NP.on=v; store.set("npc",v); npcSetUI(); if(!v) NP.L.length=0; needDraw=true; }
-  const npcN=()=>NP.n?Math.max(10,Math.min(120,NP.n)):22; // 人の 多さ：スライダーで 10〜120人（さわるまでは 22人。v828）
+  const npcN=()=>NP.n?Math.max(10,Math.min(120,NP.n)):10; // 人の 多さ：スライダーで 10〜120人（さわるまでは いちばん 少ない 10人。v830）
   function npcSetUI(){ const r=$("#stNpcN"), n=npcN(); segSet($("#stNpc"),NP.on?1:0); r.value=n; $("#stNpcO").textContent=n+"人"; $("#stNpcRow").hidden=!NP.on; }
   function npcCourse(id){ const o=courseObj[id], sp=o.sp, cum=[0]; for(let i=1;i<sp.length;i++) cum.push(cum[i-1]+Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1])*M);
     const len=cum[cum.length-1], n=Math.floor(len/NPT)+1; if(len<150) return null; const F=()=>new Float32Array(n), x=F(), z=F(), nx=F(), nz=F(), hl=F(), hr=F(), g=F(), kc=F(), tr=isTrail(o.c);
