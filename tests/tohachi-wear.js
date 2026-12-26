@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 東鉢ガイド（tohachi/）：v823 の ジオラマの カメラ・ウェアの 形・新雪との 境目・氷ノ山の 頂上を たしかめる。
 //   node tests/tohachi-wear.js      … 約40秒
-// ①ジオラマは 近くと 遠くの 間の きょり、真後ろは 本当に 真後ろ ②上着 5つ・ズボン 3つで 形が かわり、覚えて、「標準」に もどすと もとと 同じ 形 ③圧雪との 境目は 約 0.5m で 新雪の 深さに なり、またいでも 人が ガクッと しない
+// ①ジオラマは 近くと 遠くの 間の きょり、真後ろは 本当に 真後ろ ②上着 7つ・ズボン 4つで 形が かわり、覚えて、「標準」に もどすと もとと 同じ 形 ③圧雪との 境目は 約 0.5m で 新雪の 深さに なり、またいでも 人が ガクッと しない
 // ④氷ノ山の 頂上は 40cm 以上で 坂まで 新雪が なく、動き出せる（35cm では 前の まま 新雪）
 'use strict';
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 1) => x.toFixed(n);
@@ -28,7 +28,7 @@ async function top() {
   const wear = g => async () => { const p = await T.open({ ls: { povGear: g } }), P = p.page; await P.evaluate(() => { document.querySelector('#frExit')?.click(); __m3d.freeze(false); document.querySelector('#studioStart').click(); document.querySelector('#stTabs [data-t=col]').click(); });
     const r = await P.evaluate(() => { const J = document.querySelector('#stWearJ'), Q = document.querySelector('#stWearP'), set = (e, v) => { e.value = v; e.dispatchEvent(new Event('change')); }, o = { n: [J.options.length, Q.options.length], j: [], p: [] }, a = __m3d.wear(); for (let i = 0; i < J.options.length; i++) { set(J, i); o.j.push(__m3d.wear()); } set(J, 0); for (let i = 0; i < Q.options.length; i++) { set(Q, i); o.p.push(__m3d.wear()); } set(Q, 0); o.same = __m3d.wear() === a; set(J, 3); set(Q, 2); o.last = __m3d.wear(); o.ls = localStorage.getItem('tohachi_wear3d'); return o; });
     await P.reload(); await P.waitForFunction(() => window.__m3d && window.__fr, null, { timeout: 60000 }); r.re = await P.evaluate(() => __m3d.wear()) === r.last; await p.close(); return r; };
-  const W = await B.many([wear(0), wear(1)], 2); W.forEach((r, g) => { console.log(g ? 'スノボの ウェア' : 'スキーの ウェア'); ok('上着 5つ・ズボン 3つ、ぜんぶ ちがう 形', r.n[0] === 5 && r.n[1] === 3 && new Set(r.j).size === 5 && new Set(r.p).size === 3); ok('「標準」に もどすと もとと 同じ 形', r.same); ok('覚えて いて、開きなおしても 同じ', r.re, r.ls); });
+  const W = await B.many([wear(0), wear(1)], 2); W.forEach((r, g) => { console.log(g ? 'スノボの ウェア' : 'スキーの ウェア'); ok('上着 7つ・ズボン 4つ、ぜんぶ ちがう 形', r.n[0] === 7 && r.n[1] === 4 && new Set(r.j).size === 7 && new Set(r.p).size === 4); ok('「標準」に もどすと もとと 同じ 形', r.same); ok('覚えて いて、開きなおしても 同じ', r.re, r.ls); });
   const [e, t45, t35] = await B.many([() => run({ snow: 45, ls: { povCam: 1 } }, edge), () => run({ snow: 45, ls: { povCam: 1 } }, top), () => run({ snow: 30, ls: { povCam: 1 } }, top)], 3);
   console.log('新雪との 境目'); ok('約 0.5m で 新雪の 深さに なる（前は 2.4m）', e.n > 8 && e.w < .9, `${f(e.w, 2)}m（${e.n}か所）`); ok('またいでも 人が ガクッと しない（上下 1秒に 4.2m まで）', e.m > 3 && e.vx < 4.2, `${f(e.v, 2)}・いちばん 速い 所 ${f(e.vx, 2)}m（${e.m}か所）`);
   console.log('氷ノ山の 頂上'); ok('45cm：坂まで 新雪が ない', t45.ext && Math.max(...t45.a) < .01, t45.a.map(v => f(v, 2)).join(' ')); ok('45cm：坂から 先は 新雪', Math.min(...t45.b) > .4, t45.b.map(v => f(v, 2)).join(' ')); ok('45cm：動き出せる', t45.go > 100, `15秒で ${f(t45.go, 0)}m`); ok('30cm：頂上も 前の まま 新雪', Math.min(...t35.a) > .25, t35.a.map(v => f(v, 2)).join(' '));
