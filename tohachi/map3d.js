@@ -9660,9 +9660,10 @@ void main(){ float b=vD.x*.5, s=0.;
   }));
   stDust.frustumCulled=false;stWorld.add(stDust);
   // 板の 設定でも すべる ときと 同じ 雪で 試す。つまみを 動かしたら 少し 前から 計算する。
-  const stSnow={pw:null};
+  //  v822：「フォーム」の 画面では 新雪を 出さない（脚と 板が 雪に かくれず、いつもの 圧雪の 形で 直せる）。すべる ときの 新雪の 設定は そのまま
+  const stSnow={pw:null}, stPw=()=>stTab==="form"?0:pwDepth.value;
   function stPowder(step,period,v,peak){
-    const p=pwDepth.value;
+    const p=stPw();
     if(!p){stSnow.pw=null;return null}
     const q=stSnow.pw;
     const seek=!q||q.kind!==pwKind||q.d!==deck()||q.bd!==(gear===1)||stSnow.p!==p||
@@ -9997,24 +9998,24 @@ void main(){ float b=vD.x*.5, s=0.;
     const A=ARMS[armIdx],bs=BDST[bdIdx],bu=Math.min(1,Math.abs(ln)/(bs.th||(bs.sl?.86:.66)));
     const lean=gear?ln+(ln>=0?.06+.034*ti:-(.16+.069*ti))*bu*(bs.u.edge-formDefault(bs.id,"edge",100))/100:
       bog?ln:Math.max(-1.15,Math.min(1.15,ln+(A.pose.bank-formDefault(A.no,"bank",0))*radB*side*sst(.1,.45,Math.abs(ln))));
-    const load=gear?0:sst(.12,.75,.92*ti),press=PRS[pressK][2]*(1-.7*sst(.05,.3,pwDepth.value)),Fs=flexF(),pop=Math.min(1.5,.5*flexRbN(v))*sst(0,.05,r)*(1-sst(.1,.32,r));
+    const load=gear?0:sst(.12,.75,.92*ti),press=PRS[pressK][2]*(1-.7*sst(.05,.3,stPw())),Fs=flexF(),pop=Math.min(1.5,.5*flexRbN(v))*sst(0,.05,r)*(1-sst(.1,.32,r));
     riderM.position.set(0,0,0);riderM.rotation.set(0,yaw,-lean,"YXZ");
     const puff=stPowder(step,period,v,peak);
-    RIG.update(step,{powder:pwDepth.value,pw:puff,studioRate:peak*c*2*Math.PI/period,v,v2:1,lean,phi:gear?ln:lean,s:side,ti,snL:load,snk:load*snV(v)*A.snk,vP:v,prs:press*sst(.12,.62,r)*(1-sst(.86,1,r)),pop:press*pop,flx:flexLk(Fs,v),chat:skbFlut(v,pwDepth.value),ld:ti,dc:ti*.86,
+    RIG.update(step,{powder:stPw(),pw:puff,studioRate:peak*c*2*Math.PI/period,v,v2:1,lean,phi:gear?ln:lean,s:side,ti,snL:load,snk:load*snV(v)*A.snk,vP:v,prs:press*sst(.12,.62,r)*(1-sst(.86,1,r)),pop:press*pop,flx:flexLk(Fs,v),chat:skbFlut(v,stPw()),ld:ti,dc:ti*.86,
       c:bog?.25+.44*ti:gear?.26+.5*ti+.12*Math.exp(-((ln/.25)**2)):.35-.06*ti+.3*Math.exp(-((ln/.3)**2)),cr:-yaw*.5,fw:.53,ea:lean,cs:0,ps:0,
       plant:{side:side||1,k:Math.sin(Math.PI*Math.min(1,r*4))},sk:0,tk:0,air:0,bk:0,grab:0,sit:0,ph:0,
       bal:gear?tb=>{const a=(phase-tb/period)*2*Math.PI,p=peak*Math.tanh(2.2*Math.sin(a))/.9757;return{phi:p,yaw:-.39*Math.cos(a)}}:null}); // v806：tb 秒 前の 板の 動き（体の バランスの 計算に）
     riderM.updateMatrixWorld(true);let low=Infinity;
     for(const m of RIG.gear())for(const p of gearCorners(m))low=Math.min(low,gcV.copy(p).applyMatrix4(m.matrixWorld).y);
-    riderM.position.y=.005-(puff?puff.sink+Math.max(0,low):low)+(press?hopArc((r<.5?r:r-1)*period/2+.2,(r<.5?r:r-1)*period/2>-.2?flexHopN(v,1)*(1-sst(.03,.2,pwDepth.value)):0):0);
-    grid.visible=!pwDepth.value;grid.position.z=-stDistance;shade.rotation.z=yaw;
+    riderM.position.y=.005-(puff?puff.sink+Math.max(0,low):low)+(press?hopArc((r<.5?r:r-1)*period/2+.2,(r<.5?r:r-1)*period/2>-.2?flexHopN(v,1)*(1-sst(.03,.2,stPw())):0):0);
+    grid.visible=!stPw();grid.position.z=-stDistance;shade.rotation.z=yaw;
     const w=stView.clientWidth,h=stView.clientHeight;if(!w||!h)return;
     if(stCam.aspect!==w/h||stView.dataset.size!==w+"x"+h){
       stView.dataset.size=w+"x"+h;stRenderer.setSize(w,h,false);stCam.aspect=w/h;stCam.updateProjectionMatrix();
     }
     riderM.updateMatrixWorld(true);stLook(orbit*Math.PI/180,lean,dt);
-    $("#stPhase").textContent=(pwDepth.value?Math.round(puff.sink*100)+" cm 沈下 ｜ ":"")+(gear?(s>=0?"ヒール":"トゥ"):(s>=0?"左":"右"))+" ・ "+stageNames[r<.055||r>.945?0:r<.15?1:r<.32?2:r<.66?3:4];
-    studioSnow(s,yaw,pwDepth.value,v,puff);
+    $("#stPhase").textContent=(stPw()?Math.round(puff.sink*100)+" cm 沈下 ｜ ":"")+(gear?(s>=0?"ヒール":"トゥ"):(s>=0?"左":"右"))+" ・ "+stageNames[r<.055||r>.945?0:r<.15?1:r<.32?2:r<.66?3:4];
+    studioSnow(s,yaw,stPw(),v,puff);
     if(marking)drawMarked(s);else stRenderer.render(stWorld,stCam);
   }
   // ===== 🎮 ゲームパッド（v734）：フリーラン・リプレイ・リフトを コントローラーで（毎フレーム 読む）=====
