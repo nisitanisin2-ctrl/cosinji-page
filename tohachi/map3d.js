@@ -7402,7 +7402,8 @@ void main(){ float b=vD.x*.5, s=0.;
   const UPW=[2.6,1.35], UPK={k:1}; // UPK.k＝0 で 直す 前の 登り（v795 と 比べる テストだけが 使う）
   function frPush(sy,dt,up=0){ const sw=frSkW(); if(sw>0) FR.skPh=(FR.skPh+dt/(1.1+.03*FR.v))%2; const q=FR.skPh%1, pu=gear===1?xcBump(q,.24,.44)/.22:xcPu(q);
     const f=3.1*Math.max(0,1-FR.v/13)*frTq(), c=UPW[gear===1?1:0]/Math.max(.45,FR.v), k=up>0?sst(.01,.06,up)*UPK.k:0;
-    return sy*(f+Math.min(0,c-f)*k)*(1-sw+sw*(.4+.6*pu)); }
+    const both=gear===1&&up>0?1-sst(.22,.36,up)*UPK.k:1; // v826：スノボは 両足が 板に ついて いるので、急な 上り（画面の 坂 約12〜20°から）では こげない（勢いだけで 登る）
+    return sy*(f+Math.min(0,c-f)*k)*(1-sw+sw*(.4+.6*pu))*both; }
   // ===== 動き（1/90 秒ずつ）=====
   // ===== 慣性で とぶ（v727。v728：滑る 人 60kg で 計算しなおし）=====
   //  雪が 体を 押し上げる 力 N ＝ 60kg ×（9.8 ＋ 雪の 上下の 曲がり×横の 速さ²）× cos(坂)。
@@ -7592,6 +7593,9 @@ void main(){ float b=vD.x*.5, s=0.;
       FR.skid=Math.max(FR.skid,smear);
     }
     if(inP){ clearEdge(); frPipeStep(dt,pp); return; } // ハーフパイプの 中
+    // v826：スノボも 上り坂で 曲がる ときは、スキーの 板と 同じ だけ エッジが 雪を 切って 速さが へる（le と 同じ 式。前は 軽く、弧で 上へ むかうと スキーより 高く 登れた）。下り・平らは 前の まま
+    const upCut=()=>{ if(!bdN) return 0; const up=sst(0,.1,sW)*UPK.k; if(!up) return 0; const al=Math.abs(FR.w*FR.v)*wq, cx=Math.max(0,Math.abs(FR.w)-FR.v*tk/(CVR*deck().period*skS.per))*FR.v;
+      return up*Math.max(0,al*(CVL[0]+CVL[1]*Math.min(1.5,al/(12.3*tk))**2*sst(5,11,FR.v))+.35*cx-.035*al-.45*Math.max(0,dem-ag)); };
     // v732：カービングの 板：エッジが 雪を 切る じゃま（le：強い ターンほど ふえる）。v740：＋半径 CVR より 急な ぶんの 横すべり（横の 力の 35% で へる）
     let le=0; if(cv&&!FR.air){ const al=Math.abs(FR.w*FR.v)*wq; le=al*(CVL[0]+CVL[1]*Math.min(1.5,al/(12.3*tk))**2*sst(5,11,FR.v))+.35*cvX; }
     FR.pv=null; FR.pipe=FR.pa?FR.pa.o:null;
@@ -7611,7 +7615,7 @@ void main(){ float b=vD.x*.5, s=0.;
     FR.climb=(FR.climb||0)+(climb-(FR.climb||0))*(1-Math.exp(-dt*7));
     let a;
     if(FR.air){ a=0; if(FR.avh==null) FR.avh=FR.pa?Math.hypot(FR.pa.vx,FR.pa.vz):FR.v/Math.sqrt(1+s*s); FR.avh*=Math.max(0,1-airKd(FR.dk)*Math.hypot(FR.avh,FR.vt||0)*dt); } // 空中：空気の 抵抗だけ（60kg）
-    else { a=-FRG*sg/Math.sqrt(1+sg*sg)-(FR.v>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*FR.v*FR.v-(cv?le:.035*Math.abs(FR.w)*wq*FR.v)-Math.min(7,.45*Math.max(0,dem-ag)); // 坂・雪・空気・横すべり（v710：雪と 空気の じゃまを 少し 軽く。よく すべる。v732：カービングの 板は 横すべり なし、エッジが 雪を 切る じゃまだけ）
+    else { a=-FRG*sg/Math.sqrt(1+sg*sg)-(FR.v>.05?FRG*.03*deck().drag:0)-KD*deck().drag*(CDA.up-(CDA.up-CDA.tuck)*Math.max(0,sy))*FR.v*FR.v-(cv?le:.035*Math.abs(FR.w)*wq*FR.v+upCut())-Math.min(7,.45*Math.max(0,dem-ag)); // 坂・雪・空気・横すべり（v710：雪と 空気の じゃまを 少し 軽く。よく すべる。v732：カービングの 板は 横すべり なし、エッジが 雪を 切る じゃまだけ）
       // 谷底の荷重増加で雪面抵抗が増える。上りでは減速に合わせてタックを解く。
       if(skN){ // v814：ずれる ぶんの じゃま・ふるえで にげる 力（ものさしの 板との 差）・はね返りの 強い 板は 切りかえで 少し 前へ ぬける（ものさしの 板では どれも 0）
         a-=.24*skSl*Math.abs(FR.w)*FR.v+.5*(skbChat(skS,FR.v,soft)-skbChat(SKB0,FR.v,soft)); if(skR>1) a+=.9*Math.min(1.6,skR-1)*FR.prs.pop*sst(5,11,FR.v)*(1-Math.min(1,2.5*soft)); }
