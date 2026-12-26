@@ -1433,7 +1433,7 @@ small{ font-size:max(.75rem, .83em); }
 #studio :is(#stExit,.st-play>:not(input),.st-row select){font:600 14px sans-serif;color:#f2f8ff;background:#213f5e;border:1px solid #45617b;border-radius:10px;padding:5px 8px;min-height:38px;min-width:0;cursor:pointer}
 #studio :is(#stExit,#stPlay){background:#93e6f8;color:#092b45;border-color:transparent;white-space:nowrap}
 #studio :is(button,select,summary,input):focus-visible{outline:2px solid #fff;outline-offset:1px}
-#stTabs{display:grid;grid-template-columns:repeat(4,1.15fr) .75fr;gap:3px;padding:3px;border-radius:13px;background:#0a1c2e}
+#stTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;border-radius:13px;background:#0a1c2e}
 #stTabs button{min-height:38px;padding:0 2px;border:0;border-radius:10px;background:none;color:#b9d0e4;font:700 14px sans-serif;cursor:pointer}
 #stTabs button[aria-selected=true]{background:#93e6f8;color:#092b45}
 .st-pane{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -2505,7 +2505,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  <div class="stwrap" data-tab="gear">
  <header><strong id="studioTitle">すべりの設定</strong><button type="button" id="stExit">完了</button></header>
  <div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
- <div id="stTabs" role="tablist" aria-label="設定の種類"><button type="button" role="tab" id="stT-gear" data-t="gear" aria-controls="stP-gear" aria-selected="true">板と雪</button><button type="button" role="tab" id="stT-ctl" data-t="ctl" aria-controls="stP-ctl" aria-selected="false" tabindex="-1">操作</button><button type="button" role="tab" id="stT-look" data-t="look" aria-controls="stP-look" aria-selected="false" tabindex="-1">景色</button><button type="button" role="tab" id="stT-form" data-t="form" aria-controls="stP-form" aria-selected="false" tabindex="-1">フォーム</button><button type="button" role="tab" id="stT-col" data-t="col" aria-controls="stP-col" aria-selected="false" tabindex="-1">色</button></div>
+ <div id="stTabs" role="tablist" aria-label="設定の種類"><button type="button" role="tab" id="stT-gear" data-t="gear" aria-controls="stP-gear" aria-selected="true">板と雪</button><button type="button" role="tab" id="stT-ctl" data-t="ctl" aria-controls="stP-ctl" aria-selected="false" tabindex="-1">操作</button><button type="button" role="tab" id="stT-look" data-t="look" aria-controls="stP-look" aria-selected="false" tabindex="-1">景色</button><button type="button" role="tab" id="stT-form" data-t="form" aria-controls="stP-form" aria-selected="false" tabindex="-1">フォーム</button><button type="button" role="tab" id="stT-col" data-t="col" aria-controls="stP-col" aria-selected="false" tabindex="-1">ウェア</button></div>
  <div class="st-pane" id="stP-gear" role="tabpanel" aria-labelledby="stT-gear">
   <div class="st-row"><span id="stGearL">種目</span><div class="st-seg" id="stGear" role="group" aria-labelledby="stGearL"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
   <label class="st-row"><span>板</span><select id="stDeck"></select></label>
@@ -2522,7 +2522,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <div class="st-row" id="stVibRow" hidden><span id="stVibL">振動<small>板を押しきった時や、転んだ時</small></span><div class="st-seg" id="stVib" role="group" aria-labelledby="stVibL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">あり</button></div></div>
  </div>
  <div class="st-pane" id="stP-look" role="tabpanel" aria-labelledby="stT-look" hidden>
-  <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label>
+  <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ（ななめ後ろ）</option><option>ジオラマ（真後ろ）</option></select></label>
   <label class="st-row"><span>空と光</span><select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label>
   <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
   <div class="st-row"><span id="stNpcL">ほかのスキーヤー<small>一般のスキーヤーとボーダーがコースを滑ります</small></span><div class="st-seg" id="stNpc" role="group" aria-labelledby="stNpcL"><button type="button" data-v="0" aria-pressed="false">オフ</button><button type="button" data-v="1" aria-pressed="false">オン</button></div></div>
@@ -2531,6 +2531,9 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
  </div>
  <div class="st-pane" id="stP-col" role="tabpanel" aria-labelledby="stT-col" hidden>
   <div class="st-row"><span id="stGear2L">種目</span><div class="st-seg" id="stGear2" role="group" aria-labelledby="stGear2L"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
+  <label class="st-row"><span>上着の形</span><select id="stWearJ"><option value="0">標準</option><option value="1">スリム（フードなし）</option><option value="2">ルーズ（ゆったり）</option><option value="3">ダウン（もこもこ）</option><option value="4">ロング（後ろが長い）</option></select></label>
+  <label class="st-row"><span>ズボンの形</span><select id="stWearP"><option value="0">標準</option><option value="1">スリム（細め）</option><option value="2">ワイド（太め）</option></select></label>
+  <div class="st-row"><span>色</span></div>
   <div class="st-parts" id="stPart" role="group" aria-label="色を変える所"></div>
   <div id="stSws"></div>
   <button type="button" class="st-back" id="stColRs"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> もとの色にもどす</button>
@@ -2991,7 +2994,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <div class="set-list rc-list" id="rcList" role="tabpanel" aria-labelledby="rcTabSki"></div>
     </div>
     <div class="btnrow"><button type="button" class="btn ghost" id="rcReset">もとの 色に もどす</button></div>
-    <p class="dsg-note">ひざは ズボン、ひじは 服と 同じ 色に なります（スノボの 肩は 紺の まま です）。いま すべって いる 人にも すぐ つきます。3Dマップの「すべりの設定」→「色」でも、見本の 人を 見ながら かえられます。</p>
+    <p class="dsg-note">ひざは ズボン、ひじは 服と 同じ 色に なります（スノボの 肩は 紺の まま です）。いま すべって いる 人にも すぐ つきます。3Dマップの「すべりの設定」→「ウェア」でも、見本の 人を 見ながら かえられます。</p>
   </section>
   <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
     <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
@@ -3070,11 +3073,11 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg>目線</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg>遠く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>ジオラマ</span></div>
         <div>
           <dl class="ht-dl">
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg></span></dt><dd><b>見る位置</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線 → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg> 近く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg> 遠く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg> ジオラマ</dd>
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg></span></dt><dd><b>見る位置</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線 → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg> 近く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg> 遠く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg> ジオラマ → 真後ろ（ジオラマを真後ろから）</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg></span></dt><dd><b>道具</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-swap"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> スノーボード</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-speed"/></svg></span></dt><dd><b>速さ</b>　ゆっくり → ふつう → はやい</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは基本・技術選・レース・ボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b>・<b>色</b>（人の服・ゴーグル・板など）の5つの見出しで変えられます。変更はこの端末に保存されます。
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b>・<b>ウェア</b>（上着・ズボンの形と、服・ゴーグル・板などの色）の5つの見出しで変えられます。変更はこの端末に保存されます。
               <details class="ht-fine"><summary>フォームの詳しい調整</summary>
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
@@ -3640,7 +3643,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=32f2a871"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=4ab68381"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 

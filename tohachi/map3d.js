@@ -387,6 +387,27 @@ function build3D(THREE,img,litImg,forImg,treImg){
     for(let j=1;j<h-1;j++)for(let i=0;i<w;i++){const k=j*w+i;a[k]=(b[k-w]+2*b[k]+b[k+w]+2)>>2}
     return DEV.a=a;
   }
+  // v823：氷ノ山の 頂上は ゆるい 所が 長く、40cm 以上の 新雪では 動けない。頂上から つづく ゆるい 所（坂が はじまる まで）は 新雪を なくす。
+  //  頂上から 広がって、24m の はばで 見た 坂が TOPS（度）より きつい 所で 止まる。on で なくす・off で もとに。DEV（家・道路）の 表に かさね、雪の 色の 表（DEV.rg の 緑）も そろえる
+  const TOP_CM=40, TOPS=15, TOPR=345;
+  function devTop(on){
+    if(!EXTon||!DEV.a||DEV.top===on)return;
+    const w=DEV.w,X0=-494-DEV.x,Y0=1292-DEV.y,R=Math.ceil(TOPR/M),n=2*R+1,q=(i,j)=>(Y0+j-R)*w+X0+i-R,out=(i,j)=>i<0||j<0||i>=n||j>=n||X0+i-R<1||Y0+j-R<1||X0+i-R>w-2||Y0+j-R>DEV.h-2;
+    if(!DEV.topA){
+      let a=new Uint8Array(n*n);const st=[R*n+R],e=3,t=Math.tan(TOPS*Math.PI/180)*2*e*M;a[st[0]]=1;
+      const ok=(i,j)=>{if(out(i,j)||Math.hypot(i-R,j-R)>R-4)return false;const x=X0+DEV.x+i-R,y=Y0+DEV.y+j-R;return Math.hypot(i-R,j-R)<5||Math.hypot(elev(x+e,y)-elev(x-e,y),elev(x,y+e)-elev(x,y-e))<t};
+      while(st.length){const k=st.pop(),i=k%n,j=(k-i)/n;for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const I=i+u,J=j+v,o=J*n+I;if(I>=0&&J>=0&&I<n&&J<n&&!a[o]&&ok(I,J)){a[o]=1;st.push(o)}}}
+      // 小さな 島や ぎざぎざを ならして、ふちを なめらかに
+      const box=(r,f)=>{const S=new Float64Array((n+1)*(n+1)),b=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)S[(j+1)*(n+1)+i+1]=a[j*n+i]+S[j*(n+1)+i+1]+S[(j+1)*(n+1)+i]-S[j*(n+1)+i];
+        for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x0=Math.max(0,i-r),x1=Math.min(n,i+r+1),y0=Math.max(0,j-r),y1=Math.min(n,j+r+1);b[j*n+i]=f((S[y1*(n+1)+x1]-S[y0*(n+1)+x1]-S[y1*(n+1)+x0]+S[y0*(n+1)+x0])/((x1-x0)*(y1-y0)))}a=b};
+      box(4,v=>v>.42?1:0);box(2,v=>v>.5?1:0);box(1,v=>Math.round(255*v));
+      DEV.topA=a;DEV.top0=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(!out(i,j))DEV.top0[j*n+i]=DEV.a[q(i,j)];
+    }
+    DEV.top=on;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(DEV.topA[j*n+i]&&!out(i,j)){const v=on?Math.max(DEV.top0[j*n+i],DEV.topA[j*n+i]):DEV.top0[j*n+i];DEV.a[q(i,j)]=v}
+    devRG();
+  }
+  function devRG(){const g=DEV.rg;if(!g)return;const {data:d,width:W,height:H}=g.image;for(let j=0;j<H;j++)for(let i=0;i<W;i++)d[(j*W+i)*2+1]=DEV.a[j*DEV.w+i];g.needsUpdate=true}
   // 地図の 座標で 0..1（1 は 家・道路・集落）
   function devAt(x,y){
     const a=devLoad(),w=DEV.w,u=x-DEV.x-.5,v=y-DEV.y-.5,i=Math.floor(u),j=Math.floor(v);
@@ -513,15 +534,15 @@ function build3D(THREE,img,litImg,forImg,treImg){
       if(!edge&&(n<small||n<town&&rimDev>.6*rim))for(let r=0;r<n;r++)pwField[q[r]]=0;
     }
   }
-  // コースの はしで 雪が 丸く もちあがる。深い 雪ほど 長い 波に する。
+  // 圧雪との 境目（v823）：約 0.5m で 新雪の 深さの 分だけ 高く なる（前は 2〜3m かけて なだらかに 上がり、段に 見えなかった）。深い 雪ほど 長い 波に する。
   function pwBase(x,z,d=pwDepth.value){
     const u=(x/M+W2)*2+20,v=(z/M+H2)*2+20,i=Math.floor(u),j=Math.floor(v);
     let k=1;
     if(i>=0&&i<pwW-1&&j>=0&&j<pwH-1){
       const n=j*pwW+i,a=u-i,b=v-j;
-      k=sst(.19,.71,((1-b)*((1-a)*pwField[n]+a*pwField[n+1])+b*((1-a)*pwField[n+pwW]+a*pwField[n+pwW+1]))/255);
+      k=sst(.42,.56,((1-b)*((1-a)*pwField[n]+a*pwField[n+1])+b*((1-a)*pwField[n+pwW]+a*pwField[n+pwW+1]))/255);
     }else{
-      const e=devAt(x/M+W2,z/M+H2);if(e>.1)k=1-sst(.1,.6,e); // 広い 地図の 家・道路・集落
+      const e=devAt(x/M+W2,z/M+H2);if(e>.1)k=1-sst(.29,.41,e); // 広い 地図の 家・道路・集落
     }
     if(!k)return 0;
     const f=.61-.62*d;
@@ -892,7 +913,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
   }
   function pwReplay(a,i){
     const d=pwRecorded(a[i*RN+47]);
-    if(pwDepth.value!==d){if(d&&!pwReady)pwBuild();pwDepth.value=d;if(pwSheet){pwSheet.mesh.visible=false;pwSheet.x=Infinity}}
+    if(pwDepth.value!==d){if(d&&!pwReady)pwBuild();pwDepth.value=d;devTop(d*100>=TOP_CM);if(pwSheet){pwSheet.mesh.visible=false;pwSheet.x=Infinity}}
     if(i<pwLast){pwBook=null;pwLast=-1}
     for(let k=pwLast+1;k<=i;k++){
       const o=k*RN;
@@ -1019,6 +1040,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       // 新雪の 上には、もとの 地面の こまかい まだらや 圧雪の すじを 描かない。
       sh.fragmentShader=sh.fragmentShader.replace(/float reliefEnd=[\s\S]*?float hi=smoothstep\(450\./,"float hi=smoothstep(450.");
       sh.fragmentShader=`uniform sampler2D pwCut,pwMark8,pwGrit;
+        uniform vec2 pwCenter;
         uniform vec4 pwNear,pwSun;
         varying float thickness;
         varying vec4 pwAt4;
@@ -1133,6 +1155,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
         snow*=mix(vec3(1.),vec3(.92,.96,1.),.7*shade);
         snow*=mix(vec3(1.),vec3(.77,.88,1.),weight*(1.-sunlit)*.55);
         snow*=powder;
+        // v823：圧雪との 境目の 段は 横の 面なので 少し 青く（白い 雪の 上でも 段が 見える）。まわり 41m の 薄く なる 所は のぞく
+        vec2 toC=pwAt4.xz-pwCenter;float far41=1.-smoothstep(841.,1681.,dot(toC,toC)),bank=clamp(thickness/max(.01,pwDepth*max(far41,.05)),0.,1.);
+        snow*=mix(vec3(1.),vec3(.70,.80,.94),.8*smoothstep(.02,.3,bank)*(1.-smoothstep(.62,.95,bank))*smoothstep(.1,.5,far41)*smoothstep(.04,.2,pwDepth));
         float hi=smoothstep(450.`);
     };
     const mesh=new THREE.Mesh(new THREE.BufferGeometry(),mat);
@@ -1305,9 +1330,9 @@ function build3D(THREE,img,litImg,forImg,treImg){
       float fresh=0.;
       if(pwDepth>0.){
         vec2 grid=(vWxz/uPwM+uPwOrigin)*2.+20.5;
-        fresh=smoothstep(.19,.71,texture2D(pwMap,grid/vec2(1940.,1000.)).r)*(1.-sea);
+        fresh=smoothstep(.42,.56,texture2D(pwMap,grid/vec2(1940.,1000.)).r)*(1.-sea);
         // 広い 地図：緑の チャンネルは 家・道路・集落（新雪 なし）
-        if(uLandOn>1.5) fresh*=1.-smoothstep(.1,.6,texture2D(uLand,vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y))*uLmap).g);
+        if(uLandOn>1.5) fresh*=1.-smoothstep(.29,.41,texture2D(uLand,vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y))*uLmap).g);
       }
       vec3 snow=vec3(.88,.919,.985)*(.95+.05*smoothstep(.04,.35,l));
       float groom=smoothstep(.025,.94,pst);
@@ -1414,7 +1439,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
       w=mix(w,vec3(.050,.082,.066),.8*tShd*(1.-woods)*(1.-sea));
       diffuseColor.rgb=mix(c,w,uSnow); snowAmt=open*uSnow;
       if(uPwShow>.5){ vec2 gu=((vWxz/uPwM+uPwOrigin)*2.+20.5)/vec2(1940.,1000.);
-        if(all(greaterThan(gu,vec2(0.)))&&all(lessThan(gu,vec2(1.)))){ float pf=smoothstep(.19,.71,texture2D(pwMap,gu).r)*(1.-sea), eg=1.-smoothstep(0.,1.6*fwidth(pf)+1e-4,abs(pf-.5));
+        if(all(greaterThan(gu,vec2(0.)))&&all(lessThan(gu,vec2(1.)))){ float pf=smoothstep(.42,.56,texture2D(pwMap,gu).r)*(1.-sea), eg=1.-smoothstep(0.,1.6*fwidth(pf)+1e-4,abs(pf-.5));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.56,1.),.5*pf); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.04,.28,.74),.85*eg); snowAmt*=1.-.6*pf; } } }`); }
   const winterMat=(map,U)=>{ const m=new THREE.MeshLambertMaterial({map}); m.userData.U=U; m.onBeforeCompile=winterOBC; return m; };
   const blankTex=new THREE.DataTexture(new Uint8Array([214,224,236,255]),1,1); blankTex.needsUpdate=true;
@@ -1959,7 +1984,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     for(const c of chunks){ const A=c.mesh.geometry.attributes.normal; let q=0; // まんなかの ふちの 明るさを、となりと 同じに
       for(let j=c.j0;j<c.j0+c.ny;j++) for(let i=c.i0;i<c.i0+c.nx;i++){ bNor(i+I0,j+J0,A.array,q*3); q++; } A.needsUpdate=true; }
     for(let j=0;j<gh;j++) for(let i=0;i<gw;i++) bNor(i+I0,j+J0,nor,(j*gw+i)*3);
-    EXTon=true; return true; }
+    EXTon=true; devLoad(); devTop(pwDepth.value*100>=TOP_CM); return true; }
   // かたまりの 網（s＝何点ごと。1＝ぜんぶ）。ふちは いつも ぜんぶの 点
   //  v793：点の 番号と 表を 先に 数えて じかに 書く（滑って いる 途中で 作っても 引っかからない）
   function xcGeo(c,s){
@@ -2028,7 +2053,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     imgQ("img/ext/ext_f.png",BXo.w*2-2,BXo.h*2-2).then(im=>{ if(!im) return; const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
       XF=new Uint8Array(W*H); for(let i=0;i<W*H;i++) XF[i]=d[i*4];
       const D=devLoad(), RG=new Uint8Array(W*H*2); for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const k=j*W+i; RG[k*2]=XF[k]; RG[k*2+1]=D[j*DEV.w+i]; } // 赤：林、緑：家・道路・集落（同じ 1 単位の 目）
-      const t=new THREE.DataTexture(RG,W,H,THREE.RGFormat); t.unpackAlignment=1; t.minFilter=t.magFilter=THREE.LinearFilter; t.needsUpdate=true; U.uLand.value=t; U.uLandOn.value=2; miniBgX=null; needDraw=true; }); // 林と 雪の 色わけ
+      const t=new THREE.DataTexture(RG,W,H,THREE.RGFormat); t.unpackAlignment=1; t.minFilter=t.magFilter=THREE.LinearFilter; t.needsUpdate=true; DEV.rg=t; devTop(pwDepth.value*100>=TOP_CM); U.uLand.value=t; U.uLandOn.value=2; miniBgX=null; needDraw=true; }); // 林と 雪の 色わけ
     [["ハチ北",300,-230],["ハチ高原",-120,250],["氷ノ山国際",-150,1000]].forEach(([t,x,y])=>LABELS.push({d:mk(t,"area"),p:P3(x,y,45)}));
     innerU.uFad.value.set(IX0-1e5,IZ0-1e5,IX1,IZ1+1e5); innerU.uBlend.value=60; } // まんなかは 東の はしだけ 林の 色わけを うすく。写真の つなぎは みじかく
   // 林らしさ（地図の 座標）
@@ -5834,12 +5859,12 @@ void main(){ float b=vD.x*.5, s=0.;
       for(let i=0;i<p.count;i++){ const k=Math.round(p.getX(i)*1e5)+","+Math.round(p.getY(i)*1e5)+","+Math.round(p.getZ(i)*1e5); let a=M.get(k); if(!a) M.set(k,a=[]); a.push(i); }
       for(const a of M.values()){ if(a.length<2) continue; let x=0, y=0, z=0; for(const i of a){ x+=nr.getX(i); y+=nr.getY(i); z+=nr.getZ(i); } const l=Math.hypot(x,y,z)||1; for(const i of a) nr.setXYZ(i,x/l,y/l,z/l); } return g; }
     // 先が 細く なる カプセル：関節の 間 L、−Y の はし a・まん中 m・+Y の はし b（はしは 関節の 中心で まるい）。k＝色の 役
-    function limbG(L,a,m,b,k){ const h=L/2, P=[], c=2*m-.5*(a+b);
+    function limbG(L,a,m,b,k,qu=0){ const h=L/2, P=[], c=2*m-.5*(a+b); // qu＝ダウンの ふくらみ（m。約5cm ごと）
       for(let i=0;i<=3;i++){ const t=(i/3-1)*Math.PI/2; P.push(new THREE.Vector2(a*Math.cos(t),-h+a*Math.sin(t))); }
       for(let i=1;i<24;i++){
         const u=i/24, r=a*(1-u)*(1-u)+2*c*u*(1-u)+b*u*u;
         const crease=.0038*Math.sin(u*36)*(Math.exp(-((u-.87)**2)/.021)+.72*Math.exp(-((u-.2)**2)/.023));
-        P.push(new THREE.Vector2(r+crease,-h+L*u));
+        P.push(new THREE.Vector2(r+(qu?qu*(1-sst(.66,.8,u))*(Math.abs(Math.sin(Math.PI*u*L/.052))-.35):crease),-h+L*u));
       }
       for(let i=0;i<=3;i++){ const t=i/3*Math.PI/2; P.push(new THREE.Vector2(b*Math.cos(t),h+b*Math.sin(t))); }
       return role(new THREE.LatheGeometry(P,18),k); }
@@ -5862,8 +5887,8 @@ void main(){ float b=vD.x*.5, s=0.;
     // 上着：腰の 関節が 原点。輪切りの 形（高さ, 半径）を まわし、横に 広く・前後に うすく（首の まわりは まるく）。hw＝腰〜すその 横はばを 細くする わりあい（v784：足の つけねに 合わせる。むねは そのまま）。色の 役は 高さと 向きで。上も 下も とじる
     //  v731：えりは 低く（あごが 見える）、その 上は 首（はだ。頭の 中で とじる）
     function jacketGeo(D,tu){ const ns=48, P=[], RL=[], I=[], pr=[];
-      D.prof.forEach((q,j)=>{ const p=D.prof[j-1]; if(p){ const k=Math.ceil((q[0]-p[0])/.032); for(let i=1;i<k;i++) pr.push([p[0]+(q[0]-p[0])*i/k,p[1]+(q[1]-p[1])*i/k]); } pr.push(q); }); // 色の さかいが ぎざぎざに ならない よう 輪を こまかく
-      pr.forEach(([y,r])=>{ const k=sst(.46,.53,y), sx=(D.sx+(1-D.sx)*k)*(1-D.hw*(1-sst(-.02,.22,y))), sz=D.sz+(1-D.sz)*k; const yy=y+tu*sst(.1,.32,y); for(let i=0;i<=ns;i++){ const a=Math.PI+i/ns*Math.PI*2, s=Math.sin(a), c=Math.cos(a); P.push(r*s*sx,yy,r*c*sz); RL.push(D.col(y,s,c)); } }); // v735：むねから 上は tu だけ 上へ（色・形は もとの 高さで）
+      D.prof.forEach((q,j)=>{ const p=D.prof[j-1]; if(p){ const k=Math.ceil((q[0]-p[0])/(D.qu?.0095:.032)); for(let i=1;i<k;i++) pr.push([p[0]+(q[0]-p[0])*i/k,p[1]+(q[1]-p[1])*i/k]); } pr.push(q); }); // 色の さかいが ぎざぎざに ならない よう 輪を こまかく
+      pr.forEach(([y,r])=>{ const k=sst(.46,.53,y), sx=(D.sx+(1-D.sx)*k)*(1-D.hw*(1-sst(-.02,.22,y))), sz=D.sz+(1-D.sz)*k; const yy=y+tu*sst(.1,.32,y), lo=D.tail?D.tail*(1-sst(D.prof[0][0],.06,y)):0; if(D.qu&&r>.05) r+=D.qu*(Math.abs(Math.sin(Math.PI*(y+.02)/.066))-.35)*(1-sst(.42,.49,y))*sst(D.prof[0][0],D.prof[0][0]+.03,y); for(let i=0;i<=ns;i++){ const a=Math.PI+i/ns*Math.PI*2, s=Math.sin(a), c=Math.cos(a); P.push(r*s*sx,yy-lo*(.5-.5*c*Math.min(1,r/.09)),r*c*sz); RL.push(D.col(y,s,c)); } }); // v735：むねから 上は tu だけ 上へ（色・形は もとの 高さで）
       for(let j=0;j<pr.length-1;j++) for(let i=0;i<ns;i++){ const a=j*(ns+1)+i, b=a+ns+1; I.push(a,a+1,b, a+1,b+1,b); }
       const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(P,3)); g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(P.length),3)); g.setIndex(I); g.computeVertexNormals(); g.userData.r=Uint8Array.from(RL);
       const nr=g.attributes.normal; for(let j=0;j<pr.length;j++){ const a=j*(ns+1), b=a+ns, x=nr.getX(a)+nr.getX(b), y=nr.getY(a)+nr.getY(b), z=nr.getZ(a)+nr.getZ(b), l=Math.hypot(x,y,z)||1; nr.setXYZ(a,x/l,y/l,z/l); nr.setXYZ(b,x/l,y/l,z/l); } // せなかの 合わせ目を なめらかに
@@ -5905,21 +5930,36 @@ void main(){ float b=vD.x*.5, s=0.;
       for(const sd of [0,1]){ const w=x=>sd?2*Math.PI-x:x; const c=x=>{ const a=w(x), m=mid(x), u=sst(1.2,1.42,x); return {h:.0205-.0045*u,t:.005-.0022*sst(1.34,1.45,x),f:(y,d)=>at(a,m+y,d)}; }; G.push(sd?bandG(1.45,1.06,12,sec(8),c):bandG(1.06,1.45,12,sec(8),c));
         const x=w(1.8), p=hSurf(x,-.0065,.0018); G.push(role(new THREE.BoxGeometry(.0085,.0375,.005).rotateY(x).translate(p.x,p.y,p.z),8)); }
       return G; };
+    // 服の 形（v823：上着・ズボンの 形を えらべる ように、体から 分けた）。D＝SKI_D・BRD_D か、wearD が かえた もの
+    function shapes(D){ const [lt,ls]=LEG, tu=.01, two=f=>[f(0),f(1)];
+      // 上着：背骨の 3つの 骨（腰・おなか・むね）で 曲がる・ねじれる（スキン）。腰の 骨が 腰の 関節（原点）、おなか 12cm 上、むね さらに 16cm 上
+      const hk=D.hood==null?1:D.hood, hood=hk?[role(new THREE.TorusGeometry((D.mit?.112:.099)*(1+.35*(hk-1)),(D.mit?.037:.028)*hk,9,28).rotateX(Math.PI/2).scale(1.22,1,1.02).rotateX(-.39).translate(0,.473+tu,-.062),11)]:[];
+      const jg=mg([jacketGeo(D.jk,tu),...hood]), jp=jg.attributes.position, jn=jp.count, si=new Uint16Array(jn*4), sw=new Float32Array(jn*4), py=new Float32Array(jn); // py＝もようの 高さ（もとの 胴の 長さ TU で）
+      for(let i=0;i<jn;i++){ const y=jp.getY(i), lo=y<.2, u=lo?Math.max(0,(y-.01)/.19):Math.min(1,(y-.2)/(.17+tu)), w=u*u*(3-2*u); py[i]=y+(TU-tu)*sst(.1,.32+tu,y)-(D.plain?10:0); si[i*4]=lo?0:1; si[i*4+1]=lo?1:2; sw[i*4]=1-w; sw[i*4+1]=w; } // plain：むね・背中の もようは なし（前の ファスナーだけ）
+      jg.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4)); jg.setAttribute("skinWeight",new THREE.Float32BufferAttribute(sw,4)); jg.setAttribute("patY",new THREE.BufferAttribute(py,1));
+      return {jacket:jg, thigh:two(k=>D.hem?pantThigh(lt,D,k):limbG(lt,...D.th,y=>y>.105/.42*lt&&y<.159/.42*lt?11:2)),
+        shin:two(k=>mg(D.hem?[pantShin(ls,D,k),role(new THREE.CylinderGeometry(.05,.055,D.hem+.05,12).translate(0,ls/2-D.hem/2-.005,0),14)]:[ball(D.kn,-ls/2,D.knR),limbG(ls,...D.sh,y=>y<-.095/.41*ls?11:2),role(new THREE.CylinderGeometry(D.cf[1],D.cf[0],D.cf[2],14).translate(0,ls/2-D.ct,0),2)])),
+        uarm:two(()=>mg([ball(D.shB,-LUA/2,D.shR),limbG(LUA,...D.ua,y=>D.plain?0:Math.abs(y-.012)<.016?10:y>.032&&y<.052?11:D.slv(y,0),D.jk.qu)])),
+        farm:two(()=>mg([ball(D.elB,-LFA/2,D.elR),limbG(LFA,...D.fa,y=>y>.065?11:D.plain?0:Math.abs(y-.044)<.008?10:D.slv(y,1),D.jk.qu)]))}; }
+    // 上着の 形（WJ）と ズボンの 形（WP）。0＝もとの 形。r 胴の 太さ・h 腰から 下の 長さ・a そでの 太さ・hood フード（0 なし）・qu ダウンの ふくらみ・tail 後ろの すその 長さ（前は みじかい ので 脚を 曲げても ももが 出にくい）
+    const WJ=[null,{r:.92,h:.62,a:.87,hood:0,plain:1},{r:1.2,h:1.45,a:1.32,hood:1.4},{r:1.1,h:.72,a:1.24,hood:0,qu:.013,plain:1},{r:1.05,h:1.12,a:1.08,hood:1.15,tail:.17}], WP=[null,.84,1.2];
+    function wearD(D0,j,p){ const w=WJ[j], k=WP[p], D={...D0}, mu=(a,q)=>a.map(x=>x*q);
+      if(w){ D.jk={...D0.jk,qu:w.qu||0,tail:w.tail||0,prof:D0.jk.prof.map(([y,r])=>[y<0?y*w.h:y,r*(1+(w.r-1)*(1-sst(.42,.52,y)))])}; if(w.plain){ const c=D0.jk.col; D.jk.col=(y,s,z)=>y>.5?c(y,s,z):0; D.plain=1; D.shR=D.elR=0; } D.hood=w.hood; D.ua=mu(D0.ua,w.a); D.fa=[D0.fa[0]*w.a,D0.fa[1]*(1+(w.a-1)*.55),D0.fa[2]*Math.min(1,w.a)]; /* そで口は 手袋の 中に 入る 太さ */ D.shB=D0.shB*(1+(w.a-1)*.6); D.elB=D0.elB*w.a; }
+      if(k){ D.th=[D0.th[0]*(1+(k-1)*.5),D0.th[1]*k,D0.th[2]*k]; D.sh=mu(D0.sh,k); D.kn=D0.kn*k; if(D0.hem){ D.sh[3]=D0.sh[3]*(k<1?.95:k); D.fold=D0.fold*(k<1?.6:1.7); } else D.cf=[D0.cf[0]*(k>1?1.05:.97),D0.cf[1]*(k>1?1.07:.97),D0.cf[2]]; if(!D0.hem&&k>1) D.sh=D0.sh.map((r,i,a)=>r*(k-(k-1.04)*i/(a.length-1))); }
+      return D; }
+    // えらんだ 形に 着がえる（同じ なら 何も しない）。色は いまの まま
+    function dress(B,j,p){ j=WJ[j]!==undefined?j:0; p=WP[p]!==undefined?p:0; const key=j+"/"+p; if((B.wear||"0/0")===key) return; B.wear=key; const Q=shapes(wearD(B.D0,j,p));
+      const put=(m,g)=>{ const o=m.geometry; B.geos[B.geos.indexOf(o)]=g; m.geometry=g; o.dispose(); }; put(B.jm,Q.jacket); for(const k of [0,1]) for(const n of ["thigh","shin","uarm","farm"]) put(B[n][k],Q[n][k]); B.pelvis.scale.set(1.12+B.D0.bg,.82,(B.D0.pz||1)+B.D0.bg); if(WJ[j]&&WJ[j].h<1) B.pelvis.scale.multiplyScalar(.84); tint(B); }
     // 体（服・ヘルメット・ゴーグル・手袋）。D：形と 色の 役（pal＝役ごとの はじめの 色）
     function body(par,D){ const [lt,ls]=LEG, tu=.01, B={LT:lt,LS:ls,TU:tu,SHT:.28+tu+SHY,geos:[],pal:D.pal.map(h=>C(h||0))}, o3=()=>{ const o=new THREE.Object3D(); par.add(o); return o; }, G=g=>{ B.geos.push(g); return g; };
-      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.cloth=!!D.hem; B.thigh=[0,1].map(k=>mk(G(D.hem?pantThigh(lt,D,k):limbG(lt,...D.th,y=>y>.105/.42*lt&&y<.159/.42*lt?11:2)),mBody,par)); // もも（腰 → ひざ）
-      B.shin=[0,1].map(k=>mk(G(mg(D.hem?[pantShin(ls,D,k),role(new THREE.CylinderGeometry(.05,.055,D.hem+.05,12).translate(0,ls/2-D.hem/2-.005,0),14)]:[ball(D.kn,-ls/2,D.knR),limbG(ls,...D.sh,y=>y<-.095/.41*ls?11:2),role(new THREE.CylinderGeometry(D.cf[1],D.cf[0],D.cf[2],14).translate(0,ls/2-D.ct,0),2)])),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき。スキー（D.hem＝足首から すそまで）は ひと続きの 布の 筒で、ブーツの 中は 黒（v802：かかとの すき間から ズボンの 色が 見えて いた）
+      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.cloth=!!D.hem; const Q=shapes(D); B.D0=D; B.thigh=Q.thigh.map(g=>mk(G(g),mBody,par)); // もも（腰 → ひざ）
+      B.shin=Q.shin.map(g=>mk(G(g),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき。スキー（D.hem＝足首から すそまで）は ひと続きの 布の 筒で、ブーツの 中は 黒（v802：かかとの すき間から ズボンの 色が 見えて いた）
       B.knee=[o3(),o3()]; B.cuff=[o3(),o3()]; // ひざ・すその 位置（形は すねと いっしょ）
       B.pelvis=mk(G(role(new THREE.SphereGeometry(.15,14,10),2)),mBody,par); B.pelvis.scale.set(1.12+D.bg,.82,(D.pz||1)+D.bg); // v737：スキーは 前後を うすく（上着の 前・うしろから 約2cm はみ出して いた）
-      // 上着：背骨の 3つの 骨（腰・おなか・むね）で 曲がる・ねじれる（スキン）。腰の 骨が 腰の 関節（原点）、おなか 12cm 上、むね さらに 16cm 上
-      const hood=role(new THREE.TorusGeometry(D.mit?.112:.099,D.mit?.037:.028,9,28).rotateX(Math.PI/2).scale(1.22,1,1.02).rotateX(-.39).translate(0,.473+tu,-.062),11);
-      const jg=G(mg([jacketGeo(D.jk,tu),hood])), jp=jg.attributes.position, jn=jp.count, si=new Uint16Array(jn*4), sw=new Float32Array(jn*4), py=new Float32Array(jn); // py＝もようの 高さ（もとの 胴の 長さ TU で）
-      for(let i=0;i<jn;i++){ const y=jp.getY(i), lo=y<.2, u=lo?Math.max(0,(y-.01)/.19):Math.min(1,(y-.2)/(.17+tu)), w=u*u*(3-2*u); py[i]=y+(TU-tu)*sst(.1,.32+tu,y); si[i*4]=lo?0:1; si[i*4+1]=lo?1:2; sw[i*4]=1-w; sw[i*4+1]=w; }
-      jg.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4)); jg.setAttribute("skinWeight",new THREE.Float32BufferAttribute(sw,4)); jg.setAttribute("patY",new THREE.BufferAttribute(py,1));
-      const SP=[new THREE.Bone(),new THREE.Bone(),new THREE.Bone()]; SP[0].add(SP[1]); SP[1].add(SP[2]); SP[1].position.y=.12; SP[2].position.y=.16+tu; B.shX=D.shX||.2;
-      const jm=new THREE.SkinnedMesh(jg,mBody); jm.frustumCulled=false; jm.add(SP[0]); par.add(jm); jm.updateMatrixWorld(true); jm.bind(new THREE.Skeleton(SP)); B.sp=SP; B.torso=SP[2]; par.userData.bones=SP;
-      B.uarm=[0,1].map(()=>mk(G(mg([ball(D.shB,-LUA/2,D.shR),limbG(LUA,...D.ua,y=>Math.abs(y-.012)<.016?10:y>.032&&y<.052?11:D.slv(y,0))])),mBody,par)); // 上の 腕（肩 → ひじ）：肩の 玉 つき
-      B.farm=[0,1].map(()=>mk(G(mg([ball(D.elB,-LFA/2,D.elR),limbG(LFA,...D.fa,y=>y>.065?11:Math.abs(y-.044)<.008?10:D.slv(y,1))])),mBody,par)); // 下の 腕（ひじ → 手）：ひじの 玉 つき
+      const jg=G(Q.jacket), SP=[new THREE.Bone(),new THREE.Bone(),new THREE.Bone()]; SP[0].add(SP[1]); SP[1].add(SP[2]); SP[1].position.y=.12; SP[2].position.y=.16+tu; B.shX=D.shX||.2;
+      const jm=new THREE.SkinnedMesh(jg,mBody); jm.frustumCulled=false; jm.add(SP[0]); par.add(jm); jm.updateMatrixWorld(true); jm.bind(new THREE.Skeleton(SP)); B.jm=jm; B.sp=SP; B.torso=SP[2]; par.userData.bones=SP;
+      B.uarm=Q.uarm.map(g=>mk(G(g),mBody,par)); // 上の 腕（肩 → ひじ）：肩の 玉 つき
+      B.farm=Q.farm.map(g=>mk(G(g),mBody,par)); // 下の 腕（ひじ → 手）：ひじの 玉 つき
       // 手袋：手のひら〜ゆび（+y＝ゆび先、+z＝手のひら）・親ゆび（左手は −x、右手は +x がわ）・そで口 を ひとつの 形に
       B.glove=[0,1].map(k=>{ const sd=k?1:-1, t=new THREE.CapsuleGeometry(.018,.035,3,8); t.rotateZ(-sd*.62); t.rotateX(.45); t.translate(sd*(D.mit?.042:.04),D.mit?.028:.014,.022);
         const p=D.mit?new THREE.SphereGeometry(.05,12,8).scale(.98,1.5,.72).translate(0,.05,.004):new THREE.SphereGeometry(.05,12,8).scale(1.05,1.35,.82).translate(0,.03,.004);
@@ -6712,7 +6752,7 @@ void main(){ float b=vD.x*.5, s=0.;
         pitch:value("pitch")*radB,wide:armSpread*active,
         head:active*u.gaze*radB*Math.tanh(2.2*angle+.3*rate),steady:u.steady*.01};
     }
-    let pt=0; return { B:BB, SB, IN, colors, boots:()=>({ski:SK.map(g=>g.userData.boot),board:BGf.map(f=>f.userData.boot),FB}), gear:()=>gear===1?[BGm]:SK.map(g=>g.children.find(c=>c.isMesh)), bdStyle(){ bdSet(BGm,BGf); }, update(dt,P){ const bd=gear===1, P0=P; P=swMir(P,bd); if(bd) P.bl=blRun(dt,P0); else P.bl=null; wrB=P.bl&&P.bl.W;
+    let pt=0; return { B:BB, SB, IN, colors, wear:w=>{ dress(SB,...w.ski); dress(BB,...w.board); }, boots:()=>({ski:SK.map(g=>g.userData.boot),board:BGf.map(f=>f.userData.boot),FB}), gear:()=>gear===1?[BGm]:SK.map(g=>g.children.find(c=>c.isMesh)), bdStyle(){ bdSet(BGm,BGf); }, update(dt,P){ const bd=gear===1, P0=P; P=swMir(P,bd); if(bd) P.bl=blRun(dt,P0); else P.bl=null; wrB=P.bl&&P.bl.W;
       const d=deck();
       if(bd){
         setDeckShape(BGm,d.wide);
@@ -6747,6 +6787,8 @@ void main(){ float b=vD.x*.5, s=0.;
       const w=P.sit===true?1:(+P.sit||0); if(w>=.999) sit(); else if(w<=.001) ride(); else { ride(); snap(G,snA); const hA=handsRel(G,BD); sit(); snap(G,snB); const hB=handsRel(G,BD), e=w*w*(3-2*w); mix(G,e); fixLegs(bd); fixArms(G,BD,hA,hB,e); }
       armFrame=null;for(let k=0;k<2;k++) cuffOf(bd?BB:SB,k,bd?(k&&FB.visible?FB:BGf[k].userData.boot):SK[k].userData.boot); } }; })();
   if(RC3D) RIG.colors(RC3D.get()); // v731：設定の 人の 色
+  // v823：ウェアの 形（上着・ズボン）。スキーと スノボで 別に 覚える
+  const wearOf=()=>{ const s=store.get("wear3d",null)||{}, o={}; for(const g of ["ski","board"]){ const a=Array.isArray(s[g])?s[g]:[]; o[g]=[a[0]|0,a[1]|0]; } return o; }; RIG.wear(wearOf());
   // 毎フレーム：向きの 変わり方から ターンの 強さ・かたむき・上体の ひねり・ストック。フリーランでは 加速＝クラウチング、減速＝ハの字／横すべり、空中
   // v740：スキーの ターンで 腰を 内へ 入れる ぶん（poseSki の hipX：s×5cm×ti＋踏んばり×6cm）。体全体を その ぶん 起こして、腰（重心）の かたむきを 物理の 角度に あわせる。
   //  板は その ぶん もっと たおす（雪に 対する エッジの 角度は かわらない）＝上体は 起き、脚と エッジで 遠心力を うける。riderPose（post＝0：もどす 前の かたむき）と poseSki（1：もどした あと）で 同じ 値
@@ -6826,15 +6868,15 @@ void main(){ float b=vD.x*.5, s=0.;
     for(let i=0;i<2;i++){ const K=i?"r":"l", V=i?"rv":"lv", t=Math.max(0,i?-tg:tg), p=o[K], k=t>=p?4.5*kF:13, x=p-t, e=Math.exp(-k*dt), c=o[V]+k*x; let n=t+(x+c*dt)*e, v=(o[V]-c*k*dt)*e; if(n<1e-4&&!t) n=v=0; o[K]=n; o[V]=v; rel+=Math.max(0,p-n); }
     o.pop=Math.min(1,o.pop*Math.exp(-dt*5)+rel); if(o.pop<1e-3) o.pop=0; }
   // 板・スキーが 雪に しずまない ように（v718）：底の 角と まん中（6点）が 雪より 下なら、人ごと その ぶん 上げる（深い エッジング・坂の 変わり目でも 埋まらない）。下げる ときは ゆっくり
-  const GC=new Map(), gcV=new THREE.Vector3(); let gLift=0;
+  const GC=new Map(), gcV=new THREE.Vector3(); let gLift=0, pwLf=null; // pwLf＝新雪で 体が 上がって いる 高さ（v823：圧雪との 段を またぐ ときに ガクッと 上下しない よう、1秒に 2.6m まで）
   function gearCorners(m){ let c=GC.get(m); if(c) return c; const g=m.geometry, pa=g.attributes.position, y0=m.userData.y0, Y=i=>y0&&y0.length===pa.count?y0[i]:pa.getY(i); let zl=1e9, zh=-1e9, xw=0, yl=1e9; for(let i=0;i<pa.count;i++) yl=Math.min(yl,Y(i)); // しなって いない 形で
     for(let i=0;i<pa.count;i++){ if(Y(i)>yl+.006) continue; const z=pa.getZ(i); zl=Math.min(zl,z); zh=Math.max(zh,z); xw=Math.max(xw,Math.abs(pa.getX(i))); }
     c=[]; if(zl<zh) for(const z of [zl,(zl+zh)/2,zh]) for(const x of [-xw,xw]) c.push(new THREE.Vector3(x,yl,z)); GC.set(m,c); return c; }
   //  人は 描いた 雪の 網（5m の 三角形・hMesh）に のせる：なめらかな hAt とは 所に よって 10cm ほど ちがい、板が 雪に かくれたり 浮いたり した
-  function gearLift(dt,onS){ if(!riderM.visible){ gLift=0; return; } if(onS){ gLift=0; riderM.updateMatrixWorld(true); return; } // 台・ジブ・パイプの 上は その 面に のせた まま（地形の 網で 直さない）
+  function gearLift(dt,onS){ if(!riderM.visible){ gLift=0; return; } if(onS){ gLift=0; pwLf=null; riderM.updateMatrixWorld(true); return; } // 台・ジブ・パイプの 上は その 面に のせた まま（地形の 網で 直さない）
     { const x=riderM.position.x, z=riderM.position.z; riderM.position.y+=hMesh(x,z)-hAt(x,z); } riderM.updateMatrixWorld(true); let pen=0;
     for(const m of RIG.gear()){ if(!m) continue; for(const p of gearCorners(m)){ gcV.copy(p).applyMatrix4(m.matrixWorld); const d=hMesh(gcV.x,gcV.z)-gcV.y; if(d>pen) pen=d; } }
-    gLift=dt>0?Math.max(pen,gLift-dt*.6):pen; if(cafeArea(riderM.position.x/M+W2,riderM.position.z/M+H2)) gLift=Math.min(gLift,pen+.015); if(gLift>1e-4) riderM.position.y+=gLift; pwTouch(dt); if(rHop>1e-4) riderM.position.y+=rHop; }
+    gLift=dt>0?Math.max(pen,gLift-dt*.6):pen; if(cafeArea(riderM.position.x/M+W2,riderM.position.z/M+H2)) gLift=Math.min(gLift,pen+.015); if(gLift>1e-4) riderM.position.y+=gLift; { const y0=riderM.position.y; pwTouch(dt); const L=riderM.position.y-y0; if(dt>0&&pwLf!=null&&Math.abs(L-pwLf)<.7){ pwLf+=Math.max(-2.6*dt,Math.min(2.6*dt,L-pwLf)); if(Math.abs(pwLf-L)>1e-4){ riderM.position.y+=pwLf-L; riderM.updateMatrixWorld(true); } } else pwLf=L; } if(rHop>1e-4) riderM.position.y+=rHop; }
   function riderPose(q,fwd,dt,fwdC){ const show=true, fpv=!!(follow&&CAMS[camIdx][0]==="eye"); clearTimeout(rHide.t); if(riderM.visible!==show){ riderM.visible=show; needDraw=true; } skier.visible=!follow&&!window.__frz; if(!show) return;
     fpHide(fpv); // 目線（v719）は 本物の 人の 目から：目の すぐ 前の 体は かくす
     riderM.position.copy(P3(q[0],q[1],0));
@@ -7001,11 +7043,13 @@ void main(){ float b=vD.x*.5, s=0.;
   function fpMode(){ return !!(follow&&CAMS[camIdx][0]==="eye"&&riderM.visible&&!rideChair&&(FR.on?!FR.lift:anim&&anim.kind==="ski")); } // 目線で すべって いる（体が 見える）
   // 追いかけ カメラ（フリーランの 🎥 近く・🚁 遠く と、リプレイの 👀 目線 いがい）：人の まわりの 角度 t（上へ＋）・人までの きょり z（倍）・見える はば w（倍）。
   //  フリーランは 見る 位置ごとに この 端末に 覚える（2回 タップで もとに）。リプレイの 間は その 間だけ（🧭 で もとに。閉じると もとの まま）
-  const CH0=Object.freeze({t:0,z:1,w:1}), CH_Z=[.3,2.6], CH_W=[.5,1.9], CH_TR={diorama:[-.64,.29],near:[-.3,1.05],far:[-.3,1.05],top:[-1.15,.25],tv:[-.15,1.1]}, CH_D={diorama:30,near:Math.hypot(8.5,3.3),far:Math.hypot(17,6.5),top:Math.hypot(11,27)}, chDef=()=>({t:0,z:1,w:1});
+  // ジオラマ（v823）：人までの きょりは 近く（9m）と 遠く（18m）の 間。[うしろへ, 上へ, 横へ, 人まで, 見る 所（前へ）]：ななめ後ろ（前と 同じ 向き）と 真後ろ
+  const DIO=[[7.2,11.2,3,13.6,1.8],[10.8,8.2,0,13.6,5]], dioB=()=>CAMS[camIdx][3]?1:0;
+  const CH0=Object.freeze({t:0,z:1,w:1}), CH_Z=[.3,2.6], CH_W=[.5,1.9], CH_TR={diorama:[-.8,.4],dioback:[-.6,.7],near:[-.3,1.05],far:[-.3,1.05],top:[-1.15,.25],tv:[-.15,1.1]}, CH_D={diorama:DIO[0][3],dioback:DIO[1][3],near:Math.hypot(8.5,3.3),far:Math.hypot(17,6.5),top:Math.hypot(11,27)}, chDef=()=>({t:0,z:1,w:1});
   function chClamp(v,r){ return Math.max(r[0],Math.min(r[1],v)); }
-  const chSet={near:chDef(),far:chDef(),diorama:chDef()}; { const s=store.get("chaseCam",null); if(s&&typeof s==="object") for(const k in chSet){ const o=s[k]; if(o&&typeof o==="object"){ const t=+o.t, z=+o.z, w=+o.w; chSet[k]={t:Number.isFinite(t)?chClamp(t,CH_TR[k]):0,z:Number.isFinite(z)?chClamp(z,CH_Z):1,w:Number.isFinite(w)?chClamp(w,CH_W):1}; } } }
+  const chSet={near:chDef(),far:chDef(),diorama:chDef(),dioback:chDef()}; { const s=store.get("chaseCam",null); if(s&&typeof s==="object") for(const k in chSet){ const o=s[k]; if(o&&typeof o==="object"){ const t=+o.t, z=+o.z, w=+o.w; chSet[k]={t:Number.isFinite(t)?chClamp(t,CH_TR[k]):0,z:Number.isFinite(z)?chClamp(z,CH_Z):1,w:Number.isFinite(w)?chClamp(w,CH_W):1}; } } if(!store.get("dio823",0)){ chSet.diorama.z=1; store.set("dio823",1); } } // 前の 2倍 遠い ジオラマで 覚えた きょりは もとに
   const wFov=(d,w)=>Math.abs(w-1)<1e-4?d:Math.max(3,Math.min(140,2*Math.atan(Math.tan(d*Math.PI/360)*w)*180/Math.PI)); // 見える はばを w 倍（tan で）
-  function chKey(){ return RPL.on?RPL.cam:CAMS[camIdx][0]; } // いまの 見る 位置（リプレイは 🛰 上から・📺 テレビ も）
+  function chKey(){ return RPL.on?RPL.cam:dioB()?"dioback":CAMS[camIdx][0]; } // いまの 見る 位置（リプレイは 🛰 上から・📺 テレビ も）
   function chCur(){ const k=chKey(); if(k==="eye") return null; if(RPL.on) return RPL.adj[k]||(RPL.adj[k]=chSet[k]?Object.assign({},chSet[k]):chDef()); return chSet[k]||null; }
   const chOn=()=>!!(follow&&FR.on&&!FR.lift&&chCur()); // 指で 追いかけ カメラを かえられる 間
   let chTw=null; // もとに もどす 動き（{A,to}）
@@ -7014,7 +7058,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function chSetZ(v){ const A=chCur(); if(!A) return; A.z=chClamp(v,CH_Z); const k=chKey(), m=(CH_D[k]||0)*A.z; toastKeep((k==="tv"?"🔍 ズーム "+(1/A.z).toFixed(1)+"倍":"🎥 人まで 約"+(m<10?m.toFixed(1):Math.round(m))+"m")+chBack()); needDraw=true; }
   function chSetW(v){ const A=chCur(); if(!A) return; A.w=chClamp(v,CH_W); const k=chKey(), b=k==="top"||k==="tv"?(RPL.fov0||50):camFov(k), h=Math.round(2*Math.atan(Math.tan(wFov(b,A.w)*Math.PI/360)*camera.aspect)*180/Math.PI); toastKeep("🎥 見える はば よこ "+h+"°"+chBack()); needDraw=true; }
   function chSave(){ if(RPL.on) return; clearTimeout(chSave.t); chSave.t=setTimeout(chFlush,300); } // リプレイの 間は 覚えない
-  function chFlush(){ clearTimeout(chSave.t); chSave.t=0; const r=o=>({t:+o.t.toFixed(3),z:+o.z.toFixed(3),w:+o.w.toFixed(3)}); store.set("chaseCam",{near:r(chSet.near),far:r(chSet.far),diorama:r(chSet.diorama)}); }
+  function chFlush(){ clearTimeout(chSave.t); chSave.t=0; const r=o=>({t:+o.t.toFixed(3),z:+o.z.toFixed(3),w:+o.w.toFixed(3)}); store.set("chaseCam",{near:r(chSet.near),far:r(chSet.far),diorama:r(chSet.diorama),dioback:r(chSet.dioback)}); }
   function chReset(){ const A=chCur(); if(!A) return; chTw={A,to:CH0}; lookHome=true; toast("🎥 カメラの 角度・きょり・見える はばを もとに もどしました"); needDraw=true; }
   // 人（Q）の まわりを 横（lookYaw）と 上下（t）に 回す。カメラと 見る 所を いっしょに 回すので、人は 画面の 同じ 所に のこる
   const chV=new THREE.Vector3(), chA=new THREE.Vector3(), chQ=new THREE.Vector3();
@@ -7040,8 +7084,8 @@ void main(){ float b=vD.x*.5, s=0.;
     if(lookYaw||lookPitch||tl){ hv.applyAxisAngle(UPV,lookYaw); const hz=Math.hypot(hv.x,hv.z)||1e-6, el=Math.max(-1.35,Math.min(1.1,Math.atan2(hv.y,hz)+lookPitch+tl)), h2=Math.cos(el)*d; hv.set(hv.x/hz*h2,Math.sin(el)*d,hv.z/hz*h2); }
     camera.position.copy(cam); controls.target.copy(cam).add(hv); }
   // 後ろから追うとき：滑る人のまわりを回る（下へドラッグ＝低く）
-  function chaseTurn(piv,cam,tgt,D){ camera.position.copy(cam).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv); controls.target.copy(tgt).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv);
-    if(lookPitch) camera.position.y-=lookPitch*D*.9; const g=hAny(camera.position.x,camera.position.z)+5; if(camera.position.y<g) camera.position.y=g; }
+  function chaseTurn(piv,cam,tgt,D,lo=5){ camera.position.copy(cam).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv); controls.target.copy(tgt).sub(piv).applyAxisAngle(UPV,lookYaw).add(piv);
+    if(lookPitch) camera.position.y-=lookPitch*D*.9; const g=hAny(camera.position.x,camera.position.z)+lo; if(camera.position.y<g) camera.position.y=g; }
   function endFollow(){ lookDrag=null; camera.up.set(0,1,0); fpHide(false); if(!follow) return; follow=false; baseOK=false; lookYaw=lookPitch=0; lookHome=false; lab.classList.remove("hide"); }
   // ===== フリーラン：右下の 円で 自由に すべる =====
   //  円に 指を置いて 右＝右ターン、左＝左ターン、上（前）＝加速、下（後ろ）＝減速。左下のボタンでジャンプ（キーボード：← → ↑ ↓、スペース）。
@@ -7755,9 +7799,9 @@ void main(){ float b=vD.x*.5, s=0.;
       if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { if(body) baseC.copy(frW); else baseC.lerp(frW,1-Math.exp(-dt*16)); baseT.lerp(frL,1-Math.exp(-dt*7)); }
       if(k>0&&FR.crash.t<.5&&dt>0){ const j=.14*k*(1-FR.crash.t/.5); baseC.x+=(Math.random()-.5)*j; baseC.y+=(Math.random()-.5)*j; baseC.z+=(Math.random()-.5)*j; } // ドスン
       headTurn(baseC,baseT); bank(baseC,baseT,dt); if(TRK.on&&TRK.spin!==3){ trkRot(trkQ); trkV.copy(controls.target).sub(camera.position).applyQuaternion(trkQ); controls.target.copy(camera.position).add(trkV); camera.up.applyQuaternion(trkQ); } if(k>0){ frD.copy(controls.target).sub(camera.position).normalize(); camera.up.applyAxisAngle(frD,FR.crash.side*k*.8); } }
-    else { const nr=m==="near", A=chCur()||CH0, zf=A.z, mini=m==="diorama",back=(mini?14:nr?8.5:17)*zf, up=(mini?22:nr?3.3:6.5)*zf, ah=(mini?3:nr?16:30)*zf, P=FR.pipe, sr=1/Math.sqrt(zf); let bx=FR.x, bz=FR.z; // zf：指で かえた 人までの きょり（近いほど カメラの おくれも 小さく）
+    else { const nr=m==="near", A=chCur()||CH0, zf=A.z, mini=m==="diorama"?DIO[dioB()]:null,back=(mini?mini[0]:nr?8.5:17)*zf, up=(mini?mini[1]:nr?3.3:6.5)*zf, ah=(mini?mini[4]:nr?16:30)*zf, P=FR.pipe, sr=1/Math.sqrt(zf); let bx=FR.x, bz=FR.z; // zf：指で かえた 人までの きょり（近いほど カメラの おくれも 小さく）
       let pv=0; if(P){ pv=(FR.x-P.x)*P.cx+(FR.z-P.z)*P.cz; bx-=P.cx*pv*.4; bz-=P.cz*pv*.4; } // ハーフパイプ：少し まん中から 見る
-      frP.set(FR.x,g,FR.z); frW.set(bx-fx*back,0,bz-fz*back);if(mini){frW.x+=fz*6*zf;frW.z-=fx*6*zf} frW.y=Math.max(g,hCam(frW.x,frW.z))+up;
+      frP.set(FR.x,g,FR.z); frW.set(bx-fx*back,0,bz-fz*back);if(mini){frW.x+=fz*mini[2]*zf;frW.z-=fx*mini[2]*zf} frW.y=Math.max(g,hCam(frW.x,frW.z))+up;
       frL.set(bx+fx*ah,0,bz+fz*ah); frL.y=Math.min(g,hCam(frL.x,frL.z))+(nr?1:-.5)*zf;
       if(!P){
         const rise=Math.max(0,FR.y-g);
@@ -7771,7 +7815,7 @@ void main(){ float b=vD.x*.5, s=0.;
       const floatY=viewSnow?pwCamY(false,g,riderM.position.y,viewSnow,dt):0;
       if(floatY){ frW.y+=floatY; frL.y+=floatY; }
       if(nr){ const Q=RPL.on?RPL.P:rP, y=(.12*(Q.pop||0)/Math.max(1,flexRbN(FR.v))-.2*(Q.prs||0))*zf; frW.y+=y; frL.y+=.5*y; } // v782：板を 押す ほど カメラも 少し 沈み、ぬけると もどる
-      if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { baseC.lerp(frW,1-Math.exp(-dt*(nr?5.5:3.5)*sr)); baseT.lerp(frL,1-Math.exp(-dt*(mini?14:nr?7:4)*sr)); }
+      if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { baseC.lerp(frW,1-Math.exp(-dt*(mini?8:nr?5.5:3.5)*sr)); baseT.lerp(frL,1-Math.exp(-dt*(mini?14:nr?7:4)*sr)); }
       camera.position.copy(baseC); controls.target.copy(baseT); chOrbit(chQ.set(FR.x,Math.max(FR.y,g)+.9+floatY,FR.z),A.t); // 指で 回した 横（はなすと もどる）と 上下の 角度（その まま）
       const gc=hCam(camera.position.x,camera.position.z)+1.4; if(camera.position.y<gc) camera.position.y=gc;
       if(!P&&!mini)frameUphill();
@@ -8030,7 +8074,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if((e.key||"").toLowerCase()==="m"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat) sndToggle(); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) SND.stop(); }); // iPhone：電話や ほかの アプリの あとで 止まった 音を、さわった ときに もどす
   // ===== はじめる・終わる =====
-  function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake(); { const c=Math.max(0,Math.min(3,store.get("povCam",0)|0)); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
+  function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake(); { const c=Math.max(0,Math.min(4,store.get("povCam",0)|0)); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
     anim=null; stopRide(); seq=null; replayFn=null; tw=null; controls.stop(); clearTimeout(rHide.t); spray.visible=false;
     let st=st0&&st0.x!=null?st0:null; if(!st){ if(PAGE.selected&&courseObj[PAGE.selected]) st=frCourseStart(PAGE.selected); else if(PAGE.selected&&liftObj[PAGE.selected]) st=frTopOf(liftObj[PAGE.selected]); else { const o=liftObj.lift2||lifts[0]; if(o) st=frTopOf(o); } }
     if(!st) return;
@@ -8733,11 +8777,11 @@ void main(){ float b=vD.x*.5, s=0.;
         const snap=anim.snap||!baseOK, body=riderM.visible&&!!anim.W; if(body){ fpCamPos(eye,dt,snap); look.y=fpLookY(eye,look.x,look.z); } // v719：本物の 人の 目から 少し 下を 見る（板・手・ストックが 見える）
         if(snap){ baseC.copy(eye); baseT.copy(look); baseOK=true; } else { if(body) baseC.copy(eye); else baseC.lerp(eye,1-Math.exp(-dt*10)); baseT.lerp(look,1-Math.exp(-dt*5)); } anim.snap=false; headTurn(baseC,baseT); bank(baseC,baseT,dt); }
       else if(follow&&fwd&&fwd.lengthSq()>0){ if(fwdC&&fwdC.lengthSq()>1e-6) fwd=fwdC; fwd.y=0; fwd.normalize(); const ski=anim.kind==="ski", nr=vm==="near"; // カメラは コースの向き（ターンで ゆれない）
-        const mini=vm==="diorama",zf=ski?folZ:1, want=pos3.clone().addScaledVector(fwd,(ski?(mini?-15:nr?-20:-42):-70)*zf); want.y=pos3.y+(ski?(mini?24:nr?8:16):30)*zf;if(mini){want.x+=fwd.z*6*zf;want.z-=fwd.x*6*zf;}
-        const g=elev(want.x/M+W2,want.z/M+H2); want.y=Math.max(want.y,(g-hmin)*EX+(nr?6:9));
-        const look=pos3.clone().addScaledVector(fwd,ski?(mini?4:nr?32:60):130); look.y=ski?pos3.y-(mini?1:nr?4:8):pos3.y+18;
-        if(anim.snap||!baseOK){ baseC.copy(want); baseT.copy(look); baseOK=true; } else { baseC.lerp(want,1-Math.exp(-dt*(nr?5:4))); baseT.lerp(look,1-Math.exp(-dt*(mini?14:nr?7:4))); } anim.snap=false;
-        chaseTurn(pos3,baseC,baseT,(ski?(nr?20:42):70)*zf); }
+        const mini=vm==="diorama"?DIO[dioB()]:null,zf=ski?folZ:1, want=pos3.clone().addScaledVector(fwd,(ski?(mini?-mini[0]:nr?-20:-42):-70)*zf); want.y=pos3.y+(ski?(mini?mini[1]:nr?8:16):30)*zf;if(mini){want.x+=fwd.z*mini[2]*zf;want.z-=fwd.x*mini[2]*zf;}
+        const g=elev(want.x/M+W2,want.z/M+H2); want.y=Math.max(want.y,(g-hmin)*EX+(mini?mini[1]*.7*zf:nr?6:9));
+        const look=pos3.clone().addScaledVector(fwd,ski?(mini?mini[4]:nr?32:60):130); look.y=ski?pos3.y-(mini?1:nr?4:8):pos3.y+18;
+        if(anim.snap||!baseOK){ baseC.copy(want); baseT.copy(look); baseOK=true; } else { baseC.lerp(want,1-Math.exp(-dt*(mini?8:nr?5:4))); baseT.lerp(look,1-Math.exp(-dt*(mini?14:nr?7:4))); } anim.snap=false;
+        chaseTurn(pos3,baseC,baseT,(ski?(mini?14:nr?20:42):70)*zf,mini?1.5:5); }
       if(k>=1){ const wasEye=follow&&vm==="eye";
         if(wasEye&&!reduce&&baseOK){ // ゴール：シュッと横を向いて止まる（雪けむり）。止まったら 少し上から ふりかえる
           const f=new THREE.Vector3(baseT.x-baseC.x,0,baseT.z-baseC.z); if(f.lengthSq()<1e-6) f.set(0,0,1); f.normalize();
@@ -9400,6 +9444,7 @@ void main(){ float b=vD.x*.5, s=0.;
     gd:(id,n)=>{ const o=courseObj[id]; if(!o) return null; const p=o.Gd.ln.geometry.attributes.position.array, L=p.length/6, rc=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), ms=chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)); let mx=0, cnt=0, miss=0; // ガイドの 点と 描いて いる 地形の 高さの ちがい（m）
       for(let i=0;i<L;i+=Math.max(1,Math.floor(L/(n||300)))){ rc.set(new THREE.Vector3(p[i*6],p[i*6+1]+60,p[i*6+2]),dn); const h=rc.intersectObjects(ms,false)[0]; if(!h){ miss++; continue; } mx=Math.max(mx,Math.abs(h.point.y-p[i*6+1])); cnt++; } return {L,cnt,miss,mx}; },
     pwb:()=>{ const t=performance.now(); pwBuild(); return +(performance.now()-t).toFixed(1); },
+    camP:()=>camera.position.toArray(), ry:()=>riderM.position.y, extOn:()=>EXTon, xy:(x,y)=>[(x-W2)*M,(y-H2)*M], wear:()=>{ const B=gear===1?RIG.B:RIG.SB; let h=0, n=0; for(const m of [B.jm,...B.uarm,...B.farm,...B.thigh,...B.shin]){ const a=m.geometry.attributes.position.array; n+=a.length; for(let i=0;i<a.length;i+=7) h=(h*31+Math.round(a[i]*1e4))|0; } return h+"/"+n; }, // v823 の しらべ用
     pwf:(x,y)=>{ const k=Math.round(y*2+20)*pwW+Math.round(x*2+20); return {f:pwField[k],a:pwAuto[k],ready:pwReady,show:pwShow.value,painted:pwU?pwU.reduce((n,v)=>n+(v!==128),0):0}; }, // 新雪の 地図を 作る 時間（ms）
     step:(dt,n)=>{ const z=window.__frz, out=[]; window.__frz=false; for(let i=0;i<n;i++){ update(performance.now(),dt); if(anim&&anim.kind==="ski") out.push([anim.k,anim.sM,anim.v,bnkR,bankAcc(),camera.position.x,camera.position.z]); else if(anim&&anim.fp) out.push([camera.position.x,camera.position.y,camera.position.z]); } window.__frz=z; return out; },
     rhythm:(id,mult)=>{ const W=runPlan([id],mult); if(!W) return null; const A=along(courseObj[id].sp,2.5), lenM=A.len*M, D=Math.min(100000,Math.max(14000,lenM/24*1000))/1000/mult, ts=[]; let ph=0, last=0;
@@ -9459,7 +9504,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const frontBtn=$("#frontBtn"); frontBtn.onclick=()=>{ lookHome=true; if(RPL.on) rpAdjReset(); }; // リプレイでは 動かした カメラ（角度・きょり・見える はば）も もとに
   // 速さのボタン（目線で滑っているあいだだけ出る）
   let folZ=1; // すべって いる 間の 倍率（1より 小さい＝近づく。目線は 見える はばを せまく）
-  const CAMS=[["eye","👀 目線",.75],["near","🎥 近く",.8],["far","🚁 遠く",1],["diorama","🏔 ジオラマ",1]]; let camIdx=Math.max(0,Math.min(3,store.get("povCam",0)|0)); // 見る位置と、そのときの速さ
+  const CAMS=[["eye","👀 目線",.75],["near","🎥 近く",.8],["far","🚁 遠く",1],["diorama","🏔 ジオラマ",1],["diorama","🏔 真後ろ",1,1]]; let camIdx=Math.max(0,Math.min(4,store.get("povCam",0)|0)); // 見る位置と、そのときの速さ
   let eyeWas=false, chWas=false, fovGoal=FOV0;
   const wideFov=(deg,mx)=>{ const a=camera.aspect; return Math.min(mx,Math.max(FOV0,2*Math.atan(Math.tan(deg*Math.PI/180)/Math.min(1,a))*180/Math.PI)); };
   const eyeW=d=>2*Math.atan(Math.tan(d*Math.PI/360)*fpWide)*180/Math.PI; // 目線の 見える はば（fpWide 倍の 広さ）
@@ -9472,7 +9517,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const fpZoomBy=m=>{ fpSetWide(fpWide*m); fpSave(); };
   function fpReset(){ fpTilt=0; fpWide=1; fpSave(); lookHome=true; toast("👀 目線の 上下と 見える はばを もとに もどしました"); needDraw=true; }
   const rideFov=()=>camera.aspect>=1?50:Math.min(60,wideFov(20,60)); // リフトの いすの 目線の 見える はば（たて）
-  const fpBody=()=>riderM.visible&&!rideChair, eyeFov=()=>camera.aspect>=1?(fpBody()?70:60):wideFov(30,fpBody()?90:84), camFov=m=>m==="diorama"?(camera.aspect<1?42:33):m==="eye"?eyeFov():(m==="near"?wideFov(20,60):FOV0);
+  const fpBody=()=>riderM.visible&&!rideChair, eyeFov=()=>camera.aspect>=1?(fpBody()?70:60):wideFov(30,fpBody()?90:84), camFov=m=>m==="diorama"||m==="dioback"?(camera.aspect<1?42:33):m==="eye"?eyeFov():(m==="near"?wideFov(20,60):FOV0);
   function projUpd(){ camera.updateProjectionMatrix(); LK.value=2*Math.tan(camera.fov*Math.PI/360)/(vh||1); [skier,rider,...ed.markers,...hereSp].forEach(sp=>pxSize(sp,sp.userData.px||16)); }
   const SPEEDS=[[.5,"🐢 ゆっくり"],[1,"⛷ ふつう"],[1.45,"🐇 はやい"]]; // v718：はやいを 1.6→1.45（少しだけ おそく）
   let spIdx=Math.max(0,Math.min(2,store.get("skiSpeed",1)|0));
@@ -9714,7 +9759,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const stPartEl=$("#stPart"),stSws=$("#stSws"),stColRs=$("#stColRs"),stWho=()=>gear?"board":"ski",stEye={at:new THREE.Vector3(0,.74,0),d:4.25,on:false};
   function stColFill(){
     const g=stWho(),C=RC3D.get()[g],P=RC3D.parts(g);
-    segSet($("#stGear2"),gear);
+    segSet($("#stGear2"),gear);{const w=wearOf()[g];$("#stWearJ").value=w[0];$("#stWearP").value=w[1]}
     stPartEl.replaceChildren(...P.map(([k,n,m])=>{const b=fEl("button","",(m||n));b.dataset.p=k;b.style.setProperty("--c",C[k]);b.setAttribute("aria-pressed",String(k===stPart));return b}));
     const p=P.find(p=>p[0]===stPart);stSws.innerHTML=RC3D.sws(g,p[0],p[1]);
     stColRs.disabled=P.every(([k])=>C[k]===RC3D.def[g][k]);
@@ -9722,6 +9767,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function stColSet(){RIG.colors(RC3D.get());needDraw=true;if(RC3D.shown)RC3D.shown()}
   stPartEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;stPart=b.dataset.p;stColFill();stPartEl.querySelector("[aria-pressed=true]").focus()};
   RC3D.bind(stSws,stWho,()=>{stColSet();stColFill()},()=>{stColSet();const k=stPart;stPartEl.querySelector(`[data-p="${k}"]`).style.setProperty("--c",RC3D.get()[stWho()][k])});
+  for(const [i,id,part] of [[0,"#stWearJ","jacket"],[1,"#stWearP","pants"]])$(id).onchange=e=>{const w=wearOf();w[stWho()][i]=+e.target.value;store.set("wear3d",w);RIG.wear(w);stPart=part;stColFill();needDraw=true};
   stColRs.onclick=()=>{RC3D.reset(stWho());stColSet();stColFill();toast("色をもとにもどしました")};
   // 見本の カメラ：ふだんは 全身。「色」では 頭・上着・ズボン・ブーツ・板の どれかへ
   function stLook(a,lean,dt){
