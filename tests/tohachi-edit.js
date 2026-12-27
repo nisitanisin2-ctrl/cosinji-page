@@ -40,6 +40,9 @@ async function fingers() { const cv = document.querySelector('#map3d canvas'), w
   await w(900); await drag(200, 430, 200, 600, 0); await tap(200, 430); R.parkSlide = parks() === p + 1; await w(60); // すべって いる 地図を 止めた
   $('[data-tool=tree]').click(); await w(100); const n = trees(); await drag(200, 430, 260, 520); R.treeHand = trees() === n;
   $('[data-tool=course]').click(); await w(100); const q = $('#edN').textContent; await w(900); await tap(200, 480); R.courseHand = $('#edN').textContent === q; $('#edPen').click(); await tap(200, 480); R.coursePen = $('#edN').textContent !== q; $('#edUndo').click();
+  const help = () => !$('#edHelp').classList.contains('fade'); $('[data-tool=powder]').click(); R.helpTool = help();
+  R.helpQuiet = ['#edPMode [data-m=add]', '#edPMode [data-m=del]', '#edPMode [data-m=auto]', '#edPMode [data-m=del]', '#edHand', '#edPen', '#edLine'].every(q => { $(q).click(); return !help(); });
+  $('[data-tool=powder]').click(); R.helpAgain = help();
   $('#edClose').click(); return R; }
 
 // 深さ cm の 新雪から 圧雪へ まっすぐ 出る。top＝ふちでの 体の 高さ・air＝空中の 長さ
@@ -64,7 +67,7 @@ function step(cm) { const F = __fr.FR, m = __m3d, g = __fr.ground, E = document.
   const [A, B] = await Promise.all([one, two]); const f = A.f, avg = q => q.reduce((s, v) => s + v, 0) / q.length;
   console.log('新雪の ぬり方'); check('まっすぐ ぬった ふちが まっすぐ（ずれ 0.2m まで）', A.wob <= .2, A.wob.toFixed(2) + 'm'); check('はばが 太さの とおり（ちがい 0.4m まで）', A.wid <= .4, A.wid.toFixed(2) + 'm'); check('保存して 読みなおしても 同じ', A.png[0] === 0, Math.round(A.png[1] / 1024) + 'KB');
   console.log('地図を 動かす／編集する');
-  for (const [k, n] of [['handPaint', '「地図を動かす」で なぞっても ぬらない'], ['handMove', '　地図は 動く'], ['handTap', '　押しても ぬらない'], ['pinchPaint', '2本指では ぬらない'], ['pinchZoom', '　地図は 動く'], ['afterPinch', '2本指の すぐ あとの 指では ぬらない'], ['line', 'まっすぐの 帯を ぬれる'], ['undo', '「戻す」で もどる'], ['again', '同じ 帯は 同じ 形'], ['undo2', '2本 ぬって 1つ 戻す'], ['undo3', 'もう 1つ 戻す'], ['dot', '押すだけでも ぬれる'], ['parkHand', '「地図を動かす」で 押しても パークの 物を 置かない'], ['parkPen', '「編集する」で 置ける'], ['parkBack', '指を ずらしたら 置かない'], ['parkSlide', 'すべって いる 地図を 止めても 置かない'], ['treeHand', '「地図を動かす」では 木を 植えない'], ['courseHand', '「地図を動かす」では コースの 点を 置かない'], ['coursePen', '「編集する」で 点を 置ける']]) check(n, f[k] === true);
+  for (const [k, n] of [['handPaint', '「地図を動かす」で なぞっても ぬらない'], ['handMove', '　地図は 動く'], ['handTap', '　押しても ぬらない'], ['pinchPaint', '2本指では ぬらない'], ['pinchZoom', '　地図は 動く'], ['afterPinch', '2本指の すぐ あとの 指では ぬらない'], ['line', 'まっすぐの 帯を ぬれる'], ['undo', '「戻す」で もどる'], ['again', '同じ 帯は 同じ 形'], ['undo2', '2本 ぬって 1つ 戻す'], ['undo3', 'もう 1つ 戻す'], ['dot', '押すだけでも ぬれる'], ['parkHand', '「地図を動かす」で 押しても パークの 物を 置かない'], ['parkPen', '「編集する」で 置ける'], ['parkBack', '指を ずらしたら 置かない'], ['parkSlide', 'すべって いる 地図を 止めても 置かない'], ['treeHand', '「地図を動かす」では 木を 植えない'], ['courseHand', '「地図を動かす」では コースの 点を 置かない'], ['coursePen', '「編集する」で 点を 置ける'], ['helpTool', '道具を えらぶと 説明文が 出る'], ['helpQuiet', '新雪・圧雪などの 切りかえでは 説明文を 出さない'], ['helpAgain', '同じ 道具を もう 一度 押すと 説明文が 出る']]) check(n, f[k] === true);
   check('上の「圧雪に」を 押すと「編集する」に なる', f.pen === 'true');
   console.log('新雪 → 圧雪の 段');
   for (const cm of [50, 40]) { const q = B[cm], ok = q.filter(o => o.air >= 9 && o.air <= 22 && o.top >= .24 && o.top <= .42); check(`${cm}cm：30cm の 段から おりる`, q.length >= 6 && ok.length >= q.length * .8, `${ok.length}/${q.length}・高さ ${avg(q.map(o => o.top)).toFixed(2)}m・空中 ${(avg(q.map(o => o.air)) / 60).toFixed(2)}秒`); check('　ガクッと とばない（1コマ 9cm まで）', Math.max(...q.map(o => o.jerk)) < .09, Math.max(...q.map(o => o.jerk)) + 'm'); }

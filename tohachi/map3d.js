@@ -9834,8 +9834,9 @@ void main(){ float b=vD.x*.5, s=0.;
     if(lift){ if(!edLiftSel.value&&LIFTS3D.length) edLiftSel.value=LIFTS3D[0].id; liftUI(); const o=liftObj[edLiftSel.value]; if(o) liftView(o); }
     else Object.values(liftObj).forEach(o=>o.set(false));
     edLineB.hidden=t!=="powder"; edPaint.classList.toggle("pw",t==="powder"); edHandShow();
-    if(course) edDraw(); else $("#edHelp").textContent=ed.hand?"いまは地図を動かすだけです。直すときは「編集する」か、上のボタンを押してください":HELP[t]; helpShow(true); edBar(); needDraw=true; }
+    if(course) edDraw(); else $("#edHelp").textContent=ed.hand?"いまは地図を動かすだけです。直すときは「編集する」か、上のボタンを押してください":HELP[t]; if(keep&&!course) $("#edHelp").classList.add("fade"); else helpShow(true); edBar(); needDraw=true; }
   // 説明：道具を えらんだ ときに 出し、地図を さわったら うすく 消す（今の 道具を もう一度 押すと また 出る）。コースの 説明は 出したまま
+  // 説明文は 道具を えらんだ とき（もう 一度 押した ときも）だけ。新雪に／圧雪に・編集する などの 切りかえでは 出さない（v837）
   let helpTxt=""; function helpShow(force){ const h=$("#edHelp"); if(force||h.textContent!==helpTxt){ helpTxt=h.textContent; h.classList.remove("fade"); } }
   box.addEventListener("pointerup",()=>{ if(!ed.on||ed.tool==="course") return; const t=$("#edHelp").textContent; setTimeout(()=>{ const h=$("#edHelp"); if(ed.on&&ed.tool!=="course"&&h.textContent===t) h.classList.add("fade"); },900); });
   // 共有のデータが変わったら（編集中の変更は消さない）
