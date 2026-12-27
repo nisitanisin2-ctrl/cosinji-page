@@ -3,7 +3,8 @@
 //   node tests/tohachi-board.js            … 約100秒
 //   node tests/tohachi-board.js --write    … 基準（tohachi-board814.json）を、履歴に ある v814 から 作りなおす（場面の 表 SCENES を かえた とき だけ）
 // 見る ことは 2つ：
-//   ① はじめの 板（オールマイティ。どれも「ふつう」）は、特性を 入れる 前の 版（v814）と まったく 同じに すべる・動く・しなる（スノーボードの すべりは かえない 約束）
+//   ① はじめの 板（オールマイティ。どれも「ふつう」）は、特性を 入れる 前の 版（v814）と まったく 同じに すべる・動く・しなる（スノーボードの すべりは かえない 約束）。
+//      v841 で 足した「上体のひねり」は 0% に して 比べる（100% でも 道・速さ・板が かわらない ことは tohachi-twist.js で 見る）
 //   ② 6つの 特性：硬さ（フレックス）・ねじれにくさ（トーション）・曲がる半径（サイドカーブ）・反り（ロッカー⇔キャンバー）・振動の吸収（ダンピング）・重さ（スイングウェイト）が、本当の 板と 同じ 向きに 効く
 // スノーボードは 横すべりしながら 曲がるので、食いつきは「ずれる 量・速い ターンの 弧」に 出る。向きと「ふつう」との 差だけを 見る（細かい 値は きめない）。
 'use strict';
@@ -58,8 +59,8 @@ function lab(o) {
 // ── 基準 ──
 const EVERY = 15, SCALE = i => i < 2 ? 1000 : i === 2 ? 3000 : i === 3 ? 500 : i === 5 ? 1 : i < 5 ? 5000 : i < 54 ? 10000 : 1000;   // 道は mm、向きは 1/10000
 const NUM = 56, pack = log => { const a = []; for (let i = EVERY - 1; i < log.length; i += EVERY) log[i].forEach((x, j) => a.push(Math.round(x * SCALE(j)))); return a; };
-const LS = { povGear: 1, deck11_1: 0 };
-async function runScenes(T) { const out = {}, dry = Object.entries(SCENES).filter(([, o]) => !o.snow), wet = Object.entries(SCENES).filter(([, o]) => o.snow); await B.many([dry.slice(0, 2), dry.slice(2, 4), dry.slice(4), wet].map(L => async () => { const p = await T.open({ snow: L[0][1].snow || 0, ls: LS }); await p.page.evaluate(kit); for (const [n, o] of L) out[n] = await p.page.evaluate(run, o); await p.close(); })); return out; }
+const LS = { povGear: 1, deck11_1: 0 }, LS0 = { ...LS, boardPose1: { free: { wring: 0 } } };
+async function runScenes(T) { const out = {}, dry = Object.entries(SCENES).filter(([, o]) => !o.snow), wet = Object.entries(SCENES).filter(([, o]) => o.snow); await B.many([dry.slice(0, 2), dry.slice(2, 4), dry.slice(4), wet].map(L => async () => { const p = await T.open({ snow: L[0][1].snow || 0, ls: LS0 }); await p.page.evaluate(kit); for (const [n, o] of L) out[n] = await p.page.evaluate(run, o); await p.close(); })); return out; }
 
 if (process.argv[2] === '--write') (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tohachi814-')); cp.execFileSync('sh', ['-c', `git -C "${ROOT}" archive ${BASE} tohachi | tar -x -C "${dir}"`]); const T = await B.start(dir), L = await runScenes(T); await T.stop();
