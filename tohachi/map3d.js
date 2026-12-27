@@ -7181,7 +7181,8 @@ void main(){ float b=vD.x*.5, s=0.;
       for(let k=0;k<2;k++){ const u=B.uarm[k], par=u.parent, uy=V().set(0,1,0).applyQuaternion(u.quaternion), sh=u.position.clone().addScaledVector(uy,-LUA/2), el=u.position.clone().addScaledVector(uy,LUA/2);
         B.sp[2].localToWorld(hW.copy(hA[k]).lerp(hB[k],w)); par.worldToLocal(hW); const g=B.glove[k]; hD0.copy(g.position).sub(el).normalize(); hQ.copy(g.quaternion);
         const hand=arm(B,k,sh,hW.clone(),el.clone().sub(sh.clone().add(g.position).multiplyScalar(.5)),null); // ひじの 向きは まぜた ままの 向きを たよりに
-        tD.copy(hand).sub(V().copy(B.farm[k].position).addScaledVector(V().set(0,1,0).applyQuaternion(B.farm[k].quaternion),-LFA/2)).normalize(); g.quaternion.copy(hQ).premultiply(qZ.setFromUnitVectors(hD0,tD)); } }
+        tD.copy(hand).sub(V().copy(B.farm[k].position).addScaledVector(V().set(0,1,0).applyQuaternion(B.farm[k].quaternion),-LFA/2)).normalize(); g.quaternion.copy(hQ).premultiply(qZ.setFromUnitVectors(hD0,tD));
+        if(B.pole) poleAt(B,k,hand,V().set(0,1,0).applyQuaternion(B.pole[k].quaternion)); } } // v835：ストックは 向きだけ まぜて 手から 付け直す（棒・輪・にぎりが ばらばらに 動いて 離れて 見えた）
     // v731：スイッチ（スノボ）：体と 板を 左右反転（x）して 逆の 足を 前に（板は 前後も 反転＝180° 回した 形。左右の ちがう 本物の 板の まま）。
     //  入力の 左右（かたむき・ひねり・ターンの 向き）も 反転して わたす。回る 途中（sym）は 左右の 入力を 0 に して 前後 対称の 形へ
     let swS=0; const swL=["lean","phi","cs","ea","cr","tsk"], swU=["ti","ps","fa","tk","bk","drag","fw","dk"];
