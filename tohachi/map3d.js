@@ -5475,7 +5475,7 @@ void main(){ float b=vD.x*.5, s=0.;
         lip*=1-.75*pow;thinWall=1-pow*(1-.22*k);
       }
       // v832：圧雪の みぞ。板の かどが 入った 内がわは せまく 急な かべ、外がわは 板の うらが おした なだらかな 面と、よせられた 雪の うね
-      const cut=(brd?.127*deckWidth(blade,brd)*(1-.72*edge):.046*deckWidth(blade,brd)*(1-.32*edge))+.007+slide*(brd?.44:.27)+.016*land;
+      const cut=(brd?.127*deckWidth(blade,brd)*(1-.72*edge):.033*deckWidth(blade,brd)*(1-.34*edge))+(brd?.007:.0045)+slide*(brd?.44:.24)+.016*land;
       const row=new Float32Array(cutRow);
       for(let i=0;i<cutPos.length;i++){
         const u=cutPos[i],sd=Math.sign(u);
@@ -5491,7 +5491,7 @@ void main(){ float b=vD.x*.5, s=0.;
         row[at]=px;row[at+1]=height(px,pz)+.012+heap+(rise-heap)*pow;row[at+2]=pz;
         row[at+3]=u;row[at+4]=soft;row[at+5]=force*(1+.26*sd*turn);
         row[at+6]=slip;row[at+7]=sunAcross;
-        row[at+8]=turn;row[at+9]=cut;row[at+10]=glow[4];row[at+11]=sd*across;
+        row[at+8]=turn;row[at+9]=cut+(brd?1:0);row[at+10]=glow[4];row[at+11]=sd*across;
         row[at+12]=glow[0];row[at+13]=glow[1];row[at+14]=glow[2];row[at+15]=glow[3];
       }
       rows.push(row);
@@ -5530,8 +5530,9 @@ void main(){ float b=vD.x*.5, s=0.;
         uniform vec3 lit;uniform vec4 dug; varying float lateral,here;varying vec3 world;varying vec4 profile;
         uniform sampler2D piste;uniform vec4 pisteST;uniform float pisteOn,hyo;uniform vec3 sunC,skyC,sunTo;varying vec4 carve,light4;
         // v832：圧雪の みぞの 断面（m）。y＝ターンの 外が 正。w＝半分の はば、e＝倒しこみ、side＝内と 外の ちがい、D＝深さ、R＝外に よせた 雪の 高さ、skid＝横ずれ
+        float slim=1.; // みぞの ふちと 雪の うねの 太さ（スキーは 細い）
         float section(float y,float w,float e,float side,float D,float R,float skid){
-          float a=.008+.05*skid,b=.010+.012*side+.03*skid,top=w+1.5*b,run=.024+.035*e+.20*skid;
+          float a=.008*slim+.05*skid,b=(.010+.012*side)*slim+.03*skid,top=w+1.5*b,run=(.024+.035*e)*slim+.20*skid;
           float inside=smoothstep(-w-a,-w+a,y)*(1.-smoothstep(w-b,w+b,y));
           float bed=-D*(1.-.72*e*(1.-.7*skid)*clamp((y+w)/(2.*w),0.,1.));
           float heap=smoothstep(w-.3*b,top,y)*(1.-smoothstep(top,top+run,y))+.3*(1.-.6*side)*smoothstep(-w-.03,-w-a,y)*(1.-smoothstep(-w-a,-w+a,y));
@@ -5587,13 +5588,14 @@ void main(){ float b=vD.x*.5, s=0.;
           alpha=clamp(alpha,0.,.92);
           float pack=1.-smoothstep(.06,.24,soft);
           if(pack>0.){
-            float tn=carve.x,e=abs(tn),out1=tn<0.?-1.:1.,w=carve.y,side=smoothstep(0.,.25,e);
+            float tn=carve.x,e=abs(tn),out1=tn<0.?-1.:1.,board=step(.9,carve.y),w=carve.y-board,side=smoothstep(0.,.25,e);
+            slim=mix(mix(.62,1.,min(1.,2.*skid)),1.,board);
             float wob=(.006*rough+.010*clump)*(.35+4.*skid),y=carve.w*out1+wob;
-            float D=(.009+.021*e)*load,R=(.0035+.015*side*e+.030*skid*side)*load*(.62+.76*smoothstep(-.22,.30,clump+.45*speck));
+            float D=(.009+.021*e)*load*mix(.85,1.,slim),R=((.0035+.015*side*e)*mix(.62,1.,slim)+.030*skid*side)*load*(.62+.76*smoothstep(-.22,.30,clump+.45*speck));
             float px2=fwidth(carve.w),p=max(.0025,.55*px2);
             float h=section(y,w,e,side,D,R,skid),s=(section(y+p,w,e,side,D,R,skid)-section(y-p,w,e,side,D,R,skid))/(2.*p)*out1;
             // 雪の つぶ：外の うねと、横ずれで けずった 面を ざらざらに。けずった 面には すべった 向きの 細い すじ
-            float near=1.-smoothstep(.010,.05,px2),onHeap=smoothstep(w-.012,w+.022,y),onBed=(1.-onHeap)*smoothstep(-w,-w+.02,y);
+            float near=1.-smoothstep(.010,.05,px2),onHeap=smoothstep(w-.012*slim,w+.022*slim,y),onBed=(1.-onHeap)*smoothstep(-w,-w+.02,y);
             vec2 g1=texture2D(relief,world.xz*.93).rg-.5,g2=texture2D(relief,world.zx*2.7+.31).rg-.5;
             float grit=onHeap*(.5+1.3*skid)*side*(.4+e)+onBed*(.03+.42*skid);
             float bump=clamp(dot(g1*1.3+g2.yx*1.5,sunTo.xz)*grit*2.4,-.20,.30)*step(.5,detail);
@@ -5620,11 +5622,11 @@ void main(){ float b=vD.x*.5, s=0.;
             float up=max(0.,dot(relit,vec3(.3333))-1.);
             k*=mix(vec3(1.),min(relit,vec3(1.)),.86);k*=1.+1.1*up;
             float m2=max(max(k.r,k.g),k.b);k=min(mix(k,vec3(m2),min(1.,up*2.2)*smoothstep(.6,1.,m2)),vec3(1.)); // 明るい 所は、昼は まっ白へ（夜・夕方は まわりの 光の 色の まま）
-            float b2=.010+.012*side+.03*skid,run2=.024+.035*e+.20*skid,a2=.008+.05*skid;
-            float cover=smoothstep(-w-a2-.028,-w-a2*.4,y)*(1.-smoothstep(w+b2+.35*run2,w+1.5*b2+run2,y));
+            float b2=(.010+.012*side)*slim+.03*skid,run2=(.024+.035*e)*slim+.20*skid,a2=.008*slim+.05*skid;
+            float cover=smoothstep(-w-a2-.028*slim,-w-a2*.4,y)*(1.-smoothstep(w+b2+.35*run2,w+1.5*b2+run2,y));
             cover*=mix(.72,1.,clamp(e*1.6+skid*2.,0.,1.))*smoothstep(0.,.35,load);
             // うねの 外に とんだ 小さな かたまり
-            float clod=smoothstep(.10,.24,speck+.5*clump)*onHeap*side*(1.-smoothstep(w+b2+run2,w+b2+run2+.05+.12*skid,y))*near*min(1.,.9*e+3.*skid);
+            float clod=smoothstep(.10,.24,speck+.5*clump)*onHeap*side*(1.-smoothstep(w+b2+run2,w+b2+run2+.05*slim+.12*skid,y))*near*min(1.,.9*e+3.*skid);
             cover=max(cover,.8*clod);
             cover*=1.-smoothstep(150.,420.,d);
             c=mix(c,k,pack);alpha=mix(alpha,cover,pack);

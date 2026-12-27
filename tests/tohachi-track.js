@@ -3,6 +3,7 @@
 //   node tests/tohachi-track.js      … 約40秒
 // 圧雪の みぞは「板の かどが 切った 急な かべ（影の 線）・けずられて しま模様の 消えた 底・外がわに よせられた 白い 雪」。①形（1本ずつの 細い みぞ・雪面に ちょうど のる・外がわだけ 雪が 高い）
 // ②絵（ほんとうに 見える・しま模様が 消える・影の 線が ある・日の 向きを かえると 影の がわが 入れかわる）③板を ずらすと 太い ④とぎれる 所は うすく 終わる・消したら のこらない ⑤深い 新雪の みぞは 前の まま（圧雪の みぞに ならない）を 見る。
+// v833：スキーの みぞは 前の 版（9.7cm）より 細い。
 // むかし、雪面に うもれて シュプールが 見えなく なった こと（v755）が あるので、「ある・なし」の 絵を くらべて 見えて いる ことも たしかめる。
 'use strict';
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 1) => x.toFixed(n);
@@ -14,7 +15,7 @@ async function run({ hard, spot, pics }) {
   G.trk().reset(); F.v = 11; F.hold = false; const T = hard ? 90 : 115;
   for (let i = 0; i < 330; i++) { const c = Math.floor((i + T / 2) / T) % 2 ? -1 : 1, p = ((i + T / 2) % T) / T; F.sx = c * (hard ? 1 : .62) * Math.min(1, Math.sin(Math.PI * p) * 1.5); F.sy = hard && p > .3 && p < .85 ? -.32 : 0; __m3d.step(1 / 60, 1); }
   const K = G.trk(), P = K.P, S = K.size, R = K.row, n = R / S, two = !__fr.board, rows = []; let lo = 9, hi = -9, out = 0, k0 = -1, best = 0;
-  const at = (k, lane, e) => { const o = (k * 4 + lane * 2 + e) * R; return Array.from({ length: n }, (_, i) => { const q = o + i * S; return { x: P[q], y: P[q + 1], z: P[q + 2], u: P[q + 3], soft: P[q + 4], a: P[q + 5], slip: P[q + 6], sun: P[q + 7], turn: P[q + 8], cut: P[q + 9], s: P[q + 11] }; }); };
+  const at = (k, lane, e) => { const o = (k * 4 + lane * 2 + e) * R; return Array.from({ length: n }, (_, i) => { const q = o + i * S; return { x: P[q], y: P[q + 1], z: P[q + 2], u: P[q + 3], soft: P[q + 4], a: P[q + 5], slip: P[q + 6], sun: P[q + 7], turn: P[q + 8], cut: P[q + 9] % 1, s: P[q + 11] }; }); };
   const lanes = at(K.head - 3, 1, 1)[4].x ? 2 : 1;
   for (let k = 5; k < K.head - 5; k++) for (let l = 0; l < lanes; l++) { const r = at(k, l, 1); for (const q of r) { const d = q.y - G.hat(q.x, q.z); lo = Math.min(lo, d); hi = Math.max(hi, d); } const m = r[4]; rows.push([m.turn, m.cut, m.soft, m.slip, l]); if (Math.abs(m.turn) > .3) { const s = Math.sign(m.turn), h = i => r[i].y - G.hat(r[i].x, r[i].z); out += h(s > 0 ? 6 : 2) > h(s > 0 ? 2 : 6) + .001 ? 1 : -1; } if (l === 0 && k > 12 && k < K.head - 14 && Math.abs(m.turn) > best) { best = Math.abs(m.turn); k0 = k; } }
   const o = { lanes, lo, hi, out, rows, k0, head: K.head, soft: at(k0, 0, 1)[4].soft, crash: !!F.crash };
@@ -37,7 +38,7 @@ function look(p) {
 (async () => {
   const T = await B.start(), t0 = Date.now(), go = async (o, a) => { const p = await T.open(o); const r = await p.page.evaluate(run, a); await p.close(); return r; };
   const [s0, s2, b0, ev, sk, pw] = await B.many([() => go({ draw: true }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 2 } }, { pics: 1 }), () => go({ draw: true, ls: { povGear: 1 } }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 3, mountainLight: 4 } }, { pics: 1 }), () => go({}, { hard: 1 }), () => go({ snow: 40 }, { spot: [-2905.5, 3006.8, 0] })]);
-  console.log('形'); for (const [nm, r, w0, w1] of [['スキー', s0, .06, .16], ['スノーボード', b0, .1, .5]]) {
+  console.log('形'); for (const [nm, r, w0, w1] of [['スキー', s0, .04, .08], ['スノーボード', b0, .1, .5]]) {
     ok(`${nm}：雪面に ちょうど のる（うもれない・うかない）`, r.lo > .008 && r.hi < .05, `${f(r.lo * 100)}〜${f(r.hi * 100)}cm`); ok(`${nm}：曲がる 外がわの 雪が 高い`, r.out > 20, `${r.out}`); ok(`${nm}：みぞの はばは 板の あとの 分だけ`, r.wide > w0 && r.wide < w1, `${f(r.wide * 100)}cm`); }
   ok('スキーは 2本に わかれる', s0.lanes === 2 && s0.gap > s0.wide + .02 && b0.lanes === 1, `あいだ ${f(s0.gap * 100)}cm`); const wid = r => Math.max(...r.rows.map(q => q[1])) * 200; ok('板を ずらすと 太く なる', wid(sk) > wid(s0) * 1.6, `${f(wid(s0))} → ${f(wid(sk))}cm`);
   console.log('見えかた'); for (const [nm, r] of [['スキー', s0], ['スキー（日が 反対）', s2], ['スノーボード', b0], ['夕方の 山の かげ', ev]]) { const L = look(r.pic);
