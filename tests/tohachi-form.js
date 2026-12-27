@@ -11,6 +11,7 @@
 //   4. 見た目：ズボンを 少し ゆったり、ターンの ときの 板の しなりを 3割に（v813。どちらも 体の 向き・道は かえない）
 'use strict';
 const B = require('./tohachi-body'); let bad = 0;
+const BODY = .81 / .9; // v834：人が もう 1割 小さく なった 分。ひざの うごきも 同じ 割合で 小さく なるので、もとの 大きさに もどして 見る（tests/tohachi-size.js）
 const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f1 = x => (x === 0 ? 0 : x).toFixed(1);
 
 (async () => {
@@ -27,7 +28,7 @@ const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '
     const [z, oP, oM, iP, iM] = await B.many([get(), get({ 谷足のひざ開き: 10 }), get({ 谷足のひざ開き: -8 }), get({ 山足のひざ開き: 5 }), get({ 山足のひざ開き: -10 })]), P = B.NV * 3;
     // 深い ターンの まん中：外の 脚＝かたむきと 反対がわ
     const lean = r => { const l = [Math.cos(r[P + 2]), 0, -Math.sin(r[P + 2])], a = B.dir(r, 12), b = B.dir(r, 13); return -(a[0] + b[0]) / 2 * l[0] - (a[2] + b[2]) / 2 * l[2]; }, deep = z.map((r, i) => i).filter(i => i > 60 && Math.abs(lean(z[i])) > .35), out = i => lean(z[i]) > 0 ? 1 : 0;
-    const eff = (L, side) => B.pct(deep.map(i => { const k = side ? out(i) : 1 - out(i); return L[i][P + 5 + k] - z[i][P + 5 + k]; }), .5), rest = L => Math.max(...z.map((r, i) => Math.max(...[2, 3, 4, 5, 6, 7, 8, 9].map(j => B.ang(B.dir(r, j), B.dir(L[i], j)))))), way = L => Math.max(...z.map((r, i) => Math.hypot(r[P] - L[i][P], r[P + 1] - L[i][P + 1])));
+    const eff = (L, side) => B.pct(deep.map(i => { const k = side ? out(i) : 1 - out(i); return (L[i][P + 5 + k] - z[i][P + 5 + k]) / BODY; }), .5), rest = L => Math.max(...z.map((r, i) => Math.max(...[2, 3, 4, 5, 6, 7, 8, 9].map(j => B.ang(B.dir(r, j), B.dir(L[i], j)))))), way = L => Math.max(...z.map((r, i) => Math.hypot(r[P] - L[i][P], r[P + 1] - L[i][P + 1])));
     for (const [n, L, side, want] of [['谷足 ＋10cm', oP, 1, [6, 12]], ['谷足 −8cm', oM, 1, [-9, -3]], ['山足 ＋5cm', iP, 0, [2.5, 7]], ['山足 −10cm', iM, 0, [-12, -5]]]) { const a = eff(L, side), b = eff(L, !side); ok(n, a >= want[0] && a <= want[1] && Math.abs(b) < .5 && rest(L) < 3 && way(L) < .001, `その ひざ ${f1(a)}cm・反対の ひざ ${f1(b)}cm・上体や うで ${f1(rest(L))}°・道 ${way(L).toFixed(3)}m`); }
     const jump = L => Math.max(...L.map((r, i) => i ? Math.max(...[5, 6].map(k => Math.abs(r[P + k] - L[i - 1][P + k]))) : 0)), j = [z, oP, oM, iP, iM].map(jump); ok('つまみの はしでも、ひざの 1コマの 動きは 0 の ときより 1cm も ふえない', Math.max(...j) < j[0] + 1, j.map(f1).join('・') + 'cm'); }
 

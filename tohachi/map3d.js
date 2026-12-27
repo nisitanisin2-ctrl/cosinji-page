@@ -2314,7 +2314,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   //  駅：大きな滑車（ブルホイール）・機械のはこ・屋根・係員の小屋・乗り場
   //  いす：2人乗り（つり棒・座面・背もたれ・ひじかけ・安全バー・足のせ）。色はリフトごと。上りには人が乗っている
   // v819：人（すべる 人・リフトの 人）と いすの 大きさ。コース・木・建物・リフトの 柱と ワイヤーは 1 の まま、ここだけ 1割 小さく＝マップが 広く 感じる（利用者の お願い）。すべる 人は 足もと、いすは ワイヤーを つかむ 所を 中心に ちぢめる
-  const MAN=.9;
+  // v834：もう 1割 小さく（.9 → .81。はじめの 8割）。ほかの スキーヤー（NP）も、圧雪の みぞの はばも、この 数字に ついて くる
+  const MAN=.81;
   const GAUGE=4.8, HR=GAUGE/2, SAG=.022, CH_GAP=14.4, LIFT_V=2.3, HB=3.6;
   // いすの 座面（写真から）：[色, クッション（1）か すのこ（0）]。かつらは えんじ色、山頂は 黒い クッション、ベアは こい灰色の クッション、ラビットと 登降は 赤茶
   const CHAIRS3D={lift1:[0x8d3a2e,0],lift2:[0x93402f,0],lift3:[0x8d3a2e,0],lift4:[0x7f3429,0],svl_sanchou:[0x24262b,1],svl_bear:[0x343a44,1],svl_rabbit:[0xa2483a,0],svl_touko:[0x9c4336,0]};
@@ -5475,7 +5476,7 @@ void main(){ float b=vD.x*.5, s=0.;
         lip*=1-.75*pow;thinWall=1-pow*(1-.22*k);
       }
       // v832：圧雪の みぞ。板の かどが 入った 内がわは せまく 急な かべ、外がわは 板の うらが おした なだらかな 面と、よせられた 雪の うね
-      const cut=(brd?.127*deckWidth(blade,brd)*(1-.72*edge):.033*deckWidth(blade,brd)*(1-.34*edge))+(brd?.007:.0045)+slide*(brd?.44:.24)+.016*land;
+      const cut=((brd?.141*deckWidth(blade,brd)*(1-.72*edge):.0367*deckWidth(blade,brd)*(1-.34*edge))+(brd?.008:.005))*MAN+slide*(brd?.44:.24)+.016*land;
       const row=new Float32Array(cutRow);
       for(let i=0;i<cutPos.length;i++){
         const u=cutPos[i],sd=Math.sign(u);
@@ -10292,20 +10293,20 @@ void main(){ float b=vD.x*.5, s=0.;
   stColRs.onclick=()=>{RC3D.reset(stWho());stColSet();stColFill();toast("色をもとにもどしました")};
   // 見本の カメラ：ふだんは 全身。「色」では 頭・上着・ズボン・ブーツ・板の どれかへ
   function stLook(a,lean,dt){
-    const wide=Math.max(4.25,4.45/stCam.aspect),B=gear?RIG.B:RIG.SB;let d=wide,x=.4*Math.sin(lean),y=.74,z=0;
+    const K=MAN/.9,wide=K*Math.max(4.25,4.45/stCam.aspect),B=gear?RIG.B:RIG.SB;let d=wide,x=.4*K*Math.sin(lean),y=.74*K,z=0; // K：人の 大きさを かえても、画面の 中では 同じ 大きさに 見せる
     const at=stTab==="col"?stPart:spOn()?"spec":""; // v814：「板の特性」を ひらいて いる 間も 板へ 近づく
     if(at){
-      const near=q=>Math.max(q,q*1.05/stCam.aspect);
+      const near=q=>K*Math.max(q,q*1.05/stCam.aspect);
       if(/helmet|goggle|strap/.test(at)){B.headG.getWorldPosition(stTo);x=stTo.x;y=stTo.y-.01;z=stTo.z;d=near(at==="helmet"?1.3:1.05)}
       else if(at==="jacket"){B.torso.getWorldPosition(stTo);x=stTo.x;y=stTo.y+.02;z=stTo.z;d=near(2)}
       else if(at==="pants"){B.pelvis.getWorldPosition(stTo);x=.6*stTo.x;y=.55*stTo.y+.08;z=.5*stTo.z;d=near(1.9)}
-      else if(at==="boots"){y=.2;x=0;d=near(1.7)}
-      else if(at==="spec"){y=.1;x=0;d=near(2.6)}
-      else{y=.3;x=0;d=near(2.8)}
+      else if(at==="boots"){y=.2*K;x=0;d=near(1.7)}
+      else if(at==="spec"){y=.1*K;x=0;d=near(2.6)}
+      else{y=.3*K;x=0;d=near(2.8)}
     }
     const k=stEye.on&&dt<.5?1-Math.exp(-dt*7):1;stEye.on=!!at||Math.abs(stEye.d-d)>.01;
     stEye.at.lerp(stTo.set(x,y,z),at||stEye.on?k:1);stEye.d+=(d-stEye.d)*k;
-    const up=at?stEye.at.y+(at==="gear"||at==="spec"||at==="boots"?.42:.1)*stEye.d:1.24+.08*stEye.d;
+    const up=at?stEye.at.y+(at==="gear"||at==="spec"||at==="boots"?.42:.1)*stEye.d:1.24*K+.08*stEye.d;
     stCam.position.set(stEye.at.x*(at?1:0)+Math.sin(a)*stEye.d,up,stEye.at.z*(at?1:0)+Math.cos(a)*stEye.d);stCam.lookAt(stEye.at);
   }
   const stTo=new THREE.Vector3();
