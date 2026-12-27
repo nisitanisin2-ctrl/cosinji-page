@@ -5432,24 +5432,29 @@ void main(){ float b=vD.x*.5, s=0.;
   const wLin=(W,A,sM)=>{ const k=Math.max(0,Math.min(W.n-1.0001,sM)), i=Math.floor(k), f=k-i; return A[i]+(A[Math.min(W.n-1,i+1)]-A[i])*f; }; // 1mごとの 値の 間を 補う
   // シュプール（自分の すべった あと）：スキーは 2本、スノボは 1本。次に すべるまで のこる
   // 進行方向の右を正とする。符号付き横加速度で外足側と押し出す側を決める。
-  // x,y,z,横位置,雪の柔らかさ,荷重,ずれ,光の向き。左右は個別に地表をサンプル。
+  // x,y,z,横位置 ／ 雪の柔らかさ,荷重,ずれ,光の向き ／ 倒しこみ（外が 正の 向き）,みぞの 半分の はば（m）,日の かたむき,まん中からの 横（m） ／ 明るさ,日・空の 光,日の うら側。左右は個別に地表をサンプル。
   const cutPos=[-1.48,-.74,-.57,-.41,0,.41,.57,.74,1.48];
   const cutY=[0,.40,1,.12,0,.12,1,.40,0];
-  const cutSize=9,cutRow=cutSize*cutPos.length;
+  const cutSize=16,cutRow=cutSize*cutPos.length;
   // v793：その 場所の 雪の 明るさ（平らで 日なたの 雪を 1）。日かげ・日の 当たらない 斜面では、シュプールも まわりの 雪と 同じだけ 暗く する
   //  （前は どこでも 同じ 明るさで、暗い 斜面では 白い 帯に 見えた）
   const _gn=new THREE.Vector3();
-  function snowGlow(x,z){
-    const d=1.6,sl=snowLit.value,lit=litAt(x,z),sky=.72+.5*sst(.55,.93,skyAt(x,z)),hyo=snowU.value*hyoSun.value;
-    _gn.set(hMesh(x-d,z)-hMesh(x+d,z),2*d,hMesh(x,z-d)-hMesh(x,z+d)).normalize();
-    const S=skyU.uSunDir.value,sunny=(.25*sl.x+.6*sl.y+.15*sl.z)*sun.intensity,air=hemi.intensity*sl.w;
-    return Math.min(1.08,(sunny*Math.max(0,_gn.dot(S))*(lit+(.66+.34*lit-lit)*hyo)+air*sky*(.6+.4*_gn.y))/(sunny*S.y+air*1.15));
+  // v832：もどり値は [まわりの 雪の 明るさ, 日の 光, 空の 光, 日の うら側, 横へ 1 かたむいた ときの 日の 当たり方の かわり]
+  function snowGlow(x,z,ex=0,ez=0){
+    const height=pipeCur.length&&pipeAt(x,z)?hTop:hMesh;
+    const d=1.6,sl=snowLit.value,lit=litAt(x,z),op=sst(.55,.93,skyAt(x,z)),sky=.72+.5*op,hyo=snowU.value*hyoSun.value;
+    _gn.set(height(x-d,z)-height(x+d,z),2*d,height(x,z-d)-height(x,z+d)).normalize();
+    const S=skyU.uSunDir.value,sunny=(.25*sl.x+.6*sl.y+.15*sl.z)*sun.intensity,air=hemi.intensity*sl.w,open=lit+(.66+.34*lit-lit)*hyo;
+    const face=Math.max(0,_gn.dot(S)),A=sunShU.uAway.value;
+    return [Math.min(1.08,(sunny*face*open+air*sky*(.6+.4*_gn.y))/(sunny*S.y+air*1.15)),
+      face*open*(.82+.18*op),sky,sst(.02,.48,_gn.x*A.x+_gn.z*A.y)*(1-.56*hyoSun.value),
+      (ex*S.x+ez*S.z-(_gn.x*ex+_gn.z*ez)/Math.max(.3,_gn.y)*S.y)/Math.max(.16,face)];
   }
   function snowRows(x,z,h,slip,sep,acc,land){
     const ex=-Math.cos(h),ez=Math.sin(h),brd=gear===1;
     const depth=pwAt(x,z),soft=depth*2,turn=Math.tanh(acc/11),edge=Math.abs(turn);
     const blade=deck(),slide=slip*deckLength(blade,brd);
-    const height=pipeCur.length&&pipeAt(x,z)?hTop:hMesh,glow=snowGlow(x,z);
+    const height=pipeCur.length&&pipeAt(x,z)?hTop:hMesh,glow=snowGlow(x,z,ex,ez);
     const sunAcross=ex*SUNV.x+ez*SUNV.z;
     const scratch=Math.sin(x*3.3+z*4.8)+.52*Math.sin(z*9-x*7);
     const pow=sst(.03,.12,depth),wide=pow?.2*Math.abs(Math.tanh(acc/5))*pwApex(x,z,Math.sin(h),Math.cos(h)):0;
@@ -5469,6 +5474,8 @@ void main(){ float b=vD.x*.5, s=0.;
         center+=((one?.5*wide*(turn>0?1:-1):0)*(1-two)+side*Math.max(.1,.05*W+.04)*two-center)*pow;
         lip*=1-.75*pow;thinWall=1-pow*(1-.22*k);
       }
+      // v832：圧雪の みぞ。板の かどが 入った 内がわは せまく 急な かべ、外がわは 板の うらが おした なだらかな 面と、よせられた 雪の うね
+      const cut=(brd?.127*deckWidth(blade,brd)*(1-.72*edge):.046*deckWidth(blade,brd)*(1-.32*edge))+.007+slide*(brd?.44:.27)+.016*land;
       const row=new Float32Array(cutRow);
       for(let i=0;i<cutPos.length;i++){
         const u=cutPos[i],sd=Math.sign(u);
@@ -5476,11 +5483,16 @@ void main(){ float b=vD.x*.5, s=0.;
         const irregular=1+.197*scratch*sd*(soft+slide*.5);
         const wall=(.044+.137*soft+.16*slide)*pushed*irregular*thinWall;
         const lateral=core*Math.min(1,Math.abs(u)/.41)+wall*Math.max(0,Math.abs(u)-.41)/.59;
-        const off=center+sd*lateral,px=x+ex*off,pz=z+ez*off;
+        const lean=sst(0,.25,sd*turn),reach=.04+(.058+.045*edge+.3*slip)*lean+.05*slip,past=Math.max(0,Math.abs(u)-.41)/1.07;
+        const across=cut*Math.min(1,Math.abs(u)/.41)+reach*past,wide2=across+(lateral-across)*pow;
+        const rise=cutY[i]*lip*pushed*irregular,heap=(i===2||i===6?1:i===1||i===7?.45:0)*(.002+(.009*edge+.03*slip)*lean)*force;
+        const off=center+sd*wide2,px=x+ex*off,pz=z+ez*off;
         const at=i*cutSize;
-        row[at]=px;row[at+1]=height(px,pz)+.012+cutY[i]*lip*pushed*irregular;row[at+2]=pz;
+        row[at]=px;row[at+1]=height(px,pz)+.012+heap+(rise-heap)*pow;row[at+2]=pz;
         row[at+3]=u;row[at+4]=soft;row[at+5]=force*(1+.26*sd*turn);
-        row[at+6]=slip;row[at+7]=sunAcross;row[at+8]=glow;
+        row[at+6]=slip;row[at+7]=sunAcross;
+        row[at+8]=turn;row[at+9]=cut;row[at+10]=glow[4];row[at+11]=sd*across;
+        row[at+12]=glow[0];row[at+13]=glow[1];row[at+14]=glow[2];row[at+15]=glow[3];
       }
       rows.push(row);
     }
@@ -5491,11 +5503,14 @@ void main(){ float b=vD.x*.5, s=0.;
     g.setAttribute("position",new THREE.InterleavedBufferAttribute(buffer,3,0));
     g.setAttribute("crossPos",new THREE.InterleavedBufferAttribute(buffer,1,3));
     g.setAttribute("cut",new THREE.InterleavedBufferAttribute(buffer,4,4));
-    g.setAttribute("glow",new THREE.InterleavedBufferAttribute(buffer,1,8));
+    g.setAttribute("groove",new THREE.InterleavedBufferAttribute(buffer,4,8));
+    g.setAttribute("glow",new THREE.InterleavedBufferAttribute(buffer,4,12));
     const index=new Uint32Array(n*(cols-1)*12);
     let at=0;
+    // 2本めの 板は つぎの 区間の 1本めの 後に 描く（板を ずらした ときに、つぎの 区間の 1本めが 上に 出て 横線に ならない）。
+    // そのため 描く 数は いつも 1区間 多く する（まだ 引いて いない 所は 0なので 何も 出ない）
     for(let k=0;k<n*2;k++)for(let r=0;r<cols-1;r++){
-      const a=k*cols*2+r,b=a+cols;
+      const a=(k%2?(k+n*2-2)%(n*2):k)*cols*2+r,b=a+cols;
       index[at++]=a;index[at++]=b;index[at++]=a+1;
       index[at++]=a+1;index[at++]=b;index[at++]=b+1;
     }
@@ -5505,12 +5520,23 @@ void main(){ float b=vD.x*.5, s=0.;
   function trackSurface(){
     return new THREE.ShaderMaterial({
       uniforms:{lit:trailLight,relief:snowRelief,dug:pwDug,shadows:innerU.uTSh,shadowOn:innerU.uTShOn,
-        mapST:{value:new THREE.Vector4(1/(M*FW),1/(M*FH),W2/FW,H2/FH)},detail:snowDetail},
-      vertexShader:`attribute float crossPos,glow;attribute vec4 cut;
-        varying float lateral,here;varying vec3 world;varying vec4 profile;
-        void main(){lateral=crossPos;profile=cut;here=glow;world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        mapST:{value:new THREE.Vector4(1/(M*FW),1/(M*FH),W2/FW,H2/FH)},detail:snowDetail,
+        sunC:{value:new THREE.Color()},skyC:{value:new THREE.Color()},sunTo:skyU.uSunDir,hyo:hyoSun,piste:innerU.uPiste,pisteOn:innerU.uPisteOn,
+        pisteST:{value:new THREE.Vector4(1/(M*920),1/(M*480),W2/920,H2/480)}},
+      vertexShader:`attribute float crossPos;attribute vec4 cut,groove,glow;
+        varying float lateral,here;varying vec3 world;varying vec4 profile,carve,light4;
+        void main(){lateral=crossPos;profile=cut;here=glow.x;carve=groove;light4=glow;world=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader:`uniform sampler2D relief,shadows;uniform vec4 mapST;uniform float shadowOn,detail;
         uniform vec3 lit;uniform vec4 dug; varying float lateral,here;varying vec3 world;varying vec4 profile;
+        uniform sampler2D piste;uniform vec4 pisteST;uniform float pisteOn,hyo;uniform vec3 sunC,skyC,sunTo;varying vec4 carve,light4;
+        // v832：圧雪の みぞの 断面（m）。y＝ターンの 外が 正。w＝半分の はば、e＝倒しこみ、side＝内と 外の ちがい、D＝深さ、R＝外に よせた 雪の 高さ、skid＝横ずれ
+        float section(float y,float w,float e,float side,float D,float R,float skid){
+          float a=.008+.05*skid,b=.010+.012*side+.03*skid,top=w+1.5*b,run=.024+.035*e+.20*skid;
+          float inside=smoothstep(-w-a,-w+a,y)*(1.-smoothstep(w-b,w+b,y));
+          float bed=-D*(1.-.72*e*(1.-.7*skid)*clamp((y+w)/(2.*w),0.,1.));
+          float heap=smoothstep(w-.3*b,top,y)*(1.-smoothstep(top,top+run,y))+.3*(1.-.6*side)*smoothstep(-w-.03,-w-a,y)*(1.-smoothstep(-w-a,-w+a,y));
+          return bed*inside+R*heap;
+        }
         void main(){
           float far=smoothstep(dug.z*.8,dug.z+.01,distance(world.xz,dug.xy));
           if(profile.x>.08&&far<=0.)discard;
@@ -5558,7 +5584,52 @@ void main(){ float b=vD.x*.5, s=0.;
           c*=here*mix(vec3(.94,1.,1.13),vec3(1.),smoothstep(.4,.95,here)); // まわりの 雪と 同じ 明るさに（かげは 少し 青い）
           alpha=mix(alpha,(.4+.16*soft+.2*deep)*(1.-smoothstep(.22,.86,r)),farFade);
           alpha*=min(1.2,.38+.74*load)*(1.-smoothstep(115.,340.,d))*(profile.x>.08?far:1.);
-          gl_FragColor=vec4(c,clamp(alpha,0.,.92));
+          alpha=clamp(alpha,0.,.92);
+          float pack=1.-smoothstep(.06,.24,soft);
+          if(pack>0.){
+            float tn=carve.x,e=abs(tn),out1=tn<0.?-1.:1.,w=carve.y,side=smoothstep(0.,.25,e);
+            float wob=(.006*rough+.010*clump)*(.35+4.*skid),y=carve.w*out1+wob;
+            float D=(.009+.021*e)*load,R=(.0035+.015*side*e+.030*skid*side)*load*(.62+.76*smoothstep(-.22,.30,clump+.45*speck));
+            float px2=fwidth(carve.w),p=max(.0025,.55*px2);
+            float h=section(y,w,e,side,D,R,skid),s=(section(y+p,w,e,side,D,R,skid)-section(y-p,w,e,side,D,R,skid))/(2.*p)*out1;
+            // 雪の つぶ：外の うねと、横ずれで けずった 面を ざらざらに。けずった 面には すべった 向きの 細い すじ
+            float near=1.-smoothstep(.010,.05,px2),onHeap=smoothstep(w-.012,w+.022,y),onBed=(1.-onHeap)*smoothstep(-w,-w+.02,y);
+            vec2 g1=texture2D(relief,world.xz*.93).rg-.5,g2=texture2D(relief,world.zx*2.7+.31).rg-.5;
+            float grit=onHeap*(.5+1.3*skid)*side*(.4+e)+onBed*(.03+.42*skid);
+            float bump=clamp(dot(g1*1.3+g2.yx*1.5,sunTo.xz)*grit*2.4,-.20,.30)*step(.5,detail);
+            float streak=(texture2D(relief,vec2(carve.w*1.7,.37)).r-.5+.8*(texture2D(relief,vec2(carve.w*.6,.71)).r-.5))*onBed*(.12+.62*skid);
+            s*=1.+.7*smoothstep(.02,.09,px2);
+            // みぞの 中に おちる 影（日の 側の かべや うねの かげ）
+            float to=carve.z*out1,gloom=0.;
+            if(abs(to)>.05&&detail>.5){float q=sign(to),rise=1./abs(to);
+              gloom=max(section(y+q*.016,w,e,side,D,R,skid)-h-.016*rise,section(y+q*.036,w,e,side,D,R,skid)-h-.036*rise);
+              gloom=smoothstep(-.004,.010,gloom)*(1.-smoothstep(.012,.04,px2));}
+            float ao=1.-min(.42,12.*max(0.,-h))/(1.+7.*max(0.,w-.05));
+            float lean=clamp(carve.z,-1.1,1.1),face=clamp((1.-(s+streak)*lean)/sqrt(1.+s*s)+bump,0.,1.42)*(1.-.62*gloom)*(.55+.45*ao);
+            vec2 pq=world.xz*pisteST.xy+pisteST.zw;
+            float groom=smoothstep(.025,.94,texture2D(piste,clamp(pq,0.,1.)).r*pisteOn*step(0.,min(pq.x,pq.y))*step(max(pq.x,pq.y),1.));
+            vec3 alb=mix(vec3(.867,.906,.971),vec3(.902,.942,1.012),groom)*mix(vec3(1.),vec3(.82,.89,.99),light4.w)*mix(vec3(1.),vec3(.70,.83,1.),.58*shadow);
+            alb=mix(alb,min(alb*1.07,vec3(1.03)),onHeap*side);
+            float open1=clamp((light4.z-.72)*2.,0.,1.);
+            vec3 day=sunC*light4.y*(1.-(.86-.24*hyo)*shadow),air=skyC*light4.z*mix(vec3(.90,.98,1.12),vec3(1.),open1);
+            // まわりの 雪の 色（おさえた 明るさ）を もとに、みぞの でこぼこの 分だけ 明るく・暗く（雪面の しま模様と 同じ 順番）
+            vec3 k=alb*(day+air);
+            float skyFace=1.+(clamp(1.-.75*(s+streak)*lean+.8*bump,.62,1.3)-1.)*(1.-day.g/(day.g+air.g)); // 山の かげでは、日の 方の 明るい 空が 形を 見せる
+            vec3 relit=(day*face+air*skyFace*(.45+.55*ao)*mix(vec3(.96,.985,1.),vec3(1.),ao))/(day+air);
+            float m1=max(max(k.r,k.g),k.b);if(m1>.78)k*=(.78+.22*(1.-exp(-(m1-.78)/.22)))/m1;
+            float up=max(0.,dot(relit,vec3(.3333))-1.);
+            k*=mix(vec3(1.),min(relit,vec3(1.)),.86);k*=1.+1.1*up;
+            float m2=max(max(k.r,k.g),k.b);k=min(mix(k,vec3(m2),min(1.,up*2.2)*smoothstep(.6,1.,m2)),vec3(1.)); // 明るい 所は、昼は まっ白へ（夜・夕方は まわりの 光の 色の まま）
+            float b2=.010+.012*side+.03*skid,run2=.024+.035*e+.20*skid,a2=.008+.05*skid;
+            float cover=smoothstep(-w-a2-.028,-w-a2*.4,y)*(1.-smoothstep(w+b2+.35*run2,w+1.5*b2+run2,y));
+            cover*=mix(.72,1.,clamp(e*1.6+skid*2.,0.,1.))*smoothstep(0.,.35,load);
+            // うねの 外に とんだ 小さな かたまり
+            float clod=smoothstep(.10,.24,speck+.5*clump)*onHeap*side*(1.-smoothstep(w+b2+run2,w+b2+run2+.05+.12*skid,y))*near*min(1.,.9*e+3.*skid);
+            cover=max(cover,.8*clod);
+            cover*=1.-smoothstep(150.,420.,d);
+            c=mix(c,k,pack);alpha=mix(alpha,cover,pack);
+          }
+          gl_FragColor=vec4(c,alpha);
           #include <colorspace_fragment>
         }`,
       transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,
@@ -7673,11 +7744,19 @@ void main(){ float b=vD.x*.5, s=0.;
   frTMesh.frustumCulled=false; frTMesh.renderOrder=1; frTMesh.visible=false;scene.add(frTMesh);
   let frTHead=0,frTPrev=null,frTAll=false,frPoint=null;
   frTMesh.onAfterRender=()=>{frTAll=false};
+  // v832：みぞの 色は、雪面と 同じ 日の 光・空の 光から 決める（時間・天気を かえても まわりの 雪と 合う）
+  frTMesh.onBeforeRender=()=>{const U=frTMesh.material.uniforms,k=1/Math.PI,L=snowLit.value;
+    U.sunC.value.copy(sun.color).multiplyScalar(sun.intensity*k);U.sunC.value.r*=L.x;U.sunC.value.g*=L.y;U.sunC.value.b*=L.z;
+    U.skyC.value.copy(hemi.groundColor).lerp(hemi.color,.98).multiplyScalar(hemi.intensity*k*L.w);};
   function frTrackReset(){
-    frTHead=0;frTrackBreak();frTG.setDrawRange(0,0);frTA.clearUpdateRanges();
+    frTHead=0;frTrackBreak();frTP.fill(0);frTG.setDrawRange(0,0);frTA.clearUpdateRanges();
     frTA.needsUpdate=true;frTAll=true;frTMesh.visible=false;
   }
-  function frTrackBreak(){frTPrev=null;frPoint=null;FR.tl=null}
+  // v832：とぎれる 所（とぶ・台に のる）は、さいごの 1区間で うすく して 終わる（四角く 切れない）
+  function frTrackBreak(){
+    if(frTPrev&&frTHead>0){const base=(frTHead-1)*frStride;for(let r=0;r<frTPrev.length;r++)for(let q=0;q<cutPos.length;q++)frTP[base+r*cutRow*2+cutRow+q*cutSize+5]=0;
+      if(!frTAll)frTA.addUpdateRange(base,frStride);frTA.needsUpdate=true;}
+    frTPrev=null;frPoint=null;FR.tl=null}
   // v793：雪面の 網が 細かく・あらく なった ときに、もう 引いた シュプールの 高さも 合わせる（うもれたり ういたり しない）。
   //  作りかえる 前に よび、もどり値を 作りかえた 後に よぶ
   function frTrackSeat(p){
@@ -7691,7 +7770,10 @@ void main(){ float b=vD.x*.5, s=0.;
   // 日の 向き・光を かえた とき：引いて ある シュプールの 明るさも なおす
   function frTrackGlow(){
     const n=Math.min(FRT_N,frTG.drawRange.count/frIndices);if(!n)return;
-    for(let k=0;k<n*4;k++){const o=k*cutRow,x=frTP[o+4*cutSize],z=frTP[o+4*cutSize+2];if(!x&&!z)continue;const g=snowGlow(x,z);for(let q=0;q<cutPos.length;q++)frTP[o+q*cutSize+8]=g;}
+    for(let k=0;k<n*4;k++){const o=k*cutRow,x=frTP[o+4*cutSize],z=frTP[o+4*cutSize+2];if(!x&&!z)continue;
+      // 横の 向きは みぞの 両はしから。日の 向きが かわると、明るい がわと かげの がわも 入れかわる
+      const e=o+(cutPos.length-1)*cutSize,ax=frTP[e]-frTP[o],az=frTP[e+2]-frTP[o+2],al=Math.hypot(ax,az)||1,g=snowGlow(x,z,ax/al,az/al),side=(ax*SUNV.x+az*SUNV.z)/al;
+      for(let q=0;q<cutPos.length;q++){const at=o+q*cutSize;frTP[at+7]=side;frTP[at+10]=g[4];frTP[at+12]=g[0];frTP[at+13]=g[1];frTP[at+14]=g[2];frTP[at+15]=g[3];}}
     frTA.clearUpdateRanges();frTA.needsUpdate=true;frTAll=true;
   }
   const frTrkK=(sk,bk,ts,yaw=0)=>Math.min(1,Math.max(.68*(sk||0),bk||0,Math.abs(ts||0)*1.5,Math.abs(Math.sin(yaw))));
@@ -7699,6 +7781,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const frTrkP=p=>rP.powder?0:.5*Math.min(1.5,p||0); // v782：押した 所は みぞを 深く・広く
   function trackSection(x,z,h,k,o,acc,land){
     const cur=snowRows(x,z,h,k,o,acc,land);
+    if(!frTPrev)for(const r of cur)for(let q=0;q<cutPos.length;q++)r[q*cutSize+5]=0; // はじまりも うすく
     if(frTPrev&&frTPrev.length===cur.length){
       const base=frTHead*frStride;
       for(let r=0;r<cur.length;r++){
@@ -7710,7 +7793,7 @@ void main(){ float b=vD.x*.5, s=0.;
       if(!frTAll)frTA.addUpdateRange(base,frStride);
       frTA.needsUpdate=true;
       frTHead++;
-      frTG.drawRange.count=Math.max(frTG.drawRange.count,frTHead*frIndices);
+      frTG.drawRange.count=Math.max(frTG.drawRange.count,Math.min(FRT_N,frTHead+1)*frIndices);
       if(frTHead===FRT_N)frTHead=0;
       frTMesh.visible=true;
     }
@@ -9153,7 +9236,7 @@ void main(){ float b=vD.x*.5, s=0.;
   if(/[?&]dbg3d/.test(location.search)) window.__rp={REC,RPL,RPV,RF,live:()=>rpLive(),open:R=>rpOpen(R),close:()=>rpClose(),seek:t=>rpSeekTo(t,true),cam:c=>rpSetCam(c),toggle:()=>rpToggle(),spd:s=>{ RPL.spd=s; rpUi(); },fromRec:()=>rpFromRec(),
     enc:R=>rpEnc(R),dec:b=>rpDec(b),zip:b=>rpZip(b),unzip:(b,z)=>rpUnzip(b,z),save:R=>rpSaveR(R),list:()=>RDB.list(),del:id=>RDB.del(id),q:()=>rpQ,mem:()=>rpMem.length,cnt:()=>rpSavedN,ses:()=>({sid:REC.sid,keep:REC.keep,name:REC.name,n:REC.n,at:REC.at}),play:m=>rpPlayItem(m),pick:()=>rpPkOpen(),vid:(a,b)=>rpvStart(a,b),vstop:()=>rpvStop(),mime:a=>rpvMime(a),tap:()=>rpBarTap(),front:()=>frontBtn.click(),
     st:()=>({hide:RPL.hide,adj:JSON.parse(JSON.stringify(RPL.adj)),fp:[+fpTilt.toFixed(3),+fpWide.toFixed(3)],ly:+lookYaw.toFixed(3),cfov:+camera.fov.toFixed(2),front:!frontBtn.hidden,on:RPL.on,T:+RPL.T.toFixed(3),dur:RPL.R&&+RPL.R.dur.toFixed(3),i:RPL.i,cam:RPL.cam,play:RPL.play,spd:RPL.spd,n:REC.n,live:RPL.live,boot:RPL.boot,fov:RPL.fov,camIdx,gear,FR:{x:FR.x,z:FR.z,v:FR.v,h:FR.h,air:FR.air,crash:!!FR.crash,on:FR.on,hold:FR.hold},vid:RPV.on,blob:RPV.blob&&RPV.blob.size,ext:RPV.ext})};
-  if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,yuki:()=>({n:YK.L.filter(o=>o.st>1).length,un:sgU.uYkN.value,hits:(RPL.on?YK.rep:YK.live).map(e=>[+e.x.toFixed(2),+e.z.toFixed(2),+e.t.toFixed(2),+e.l0.toFixed(3),+e.l1.toFixed(3)]),plan:RPL.on&&RPL.R&&RPL.R.yk?RPL.R.yk.map(e=>+e.T.toFixed(2)):null}),ski:()=>[skb().q.slice(),deck().period],AIRC,pose:()=>[rP.tk,rP.air,rP.c],ground:hAt,gpPoll:dt=>gpPoll(dt||1/60),gp:()=>({ok:GP.ok,act:GP.act,seen:GP.seen,lk:GP.lk,cir:GP.cir,cam:camIdx,ly:+lookYaw.toFixed(3),fpt:+fpTilt.toFixed(3),pk:frPkOn,rpl:RPL.on,rcam:RPL.cam,play:!!RPL.play,T:+(RPL.T||0).toFixed(2)}),snd:SND,sk:()=>({L:SKG.L,h:SKG.h,a:skW(0,0),b:skW(SKG.L,0),y0:skY(0),y1:skY(SKG.L),on:FR.sk&&Object.assign({},FR.sk),F:SKG.F.length,C:SKG.C.map(c=>c.slice())}),skW:(u,v)=>skW(u,v),skY:u=>skY(u),skHit:(x,z)=>skHit(x,z),skLoc:(x,z)=>skLoc(x,z),ch:()=>({set:JSON.parse(JSON.stringify(chSet)),cur:chCur()&&Object.assign({},chCur()),ly:lookYaw,lh:lookHome,cam:CAMS[camIdx][0],fov:camera.fov,cp:camera.position.toArray(),tg:controls.target.toArray(),fp:[fpTilt,fpWide]}),trick:()=>frTrick(),swh:()=>frSwitch(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
+  if(/[?&]dbg3d/.test(location.search)) window.__fr={FR,TRK,trk:()=>({P:frTP,head:frTHead,size:cutSize,row:cutRow,mesh:frTMesh,cut:()=>frTrackBreak(),reset:()=>frTrackReset()}),yuki:()=>({n:YK.L.filter(o=>o.st>1).length,un:sgU.uYkN.value,hits:(RPL.on?YK.rep:YK.live).map(e=>[+e.x.toFixed(2),+e.z.toFixed(2),+e.t.toFixed(2),+e.l0.toFixed(3),+e.l1.toFixed(3)]),plan:RPL.on&&RPL.R&&RPL.R.yk?RPL.R.yk.map(e=>+e.T.toFixed(2)):null}),ski:()=>[skb().q.slice(),deck().period],AIRC,pose:()=>[rP.tk,rP.air,rP.c],ground:hAt,gpPoll:dt=>gpPoll(dt||1/60),gp:()=>({ok:GP.ok,act:GP.act,seen:GP.seen,lk:GP.lk,cir:GP.cir,cam:camIdx,ly:+lookYaw.toFixed(3),fpt:+fpTilt.toFixed(3),pk:frPkOn,rpl:RPL.on,rcam:RPL.cam,play:!!RPL.play,T:+(RPL.T||0).toFixed(2)}),snd:SND,sk:()=>({L:SKG.L,h:SKG.h,a:skW(0,0),b:skW(SKG.L,0),y0:skY(0),y1:skY(SKG.L),on:FR.sk&&Object.assign({},FR.sk),F:SKG.F.length,C:SKG.C.map(c=>c.slice())}),skW:(u,v)=>skW(u,v),skY:u=>skY(u),skHit:(x,z)=>skHit(x,z),skLoc:(x,z)=>skLoc(x,z),ch:()=>({set:JSON.parse(JSON.stringify(chSet)),cur:chCur()&&Object.assign({},chCur()),ly:lookYaw,lh:lookHome,cam:CAMS[camIdx][0],fov:camera.fov,cp:camera.position.toArray(),tg:controls.target.toArray(),fp:[fpTilt,fpWide]}),trick:()=>frTrick(),swh:()=>frSwitch(),airLeft:()=>frAirLeft(),sim:sec=>{ for(let t=0;t<sec;t+=1/60) frStep(1/60); return {x:FR.x,z:FR.z,v:FR.v,h:FR.h,crash:!!FR.crash,lift:FR.lift&&FR.lift.Lf.id}; },start:frStart,stop:frStop,jump:frJump,hit:frHit,board:id=>frBoard(liftObj[id]),top:id=>frTopOf(liftObj[id]),st:id=>{ const o=liftObj[id]; return o&&(o.frS||frStOf(o)); },
     tp:(x,z,h)=>{ FR.pw=null;FR.x=x; FR.z=z; FR.y=hTop(x,z); FR.ramp=null; FR.jib=null; FR.pa=null; FR.pv=null; FR.pipe=null; if(h!=null) FR.h=h; FR.v=0; FR.w=0; FR.air=false; FR.crash=null; FR.hold=false; FR.armed=!frStation(x,z); baseOK=false; frTrackBreak(); FR.hist.length=0; rpCut(); },
     up:k=>{ UPK.k=k; }, cs:id=>frCourseStart(id), from:k=>frFromSt(k), nm:k=>frNm(k), go:k=>frGo(k), place:()=>{ frPlT=0; return frPlace(); }, pkKeys:()=>{ frPkBuild(""); return [...frPkB.querySelectorAll("button[data-k]")].map(b=>b.dataset.k); }, tw:id=>liftObj[id]&&liftObj[id].tw, lo:id=>liftObj[id], ramps:()=>jmpCur.map(r=>({x:r.x,z:r.z,h:r.h,L:r.J.L,H:r.J.H,W:r.J.W})), ramp:()=>FR.ramp&&{u:FR.ramp.u}, park:()=>pkCur.map(p=>({t:p.t,zs:p.zs,x:p.x,z:p.z,h:p.h,L:p.L,W:p.W})), jibs:()=>jibCur.map(o=>({t:o.t,x:o.x,z:o.z,sx:o.sx,sz:o.sz,h:o.h,Lj:o.q.Lj,Lr:o.q.Lr,tol:o.tol})), pipes:()=>pipeCur.map(o=>({x:o.x,z:o.z,h:o.h,L:o.L,H:o.H,lip:pipeLip(o,1)})), jib:()=>FR.jib&&{t:FR.jib.o.t,u:FR.jib.u,st:FR.jib.st,off:FR.jib.off}, pa:()=>FR.pa&&{t:FR.pa.t,T:FR.pa.T,sd:FR.pa.sd}, pipe:()=>!!FR.pipe, pv:()=>FR.pv&&{va:FR.pv.va,wc:FR.pv.wc}, htop:(x,z)=>hTop(x,z), pat:(x,z)=>{ const p=pipeAt(x,z); return p&&{u:p.u,v:p.v,d:p.d,w:p.w,y:p.y,gu:p.gu,gv:p.gv,lip:p.lip,out:p.out}; }, signs:()=>signG.visible, hat:(x,z)=>hAt(x,z), gb:id=>{ const o=liftObj[id]; if(!o) return null; const p=P3(o.b[0],o.b[1],0); return [p.x,p.y,p.z]; }, lifts:()=>lifts.map(o=>o.Lf.id), camx:()=>({p:camera.position.toArray(),t:controls.target.toArray(),u:camera.up.toArray(),fov:camera.fov,ly:lookYaw,lh:lookHome,tw:!!yawTw,fo:follow}),cam:()=>({up:camera.up.toArray().map(v=>+v.toFixed(4)),c:camera.position.toArray().map(v=>+v.toFixed(1)),t:controls.target.toArray().map(v=>+v.toFixed(1)),r:riderM.position.toArray().map(v=>+v.toFixed(1)),rv:riderM.visible,near:camera.near,fov:+camera.fov.toFixed(1),base:baseOK}),
     tree:(X,Z,R)=>{ const px=X/M+W2, py=Z/M+H2, r=R/M; let b=null, bd=1e18; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-px)**2+(AF.y[i]-py)**2; if(d<bd&&d<r*r){ bd=d; b=[(AF.x[i]-W2)*M,(AF.y[i]-H2)*M,frTreeR(AF.x[i],AF.y[i],AF.s[i])]; } } return b; }};
