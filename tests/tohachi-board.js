@@ -4,7 +4,8 @@
 //   node tests/tohachi-board.js --write    … 基準（tohachi-board814.json）を、履歴に ある v814 から 作りなおす（場面の 表 SCENES を かえた とき だけ）
 // 見る ことは 2つ：
 //   ① はじめの 板（オールマイティ。どれも「ふつう」）は、特性を 入れる 前の 版（v814）と まったく 同じに すべる・動く・しなる（スノーボードの すべりは かえない 約束）。
-//      v841 で 足した「上体のひねり」は 0% に して 比べる（100% でも 道・速さ・板が かわらない ことは tohachi-twist.js で 見る）
+//      v841 で 足した「上体のひねり」は 0% に して 比べる（100% でも 道・速さ・板が かわらない ことは tohachi-twist.js で 見る）。
+//      v843 で 頭の 向きと フリー1 の 腕を 作りなおした ので、頭と 腕は ここでは くらべない（tohachi-arms.js で 見る）。むねと 脚は、腕の 重さの つりあいで 動く ぶん（5° まで）は よい
 //   ② 6つの 特性：硬さ（フレックス）・ねじれにくさ（トーション）・曲がる半径（サイドカーブ）・反り（ロッカー⇔キャンバー）・振動の吸収（ダンピング）・重さ（スイングウェイト）が、本当の 板と 同じ 向きに 効く
 // スノーボードは 横すべりしながら 曲がるので、食いつきは「ずれる 量・速い ターンの 弧」に 出る。向きと「ふつう」との 差だけを 見る（細かい 値は きめない）。
 'use strict';
@@ -74,8 +75,8 @@ else (async () => {
 
   console.log('はじめの 板（オールマイティ）は、特性を 入れる 前の 版（v814）と 同じ');
   { const ref = JSON.parse(fs.readFileSync(REF, 'utf8')).場面, L = await runScenes(T); let n = 0, worst = 0;
-    for (const k of Object.keys(SCENES)) { const a = ref[k].d, b = pack(L[k]), d = [0, 0, 0, 0]; if (a.length !== b.length) { ok(k, false, `長さ ${a.length} と ${b.length}`); continue; } b.forEach((x, i) => { const j = i % NUM, e = Math.abs(x - a[i]) / SCALE(j), w = j < 2 ? 0 : j === 3 ? 1 : j < 54 ? 2 : 3; d[w] = Math.max(d[w], e); }); n += a.length;
-      ok(k, d[0] < .003 && d[1] < .005 && d[2] < .002 && d[3] < .01, `ちがい：道 ${f(d[0] * 1000, 0)}mm・速さ ${f(d[1], 3)}m/秒・体と 板の 向き ${f(d[2] * 57.3, 2)}°・しなりと ねじれ ${f(d[3], 2)}`); } }
+    for (const k of Object.keys(SCENES)) { const a = ref[k].d, b = pack(L[k]), d = [0, 0, 0, 0, 0]; if (a.length !== b.length) { ok(k, false, `長さ ${a.length} と ${b.length}`); continue; } b.forEach((x, i) => { const j = i % NUM, e = Math.abs(x - a[i]) / SCALE(j), w = j < 2 ? 0 : j === 3 ? 1 : j >= 54 ? 3 : j >= 18 && j < 36 ? -1 : j >= 12 && j < 48 ? 4 : 2; if (w >= 0) d[w] = Math.max(d[w], e); }); n += a.length;
+      ok(k, d[0] < .003 && d[1] < .005 && d[2] < .002 && d[3] < .01 && d[4] < .087, `ちがい：道 ${f(d[0] * 1000, 0)}mm・速さ ${f(d[1], 3)}m/秒・板と 腰の 向き ${f(d[2] * 57.3, 2)}°・しなりと ねじれ ${f(d[3], 2)}・むねと 脚 ${f(d[4] * 57.3, 1)}°`); } }
 
   const res = await B.many([0, 1, 2, 3].map(i => go(part(i))).concat([go([0, 1, 2, 3, 4, 5, 6].map(deck => ({ deck }))), go([{ deck: 0 }, V('c', 1), V('c', 10), { deck: 3 }, { deck: 5 }, { deck: 6 }], 40)])), M = {}; names.forEach((n, i) => { M[n] = res[i % N][Math.floor(i / N)]; });
   const Z = M.基準, K = res[N], W = res[N + 1], s = (L, n = 1) => L.map(x => f(x, n)).join('・');
