@@ -316,6 +316,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
   gl_FragColor.rgb=mix(gl_FragColor.rgb,vFog.rgb,vFog.a);
 #endif`;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,stencil:true,powerPreference:"high-performance"});
+  const bankSun={value:1}; // 新雪と 圧雪の 境目の、日なたと かげの 強さ（くもり・雪の 日は 弱い）
   let lightMode=Math.max(0,Math.min(5,store.get("mountainLight",0)|0));
   const snowDetail={value:Math.max(0,Math.min(2,store.get("mountainDetail",1)|0))},trailLight={value:new THREE.Color(0xffeedd)},storm={value:0};
   const reliefBudget={value:1};
@@ -1176,9 +1177,6 @@ function build3D(THREE,img,litImg,forImg,treImg){
         snow*=mix(vec3(1.),vec3(.92,.96,1.),.7*shade);
         snow*=mix(vec3(1.),vec3(.77,.88,1.),weight*(1.-sunlit)*.55);
         snow*=powder;
-        // v823：圧雪との 境目の 段は 横の 面なので 少し 青く（白い 雪の 上でも 段が 見える）。まわり 41m の 薄く なる 所は のぞく
-        vec2 toC=pwAt4.xz-pwCenter;float far41=1.-smoothstep(841.,1681.,dot(toC,toC)),bank=clamp(thickness/max(.01,pwDepth*max(far41,.05)),0.,1.);
-        snow*=mix(vec3(1.),vec3(.70,.80,.94),.8*smoothstep(.02,.3,bank)*(1.-smoothstep(.62,.95,bank))*smoothstep(.1,.5,far41)*smoothstep(.04,.2,pwDepth));
         float hi=smoothstep(450.`);
     };
     const mesh=new THREE.Mesh(new THREE.BufferGeometry(),mat);
@@ -1322,7 +1320,7 @@ function build3D(THREE,img,litImg,forImg,treImg){
     sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform sampler2D uSunSh;\nuniform vec4 uSunBox;\nuniform vec2 uSunN;\nuniform float uSunW;\nfloat sunLx(float b,vec2 p){ if(uSunW>.5) return b; vec2 g=(p-uSunBox.xy)*uSunBox.z; if(g.x<0.||g.y<0.||g.x>uSunN.x-1.||g.y>uSunN.y-1.) return 1.; return texture2D(uSunSh,(g+.5)/uSunN).r; }\nuniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vLit.x=sunLx(lit.x,transformed.xz); vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.fragmentShader="uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
+    sh.uniforms.uBankSun=bankSun;sh.fragmentShader="uniform float uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nvec4 snowClod(vec2 p,float many){ vec2 c=floor(p), to=-uAway/max(.01,length(uAway)); vec4 o=vec4(0.); float top=0.; for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ vec2 g=c+vec2(float(i),float(j)); if(sgH2(g+3.1)>many) continue; vec2 e=p-g-.2-.6*vec2(sgH2(g+11.7),sgH2(g+23.9)); float R=.16+.24*sgH2(g+5.3), h=1.-dot(e,e)/(R*R); if(h>top){ top=h; o.xy=-.95*e/R; o.w=smoothstep(0.,.25,h); } vec2 u=e+to*R*.6; float k=1.-dot(u,u)/(R*R*1.05); if(h<=0.) o.z=max(o.z,smoothstep(0.,.45,k)); } if(top>0.) o.z=0.; return o; }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
       .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=mix(vLit.x,.66+.34*vLit.x,uSnow*uHyoSun)*(1.-(.86-.24*uHyoSun)*tShd)*mix(vec3(1.),uSnowLit.rgb*(.82+.18*sky),snowAmt);"))
       .replace("#include <lights_fragment_end>","#if defined( RE_IndirectDiffuse )\n irradiance*=mix(vec3(mix(.3,1.,vLit.y)),uSnowLit.w*(.72+.5*sky)*mix(vec3(.90,.98,1.12),vec3(1.),sky),snowAmt);\n#endif\n#include <lights_fragment_end>")
       .replace("#include <tonemapping_fragment>","{ vec3 c=gl_FragColor.rgb; float m=max(max(c.r,c.g),c.b); if(m>.78){ gl_FragColor.rgb=c*((.78+.22*(1.-exp(-(m-.78)/.22)))/m); } float k=detailLight*snowAmt; gl_FragColor.rgb*=1.+clamp(k,-.56,.45)*vec3(.94,.85,.68); }")
@@ -1448,6 +1446,43 @@ function build3D(THREE,img,litImg,forImg,treImg){
         snow*=1.+.25*detailLight;
       }
       float hi=smoothstep(450.,1250.,vHm);
+      // v839：新雪と 圧雪の 境目。圧雪車が けずった 雪の 壁：ギザギザの ふち・日の 向きの 影・足もとに くずれた かたまり
+      if(pwDepth>.02&&dist<520.){
+        vec2 one=1./vec2(1940.,1000.), bg=((vWxz/uPwM+uPwOrigin)*2.+20.5)*one;
+        float b0=texture2D(pwMap,bg).r;
+        if(b0>.03&&b0<.97&&all(greaterThan(bg,one*2.))&&all(lessThan(bg,1.-one*2.))){
+          vec2 gr=vec2(texture2D(pwMap,bg+vec2(one.x,0.)).r-texture2D(pwMap,bg-vec2(one.x,0.)).r,texture2D(pwMap,bg+vec2(0.,one.y)).r-texture2D(pwMap,bg-vec2(0.,one.y)).r)/uPwM;
+          float gl=length(gr);
+          if(gl>.02){
+            vec2 dir=gr/gl; // 圧雪 → 新雪の 向き
+            float s=(b0-.49)/gl, dot2=length(fwidth(vWxz)), near=1.-smoothstep(45.,110.,dist);
+            vec4 j1=texture2D(uRelief,vWxz*.043), j2=texture2D(uRelief,vWxz*.19), j3=texture2D(uRelief,vWxz*.61), j4=texture2D(uRelief,vWxz*1.7);
+            float d=s+((j1.b-.5)*.55+(j2.b-.5)*.55+(j3.b-.5)*.28+(j4.b-.5)*.1)*near;
+            float D=pwDepth, w=max(.11,.8*dot2);
+            // くずれた 雪の かたまり：壁の 足もとほど 多く、はなれるほど まばら
+            float pile=(1.-smoothstep(-.05,.12,d))*smoothstep(-(.35+1.5*D),-.05,d)*near;
+            #define BANKH(q) (D*(.86*smoothstep(-w,w+.04,(q))+.14*smoothstep(0.,.7,(q))))
+            float h0=BANKH(d), hs=(BANKH(d+.04)-BANKH(d-.04))/.08, face=smoothstep(.5,2.2,hs);
+            vec2 G=hs*(dir+((j3.rg-.5)*1.1+(j4.rg-.5)*1.3)*near);
+            vec4 clod=vec4(0.); if(pile>.02&&dist<40.){ // xy＝傾き、z＝となりの かたまりの 影、w＝かたまりの 上
+              vec2 q=vWxz+(j4.rg-.5)*.07; vec4 a=snowClod(q/.27,pile*.6), b=snowClod(q/.13+7.3,pile*.9), c=snowClod(q/.07+3.9,pile*.8);
+              clod=a.w>.01?a:b.w>.01?vec4(b.xy,max(a.z,b.z),b.w):vec4(c.xy,max(a.z,max(b.z,c.z*.7)),c.w); clod*=1.-smoothstep(20.,40.,dist); }
+            G+=clod.xy;
+            vec3 L=normalize(vec3(-uAway.x,.85,-uAway.y)), n=normalize(vec3(-G.x,1.,-G.y));
+            float sunIn=uBankSun*clamp(vLit.x*(1.-tShd),0.,1.), t=dot(n,L)/L.y, shut=0., toSun=dot(dir,-uAway)/.85;
+            for(int i=1;i<6;i++){ float hh=D*float(i)/5.; shut=max(shut,(BANKH(d+toSun*hh)-h0-hh+.02)/(.03+.12*D)); }
+            shut=clamp(shut,0.,1.);
+            float foot=exp(-abs(d+w)/(.05+.16*D))*min(1.,D*2.6);
+            shut=max(shut,min(1.,clod.z)); float lit1=clamp(t,0.,1.)*(1.-shut);
+            vec3 tone=mix(vec3(.57,.66,.79),vec3(1.),lit1);
+            tone*=mix(vec3(1.),vec3(.70,.79,.92),max(face*(.62+.9*(j3.b-.5)),.75*foot)); // 壁と 足もとは 空の 光が へる
+            vec3 flat1=mix(vec3(1.),vec3(.62,.72,.87),clamp(1.1*(1.-n.y)+.6*foot,0.,1.)); // 山の かげの 中では 日の 影を 出さず、壁だけ 青く
+            tone=mix(flat1,tone,sunIn);
+            float on=(1.-smoothstep(320.,520.,dist))*(1.-sea)*smoothstep(.02,.08,D)*smoothstep(1.9,1.3,abs(s));
+            snow=mix(snow,mix(snow,vec3(.985,.975,.985),max(clod.w,.9*smoothstep(-.12,.02,d)))*tone,on);
+          }
+        }
+      }
       // 遠くの 林：写真で 暗い 所は 杉（濃い 緑）、明るい 所は 葉の 落ちた 林（雪の すける 灰茶）
       float con=smoothstep(.125,.045,l);
       vec3 fo=mix(c,mix(vec3(1.18,1.,.90)*(.03+l*1.15),vec3(.62,1.,.80)*(.018+l*.62),con),.88*(1.-sea));
@@ -6093,7 +6128,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const p=prof[j-1], q=prof[j], n=Math.max(1,Math.ceil((q[0]-p[0])/(q[0]<.26?.023:.032)));
         for(let i=1;i<=n;i++) pr.push([p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n]);
       }
-      const stop=pr.findIndex(p=>p[0]>=.29), hem={len,stop,ys:pr.map(p=>p[0])};
+      const stop=pr.findIndex(p=>p[0]>=.29), hem={len,stop,ys:pr.map(p=>p[0]),tight:D.tight||0,waist:D.waist||0};
       pr.forEach(([y,r],j)=>{
         const k=sst(.46,.53,y), sx=(D.sx+(1-D.sx)*k)*(1-D.hw*(1-sst(-.02,.22,y))), sz=D.sz+(1-D.sz)*k;
         for(let i=0;i<=ns;i++){
@@ -6164,8 +6199,14 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       return hemC;
     }
+    // 髪は いつも 下へ たれ、頭を 下げても 背中へ そう（頭と 背中の 向きだけで 決まるので リプレイも 同じ）
+    const hairD=V(), hairQ=new THREE.Quaternion();
+    const hairN=V(), hairT=new THREE.Quaternion(), hairY=new THREE.Vector3(0,-1,0);
+    function fitHair(B){ hairT.copy(B.sp[0].quaternion).multiply(B.sp[1].quaternion).multiply(B.sp[2].quaternion); hairN.set(0,0,-1).applyQuaternion(hairT); // hairN＝背中の 外への 向き
+      hairD.set(0,-1,-.2).normalize(); const k=(B.hood?.42:.18)-hairD.dot(hairN); if(k>0){ hairD.addScaledVector(hairN,k*.98); hairN.set(0,-1,0).applyQuaternion(hairT); hairD.addScaledVector(hairN,k*1.1); } hairD.normalize(); hairD.y=Math.min(hairD.y,.12); hairD.normalize().applyQuaternion(hairQ.copy(B.headG.quaternion).invert());
+      if(hairD.z>-.3){ hairD.z=-.3; hairD.normalize(); } B.hair.quaternion.setFromUnitVectors(hairY,hairD); }
     function fitHem(B){
-      fitWrist(B);
+      fitWrist(B); if(B.fig) fitHair(B);
       const g=B.jm.geometry, {hem,rest}=g.userData, {len,stop,ys}=hem, p=g.attributes.position, n=waistN, w=waistCols;
       const spine=B.sp[0];
       waistQ.copy(spine.quaternion).invert();
@@ -6178,7 +6219,7 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       const flex=(sst(-.9,.16,upperLeg[0].d.y)+sst(-.9,.16,upperLeg[1].d.y))*.5, hipR=upperLeg[0].r;
       const rx=rest[3*(w*4+n*3/4)], rz=rest[3*(w*4+n/2)+2];
-      const wide=.099+hipR+.24*(rx-.19), deepB=.015+hipR+.23*(rz-.135), deepF=.024+hipR+.23*(rz-.135), top0=.01-.31*len, drop=(.045+.4*len)/len; // drop：足の つけねから 下は 10〜13cm（おしりの 上の ほうまで）
+      const wide=.099-hem.tight+hipR+.24*(rx-.19), deepB=.015-hem.tight+hipR+.23*(rz-.135), deepF=.024-hem.tight+hipR+.23*(rz-.135), top0=.01-.31*len, drop=(.045+.4*len)/len; // drop：足の つけねから 下は 10〜13cm（おしりの 上の ほうまで）
       const side0=wide+.012, first=4, rows=stop-first, yT=ys[stop-1]; // first＝すその 下の ふち。その 下（0〜3）は うらがわへ 折りこんだ 所
       // 腰の 骨の ずれ（hx・hz）と ひねり（yaw）：上着の 下は おしりと いっしょに 動く（おしりの 所だけ ふくらまない）
       const h0=upperLeg[0].h, h1=upperLeg[1].h, hs=h0.x>h1.x?1:-1, hx=(h0.x+h1.x)*.5, hz=(h0.z+h1.z)*.5, yaw=.5*Math.atan2((h0.z-h1.z)*hs,(h0.x-h1.x)*hs), yc=Math.cos(yaw), ys0=Math.sin(yaw);
@@ -6213,6 +6254,7 @@ void main(){ float b=vD.x*.5, s=0.;
           let c=0; for(let r=0;r<rows;r++){ const y=hemY[r], R=rr(r); while(c>1){ const a=hemH[c-2], b=hemH[c-1]; if((rr(b)-rr(a))*(y-hemY[a])>(R-rr(a))*(hemY[b]-hemY[a])) break; c--; } hemH[c++]=r; }
           for(let q=1;q<c;q++){ const a=hemH[q-1], b=hemH[q], ya=hemY[a], ra=rr(a), m=(rr(b)-ra)/(hemY[b]-ya); for(let r=a+1;r<b;r++){ const o=(r+first)*w+i, f=1+flat*Math.max(0,(ra+m*(hemY[r]-ya))/Math.max(.05,rr(r))-1); p.setXYZ(o,p.getX(o)*f,p.getY(o),p.getZ(o)*f); } }
         }
+        if(hem.waist) for(let r=1;r<rows;r++){ const o=(r+first)*w+i, y=p.getY(o), f=1-hem.waist*sst(.02,.12,y)*(1-sst(.13,.25,y)); p.setXYZ(o,hx+(p.getX(o)-hx)*f,p.getY(o),hz+(p.getZ(o)-hz)*(.4+.6*f)); } // 女性の 腰の くびれ
         // 折りこんだ うらがわ：下の ふちと いっしょに 動く。いちばん 中は ズボンの 上の ふちへ つなぐ
         const e=first*w+i, bx=p.getX(e), by=p.getY(e), bz=p.getZ(e);
         p.setXYZ(i,beltRing[i*3]*.97,beltRing[i*3+1]+.004,beltRing[i*3+2]*.97);
@@ -6325,7 +6367,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }
     // フードは 首の 後ろに たたみ、ふちを 内へ 折りかえす
     function hoodG(D,h,tu){
-      const w=(D.mit?1.09:1)*(1+.34*(h-1));
+      const w=(D.mit?1.09:1)*(1+.6*(h-1));
       return fabricG([
         [.371,.082,.031,-.082],[.403,.132,.081,-.092],[.449,.155,.121,-.079],
         [.501,.148,.124,-.067],[.521,.153,.119,-.062],[.54,.137,.106,-.055],
@@ -6378,7 +6420,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // 服の 形（v823：上着・ズボンの 形を えらべる ように、体から 分けた）。D＝SKI_D・BRD_D か、wearD が かえた もの
     function shapes(D){ const [lt,ls]=LEG, tu=.01, two=f=>[f(0),f(1)];
       // 上着：背骨の 3つの 骨（腰・おなか・むね）で 曲がる・ねじれる（スキン）。腰の 骨が 腰の 関節（原点）、おなか 12cm 上、むね さらに 16cm 上
-      const hk=D.hood==null?1:D.hood, hood=hk?[hoodG(D,hk,tu)]:[];
+      const hk=(D.hood==null?1:D.hood)*(D.hs||1), hood=hk?[hoodG(D,hk,tu)]:[];
       const coat=jacketGeo(D.jk,tu), bodyCount=coat.attributes.position.count, jg=mg([coat,...hood]), jp=jg.attributes.position, jn=jp.count, si=new Uint16Array(jn*4), sw=new Float32Array(jn*4), py=new Float32Array(jn); // py＝もようの 高さ（もとの 胴の 長さ TU で）
       jg.userData.hem=coat.userData.hem;
       movingCloth(jg,jg.userData.hem.stop,waistCols);
@@ -6400,17 +6442,25 @@ void main(){ float b=vD.x*.5, s=0.;
       if(w){ const mx=.972*Math.max(...D0.jk.prof.map(q=>q[1])); D.jk={...D0.jk,tail:w.tail||0,prof:D0.jk.prof.map(([y,r])=>[y<0?y*w.h:y,(w.st&&r>.1&&y<.35?r+Math.max(0,mx-(y<.03-.15?.02:0)-r)*w.st:r)*(1+(w.r-1)*(1-sst(.42,.52,y)))])}; if(w.mt===2){ const q=D.jk.prof, i=q.findIndex(a=>a[0]>.085), a=q[i-1], b=q[i], r=a[1]+(b[1]-a[1])*(.085-a[0])/(b[0]-a[0]); q.splice(i,0,[.0845,r],[.0855,r]); } if(w.plain){ const c=D0.jk.col; D.jk.col=(y,s,z)=>y>.5?(w.mt&&c(y,s,z)!==3?0:c(y,s,z)):w.mt===2&&y<.085?14:0; D.mt=w.mt||0; D.qu=w.qu||0; D.plain=1; D.shR=D.elR=0; } D.hood=w.hood; D.ua=mu(D0.ua,w.a); D.fa=[D0.fa[0]*w.a,D0.fa[1]*(1+(w.a-1)*.55),D0.fa[2]*Math.min(1,w.a)]; /* そで口は 手袋の 中に 入る 太さ */ D.shB=D0.shB*(1+(w.a-1)*.6); D.elB=D0.elB*w.a; }
       if(k){ D.th=[D0.th[0]*(1+(k-1)*.5),D0.th[1]*k,D0.th[2]*k]; D.sh=mu(D0.sh,k); D.kn=D0.kn*k; D.sh[3]=D0.sh[3]*(k<1?.95:Math.min(k,1.1)); if(k<1) D.sh[2]=Math.max(D.sh[2],.08); else D.sh[2]=Math.min(D.sh[2],D.sh[3]); D.cg=p===3; } // すそは ブーツ・ハイバックに 合う 太さまで
       return D; }
+    // v840：体の 形。0＝男性（前より 布の ふくらみを へらした）・1＝女性（肩はば・腰・手足が 細い。後ろで むすんだ 髪）。関節の 位置は 同じ（女性の 肩だけ 少し せまい）なので、滑り方は かわらない
+    //  tr 胴の 太さ［すそ・腰・むね・肩］・a 上の 腕・f 下の 腕・th もも・sh すね・in 腰まわりの ゆとりを つめる 長さ m・w 腰の くびれ・hd 頭・gl 手袋
+    const FIG=[{tr:[.91,.89,.9,.94],a:.87,f:.93,th:.93,sh:.95,in:.008,w:0,hd:1,gl:.95,hs:.94},{tr:[.92,.8,.85,.84],a:.8,f:.87,th:.87,sh:.91,in:.007,w:.09,hd:.95,gl:.86,hs:.72}];
+    function figD(D0,q){ const F=FIG[q], D={...D0}, mu=(a,k)=>a.map(x=>x*k), [a,b,c,d]=F.tr, tr=y=>y<.12?a+(b-a)*sst(-.12,.12,y):y<.3?b+(c-b)*sst(.12,.3,y):c+(d-c)*sst(.3,.42,y);
+      D.jk={...D0.jk,tight:F.in,waist:F.w,prof:D0.jk.prof.map(([y,r])=>[y,r*(1+(tr(y)-1)*(1-sst(.46,.54,y)))])};
+      D.ua=mu(D0.ua,F.a); D.fa=[D0.fa[0]*F.a,D0.fa[1]*F.f,D0.fa[2]*Math.max(.93,F.f)]; D.shB*=F.a; D.elB*=F.a; D.shX=(D0.shX||.2)*(q?.93:1);
+      /* つけねは 細く しすぎない（上着の すそから 布が 出る） */ D.th=[D0.th[0]*.96,D0.th[1]*F.th,D0.th[2]*F.th]; D.kn*=F.th; D.sh=[D0.sh[0]*F.th,D0.sh[1]*F.sh,D0.sh[2]*F.sh,D0.sh[3]*(F.sh+1)/2]; D.fold*=.9; D.slim=F.th; D.hs=F.hs; return D; }
+    function figSet(B,q){ B.fig=q; B.shX=figD(B.D0,q).shX; B.headG.scale.setScalar(1.095*FIG[q].hd); for(const g of B.glove) g.scale.setScalar(FIG[q].gl); B.hair.visible=!!q; } // B.hood：フードが あると 髪は その 外へ 出る
     // えらんだ 形に 着がえる（同じ なら 何も しない）。色は いまの まま
-    function dress(B,j,p){ j=WJ[j]!==undefined?j:0; p=WP[p]!==undefined?p:0; const key=j+"/"+p; if((B.wear||"0/0")===key) return; B.wear=key; const Q=shapes(wearD(B.D0,j,p));
-      const put=(m,g)=>{ const o=m.geometry; B.geos[B.geos.indexOf(o)]=g; m.geometry=g; o.dispose(); }; put(B.jm,Q.jacket); for(const k of [0,1]) for(const n of ["thigh","shin","uarm","farm"]) put(B[n][k],Q[n][k]); B.pelvis.scale.set(1.12+B.D0.bg,.82,(B.D0.pz||1)+B.D0.bg); if(WJ[j]&&WJ[j].h<1) B.pelvis.scale.multiplyScalar(.84); tint(B); }
+    function dress(B,j,p,q=0){ q=FIG[q]?q:0; j=WJ[j]!==undefined?j:0; p=WP[p]!==undefined?p:0; const key=j+"/"+p+"/"+q; if((B.wear||"0/0/0")===key) return; B.wear=key; figSet(B,q); const D1=figD(B.D0,q), D2=wearD(D1,j,p), Q=shapes(D2); B.hood=D2.hood!==0;
+      const put=(m,g)=>{ const o=m.geometry; B.geos[B.geos.indexOf(o)]=g; m.geometry=g; o.dispose(); }; put(B.jm,Q.jacket); for(const k of [0,1]) for(const n of ["thigh","shin","uarm","farm"]) put(B[n][k],Q[n][k]); B.pelvis.scale.set((1.12+B.D0.bg)*D1.slim,.82,((B.D0.pz||1)+B.D0.bg)*D1.slim); if(WJ[j]&&WJ[j].h<1) B.pelvis.scale.multiplyScalar(.84); tint(B); }
     // 体（服・ヘルメット・ゴーグル・手袋）。D：形と 色の 役（pal＝役ごとの はじめの 色）
     function body(par,D){ const [lt,ls]=LEG, tu=.01, B={LT:lt,LS:ls,TU:tu,SHT:.28+tu+SHY,geos:[],pal:D.pal.map(h=>C(h||0))}, o3=()=>{ const o=new THREE.Object3D(); par.add(o); return o; }, G=g=>{ B.geos.push(g); return g; };
-      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.cloth=!!D.hem; const Q=shapes(D); B.D0=D; B.thigh=Q.thigh.map(g=>mk(G(g),mBody,par)); // もも（腰 → ひざ）
+      B.pal[10]=C(0xf0f7fc);B.pal[11]=C(0x152336);B.pal[12]=C(0x92deef);B.pal[13]=C(0);B.pal[14]=C(0x1e1f22);B.pal[15]=C(0x7a4a2b);B.cloth=!!D.hem; const D1=figD(D,0), Q=shapes(D1); B.D0=D; B.thigh=Q.thigh.map(g=>mk(G(g),mBody,par)); // もも（腰 → ひざ）
       B.shin=Q.shin.map(g=>mk(G(g),mBody,par)); // すね（ひざ → 足首）：ひざの 玉と、ブーツに かぶさる すそ つき。スキー（D.hem＝足首から すそまで）は ひと続きの 布の 筒で、ブーツの 中は 黒（v802：かかとの すき間から ズボンの 色が 見えて いた）
       B.knee=[o3(),o3()]; B.cuff=[o3(),o3()]; // ひざ・すその 位置（形は すねと いっしょ）
       // ウエストの 内がわ。外の 布は ももと つながって いる
       B.pelvis=mk(G(fabricG([[-.079,.01,.02],[-.045,.106,.062],[.03,.125,.085],[.104,.118,.08],[.126,.064,.056],[.126,.001,.001]],20,2)),mBody,par);
-      B.pelvis.scale.set(1.12+D.bg,.82,(D.pz||1)+D.bg);
+      B.pelvis.scale.set((1.12+D.bg)*D1.slim,.82,((D.pz||1)+D.bg)*D1.slim);
       const jg=G(Q.jacket), SP=[new THREE.Bone(),new THREE.Bone(),new THREE.Bone()]; SP[0].add(SP[1]); SP[1].add(SP[2]); SP[1].position.y=.12; SP[2].position.y=.16+tu; B.shX=D.shX||.2;
       const jm=new THREE.SkinnedMesh(jg,mBody); jm.frustumCulled=false; jm.add(SP[0]); par.add(jm); jm.updateMatrixWorld(true); jm.bind(new THREE.Skeleton(SP)); B.jm=jm; B.sp=SP; B.torso=SP[2]; par.userData.bones=SP;
       B.uarm=Q.uarm.map(g=>mk(G(g),mBody,par)); // 上の 腕（肩 → ひじ）：肩の 玉 つき
@@ -6434,7 +6484,9 @@ void main(){ float b=vD.x*.5, s=0.;
       }
       mk(G(mg(hp)),mHard,B.headG); mk(mg([...shellG().map(inv),role(gFoam(),0)]),mLin,B.headG); // ヘルメットの 内がわ・ゴーグルの スポンジ（いつも 黒）
       B.lens=lensU(); lensCol(B.lens,D.lens); mk(gLens(),mirrorLens(B.lens),B.headG);
-      tint(B); return B; }
+      // 髪：ヘルメットの 下から 出た、後ろで むすんだ 髪。むすび目（原点）から 下へ
+      B.hair=mk(G(mg([fabricG([[-.3,.002,.002,.004],[-.285,.012,.009,.002],[-.24,.024,.017,-.006],[-.17,.033,.023,-.012],[-.1,.035,.025,-.012],[-.045,.027,.021,-.005],[-.012,.016,.015],[.006,.015,.015],[.03,.03,.02,.012]],14,15,(p,s,c)=>{ p.x+=.0022*Math.sin(5*Math.atan2(s,c))*sst(.02,-.06,p.y); }),fabricG([[-.016,.018,.017],[-.012,.021,.02],[.004,.021,.02],[.008,.018,.017]],12,4)])),mBody,B.headG); B.hair.position.set(0,-.034,-.142);
+      tint(B); figSet(B,0); B.hood=true; return B; }
     // スキー：赤と 黒（えり・肩の まわり・わき、むねの 右に たての 黒い 帯）。上下 おなじ 赤の スーツ。ひじ・肩は 服、ひざは ズボンと 同じ 色の 玉（v735：肩も 服の 色で、関節は 上着の 内がわ）。上着は 股の 下 2cm まで（v741：3cm・v803：さらに 2cm 短く）。ヘルメットは 黒、ゴーグルは うす紫
     //  pal：0 上着・1 差し色・2 ズボン・3 はだ・4 手袋・5 そで口・6 ヘルメット・7 空気穴（ヘルメットから）・8 ゴーグルの わく・9 ベルト
     const SKI_D={jk:{sx:1.24,sz:.8,hw:.1,prof:[[-.15,0],[-.15,.13],[-.135,.162],[-.103,.17],[-.069,.168],[-.02,.163],[.06,.153],[.14,.153],[.22,.162],[.29,.172],[.35,.178],[.4,.178],[.44,.168],[.475,.148],[.5,.118],[.52,.09],[.535,.08],[.56,.075],[.572,.071],[.5745,.05],[.5752,.05],[.585,.047],[.63,.045],[.66,.035],[.665,0]],
@@ -7283,7 +7335,7 @@ void main(){ float b=vD.x*.5, s=0.;
       armFrame=null;for(let k=0;k<2;k++) cuffOf(bd?BB:SB,k,bd?(k&&FB.visible?FB:BGf[k].userData.boot):SK[k].userData.boot); } }; })();
   if(RC3D) RIG.colors(RC3D.get()); // v731：設定の 人の 色
   // v823：ウェアの 形（上着・ズボン）。スキーと スノボで 別に 覚える
-  const wearOf=()=>{ const s=store.get("wear3d",null)||{}, o={}; for(const g of ["ski","board"]){ const a=Array.isArray(s[g])?s[g]:[]; o[g]=[a[0]|0,a[1]|0]; } return o; }; RIG.wear(wearOf());
+  const wearOf=()=>{ const s=store.get("wear3d",null)||{}, o={}; for(const g of ["ski","board"]){ const a=Array.isArray(s[g])?s[g]:[]; o[g]=[a[0]|0,a[1]|0,a[2]?1:0]; } return o; }; RIG.wear(wearOf());
   // 毎フレーム：向きの 変わり方から ターンの 強さ・かたむき・上体の ひねり・ストック。フリーランでは 加速＝クラウチング、減速＝ハの字／横すべり、空中
   // v740：スキーの ターンで 腰を 内へ 入れる ぶん（poseSki の hipX：s×5cm×ti＋踏んばり×6cm）。体全体を その ぶん 起こして、腰（重心）の かたむきを 物理の 角度に あわせる。
   //  板は その ぶん もっと たおす（雪に 対する エッジの 角度は かわらない）＝上体は 起き、脚と エッジで 遠心力を うける。riderPose（post＝0：もどす 前の かたむき）と poseSki（1：もどした あと）で 同じ 値
@@ -9864,7 +9916,7 @@ void main(){ float b=vD.x*.5, s=0.;
     [0x253766,0xf6ad8e,0xff9873,3.2,0x9ab6e6,1.98,.67,380,8000,0],
     [0x070e27,0x344d81,0xb4d9ff,1.12,0x6780b6,1.62,.16,120,4400,0]
   ];
-  function theme(){
+  function theme(){ bankSun.value=[1,1,.35,.2,1,.65][lightMode];
     const L=looks15[lightMode];hyoSun.value=[1,.72,.36,.19,.38,0][lightMode]; snowLit.value.set(...[[1.3,1.36,1.5,.6],[1.05,1.16,1.4,.78],[1.1,1.1,1.1,.92],[1,1,1,1],[1.15,1.2,1.3,.76],[1.15,1.15,1.15,.9]][lightMode]);
     skyU.uTop.value.set(L[0]);skyU.uHor.value.set(L[1]);skyU.uCloud.value=L[6];
     skyU.uSun.value=L[9]?.1:lightMode===5?.42:1;
@@ -10343,7 +10395,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const stPartEl=$("#stPart"),stSws=$("#stSws"),stColRs=$("#stColRs"),stWho=()=>gear?"board":"ski",stEye={at:new THREE.Vector3(0,.74,0),d:4.25,on:false};
   function stColFill(){
     const g=stWho(),C=RC3D.get()[g],P=RC3D.parts(g);
-    segSet($("#stGear2"),gear);{const w=wearOf()[g];$("#stWearJ").value=w[0];$("#stWearP").value=w[1]}
+    segSet($("#stGear2"),gear);{const w=wearOf()[g];$("#stWearJ").value=w[0];$("#stWearP").value=w[1];segSet($("#stSex"),w[2])}
     stPartEl.replaceChildren(...P.map(([k,n,m])=>{const b=fEl("button","",(m||n));b.dataset.p=k;b.style.setProperty("--c",C[k]);b.setAttribute("aria-pressed",String(k===stPart));return b}));
     const p=P.find(p=>p[0]===stPart);stSws.innerHTML=RC3D.sws(g,p[0],p[1]);
     stColRs.disabled=P.every(([k])=>C[k]===RC3D.def[g][k]);
@@ -10352,6 +10404,7 @@ void main(){ float b=vD.x*.5, s=0.;
   stPartEl.onclick=e=>{const b=e.target.closest("button");if(!b)return;stPart=b.dataset.p;stColFill();stPartEl.querySelector("[aria-pressed=true]").focus()};
   RC3D.bind(stSws,stWho,()=>{stColSet();stColFill()},()=>{stColSet();const k=stPart;stPartEl.querySelector(`[data-p="${k}"]`).style.setProperty("--c",RC3D.get()[stWho()][k])});
   for(const [i,id,part] of [[0,"#stWearJ","jacket"],[1,"#stWearP","pants"]])$(id).onchange=e=>{const w=wearOf();w[stWho()][i]=+e.target.value;store.set("wear3d",w);RIG.wear(w);stPart=part;stColFill();needDraw=true};
+  $("#stSex").onclick=e=>{const b=e.target.closest("button");if(!b)return;const w=wearOf();w[stWho()][2]=+b.dataset.v;store.set("wear3d",w);RIG.wear(w);stPart="jacket";stColFill();needDraw=true};
   stColRs.onclick=()=>{RC3D.reset(stWho());stColSet();stColFill();toast("色をもとにもどしました")};
   // 見本の カメラ：ふだんは 全身。「色」では 頭・上着・ズボン・ブーツ・板の どれかへ
   function stLook(a,lean,dt){
