@@ -35,7 +35,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="東鉢ガイド">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=bdf9665b";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=9489d619";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
 <style>
 /* デザイン B「リゾートアプリ」（v717〜。v718 から A・C・D にも 切りかえられる。いちばん 下の「デザインの 切りかえ」）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
    右上の 太陽／月の ボタンで 夜の 紺（空色の アクセント）に 切りかえ（えらんだ ほうを 覚える）。3Dマップは どちらでも 昼の 光。
@@ -181,18 +181,8 @@ nav.toc a.on{ background:var(--text); color:var(--bg); }
 .btn.ghost{ background:transparent; color:var(--text); border-color:var(--line); }
 .btnrow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 
-/* ===== 斜度 ===== */
-.slopebox{ display:grid; gap:14px; }
-@media (min-width:860px){ .slopebox{ grid-template-columns:1.2fr .8fr; } }
-.slopesvg{ width:100%; height:auto; display:block; background:linear-gradient(var(--sky1),var(--sky2)); border-radius:10px; }
-input[type=range]{ width:100%; accent-color:var(--text); }
-.angle-big{ font-family:var(--f-num); font-size:3.4rem; font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+/* ===== 資料の 一覧 ===== */
 .refs{ display:grid; gap:4px; margin-top:12px; }
-.ref{ display:flex; justify-content:space-between; gap:8px; font-size:.84rem; padding:7px 10px; border-radius:8px; background:transparent; cursor:pointer; border:1px solid var(--line); text-align:left; width:100%; }
-.ref b{ font-family:var(--f-num); }
-.ref.on{ border-color:var(--text); background:var(--panel2); }
-.meter{ height:6px; border-radius:99px; background:linear-gradient(90deg,var(--lv1),var(--gold),var(--lv3),#7a1fa2); position:relative; margin:12px 0 4px; }
-.meter i{ position:absolute; top:-5px; width:3px; height:16px; background:var(--text); border-radius:2px; transition:left .3s; }
 
 /* ===== 診断 ===== */
 .quiz .q{ font-weight:700; margin-bottom:12px; font-size:1.1rem; }
@@ -398,7 +388,6 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .badge2 i{ font-style:normal; }
 .badge2.on{ filter:none; opacity:1; color:var(--text); background:color-mix(in srgb, var(--gold) 18%, var(--panel)); font-weight:700; }
 .tiles{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-@media (min-width:720px){ .tiles{ grid-template-columns:repeat(3,1fr); } }
 .tile{ text-align:left; cursor:pointer; border:1px solid var(--line); background:var(--panel); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:2px; transition:transform .2s, border-color .2s; }
 .tile:active{ transform:scale(.97); } .tile:hover{ border-color:var(--text); }
 .aboutcard{ padding-top:0; overflow:hidden; }
@@ -786,8 +775,6 @@ a.btn{ display:inline-flex; }
 .quiz .opt{ border-radius:14px; border-color:var(--line); }
 .quiz .opt:hover{ border-color:var(--acc); }
 .progress i{ background:var(--acc); }
-.ref{ border-radius:10px; }
-.ref.on{ border-color:var(--acc); }
 .stepbtn{ border-radius:16px; border-color:var(--line); }
 .stepbtn:hover{ border-color:var(--acc); }
 :root[data-theme="light"] .stepno.s0{ color:#2B1B00; }
@@ -961,7 +948,7 @@ details.acc.check label:last-child{ border-bottom:0; margin-bottom:10px; }
 
 /* 体験する：小さな 写真・名前と ひとこと・矢じるし の 行 */
 .tiles{ display:grid; grid-template-columns:1fr; gap:10px; }
-@media (min-width:720px){ .tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:720px){ .tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .tile{ position:relative; display:flex; flex-direction:row; align-items:center; gap:14px; min-height:76px; padding:8px 14px 8px 8px; border:0; border-radius:18px; background:var(--panel); color:var(--text); overflow:hidden; }
 :root[data-theme="light"] .tile{ border:1px solid var(--line); }
 .tile:hover{ border-color:var(--line); background:color-mix(in srgb, var(--panel2) 60%, var(--panel)); }
@@ -2533,9 +2520,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <p class="eyebrow" aria-hidden="true">Learn &amp; play</p>
   <h2>体験する</h2>
   <div class="tiles">
-    <button type="button" class="tile" data-go="slope"><img class="tph" src="img/real/t-slope.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>斜度を体感</b><span>43°ってどのくらい？</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button type="button" class="tile" data-go="quiz"><img class="tph" src="img/real/t-quiz.webp" width="180" height="180" loading="lazy" decoding="async" alt=""><span class="ttx"><b>30秒診断</b><span>4つの質問で合うコースがわかる</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button type="button" class="tile" data-go="basic"><img class="tph" src="img/real/demo32-ski-turn.webp" width="720" height="480" loading="lazy" decoding="async" alt=""><span class="ttx"><b>はじめての人へ</b><span>止まる・曲がる・転び方</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" class="tile" data-go="quiz"><img class="tph" src="img/real/t835-quiz.webp" width="240" height="240" loading="lazy" decoding="async" alt=""><span class="ttx"><b>30秒診断</b><span>4つの質問で合うコースがわかる</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button type="button" class="tile" data-go="basic"><img class="tph" src="img/real/t835-basic.webp" width="240" height="240" loading="lazy" decoding="async" alt=""><span class="ttx"><b>はじめての人へ</b><span>止まる・曲がる・転び方</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
 </section>
 <!-- ============ コース制覇 ============ -->
@@ -2745,26 +2731,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
 </div>
 <div class="screen" data-tab="play" data-title="練習・診断" id="scr-play" hidden>
 <div class="wrap">
-<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="slope">斜度体験</button><button type="button" data-go="quiz">レベル診断</button><button type="button" data-go="basic">3Dレッスン</button></nav>
-<!-- ============ SLOPE ============ -->
-<section id="slope" class="reveal">
-  <p class="eyebrow" aria-hidden="true">Slope</p>
-  <h2>斜度ってどのくらい？</h2>
-  <p class="lead">「最大43°」と言われてもピンとこないもの。スライダーやコース名を押して、坂の角度と滑る速さを体感してください。</p>
-  <div class="slopebox">
-    <div class="card">
-      <canvas class="slopesvg" id="slopeCv" width="800" height="520" role="img" aria-label="斜度の図：雪の 坂を すべる 人と、坂の 角度"></canvas>
-      <input type="range" id="angle" min="3" max="45" value="15" aria-label="角度">
-      <div class="meter"><i id="meterI"></i></div>
-      <div class="note" style="display:flex;justify-content:space-between"><span>ゆるい</span><span>ふつう</span><span>急</span><span>超急</span></div>
-    </div>
-    <div class="card">
-      <div class="angle-big"><span id="angleNum">15</span>°</div>
-      <div id="angleTxt" class="note" style="font-size:.95rem;color:var(--sub)"></div>
-      <div class="refs" id="refs"></div>
-    </div>
-  </div>
-</section>
+<nav class="subnav" aria-label="この画面の中"><button type="button" data-go="quiz">レベル診断</button><button type="button" data-go="basic">3Dレッスン</button></nav>
 <!-- ============ QUIZ ============ -->
 <section id="quiz" class="reveal">
   <p class="eyebrow" aria-hidden="true">Course finder</p>
@@ -3588,7 +3555,6 @@ const PLANS={
   adv:[["8:30","🚡",`1号リフト（${liftOpen("lift1")}〜）で中腹へ`],["9:00","❄",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。降雪の次の朝はオープンバーンの新雪を`],["9:30","🔴","東尾根下コース（最大43°）。トップ付近から急斜面"],["10:30","➡️","東尾根コース1,800m。ロングでカービング"],["11:15","🔴","センターAコース（平均30°）。整備がよく、スピードを出しても滑りやすい"],["12:00","🍛","ランチ"],["13:00","🦅","共通券で、尾根の向こうのイーグル（最大32°・コブ）やサンダーも。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る"],["15:30","🏁",`東尾根のロングでカービングして〆（2号は${liftClose("lift2")}まで）`]],
   family:[["8:00","🚗","早めに到着。チビッコパークは駐車場のすぐ近く"],["9:00","⛄",`チビッコパークで雪遊び。2歳以上は1日${yenJ(FACTS.kids)}（小学生未満はリフト無料）`],["10:30","🎿","大人は交代で、1号リフト→センターBを1本ずつ"],["11:30","🍛","混む前にランチ"],["12:30","🚻","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに"],["14:30","🏁","早めに帰る。雪道は明るいうちに"]],
 };
-const REFS=[[2,"ふつうの道の坂（約3%）"],[6,"車道のきつい坂（約10%）"],[12,"センターB（平均）"],[15,"センターB（最大）"],[22,"センターD（最大）"],[25,"東尾根（最大）"],[30,"センターA（平均）"],[33,"ふつうの階段（約30〜35°）"],[35,"センターA（最大）"],[43,"東尾根下（最大）"]];
 const itemName=id=>{ const f=findItem(id); return f?f.item.name:id; };
 
 /* ---------- ヒーロー：写実寄りの雪山（キャンバスに描く） ----------
@@ -3739,7 +3705,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=b9e7a02d"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=63c52276"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4026,8 +3992,7 @@ function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kin
     +(T.length?`<div class="mc-tags">${T.map(([t,k,cl])=>`<span class="mtag${k?" lv":""}"${cl?` style="--c:${cl}"`:""}>${esc(t)}</span>`).join("")}</div>`:"")+(s1?`<p class="mc-sum">${esc(s1)}</p>`:"");
   const box=$("#detail");
   if(c){
-    box.innerHTML=`<div class="dt-card fade">${head}${courseViz(c)}${more}${c.tip?`<p class="note">ヒント：${esc(c.tip)}</p>`:""}${whoLine}${c.route?"":`<div class="btnrow">${c.custom&&edOn?'<button class="btn ghost" id="myEditBtn">✏️ 線と名前を直す</button>':""}<button class="btn ghost" id="feelBtn">この斜度を体感する</button></div>`}</div>`;
-    if(!c.route) $("#feelBtn").onclick=()=>{ setAngle(Math.min(45,c.max)); goTo("slope"); };
+    box.innerHTML=`<div class="dt-card fade">${head}${courseViz(c)}${more}${c.tip?`<p class="note">ヒント：${esc(c.tip)}</p>`:""}${whoLine}${!c.route&&c.custom&&edOn?'<div class="btnrow"><button class="btn ghost" id="myEditBtn">✏️ 線と名前を直す</button></div>':""}</div>`;
     if(c.custom&&edOn) $("#myEditBtn").onclick=()=>{ if(T3D) T3D.startEdit(c.id); };
     stampUI(box,c);
   } else if(L){
@@ -4294,123 +4259,6 @@ function setLevel(id){
   renderPlan(); renderHome();
 }
 
-/* ---------- 斜度 ---------- */
-// 雪の 坂を 横から 見た 絵（キャンバス）。背景は 3Dマップで 撮った 山なみ、人は 3Dの スキーヤー／スノーボーダーを 横から 撮った 切りぬき（姿勢 4つ）。
-// 自然に 見せる ために：①足もとに 雪より 少し 暗い ぼかした 影を 置き、坂の 角度へ なめらかに ついていく（浮く・つきささる 感じを 出さない）
-//  ②速く なるほど 低い 構え（立つ → すべる → クラウチング）。向きは すぐ 変えず 少しずつ 追いつく（すべる 慣性）
-//  ③スタート・すべる・止まる で 姿勢と 雪けむりを 変える（スキーは 板を 横に して 止まる、スノボは かかとがわで 止まる）
-//  ④人の 色は 背景の 雪と 空に 寄せて あり、速いと 板の うしろから 雪けむり と スピードの すじ
-const slCv=$("#slopeCv"), slX=slCv.getContext("2d"), SLW=400, SLH=260, SLOX=300, SLOY=226; // 坂の 下の はし（ここから 右は 平ら）
-let slStatic=null, slDpr=0, slNoise=null, slBuilt=null;
-const slImg=src=>{ const im=new Image(); im.decoding="async"; im.onload=()=>{ slStatic=null; slDraw(); }; im.src=src; return im; };
-const SL_BG=slImg("img/real/slope-bg.webp");
-// 姿勢ごとの 切りぬき：足の 間（雪に つく 所）の 位置。1m＝188ピクセル
-const SL_A={ski:{stand:[164,305.3],run:[164,290.3],tuck:[164,191.8],stop:[72.5,238.3]},board:{stand:[149,310.3],run:[149,303.8],tuck:[149,254.8],stop:[107.5,295.3]}}, SL_K=38/188;
-const SL_SPR={}; for(const g in SL_A){ SL_SPR[g]={}; for(const k in SL_A[g]) SL_SPR[g][k]={im:slImg(`img/real/rider-${g}-${k}.webp`),ax:SL_A[g][k][0],ay:SL_A[g][k][1]}; }
-// 雪の つぶ（ふちが やわらかい 丸）
-const SL_DOT=(()=>{ const c=document.createElement("canvas"); c.width=c.height=24; const x=c.getContext("2d"), g=x.createRadialGradient(12,12,0,12,12,12); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.5,"rgba(250,252,255,.8)"); g.addColorStop(1,"rgba(240,246,255,0)"); x.fillStyle=g; x.fillRect(0,0,24,24); return c; })();
-let ang=15, angS=15, sport="ski"; // ang：えらんだ 角度、angS：絵の 角度（なめらかに 追いつく）。sport：スキー／スノボ（下の「覚えたい3つの基本」の 切りかえと 同じ）
-const SL={ph:"ready",t:0,u:0,rot:null,pose:"stand",prev:null,pf:1,a:0,x:0,y:0,vx:0,pts:[],lines:[]};
-REFS.forEach(([a,n])=>{ const d=document.createElement("button"); d.className="ref"; d.dataset.a=a; d.innerHTML=`<span>${esc(n)}</span><b>${a}°</b>`; d.onclick=()=>setAngle(a); $("#refs").appendChild(d); });
-// 坂の 線：(SLOX,SLOY) から 左上へ。上の はしから 少し 下で 始める
-function slopeGeom(){ const r=angS*Math.PI/180, c=Math.cos(r), sn=Math.sin(r), L=Math.min(292,(SLOY-74)/Math.max(sn,1e-3)), rr=Math.min(40,10+angS*1.2); return {r,c,sn,L,rr,tx:SLOX-L*c,ty:SLOY-L*sn}; }
-const slYat=(x,g)=>x<SLOX?SLOY-(SLOX-x)*Math.tan(g.r):SLOY;
-// 坂から 平らな 所へ まるく つなぐ 角（2次の 曲線）の 上の 点と 向き
-function slCorner(g,u){ const ax=SLOX-g.rr*g.c, ay=SLOY-g.rr*g.sn, bx=SLOX+g.rr, by=SLOY, m=1-u;
-  return {x:m*m*ax+2*m*u*SLOX+u*u*bx, y:m*m*ay+2*m*u*SLOY+u*u*by, rot:Math.atan2(2*m*(SLOY-ay)+2*u*(by-SLOY),2*m*(SLOX-ax)+2*u*(bx-SLOX))}; }
-// 坂の 上の 道のり s（0＝スタート）→ 位置と 向き
-function slAt(g,s){ const Ls=g.L-g.rr; if(s<=Ls) return {x:g.tx+s*g.c,y:g.ty+s*g.sn,rot:g.r};
-  const cl=g.rr*1.9; if(s<=Ls+cl){ const q=slCorner(g,(s-Ls)/cl); return q; } return {x:SLOX+g.rr+(s-Ls-cl),y:SLOY,rot:0}; }
-// うごかない 所（空・山・雪の 面・すじ・角度の しるし）を 1枚に まとめて おく
-function slBuild(){ const g=slopeGeom(), dpr=slDpr, cv=document.createElement("canvas"); cv.width=Math.round(SLW*dpr); cv.height=Math.round(SLH*dpr); const x=cv.getContext("2d"); x.scale(dpr,dpr);
-  if(SL_BG.complete&&SL_BG.naturalWidth){ const iw=SL_BG.naturalWidth, ih=SL_BG.naturalHeight, k=Math.max(SLW/iw,SLH/ih); x.drawImage(SL_BG,(SLW-iw*k)/2,SLH-ih*k,iw*k,ih*k); }
-  else { const gr=x.createLinearGradient(0,0,0,SLH); gr.addColorStop(0,"#5d9ad9"); gr.addColorStop(1,"#dfeaf5"); x.fillStyle=gr; x.fillRect(0,0,SLW,SLH); }
-  const y0=slYat(-2,g), ax=SLOX-g.rr*g.c, ay=SLOY-g.rr*g.sn, prof=new Path2D();
-  prof.moveTo(-2,y0); prof.lineTo(ax,ay); prof.quadraticCurveTo(SLOX,SLOY,SLOX+g.rr,SLOY); prof.lineTo(SLW+2,SLOY);
-  const body=new Path2D(prof); body.lineTo(SLW+2,SLH+2); body.lineTo(-2,SLH+2); body.closePath();
-  x.save(); x.clip(body);
-  const nx=-g.sn, ny=g.c, gr=x.createLinearGradient(SLOX,SLOY,SLOX+nx*170,SLOY+ny*170); // 坂に 直角な 向きで 明るさを 変える（日の 当たる 面 → 奥の かげ）
-  gr.addColorStop(0,"#fdfeff"); gr.addColorStop(.16,"#eef3f9"); gr.addColorStop(.55,"#dbe4ef"); gr.addColorStop(1,"#c9d4e2"); x.fillStyle=gr; x.fillRect(0,0,SLW,SLH);
-  for(let k=0,d=2.2;d<160;k++,d+=1.25+k*.15){ const dy=d/Math.max(.2,g.c); x.beginPath(); x.moveTo(-2,y0+dy); x.lineTo(ax,ay+dy); x.quadraticCurveTo(SLOX,SLOY+d,SLOX+g.rr,SLOY+d); x.lineTo(SLW+2,SLOY+d);
-    x.strokeStyle=k%2?"rgba(255,255,255,.5)":`rgba(110,132,165,${Math.max(.025,.075-.0006*k).toFixed(3)})`; x.lineWidth=k%2?.8:.6; x.stroke(); }
-  if(!slNoise){ slNoise=document.createElement("canvas"); slNoise.width=slNoise.height=96; const n=slNoise.getContext("2d");
-    for(let i=0;i<900;i++){ const v=Math.random(), sz=v<.92?1:1.6; n.fillStyle=v<.5?`rgba(90,110,140,${(.03+.05*Math.random()).toFixed(3)})`:`rgba(255,255,255,${(.25+.4*Math.random()).toFixed(3)})`; n.fillRect(Math.random()*96,Math.random()*96,sz,sz); } }
-  x.fillStyle=x.createPattern(slNoise,"repeat"); x.fillRect(0,0,SLW,SLH);
-  x.restore();
-  x.save(); x.strokeStyle="rgba(120,145,180,.2)"; x.lineWidth=3; x.translate(0,2.2); x.stroke(prof); x.restore();
-  x.save(); x.strokeStyle="rgba(255,255,255,.95)"; x.lineWidth=1.4; x.stroke(prof); x.restore();
-  x.save(); x.setLineDash([4,4]); x.strokeStyle="rgba(40,60,90,.4)"; x.lineWidth=1.2; x.beginPath(); x.moveTo(14,SLOY); x.lineTo(SLW-6,SLOY); x.stroke(); x.restore();
-  const R=58, lab=Math.round(angS)+"°"; x.beginPath(); x.arc(SLOX,SLOY,R,Math.PI,Math.PI+g.r); x.strokeStyle="#e0a630"; x.lineWidth=3; x.lineCap="round"; x.stroke();
-  x.font="800 15px system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif"; x.textAlign="right"; const lx=SLOX-R-6, ly=SLOY-7;
-  x.lineJoin="round"; x.lineWidth=4; x.strokeStyle="rgba(255,255,255,.9)"; x.strokeText(lab,lx,ly); x.fillStyle="#1d2733"; x.fillText(lab,lx,ly);
-  slStatic=cv; slBuilt=angS; }
-function slFit(){ const w=slCv.clientWidth||SLW, dpr=Math.round(Math.min(3,Math.max(1,devicePixelRatio||1))*w/SLW*100)/100;
-  if(dpr!==slDpr){ slDpr=dpr; slCv.width=Math.round(SLW*dpr); slCv.height=Math.round(SLH*dpr); slStatic=null; } }
-// すべる 速さで 構えを えらぶ（スノボは クラウチングが 浅め）。q：0〜1.3 くらい
-const slPoseOf=q=>q<.26?"stand":(q<(sport==="board"?.82:.72)?"run":"tuck");
-function slSetPose(p){ if(p!==SL.pose){ SL.prev=SL.pose; SL.pose=p; SL.pf=0; } }
-function slReset(){ Object.assign(SL,{ph:"ready",t:0,u:0,rot:null,pose:"stand",prev:null,pf:1,vx:0}); SL.pts.length=0; SL.lines.length=0; }
-// 1こま すすめる（dt 秒）
-function slStep(dt){ const g=slopeGeom(), T=1/(0.00006+g.sn*0.00055)*1.2/1000, bd=sport==="board"; // T：坂を すべりきる 時間（秒）。急なほど 短い
-  SL.t+=dt; SL.pf=Math.min(1,SL.pf+dt/.18); let target=g.r, p;
-  if(SL.ph==="ready"){ p=slAt(g,0); slSetPose("stand"); SL.a=Math.min(1,SL.t/.25); if(SL.t>.6){ SL.ph="ride"; SL.t=0; } }
-  else if(SL.ph==="ride"){ SL.u=Math.min(1,SL.t/T); const Ls=g.L-g.rr, tot=Ls+g.rr*1.9, s=SL.u*SL.u*tot; p=slAt(g,s); target=p.rot; SL.a=1;
-    const q=SL.u*(.3+.95*g.sn/.707); slSetPose(slPoseOf(q)); SL.vx=2*SL.u*tot/T; // 速さ（ピクセル／秒）
-    slSpray(p,q,dt,bd); slLines(p,q,dt);
-    if(SL.u>=1){ SL.ph="stop"; SL.t=0; SL.x0=p.x; slSetPose("stop"); slBurst(p,bd); } }
-  if(SL.ph==="stop"){ const k=Math.min(1,SL.t/.75), e=1-(1-k)*(1-k), D=16+12*g.sn; p={x:SL.x0+D*e,y:SLOY,rot:0}; target=0;
-    if(SL.t<.35) slSpray(p,.6*(1-SL.t/.35),dt,bd,true); SL.a=SL.t<1.25?1:Math.max(0,1-(SL.t-1.25)/.35); if(SL.t>1.6) slReset(); }
-  if(!p) p=slAt(g,0);
-  SL.rot=SL.rot==null?target:SL.rot+(target-SL.rot)*(1-Math.exp(-dt*14)); SL.x=p.x; SL.y=p.y; // 向きは 少しずつ 追いつく
-  for(let i=SL.pts.length-1;i>=0;i--){ const q=SL.pts[i]; q.t+=dt; if(q.t>q.T){ SL.pts.splice(i,1); continue; } q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=55*dt; q.vx*=Math.exp(-dt*2.2); }
-  for(let i=SL.lines.length-1;i>=0;i--){ const l=SL.lines[i]; l.t+=dt; if(l.t>l.T) SL.lines.splice(i,1); } }
-// 板の うしろから 雪けむり（速いほど 多い。スノボは 広く）。stop：止まる ときは 前へ
-function slSpray(p,q,dt,bd,stop){ if(reduce||SL.pts.length>140) return; const n=(stop?36:(q>.2?(q-.15)*(bd?44:30):0))*dt; let m=Math.floor(n)+(Math.random()<n%1?1:0);
-  const c=Math.cos(SL.rot||0), s=Math.sin(SL.rot||0);
-  while(m-->0){ const back=stop?-(bd?4:8):(bd?20:24)+Math.random()*6, bx=p.x-c*back, by=p.y-s*back, sp=stop?(40+50*Math.random()):(18+40*q*Math.random()), up=10+30*Math.random()*(stop?1.3:q);
-    const dir=stop?1:-1; SL.pts.push({x:bx,y:by-1,vx:dir*c*sp+(bd?(Math.random()-.5)*14:0),vy:dir*s*sp-up,r:(bd?1.1:.9)+1.4*Math.random(),t:0,T:.35+.45*Math.random()}); } }
-function slBurst(p,bd){ if(reduce) return; for(let i=0;i<(bd?30:24);i++){ const a=-Math.PI*(.08+.5*Math.random()), sp=40+90*Math.random(); SL.pts.push({x:p.x+4,y:p.y-1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:1+1.8*Math.random(),t:0,T:.45+.5*Math.random()}); } }
-// スピードの すじ（速いとき、人の まわりを うしろへ 流れる 細い 線）
-function slLines(p,q,dt){ if(reduce||q<.62||SL.lines.length>6||Math.random()>dt*9*(q-.55)) return; SL.lines.push({x:p.x,y:p.y,h:6+Math.random()*44,len:16+Math.random()*30,t:0,T:.28+.2*Math.random(),rot:SL.rot}); }
-function slDrawSprite(X,name,a){ const S=SL_SPR[sport][name]; if(!S||!S.im.complete||!S.im.naturalWidth||a<=0) return false;
-  X.save(); X.globalAlpha=a; X.drawImage(S.im,-S.ax*SL_K,-S.ay*SL_K,S.im.naturalWidth*SL_K,S.im.naturalHeight*SL_K); X.restore(); return true; }
-function slDraw(){ if(!slCv.isConnected) return; slFit(); if(!slStatic||slBuilt!==angS) slBuild(); const d=slDpr, X=slX; X.setTransform(1,0,0,1,0,0); X.drawImage(slStatic,0,0); X.setTransform(d,0,0,d,0,0);
-  const g=slopeGeom(), a=SL.a, rot=SL.rot==null?g.r:SL.rot, bd=sport==="board", stop=SL.pose==="stop";
-  // シュプール（すべった あと）
-  if(SL.ph!=="ready"&&a>0){ X.save(); X.globalAlpha=.5*a; X.strokeStyle="rgba(116,138,172,.6)"; X.lineWidth=bd?2.4:1;
-    (bd?[1.3]:[.7,2.5]).forEach(o=>{ X.beginPath(); X.moveTo(g.tx,g.ty+o/g.c); const xe=Math.min(SL.x,SLOX-g.rr*g.c); X.lineTo(xe,slYat(xe,g)+o/g.c); if(SL.x>xe) X.lineTo(SL.x,SL.y+o); X.stroke(); }); X.restore(); }
-  // スピードの すじ
-  SL.lines.forEach(l=>{ const k=l.t/l.T, c=Math.cos(l.rot), s=Math.sin(l.rot), off=-12-60*k; X.save(); X.globalAlpha=(1-k)*.55*a; X.strokeStyle="#fff"; X.lineWidth=1.1; X.beginPath();
-    const bx=SL.x+c*off, by=SL.y+s*off-l.h; X.moveTo(bx,by); X.lineTo(bx-c*l.len,by-s*l.len); X.stroke(); X.restore(); });
-  // 足もとの 影：雪より 少し 暗く、ふちを ぼかす（板の 長さ ぶん）。止まる ときは 板が 横なので 短い
-  X.save(); X.translate(SL.x,SL.y+.4); X.rotate(rot); const rx=stop?17:(bd?30:34);
-  for(const [sx,sy,al] of [[rx*1.3,6,.14],[rx,2.6,.42]]){ X.save(); X.scale(sx,sy); const sg=X.createRadialGradient(0,0,0,0,0,1); sg.addColorStop(0,`rgba(26,40,64,${(al*a).toFixed(3)})`); sg.addColorStop(1,"rgba(26,40,64,0)"); X.fillStyle=sg; X.beginPath(); X.arc(0,0,1,0,Math.PI*2); X.fill(); X.restore(); }
-  X.restore();
-  // 人：坂に そって かたむけ、速いと 雪の でこぼこで 小さく ゆれる
-  const shake=SL.ph==="ride"?Math.sin(SL.t*57)*.35*SL.u+Math.sin(SL.t*31+1)*.2*SL.u:0;
-  X.save(); X.translate(SL.x,SL.y); X.rotate(rot); X.translate(0,shake);
-  if(SL.prev&&SL.pf<1) slDrawSprite(X,SL.prev,a*(1-SL.pf)); slDrawSprite(X,SL.pose,a*(SL.prev?SL.pf:1)); X.restore();
-  // 雪けむり
-  SL.pts.forEach(q=>{ const k=q.t/q.T, r=q.r*(1+1.6*k); X.globalAlpha=(1-k)*.9*a; X.drawImage(SL_DOT,q.x-r*2,q.y-r*2,r*4,r*4); }); X.globalAlpha=1; }
-function slopeTick(dt){ dt=Math.min(.05,dt/1000); if(Math.abs(angS-ang)>.01){ angS+=(ang-angS)*(1-Math.exp(-dt*10)); if(Math.abs(angS-ang)<.05) angS=ang; } slStep(dt); slDraw(); }
-function setAngle(a){
-  ang=+a; $("#angle").value=ang; $("#angleNum").textContent=ang;
-  const pct=Math.round(Math.tan(ang*Math.PI/180)*100);
-  const feel= ang<=12?"ゆるやか。はじめての人の練習にちょうどいい。": ang<=20?"ほどよい斜度。止まる・曲がるができれば楽しい。": ang<=28?"中級者向け。スピードが出やすいので、ターンでコントロール。": ang<=35?"急斜面。上から見ると壁のように感じます。":"超急斜面。上に立つと下が見えないほど。階段よりも急！";
-  $("#angleTxt").innerHTML=`勾配でいうと <b>約${pct}%</b>（100m進むと${pct}m下がる）<br>${feel}`;
-  $("#meterI").style.left=`calc(${(ang-3)/(45-3)*100}% - 2px)`;
-  $$("#refs .ref").forEach(r=>r.classList.toggle("on",+r.dataset.a===ang));
-  slReset(); if(reduce){ angS=ang; const g=slopeGeom(); Object.assign(SL,{ph:"ride",u:.6,a:1,pose:"run"}); const p=slAt(g,.36*(g.L+g.rr*.9)); SL.x=p.x; SL.y=p.y; SL.rot=p.rot; }
-  slDraw();
-}
-$("#angle").addEventListener("input",e=>setAngle(e.target.value));
-let lastT=performance.now(), slopeVisible=false;
-new IntersectionObserver(e=>{ slopeVisible=e[0].isIntersecting; }).observe(slCv);
-new ResizeObserver(()=>slDraw()).observe(slCv);
-function loop2(t){ const dt=Math.min(50,t-lastT); lastT=t; if(slopeVisible) slopeTick(dt); requestAnimationFrame(loop2); }
-setAngle(15);
-if(!reduce) requestAnimationFrame(loop2);
-
 /* ---------- 診断 ---------- */
 const QS=[
   {q:"スキー・スノボの経験は？",o:[["はじめて",0],["数回だけ",1],["毎シーズン行く",2],["ほぼ毎週・検定やバッジ持ち",3]]},
@@ -4446,28 +4294,29 @@ function burst(at){
 renderQuiz();
 
 /* ---------- はじめて：技術 ---------- */
+let sport="ski"; // えらんで いる 種目（スキー／スノボ）
 const TECH={
   ski:[
-    {n:"①", t:"止まる", img:"demo32-ski-stop", alt:"ハの字（板の 先を 近づけ、うしろを 開く）で すべって きて、ハの字を 大きく 開いて 止まる スキーヤー（前から 見た 動く 絵）",
+    {n:"①", t:"止まる", img:"demo835-ski-stop", alt:"ハの字（板の 先を 近づけ、うしろを 開く）で すべって きて、ハの字を 大きく 開いて 止まる スキーヤー（前から 見た 動く 絵）",
      p:"「<b>ハの字</b>」を大きく開いて、雪を押してブレーキ。かかとを外へ押し出すように。スキーの最初の技です。"},
-    {n:"②", t:"曲がる", img:"demo32-ski-turn", alt:"ハの字の まま 外がわの 足に 乗って、左右に ゆっくり 曲がる スキーヤー。雪に S字の シュプール（動く 絵）",
+    {n:"②", t:"曲がる", img:"demo835-ski-turn", alt:"ハの字の まま 外がわの 足に 乗って、左右に ゆっくり 曲がる スキーヤー。雪に S字の シュプール（動く 絵）",
      p:"曲がりたい方と<b>反対の足</b>に、体重をしっかり乗せる。右へは左足、左へは右足。人の少ない ゆるい斜面で、大きなS字をゆっくり。"},
-    {n:"③", t:"スピード調整", img:"demo32-ski-speed", alt:"斜面を 大きく 横切る ターンで、速く ならずに ゆっくり すべる スキーヤーと シュプール（動く 絵）",
+    {n:"③", t:"スピード調整", img:"demo835-ski-speed", alt:"斜面を 大きく 横切る ターンで、速く ならずに ゆっくり すべる スキーヤーと シュプール（動く 絵）",
      p:"ターンを<b>大きく</b>。斜面を横切るほど ゆっくりになります。板が真下を向いている時間が長いほど速くなる。"},
-    {n:"＋", t:"転び方・起き方", img:"demo32-ski-fall", alt:"ゆっくり 横に すべりながら 山がわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スキーヤー（動く 絵）",
+    {n:"＋", t:"転び方・起き方", img:"demo835-ski-fall", alt:"ゆっくり 横に すべりながら 山がわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スキーヤー（動く 絵）",
      p:"バランスを崩したら、腰を低くして<b>横にお尻をつく</b>ようにします。起きるときは板を斜面に<b>横向き</b>にそろえて、山側に手をついて立ちます。"},
   ],
   board:[
-    {n:"①", t:"止まる", img:"demo32-board-stop", alt:"まっすぐ すべって きて、板を 斜面に 横に 向け、かかとがわの エッジで 雪を けずって 止まる スノーボーダー（前から 見た 動く 絵）",
+    {n:"①", t:"止まる", img:"demo835-board-stop", alt:"まっすぐ すべって きて、板を 斜面に 横に 向け、かかとがわの エッジで 雪を けずって 止まる スノーボーダー（前から 見た 動く 絵）",
      p:"板を斜面に対して<b>横に向け</b>、エッジを立てる（横すべり）。かかと側から覚えるのがかんたん。"},
-    {n:"②", t:"曲がる", img:"demo32-board-turn", alt:"目線と 上半身を 行きたい 方へ 向けて、左右に ゆっくり ターンする スノーボーダー。雪に S字の シュプール（動く 絵）",
+    {n:"②", t:"曲がる", img:"demo835-board-turn", alt:"目線と 上半身を 行きたい 方へ 向けて、左右に ゆっくり ターンする スノーボーダー。雪に S字の シュプール（動く 絵）",
      p:"行きたい方向へ<b>目線と上半身</b>を向け、<b>前足</b>に体重。板はあとからついてきます。"},
-    {n:"③", t:"スピード調整", img:"demo32-board-leaf", alt:"板を 斜面に 横に 向けたまま、左右に ずれながら ゆっくり おりる 木の葉すべりの スノーボーダー（前から 見た 動く 絵）",
+    {n:"③", t:"スピード調整", img:"demo835-board-leaf", alt:"板を 斜面に 横に 向けたまま、左右に ずれながら ゆっくり おりる 木の葉すべりの スノーボーダー（前から 見た 動く 絵）",
      p:"「<b>木の葉すべり</b>」で左右にゆっくり移動。かかと側のエッジを使って、滑り落ちる速さを調整します。"},
-    {n:"＋", t:"転び方・起き方", img:"demo32-board-fall", alt:"ゆっくり すべりながら かかとがわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スノーボーダー（動く 絵）",
+    {n:"＋", t:"転び方・起き方", img:"demo835-board-fall", alt:"ゆっくり すべりながら かかとがわに お尻を ついて すわり、板を 斜面に 横向きに したまま 立ち上がる スノーボーダー（動く 絵）",
      p:"手をつくと手首をいためやすいので、<b>お尻から</b>または<b>ひざから</b>。うしろに転ぶときは、あごを引いて頭を打たないように。"},
   ]};
-// 滑走モデルで収録した見本は、選んだ1本だけを再生する。
+// 見本の 動画（v835）は アプリの 今の キャラクターで 本物の ゲレンデを すべらせて 撮った もの（撮りなおしは node tests/tohachi-lesson.js）。選んだ1本だけを再生する。
 const lessonHints={
  ski:["板の先は交差させず、かかとを外へ","曲がる方向と反対の足に乗る","斜面を横切る時間を長く","板を斜面に対して横にそろえる"],
  board:["つま先を少し上げ、かかと側で止まる","目線を先に、肩と板はあとから","板を横に保ち、左右にゆっくり移動","あごを引き、手を突き出さない"]
@@ -4493,7 +4342,7 @@ function renderTech(){
  const i=lessonIdx,x=TECH[sport][i];
  $$("#lessonTopics button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
  $("#techs").innerHTML=`<div class="lessonMedia">
-  <video class="ph" width="720" height="480" muted playsinline loop preload="none" aria-label="${esc(x.alt)}"></video>
+  <video class="ph" width="960" height="640" muted playsinline loop preload="none" aria-label="${esc(x.alt)}"></video>
   <div class="lessonTools">
   <button type="button" id="lessonPlay" aria-label="再生"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play" d="M4 2v16l13-8z"/></svg></button>
   <input type="range" id="lessonSeek" min="0" max="1000" value="0" aria-label="見本の再生位置">
