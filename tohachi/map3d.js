@@ -7905,13 +7905,18 @@ void main(){ float b=vD.x*.5, s=0.;
     for(let i=0;i<2;i++){ sm(x,4); sm(z,4); }
     for(let k=0;k<n;k++){ const a=Math.max(0,k-3), b=Math.min(n-1,k+3), tx=x[b]-x[a], tz=z[b]-z[a], l=Math.hypot(tx,tz)||1; nx[k]=-tz/l; nz[k]=tx/l; }
     for(let k=0;k<n;k++){ const a=Math.max(0,k-3), b=Math.min(n-1,k+3); g[k]=(hAt(x[a],z[a])-hAt(x[b],z[b]))/EX/((b-a)*NPT); kc[k]=Math.atan2(nx[a]*nz[b]-nz[a]*nx[b],nx[a]*nx[b]+nz[a]*nz[b])/((b-a)*NPT); }
+    const blk=[];
     // じゃまな 物：木は 1本ずつ、支柱・建物・台は 横へ 1.5m ごとに 見る
     const cut=(k,d,r)=>{ if(d<0) hl[k]=Math.min(hl[k],-d-r); else hr[k]=Math.min(hr[k],d-r); };
     for(let k=0;k<n;k++){ const px=x[k]/M+W2, py=z[k]/M+H2, rr=22/M, tx=nz[k], tz=-nx[k], f=(X,Y,s)=>{ const dx=(X-W2)*M-x[k], dz=(Y-H2)*M-z[k]; if(Math.abs(dx*tx+dz*tz)<2.4){ const d=dx*nx[k]+dz*nz[k]; if(Math.abs(d)<22) cut(k,d,frTreeR(X,Y,s)+1.1); } };
       for(let a=Math.floor((px-rr)/16);a<=Math.floor((px+rr)/16);a++) for(let c=Math.floor((py-rr)/16);c<=Math.floor((py+rr)/16);c++){ const q=a+","+c, L=AF.n?AF.grid.get(q):null, P=frPlant&&frPlant.get(q); if(L) for(const i of L) if(!AF.gone[i]) f(AF.x[i],AF.y[i],AF.s[i]); if(P) for(const i of P) f(treeArr[i*3],treeArr[i*3+1],treeArr[i*3+2]); }
       if(XT.n) xtEach(px,py,rr,p=>{ f(XT.x[p],XT.y[p],XT.s[p]); });
       for(const l of lifts) if(l.tw) for(const t of l.tw){ const dx=t[0]-x[k], dz=t[1]-z[k]; if(Math.abs(dx*tx+dz*tz)<3){ const d=dx*nx[k]+dz*nz[k]; if(Math.abs(d)<22) cut(k,d,2.2); } }
+      // v848：まん中の 線が 建物の 上を 通る 所（スカイバレー）は、広く あいて いる がわだけを 通る
+      if(k%2===0&&frHit(x[k],z[k])){ let B=null; for(const s of [-1,1]){ const w=s<0?hl[k]:hr[k], at=r=>frHit(x[k]+nx[k]*s*r,z[k]+nz[k]*s*r); let a=.5; while(a<w&&at(a)) a+=.5; let b=a; while(b<w&&!at(b)) b+=.5; if(b-a>5&&(!B||b-a>B[2]-B[1])) B=[s,a,b]; }
+        if(B){ if(B[0]<0){ hr[k]=-B[1]-1.4; hl[k]=Math.min(hl[k],B[2]); } else { hl[k]=-B[1]-1.4; hr[k]=Math.min(hr[k],B[2]); } blk.push(k); continue; } }
       for(const s of [-1,1]) for(let r=s>0?0:1.5;r<=(s<0?hl[k]:hr[k])+1;r+=1.5){ const X=x[k]+nx[k]*s*r, Z=z[k]+nz[k]*s*r; if(r>2&&pwReady&&pwBase(X,Z,1)>.4){ cut(k,s*r,.8); break; } if(pipeAt(X,Z)||rampAt(X,Z)||(k%2===0&&frHit(X,Z))){ cut(k,s*r,2.4); break; } } }
+    for(const k of blk) for(const A of [hl,hr]) if(A[k]<0) for(let i=Math.max(0,k-40);i<=Math.min(n-1,k+40);i++) A[i]=Math.min(A[i],A[k]+Math.abs(i-k)*NPT*.3); // 手前から なだらかに よける
     for(const A of [hl,hr]){ const c=A.slice(); for(let i=0;i<n;i++){ let m=1e9; for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++) m=Math.min(m,c[j]); A[i]=m-1.2; } sm(A,4); }
     return {id,o:o.sp,n,len:(n-1)*NPT,x,z,nx,nz,hl,hr,g,kc,tr,lv:o.c.lv}; }
   // コース・木・台が かわったら 作りなおす（1回に 1つずつ。all＝ぜんぶ 今すぐ）
