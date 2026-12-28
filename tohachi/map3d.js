@@ -8009,7 +8009,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const frTP=new Float32Array(FRT_N*frStride),frTA=new THREE.InterleavedBuffer(frTP,cutSize);
   frTA.setUsage(THREE.DynamicDrawUsage);
   const frTG=trackGeometry(frTA,FRT_N);
-  const frTMesh=new THREE.Mesh(frTG,trackSurface());
+  const frTMesh=new THREE.Mesh(frTG,shUnder(trackSurface())); // v847：雪に うもれない よう 手前へ 寄せて 描くので、影と 同じく 人と 板の 上には 描かない（板の 上で 白く ちらついて いた）
   frTMesh.frustumCulled=false; frTMesh.renderOrder=1; frTMesh.visible=false;scene.add(frTMesh);
   let frTHead=0,frTPrev=null,frTAll=false,frPoint=null;
   frTMesh.onAfterRender=()=>{frTAll=false};
