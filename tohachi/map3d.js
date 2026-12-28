@@ -5,7 +5,7 @@
    中身を かえたら node tests/tohachi-imgver.js --write で しるしを 書きなおす */
 window.tohachi3D=function(PAGE){
 "use strict";
-const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast}=PAGE;
+const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast}=PAGE;
 // 地図のように動かす：
 //  1本指・左ドラッグ＝移動（地面をつかんで動かす。はなすと少しすべる）
 //  2本指＝ピンチで拡大・縮小、ひねって回転（どちらも指の間を中心に）、2本指をそろえて上下＝傾き
@@ -8877,14 +8877,14 @@ void main(){ float b=vD.x*.5, s=0.;
   // ===== 本物の 全画面が 外れた とき（v846）=====
   //  アプリの 切りかえ・画面を 消す・もどる で 外れたら、フリーランと リプレイは 止めて 待つ。どこかを 1回 さわると 全画面に もどって つづく。
   //  「このまま続ける」の あとと、はじめから 本物の 全画面に できて いない ときは、上の バーに「全画面」ボタン（滑走を見る の 間も）
-  const fsAsk=$("#fsAsk"), fsAskGo=$("#fsAskGo"), frFullB=$("#frFull"); let fsHold=false; PAGE.fs3d.run=()=>FR.on;
-  function fsTick(){ const ask=FR.on&&PAGE.fsLost&&!PAGE.fsWait&&!frPkOn&&!RPV.on&&rpPk.hidden, need=(FR.on||follow)&&!ask&&PAGE.fsNeed(); fsHold=ask||FR.on&&PAGE.fsWait;
+  const fsAsk=$("#fsAsk"), fsAskGo=$("#fsAskGo"), frFullB=$("#frFull"); let fsHold=false; fs3d.run=()=>FR.on;
+  function fsTick(){ const ask=FR.on&&PAGE.fsLost&&!PAGE.fsWait&&!frPkOn&&!RPV.on&&rpPk.hidden, need=(FR.on||follow)&&!ask&&fsNeed(); fsHold=ask||FR.on&&PAGE.fsWait;
     if(fsAsk.hidden===ask){ fsAsk.hidden=!ask; if(ask){ frStickUp(); frKeys.clear(); try{ fsAskGo.focus({preventScroll:true}); }catch(e){} } } if(frFullB.hidden===need) frFullB.hidden=!need; }
   function fsEnd(){ if(RPL.on&&!RPL.live) rpClose(); else frStop(); }
-  fsAsk.addEventListener("click",e=>{ const b=e.target.closest("button"), k=b&&b.id; if(k==="fsAskNo") PAGE.fsGive(); else if(k==="fsAskEnd") fsEnd(); else PAGE.fsBack(); });
-  frFullB.onclick=()=>{ PAGE.fsBack(); frFullB.blur(); };
+  fsAsk.addEventListener("click",e=>{ const b=e.target.closest("button"), k=b&&b.id; if(k==="fsAskNo") fsGive(); else if(k==="fsAskEnd") fsEnd(); else fsBack(); });
+  frFullB.onclick=()=>{ fsBack(); frFullB.blur(); };
   addEventListener("keydown",e=>{ if(fsAsk.hidden) return; const k=(e.key||"").toLowerCase(); if(k==="tab"||e.altKey||e.ctrlKey||e.metaKey) return; e.stopImmediatePropagation(); // すべる 操作の キーには わたさない
-    if(k==="escape"){ e.preventDefault(); fsEnd(); } else if((k==="enter"||k===" ")&&!fsAsk.contains(e.target)){ e.preventDefault(); PAGE.fsBack(); } },true);
+    if(k==="escape"){ e.preventDefault(); fsEnd(); } else if((k==="enter"||k===" ")&&!fsAsk.contains(e.target)){ e.preventDefault(); fsBack(); } },true);
   // ===== はじめる・終わる =====
   function frStart(st0,rb){ if(FR.on) return; if(ed.on) edEnd(); SND.wake(); { const c=Math.max(0,Math.min(4,store.get("povCam",0)|0)); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
     anim=null; stopRide(); seq=null; replayFn=null; tw=null; controls.stop(); clearTimeout(rHide.t); spray.visible=false;
@@ -8961,7 +8961,7 @@ void main(){ float b=vD.x*.5, s=0.;
     Object.assign(FR,{pw:null,x:st.x,z:st.z,h:st.h,ch:st.h,chv:0,v:st.push||0,w:0,vy:0,air:false,ramp:null,jib:null,pa:null,pv:null,pipe:null,crash:null,lift:null,sk:null,armed:false,land:0,sx:0,sy:0,hold:!st.push}); FR.y=hTop(FR.x,FR.z); FR.hist.length=0; if(st.push) rC=.84;
     baseOK=false; lookYaw=lookPitch=0; lookHome=false; rHd=null; rRate=0; rGOK=false; rLn=rLnV=rPh=rPhV=rAn=rFA=rAT=rPs=rFw=0; rVp=-1;clearEdge();FR.brake=FR.tail=0;FR.prs=prsNew();FR.lastTurn=0;FR.gliding=false;FR.load=FR.climb=FR.flightTime=FR.fold=FR.impact=FR.landTime=0;FR.avh=FR.vt=null;frPy=null; skHd=null; skTurn=0; camera.near=1; camera.updateProjectionMatrix(); lab.classList.add("hide");
     frSkip.hidden=true; frStick.hidden=false; frMini.hidden=false; frCtlShow(); TL.p0=null; TL.sx=TL.sy=0; miniT=0; frTrackBreak(); frPlT=0; needDraw=true; }
-  function frGo(k){ const st=frFromSt(k); if(!st){ toast("そこからは スタート できません"); return; } if(PAGE.fsLost) PAGE.fsBack(); store.set("frFrom",k); store.set("frSel",PAGE.selected||null); frPkClose(); frTapEnd();
+  function frGo(k){ const st=frFromSt(k); if(!st){ toast("そこからは スタート できません"); return; } if(PAGE.fsLost) fsBack(); store.set("frFrom",k); store.set("frSel",PAGE.selected||null); frPkClose(); frTapEnd();
     if(FR.on) frWarp(st); else { frStart(st); if(frPkFull) FR.wasFull=false; } frPkFull=false; if(frHelp.classList.contains("gone"))toast((gear?"🏂 ":"⛷ ")+frNm(k)+"からスタート"); } // 全画面は 終わる ときに もとへ
   function frTapStart(){ frPkClose(); if(FR.on){ if(!FR.wasFull){ frPkFull=true; FR.wasFull=true; } frStop(); } // 止まった 所を 上から 見て えらぶ（全画面の まま）
     frTapOn=true; frTapP=null; frTapH.hidden=false; toast("👆 スタートする 所を 地図で タップ（動かす・拡大は いつもどおり）"); }
@@ -9459,7 +9459,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function rpRename(r,m,nm){ if(r.querySelector("input")) return; const inp=rpEl("input","rp-in"); inp.type="text"; inp.maxLength=40; inp.value=m.name; inp.setAttribute("aria-label","リプレイの 名前"); nm.replaceWith(inp); try{ inp.focus(); inp.select(); }catch(e){}
     let fin=false; const done=ok=>{ if(fin||!inp.isConnected) return; fin=true; const v=inp.value.trim().slice(0,40); if(ok&&v&&v!==m.name){ m.name=v; RDB.ren(m.id,v).then(()=>toast("✏ 名前を かえました")).catch(()=>toast("かえられませんでした")); } nm.textContent=m.name; inp.replaceWith(nm); };
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); done(true); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } }); inp.addEventListener("blur",()=>done(true)); }
-  async function rpPlayItem(m){ if(PAGE.fsLost) PAGE.fsBack(); const go=R=>{ rpPkClose(true); if(!rpOpen(R)) rpPkUnfull(); };
+  async function rpPlayItem(m){ if(PAGE.fsLost) fsBack(); const go=R=>{ rpPkClose(true); if(!rpOpen(R)) rpPkUnfull(); };
     if(m.mem){ go(m.R); return; }
     try{ const d=await RDB.get(m.id); if(!d||!d.b) throw 0; const {a,n}=rpDec(await rpUnzip(d.b,m.z)); go(rpMake(a,n,{id:m.id,at:m.at,name:m.name,auto:!!m.auto,ski:m.ski||null,bd:m.bd||null})); }
     catch(e){ toast("この リプレイは 読みこめませんでした"); } }
@@ -10939,7 +10939,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const ax=i=>{ const v=+g.axes[i]||0; return Math.max(-1,Math.min(1,v)); }, lx=ax(0), ly=ax(1), rx=std?ax(2):0, ry=std?ax(3):0;
     const dz=(x,y,d)=>{ const m=Math.hypot(x,y); if(m<d) return [0,0]; const k=Math.min(1,(m-d)/(1-d))/m; return [x*k,y*k]; }, [sx0,sy0]=dz(lx,-ly,.16), [rx0,ry0]=dz(rx,ry,.2);
     const dpx=(held(15)?1:0)-(held(14)?1:0), dpy=(held(12)?1:0)-(held(13)?1:0), nx=dpx||(Math.abs(sx0)>.6?Math.sign(sx0):0), ny=dpy||(Math.abs(sy0)>.6?Math.sign(sy0):0);
-    if(!fsAsk.hidden){ gpIdle(); if(hit(1)) PAGE.fsGive(); else gpNav(fsAsk,hit,nx||-ny,dt); return; } // 全画面が 外れて 止まって いる 間：Ⓑ で このまま
+    if(!fsAsk.hidden){ gpIdle(); if(hit(1)) fsGive(); else gpNav(fsAsk,hit,nx||-ny,dt); return; } // 全画面が 外れて 止まって いる 間：Ⓑ で このまま
     if(!rpPk.hidden){ gpIdle(); if(hit(1)) rpPkClose(); else gpNav(rpPk,hit,nx||-ny,dt); return; } // リプレイの 一覧
     if(RPL.on){ gpIdle(); if(RPV.on){ if(hit(1)) rpvCancel(); return; } // リプレイ（動画を 作って いる 間は Ⓑ で やめる だけ）
       if(hit(1)||hit(9)){ rpClose(); return; } if(hit(0)) rpToggle(); if(hit(3)) rpCamNext(); if(hit(11)){ lookHome=true; rpAdjReset(); } const sk=gpRep("seek",nx,dt); if(sk) rpSeekBy(5*sk); gpLook(rx0,ry0,dt,false); return; }
