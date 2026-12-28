@@ -2168,6 +2168,18 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map #rideTools #frRpBtn:not([hidden]){order:7}
 #map #rideTools #sndBtn:not([hidden]){order:8}
 #map #rideTools #frontBtn:not([hidden]){order:9}
+#map #rideTools #frFull:not([hidden]){order:8}
+#map .map.free3d:not(.rp) #rideTools #frFull:not([hidden]){order:5}
+/* v846：すべって いる 間に 全画面が 外れた とき。止めて 待ち、どこを さわっても 全画面に もどって つづく */
+#map .fs-ask{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:#08182a85;cursor:pointer;animation:fsAskIn .18s ease both;-webkit-tap-highlight-color:transparent}
+#map .fs-ask[hidden]{display:none}
+@keyframes fsAskIn{from{opacity:0}}
+#map .fs-ask button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;color:#fff;font:inherit;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#map #fsAskGo{min-height:66px;padding:0 30px;border-radius:20px;background:var(--hot);font-size:1.18rem;box-shadow:0 8px 28px #0007}
+#map #fsAskGo .trail-icon{width:27px;height:27px;stroke-width:2.2}
+#map .fsa-2{display:flex;gap:12px}
+#map .fsa-2 button{min-height:46px;padding:0 18px;border-radius:14px;background:#0b2945e6;box-shadow:inset 0 0 0 1px #ffffff59;font-size:.92rem}
+#map .fs-ask button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #map #rideTools .speedbtn.arm::after{right:-3px;top:-3px;bottom:auto;background:#105d95;color:white;border:1px solid white;font-size:10px;line-height:14px}
 #map #rideTools .speedbtn.arm[data-n="✎"]::after{content:"";min-width:10px;width:10px;height:10px;background:var(--hot)}
 #map .map.free3d:not(.rp) #rideTools :is(.speedbtn,.fr-x):not([hidden]){width:100%}
@@ -2613,7 +2625,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b></p>
         <div class="ride-tools" id="rideTools">
           <div class="fr-top"><button type="button" class="fr-x" id="frExit" aria-label="フリーランを終了" title="フリーランを 終わる（Esc）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><button type="button" class="fr-x fr-fold" id="frFold" aria-expanded="true" aria-controls="armBtn armPBtn frRpBtn sndBtn" aria-label="ボタンを たたむ" title="ボタンを たたむ"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg></i><span class="tx">その他</span></button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="場所を選び直す" title="スタート地点を かえる（P キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg></i><span class="tx">場所</span></button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを再生" title="リプレイを 見る（R キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg></i><span class="tx">再生</span></button></div>
-          <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終了" title="終了"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-compass"/></svg></i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="設定" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="すべりの設定（板・雪・操作・景色・フォーム）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 設定</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sound"/></svg> オン</button></div>
+          <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終了" title="終了"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-compass"/></svg></i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="設定" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="すべりの設定（板・雪・操作・景色・フォーム）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 設定</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sound"/></svg> オン</button><button type="button" class="speedbtn" id="frFull" hidden aria-label="全画面にする" title="全画面にする"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg></i><span class="tx">全画面</span></button></div>
         </div>
         <div class="frpick" id="frPick" hidden role="dialog" aria-labelledby="frPickT">
           <div class="frp-card">
@@ -2623,6 +2635,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <div class="frp-body" id="frPickBody" tabindex="0" aria-label="スタート地点の一覧"></div>
           </div>
         </div>
+        <div class="fs-ask" id="fsAsk" hidden role="dialog" aria-modal="true" aria-label="全画面が外れたので止めています"><button type="button" id="fsAskGo"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg>全画面で続ける</button><div class="fsa-2"><button type="button" id="fsAskNo">このまま続ける</button><button type="button" id="fsAskEnd">終了</button></div></div>
         <div class="frpick" id="rpPick" hidden role="dialog" aria-labelledby="rpPickT"><div class="frp-card"><div class="frp-hd"><b id="rpPickT"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg> リプレイ</b><button type="button" class="frp-x" id="rpPickX" aria-label="閉じる" title="閉じる（Esc）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div><div class="frp-body" id="rpPickBody"></div></div></div>
         <p class="frp-tap" id="frTapHint" hidden><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg> スタートする 所を タップ</span><button type="button" id="frTapX">やめる</button></p>
         <div class="fr-hud" id="frHud" hidden>
@@ -3715,9 +3728,9 @@ function has3D(id){ return !!(GEO3D.courses[id]||GEO3D.lifts[id]||["openbahn","k
 function open3D(){ load3D().then(T=>{ T.start(); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,sideOf,store,svCourses3D,toast,get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=f7baa0a7"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a2505378"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4186,26 +4199,41 @@ function renderCourseList(){ const box=$("#courseList"); if(!box) return;
 }
 
 /* ---------- 3Dマップを全画面に（ブラウザの全画面が使えればそれも、使えなければ画面いっぱいに広げる） ---------- */
+//  v846：本物の 全画面は、アプリを 切りかえる・画面を 消す・もどる で ブラウザが 外して しまう。すべって いる 間と、はなれて 外れた ときは、
+//  小さい 画面に もどさず 画面 いっぱいの まま に して（fsLost）、1回 さわるだけで もどる。すべって いる 間は 止めて 待つ（map3d.js の fsTick）
 var full3d=false, fsOut=false; // fsOut：自分で 本物の 全画面を やめた（その 知らせは 見送る）
+var fsHad=false, fsLost=false, fsWait=false, fsNg=0, fsSeen=-1e9; // fsHad：本物の 全画面に なって いた、fsLost：外れた まま、fsWait：もどって いる 途中、fsNg：押しても できなかった 回数、fsSeen：この ページに もどって きた 時刻
+const fs3d={run:()=>false}; // run：フリーラン・リプレイの 間か（map3d.js が 入れる）
+const fsCan=()=>!!document.fullscreenEnabled&&fsNg<2, fsNeed=()=>!full3d||(fsCan()&&!document.fullscreenElement&&!fsWait); // fsNeed：「全画面」ボタンを 出すか
 function setFull3d(on){
-  const m=$(".stage-map .map"); if(on===full3d) return; full3d=on;
+  const m=$(".stage-map .map"); if(on===full3d) return; full3d=on; fsHad=fsLost=false;
   { const d=$("#lvDock"); if(on) m.appendChild(d); else $(".stage-side").prepend(d); } // 全画面の 間は レベルと コースの ボタンを 地図の 下に
   m.classList.toggle("full",on); document.body.classList.toggle("fs3d",on); document.documentElement.style.overflow=on?"hidden":"";
   const fullBtn=$("#mapFull");
   fullBtn.replaceChildren(trailIcons.icon(on?"small":"full"),on?"縮小":"全画面");
   fullBtn.setAttribute("aria-label",on?"全画面をやめる":"全画面で見る");
   { const b=$("#edFull"), t=on?"全画面をやめる":"全画面で見る"; trailIcons.write(b,on?"縮小":"⛶"); b.setAttribute("aria-label",t); b.title=t; $("#mmFullT").textContent=on?"全画面を やめる":"全画面で 見る"; }
-  try{
-    if(on&&document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) m.requestFullscreen().catch(()=>{});
-    if(!on&&document.fullscreenElement){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); }
-  }catch(e){}
+  if(on) fsReq();
+  else try{ if(document.fullscreenElement){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); } }catch(e){}
 }
+function fsReq(){ const m=$(".stage-map .map"); // 本物の 全画面を たのむ → できたか
+  try{ if(document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) return m.requestFullscreen().then(()=>true,()=>false); }catch(e){} return Promise.resolve(!!document.fullscreenElement); }
+function fsBack(){ if(fsWait) return; if(!full3d){ setFull3d(true); return; } if(!fsCan()||document.fullscreenElement){ fsLost=false; return; } // もう一度 全画面に（さわった・押した 中で よぶ）
+  const act=!navigator.userActivation||navigator.userActivation.isActive; fsWait=true;
+  const end=ok=>{ if(!fsWait) return; clearTimeout(t); fsWait=fsLost=false; if(!ok&&act&&++fsNg>1) toast("この ブラウザでは 全画面に できません"); }, t=setTimeout(()=>end(!!document.fullscreenElement),1500); fsReq().then(end); }
+function fsGive(){ fsHad=fsLost=false; } // このまま（もう 聞かない。「全画面」ボタンは 出て いる）
 $("#fsBtn").onclick=()=>setFull3d(!full3d);
 $("#edFull").onclick=()=>setFull3d(!full3d);
 //  やめた 知らせが おそく 来ても（その 間に エディターなどで また 全画面に した）、地図の 全画面は そのまま。おそく 全画面に なったが もう やめて いた ときは もどす
 document.addEventListener("fullscreenchange",()=>{ const fe=document.fullscreenElement;
-  if(!fe){ if(fsOut){ fsOut=false; return; } if(full3d) setFull3d(false); return; }
-  if(!full3d&&document.exitFullscreen){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); } });
+  if(!fe){ if(fsOut){ fsOut=false; return; } if(!full3d) return; if(fs3d.run()||fsLost||document.hidden||performance.now()-fsSeen<2500) fsLost=true; else setFull3d(false); return; }
+  if(full3d){ fsHad=true; fsLost=false; fsNg=0; return; }
+  if(document.exitFullscreen){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); } });
+//  はなれて いる 間は 外れた 知らせが こない ことが ある → もどって きた ときに 見る
+{ const look=()=>{ if(document.hidden||!full3d||!fsHad) return; fsSeen=performance.now(); if(!document.fullscreenElement) fsLost=true; }; document.addEventListener("visibilitychange",look); addEventListener("pageshow",look);
+  //  地図・滑走を見る・エディター：つぎに 絵に さわって 指を はなした ときに もどる（すべって いる 間は map3d.js の「全画面で続ける」）
+  const cv=e=>fsLost&&!fs3d.run()&&!!e.target.classList&&e.target.classList.contains("m3d-canvas");
+  addEventListener("touchend",e=>{ if(!e.touches.length&&cv(e)) fsBack(); },{capture:true,passive:true}); addEventListener("click",e=>{ if(cv(e)) fsBack(); },true); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&full3d&&!document.fullscreenElement) setFull3d(false); });
 // ===== 3Dマップの 使い方：地図の ? ・地図の 下の リンク・#howto3d で 開く。✕・Esc・もどる で 閉じる =====
 //  全画面（本物の 全画面）の ときは、その 中に 入れて 見えるように する。開いて いる 間は 後ろの ページを 動かさない
