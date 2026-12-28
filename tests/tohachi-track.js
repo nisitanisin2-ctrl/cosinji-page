@@ -2,7 +2,7 @@
 // 東鉢ガイド（tohachi/）：圧雪の シュプール（v832〜）を たしかめる。
 //   node tests/tohachi-track.js      … 約40秒
 // 圧雪の みぞは「板の かどが 切った 急な かべ（影の 線）・けずられて しま模様の 消えた 底・外がわに よせられた 白い 雪」。①形（1本ずつの 細い みぞ・雪面に ちょうど のる・外がわだけ 雪が 高い）
-// ②絵（ほんとうに 見える・しま模様が 消える・影の 線が ある・日の 向きを かえると 影の がわが 入れかわる）③板を ずらすと 太い ④とぎれる 所は うすく 終わる・消したら のこらない ⑤深い 新雪の みぞは 前の まま（圧雪の みぞに ならない）⑥板の 上に 重なって 描かれない（v847）を 見る。
+// ②絵（ほんとうに 見える・しま模様が 消える・影の 線が ある・日の 向きを かえると 影の がわが 入れかわる）③板を ずらすと 太い ④とぎれる 所は うすく 終わる・消したら のこらない ⑤深い 新雪の みぞは 前の まま（圧雪の みぞに ならない）⑥板の 上に 重なって 描かれない（v847）⑦急斜面でも 板の はばより 太く ならない（v849）を 見る。
 // v833：スキーの みぞは 前の 版（9.7cm）より 細い。
 // むかし、雪面に うもれて シュプールが 見えなく なった こと（v755）が あるので、「ある・なし」の 絵を くらべて 見えて いる ことも たしかめる。
 'use strict';
@@ -39,6 +39,16 @@ async function deckRun() {
     for (let i = 0; i < on.length; i += 4) { const t = far(on, off, i); if (far(off, bare, i)) { if ([-4, 4, -W * 4, W * 4].every(d => far(off, bare, i + d))) { deck++; if (t) over++; } } else if (t) snow++; } }   // ふちの 画素は 雪と まざるので 内がわだけ
   return { deck, over, snow };
 }
+// 急斜面（氷ノ山の 頂上の 下）を 横切る・曲がる：みぞ 1本の はばと 2本の あいだを、斜面に そった 長さで（v849）
+function steepRun() {
+  const G = __fr, F = G.FR, V = 3; __m3d.np.NP.on = false; const gr = (x, z) => [(G.hat(x - V, z) - G.hat(x + V, z)) / 6, (G.hat(x, z - V) - G.hat(x, z + V)) / 6], o = { n: 0, tilt: 0, cut: 0, gap: 0, deck: 0 };
+  { const m = __m3d.rig().gear()[0], g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox, s = [(b.max.x - b.min.x) * m.scale.x, (b.max.y - b.min.y) * m.scale.y, (b.max.z - b.min.z) * m.scale.z].sort((a, b) => a - b); m.updateWorldMatrix(true, false); o.deck = s[1] * Math.hypot(...m.parent.matrixWorld.elements.slice(0, 3)); }
+  for (const [a, sx] of [[1.1, 0], [-1.1, 0], [0, .8], [0, -.8]]) { const x = -3596.63, z = 3778.84; G.tp(x, z, Math.atan2(...gr(x, z)) + a); G.trk().reset(); F.v = 12; F.hold = false;
+    for (let i = 0; i < 80; i++) { F.sx = sx; F.sy = 0; __m3d.step(1 / 60, 1); if (F.crash || F.air) break; }
+    const K = G.trk(), P = K.P, S = K.size, R = K.row, d = (p, q) => Math.hypot(P[p] - P[q], P[p + 1] - P[q + 1], P[p + 2] - P[q + 2]);
+    for (let k = 4; k < K.head; k++) { const l = (k * 4 + 1) * R, r = l + 2 * R; o.n++; if (P[l + 4 * S + 6] < .02) o.cut = Math.max(o.cut, d(l + 3 * S, l + 5 * S), d(r + 3 * S, r + 5 * S)); o.gap = Math.max(o.gap, d(l + 4 * S, r + 4 * S)); o.tilt = Math.max(o.tilt, Math.atan(Math.abs(P[l + 1] - P[r + 8 * S + 1]) / Math.hypot(P[l] - P[r + 8 * S], P[l + 2] - P[r + 8 * S + 2])) * 57.3); } }
+  return o;
+}
 // 絵の よこ 1列から：みぞの 底の しま模様の 強さ（ある・なし）、いちばん 暗い 所・明るい 所の 位置（m。＋＝画面の 右）と 強さ
 function look(p) {
   const c = p.W / 2, seg = (a, m0, m1) => a.slice(Math.round(c + m0 * p.px), Math.round(c + m1 * p.px)), mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); }, w = p.cut, base = mean(seg(p.off, -.35, .35));
@@ -57,6 +67,7 @@ function look(p) {
     ok(`${nm}：みぞが 見える`, L.diff > 3 * L.base / 240, f(L.diff)); ok(`${nm}：影の 線が ある`, L.dark > 9 * L.base / 240, f(L.dark)); ok(`${nm}：底の しま模様が 消える`, L.floor < Math.max(L.cord * .75, 2.2), `${f(L.cord)} → ${f(L.floor)}`); }
   { const a = look(s0.pic), b = look(s2.pic); ok('日の 向きを 反対に すると、影の 線も 反対がわへ', Math.sign(a.at) !== Math.sign(b.at) && Math.abs(a.at) > .01 && Math.abs(b.at) > .01, `${f(a.at * 100)}cm ⇔ ${f(b.at * 100)}cm`); }
   console.log('板の 上'); for (const [nm, r] of [['スノーボード', d1], ['スキー', d0]]) ok(`${nm}：板の 上に シュプールの 白が 出ない`, r.deck > 300 && r.snow > 300 && r.over <= r.deck * .002, `板 ${r.deck} 画素の うち ${r.over}（雪の 上 ${r.snow}）`);
+  { const z = await T.open({ draw: false }), r = await z.page.evaluate(steepRun); await z.close(); console.log('急斜面（v849）'); ok('急な 坂を 横切って いる', r.n > 60 && r.tilt > 40, `${r.n}区間・横の 坂 ${f(r.tilt, 0)}°`); ok('みぞ 1本は 板の はばより 太く ならない', r.cut < r.deck, `みぞ ${f(r.cut * 100)}cm・板 ${f(r.deck * 100)}cm`); ok('2本の あいだが 平らな 所より のびない', r.gap < s0.gap * 1.3, `${f(r.gap * 100)}cm（平らな 所 ${f(s0.gap * 100)}cm）`); }
   console.log('はじまりと おわり'); ok('とぶ 所などで とぎれる 時は うすく 終わる', [s0, b0].every(r => r.end === 0)); ok('消したら のこらない', [s0, b0, ev, sk, pw].every(r => !r.left));
   console.log('新雪'); ok('深い 新雪では 圧雪の みぞに ならない', pw.soft > .24 && !pw.crash, `やわらかさ ${f(pw.soft, 2)}`); ok('圧雪では かたい 雪の みぞ', s0.soft === 0);
   ok('ページの エラー：なし', !T.errs.length, T.errs.slice(0, 3).join(' / ')); await T.stop(); console.log(bad ? `通らなかった ${bad}` : 'ぜんぶ 通った', `（${((Date.now() - t0) / 1000).toFixed(0)}秒）`); process.exit(bad ? 1 : 0);

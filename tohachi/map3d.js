@@ -5659,6 +5659,8 @@ void main(){ float b=vD.x*.5, s=0.;
     const sunAcross=ex*SUNV.x+ez*SUNV.z;
     const scratch=Math.sin(x*3.3+z*4.8)+.52*Math.sin(z*9-x*7);
     const pow=sst(.03,.12,depth),wide=pow?.2*Math.abs(Math.tanh(acc/5))*pwApex(x,z,Math.sin(h),Math.cos(h)):0;
+    // v849：横の 長さは 斜面に そって 測る（前は 水平に 測って いて、急斜面を 横切ると はばと 2本の あいだが 1.5倍ほどに のびた）。新雪は 雪面の みぞの 地図と 同じ 水平の まま
+    const tilt=(height(x+ex*.45,z+ez*.45)-height(x-ex*.45,z-ez*.45))/.9,along=pow+(1-pow)/Math.sqrt(1+tilt*tilt);
     const rows=[];
     for(let lane=0;lane<(brd?1:2);lane++){
       const side=brd?0:lane*2-1;
@@ -5687,7 +5689,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const lean=sst(0,.25,sd*turn),reach=.04+(.058+.045*edge+.3*slip)*lean+.05*slip,past=Math.max(0,Math.abs(u)-.41)/1.07;
         const across=cut*Math.min(1,Math.abs(u)/.41)+reach*past,wide2=across+(lateral-across)*pow;
         const rise=cutY[i]*lip*pushed*irregular,heap=(i===2||i===6?1:i===1||i===7?.45:0)*(.002+(.009*edge+.03*slip)*lean)*force;
-        const off=center+sd*wide2,px=x+ex*off,pz=z+ez*off;
+        const off=(center+sd*wide2)*along,px=x+ex*off,pz=z+ez*off;
         const at=i*cutSize;
         row[at]=px;row[at+1]=height(px,pz)+.012+heap+(rise-heap)*pow;row[at+2]=pz;
         row[at+3]=u;row[at+4]=soft;row[at+5]=force*(1+.26*sd*turn);
