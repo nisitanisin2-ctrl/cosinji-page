@@ -2,7 +2,7 @@
 // 東鉢ガイド（tohachi/）：圧雪の シュプール（v832〜）を たしかめる。
 //   node tests/tohachi-track.js      … 約40秒
 // 圧雪の みぞは「板の かどが 切った 急な かべ（影の 線）・けずられて しま模様の 消えた 底・外がわに よせられた 白い 雪」。①形（1本ずつの 細い みぞ・雪面に ちょうど のる・外がわだけ 雪が 高い）
-// ②絵（ほんとうに 見える・しま模様が 消える・影の 線が ある・日の 向きを かえると 影の がわが 入れかわる）③板を ずらすと 太い ④とぎれる 所は うすく 終わる・消したら のこらない ⑤深い 新雪の みぞは 前の まま（圧雪の みぞに ならない）を 見る。
+// ②絵（ほんとうに 見える・しま模様が 消える・影の 線が ある・日の 向きを かえると 影の がわが 入れかわる）③板を ずらすと 太い ④とぎれる 所は うすく 終わる・消したら のこらない ⑤深い 新雪の みぞは 前の まま（圧雪の みぞに ならない）⑥板の 上に 重なって 描かれない（v847）を 見る。
 // v833：スキーの みぞは 前の 版（9.7cm）より 細い。
 // むかし、雪面に うもれて シュプールが 見えなく なった こと（v755）が あるので、「ある・なし」の 絵を くらべて 見えて いる ことも たしかめる。
 'use strict';
@@ -28,6 +28,17 @@ async function run({ hard, spot, pics }) {
   // とぎれる 所：さいごの 区間の おわりが うすく なる
   K.cut(); const e = at(G.trk().head - 1, 0, 1); o.end = Math.max(...e.map(q => q.a)); G.trk().reset(); o.left = G.trk().P.some(v => v !== 0) || G.trk().mesh.visible; return o;
 }
+// 板の 上に シュプールが 重ならない（v847）：板の 見えて いる 所（板 ある・なし の 差）で、シュプールを 消した 絵と 色が ちがう 画素を 数える
+async function deckRun() {
+  __m3d.freeze(true); const G = __fr, F = G.FR; __m3d.np.NP.on = false; const C = __m3d.np.courses().find(c => c.id === 'centerB'); G.tp(C.x[30], C.z[30], Math.atan2(C.nz[30], -C.nx[30])); G.trk().reset(); F.v = 11; F.hold = false; const W = 480, H = 360;
+  const read = async u => { const i = new Image(); await new Promise(r => { i.onload = r; i.src = u; }); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, W, H).data; }, far = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40;
+  let deck = 0, over = 0, snow = 0;
+  for (let k = 0; k < 6; k++) { for (let j = k * 40; j < k * 40 + 40; j++) { const c = Math.floor((j + 57) / 115) % 2 ? -1 : 1, q = ((j + 57) % 115) / 115; F.sx = c * .62 * Math.min(1, Math.sin(Math.PI * q) * 1.5); __m3d.step(1 / 60, 1); }
+    const sx = Math.sin(F.h), cz = Math.cos(F.h), shot = () => (__m3d.shot({ w: W, h: H, fov: 24, near: .1, noSh: 1, noBlob: 1, noSpr: 1, p: [F.x - sx * 5, F.y + 3.4, F.z - cz * 5], t: [F.x, F.y + .1, F.z] })), m = G.trk().mesh, g = __m3d.rig().gear(), show = v => g.forEach(o => { o.visible = v; });
+    shot(); const u1 = shot(); m.visible = false; const u2 = shot(); show(false); const u3 = shot(); show(true); m.visible = true; const on = await read(u1), off = await read(u2), bare = await read(u3);   // 3枚は つづけて（間に 体が 動かない ように）
+    for (let i = 0; i < on.length; i += 4) { const t = far(on, off, i); if (far(off, bare, i)) { if ([-4, 4, -W * 4, W * 4].every(d => far(off, bare, i + d))) { deck++; if (t) over++; } } else if (t) snow++; } }   // ふちの 画素は 雪と まざるので 内がわだけ
+  return { deck, over, snow };
+}
 // 絵の よこ 1列から：みぞの 底の しま模様の 強さ（ある・なし）、いちばん 暗い 所・明るい 所の 位置（m。＋＝画面の 右）と 強さ
 function look(p) {
   const c = p.W / 2, seg = (a, m0, m1) => a.slice(Math.round(c + m0 * p.px), Math.round(c + m1 * p.px)), mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); }, w = p.cut, base = mean(seg(p.off, -.35, .35));
@@ -37,13 +48,15 @@ function look(p) {
 
 (async () => {
   const T = await B.start(), t0 = Date.now(), go = async (o, a) => { const p = await T.open(o); const r = await p.page.evaluate(run, a); await p.close(); return r; };
-  const [s0, s2, b0, ev, sk, pw] = await B.many([() => go({ draw: true }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 2 } }, { pics: 1 }), () => go({ draw: true, ls: { povGear: 1 } }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 3, mountainLight: 4 } }, { pics: 1 }), () => go({}, { hard: 1 }), () => go({ snow: 40 }, { spot: [-2905.5, 3006.8, 0] })]);
+  const deck = async ls => { const p = await T.open({ draw: true, ls }), r = await p.page.evaluate(deckRun); await p.close(); return r; };
+  const [s0, s2, b0, ev, sk, pw, d1, d0] = await B.many([() => go({ draw: true }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 2 } }, { pics: 1 }), () => go({ draw: true, ls: { povGear: 1 } }, { pics: 1 }), () => go({ draw: true, ls: { sunDir: 3, mountainLight: 4 } }, { pics: 1 }), () => go({}, { hard: 1 }), () => go({ snow: 40 }, { spot: [-2905.5, 3006.8, 0] }), () => deck({ povGear: 1, povCam: 1 }), () => deck({ povGear: 0, povCam: 1 })]);
   console.log('形'); for (const [nm, r, w0, w1] of [['スキー', s0, .04, .08], ['スノーボード', b0, .1, .5]]) {
     ok(`${nm}：雪面に ちょうど のる（うもれない・うかない）`, r.lo > .008 && r.hi < .05, `${f(r.lo * 100)}〜${f(r.hi * 100)}cm`); ok(`${nm}：曲がる 外がわの 雪が 高い`, r.out > 20, `${r.out}`); ok(`${nm}：みぞの はばは 板の あとの 分だけ`, r.wide > w0 && r.wide < w1, `${f(r.wide * 100)}cm`); }
   ok('スキーは 2本に わかれる', s0.lanes === 2 && s0.gap > s0.wide + .02 && b0.lanes === 1, `あいだ ${f(s0.gap * 100)}cm`); const wid = r => Math.max(...r.rows.map(q => q[1])) * 200; ok('板を ずらすと 太く なる', wid(sk) > wid(s0) * 1.6, `${f(wid(s0))} → ${f(wid(sk))}cm`);
   console.log('見えかた'); for (const [nm, r] of [['スキー', s0], ['スキー（日が 反対）', s2], ['スノーボード', b0], ['夕方の 山の かげ', ev]]) { const L = look(r.pic);
     ok(`${nm}：みぞが 見える`, L.diff > 3 * L.base / 240, f(L.diff)); ok(`${nm}：影の 線が ある`, L.dark > 9 * L.base / 240, f(L.dark)); ok(`${nm}：底の しま模様が 消える`, L.floor < Math.max(L.cord * .75, 2.2), `${f(L.cord)} → ${f(L.floor)}`); }
   { const a = look(s0.pic), b = look(s2.pic); ok('日の 向きを 反対に すると、影の 線も 反対がわへ', Math.sign(a.at) !== Math.sign(b.at) && Math.abs(a.at) > .01 && Math.abs(b.at) > .01, `${f(a.at * 100)}cm ⇔ ${f(b.at * 100)}cm`); }
+  console.log('板の 上'); for (const [nm, r] of [['スノーボード', d1], ['スキー', d0]]) ok(`${nm}：板の 上に シュプールの 白が 出ない`, r.deck > 300 && r.snow > 300 && r.over <= r.deck * .002, `板 ${r.deck} 画素の うち ${r.over}（雪の 上 ${r.snow}）`);
   console.log('はじまりと おわり'); ok('とぶ 所などで とぎれる 時は うすく 終わる', [s0, b0].every(r => r.end === 0)); ok('消したら のこらない', [s0, b0, ev, sk, pw].every(r => !r.left));
   console.log('新雪'); ok('深い 新雪では 圧雪の みぞに ならない', pw.soft > .24 && !pw.crash, `やわらかさ ${f(pw.soft, 2)}`); ok('圧雪では かたい 雪の みぞ', s0.soft === 0);
   ok('ページの エラー：なし', !T.errs.length, T.errs.slice(0, 3).join(' / ')); await T.stop(); console.log(bad ? `通らなかった ${bad}` : 'ぜんぶ 通った', `（${((Date.now() - t0) / 1000).toFixed(0)}秒）`); process.exit(bad ? 1 : 0);
