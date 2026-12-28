@@ -23,6 +23,17 @@ function run() {
     F.sx = -.8;
     F.sy = 0;
   };
+  // 同じ圧雪で、低速時と高速での急旋回、荷重後のグリップ回復を比較。
+  function grip(v, pressure) {
+    start();
+    F.v = v;
+    F.w = F.load = 0;
+    F.sx = -1;
+    Object.assign(F.prs, { l: pressure, r: 0, lv: 0, rv: 0, pop: 0 });
+    step();
+    return F.wash;
+  }
+  const slow = grip(10, 0), loose = grip(22, 0), held = grip(22, 1);
   start();
   let rib = 0, lag = 0, grain = 0;
   for (let i = 0; i < 50; i++) {
@@ -39,7 +50,10 @@ function run() {
   F.land = .94;
   M.step(dt, 6);
   const catchUp = M.contact().brace;
-  M.step(dt, 44);
+  const sink = M.contact().landing;
+  M.step(dt, 23);
+  const returnUp = M.contact().landing;
+  M.step(dt, 21);
   const settled = M.contact().brace;
   const x = -880, z = 2760;
   // 直線の坂、くぼみ、盛り上がり。速さと位置をそろえて脚が落ち着くまで待つ。
@@ -53,14 +67,16 @@ function run() {
     }
     return check();
   }
-  const flat = slope(0), low = slope(.012), high = slope(-.012);
+  const flat = slope(0), low = slope(.012), dipMark = M.contact().mark;
+  const high = slope(-.012), crestMark = M.contact().mark;
   slope(0);
-  let peak = 0;
+  let peak = 0, release = 0;
   for (let i = 0; i < 180; i++) {
     F.sx = i < 70 ? .85 : -.8;
     F.sy = i > 145 ? -.85 : 0;
     step();
     check();
+    if (i >= 70 && i < 110) release = Math.max(release, M.contact().unweight);
     peak = Math.max(peak, M.np.snow().own);
   }
   G.jump();
@@ -88,12 +104,12 @@ function run() {
     const { start, count } = spray.geometry.drawRange;
     if (!spray.visible || i !== start || start + count !== life.array.findLastIndex(t => t < 1) + 1)
       throw new Error('踏切で出た粒と描画範囲が合わない');
-    const xy = [position.getX(i), position.getY(i)];
+    const xyz = [position.getX(i), position.getY(i), position.getZ(i)];
     M.spr(2);
-    return xy;
+    return xyz;
   };
   const a = simulate(30, .1), b = simulate(60, .1), mist = simulate(60, .25);
-  return { rib, lag, grain, catchUp, settled, flat, low, high, peak, free, replay, a, b, mist, idle: !spray.visible };
+  return { slow, loose, held, sink, returnUp, release, dipMark, crestMark, rib, lag, grain, catchUp, settled, flat, low, high, peak, free, replay, a, b, mist, idle: !spray.visible };
 }
 
 (async () => {
@@ -103,6 +119,10 @@ function run() {
       const p = await T.open({ ls: { povGear: gear } });
       const r = await p.page.evaluate(run);
       console.log(gear ? 'スノーボード' : 'スキー', r);
+      assert.ok(r.slow === 0 && r.loose > r.held && r.held >= 0 && r.loose <= 1);
+      assert.ok(r.sink > 0 && r.returnUp < 0 && r.release > .02);
+      assert.ok(r.dipMark > r.crestMark);
+      assert.ok(r.mist[2] < r.a[2] && r.a[2] < 0);
       assert.ok(r.rib > .001 && r.rib <= .032 && r.lag > .0001 && r.grain > .01);
       assert.ok(r.catchUp > .3 && r.settled < .15);
       assert.ok(Math.abs(r.flat) < .001 && r.low > .08 && r.high < -.08);
