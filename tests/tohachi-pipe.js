@@ -65,24 +65,51 @@ async function oldGround() { const im = new Image(); im.src = 'img/terrain.png';
   const run = fn => p.page.evaluate(fn);
   await run(kit);
   const trails = await run(() => ['sv_eagle', 'sv_gezan'].map(id => {
-    const { points, pairs, signs, forkMarked, visible } = __m3d.fixtures(id);
-    let dist = 0, tilt = 0, count = 0;
+    const { points, posts, signs, markers = [], visible } = __m3d.fixtures(id);
+    let dist = 0, tilt = 0, count = 0, offset = 0, rise = 0;
     const m = 3.8948;
+    const start = __fr.cs(id), fx = Math.sin(start.h), fz = Math.cos(start.h);
+    if (id === 'sv_eagle') {
+      // 入口で向いた方向のまま滑ったとき、左右3mの範囲で登り返しがないか。
+      for (const d of [-3, 0, 3]) {
+        const h = s => __fr.ground(start.x + fx * s - fz * d, start.z + fz * s + fx * d);
+        for (let s = 1; s <= 200; ++s) rise = Math.max(rise, h(s) - h(s - 1));
+      }
+    }
     for (let i = 1; i < points.length - 1; ++i) {
       const [x, z] = points[i], a = points[i - 1], b = points[i + 1];
       dist += m * Math.hypot(x - a[0], z - a[1]);
+      if (dist > 200) break;
+      offset = Math.max(offset, Math.abs(fx * ((z - 240) * m - start.z) - fz * ((x - 460) * m - start.x)));
       if (dist < 20 || dist > 150) continue;
       const t = Math.atan2(b[1] - a[1], b[0] - a[0]);
       const h = d => __fr.ground(m * (x - 460) - d * Math.sin(t), m * (z - 240) + d * Math.cos(t));
       tilt += Math.atan(Math.abs(h(4) - h(-4)) / 8);
       count++;
     }
-    return { pairs, signs, forkMarked, visible: visible && !__m3d.rt(id).root, tilt: tilt / count * 180 / Math.PI };
+    // 実際の支柱の位置から向きを求め、道の両側の標高を照合する。
+    const sides = new Set(), used = new Set();
+    let uphill = 0;
+    for (const { i, x, z } of markers) {
+      const cx = (points[i][0] - 460) * m, cz = (points[i][1] - 240) * m;
+      const dx = x - cx, dz = z - cz, len = Math.hypot(dx, dz);
+      const h = d => __fr.ground(cx + d * dx / len, cz + d * dz / len);
+      if (h(8) > h(-8) + .4 && h(12) > h(-12) + .4) uphill++;
+      const a = points[i - 1], b = points[i + 1];
+      sides.add(Math.sign((b[0] - a[0]) * dz - (b[1] - a[1]) * dx));
+      used.add(i);
+    }
+    return { posts, signs, visible, uphill, offset, rise, sides: sides.size, locations: used.size,
+      guide: __m3d.rt(id).root, tilt: tilt / count * 180 / Math.PI };
   }));
   const [eagle, descent] = trails;
-  ok('ガイドなしでも入口と下山道の標識が残る', trails.every(t => t.visible && t.signs > 0));
-  ok('イーグル序盤の横傾斜と分岐', eagle.tilt < 13 && eagle.pairs >= 16 && eagle.forkMarked, f(eagle.tilt) + '°');
-  ok('下山道の両側にポールと方向標識', descent.pairs >= 85 && descent.signs >= 20, descent.pairs + '組・' + descent.signs + '枚');
+  ok('イーグルの支柱と看板を撤去', !eagle.visible && !eagle.posts && !eagle.signs);
+  ok('イーグル入口の約200mは直線で登り返しなし', eagle.offset < 1 && eagle.tilt < 1 && eagle.rise === 0,
+    '中心線のずれ最大' + f(eagle.offset) + 'm・平均横傾斜' + f(eagle.tilt) + '°・登り' + f(eagle.rise) + 'm');
+  ok('案内線を消しても下山の目印が残る', !eagle.guide && !descent.guide && descent.visible);
+  ok('下山は谷側のみに1地点1本、看板は約半数', descent.posts === 110 && descent.signs === 19 &&
+    descent.locations === descent.posts && descent.sides === 2 && !descent.uphill,
+    descent.posts + '本・' + descent.signs + '枚・山側' + descent.uphill + '本');
   const s = await run(shape), a = await run(rides);
   await run(() => __m3d.gear(1));
   const b = await run(rides);
