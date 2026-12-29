@@ -6230,10 +6230,7 @@ void main(){ float b=vD.x*.5, s=0.;
         outgoingLight*=.46+.54*smoothstep(.05,.32,viewCos);
         #include <opaque_fragment>`);
     };
-    // ===== v850：服が 風で なびく =====
-    //  前は 時速 18km でも 86km でも 服の 形が ほとんど 同じ だった。いまは 速さに 合わせて、風下に なる 面（背中・ひじの うしろ・ふくらはぎ）の 布を ふくらませ、2つの 波を 走らせる。
-    //  点の いどうと 光の 向きは 絵を 描く がわ（シェーダー）で 決めるので、毎コマの 計算は 風の 向きと 強さ だけ。体・骨・すその 形（fitHem）には さわらない。
-    //  fl＝点ごとの［外への 向き × ふくらむ 大きさ m］（ない 形は 0＝動かない）。uWd＝風の 流れて いく 向き（xyz）と 強さ（w 0〜1）、uWt＝波の 進み
+    // 風で動くのは髪だけ。ウェアは姿勢に合わせて曲げ、風による変形は加えない。
     const wU={uWd:{value:new THREE.Vector4(0,0,-1,0)},uWt:{value:0}}, wnP=V(), wnD=V(), wnF=V(); let wnS=0, wnT=0;
     //  向きは 人が じっさいに 進んだ 向きの 反対（回って いる 間も 前からの 風、落ちて いる 間は 下からの 風）。時速 16km くらいから 動きはじめ、60km で いちばん 強い。強さは 風の むらで 少し ゆれる
     //  リフト・止まって いる とき・フォームの 画面（studioRate）・「動きを へらす」では 0。止めた 絵（dt＝0）では 波も 止まる
@@ -6246,21 +6243,24 @@ void main(){ float b=vD.x*.5, s=0.;
       const f=wnF.length()||1; W.set(wnF.x/f,wnF.y/f,wnF.z/f,wnS*(1+.17*Math.sin(1.9*wnT)+.1*Math.sin(4.3*wnT+1)));
       wU.uWt.value=(wU.uWt.value+Math.min(1.1,h*2*Math.PI*(2.6+2.3*wnS)))%(200*Math.PI);
     }
-    // 布には陰影の境界と細い逆光を重ねる。模様の座標はスキニング前の生地に固定。
-    mBody.onBeforeCompile=sh=>{
+    const mHair=mBody.clone();
+    mHair.onBeforeCompile=sh=>{
+      mBody.onBeforeCompile(sh);
       Object.assign(sh.uniforms,wU);
-      sh.vertexShader="attribute vec3 fl; uniform vec4 uWd; uniform float uWt;\n"+sh.vertexShader.replace("#include <defaultnormal_vertex>",`
+      sh.vertexShader="uniform vec4 uWd; uniform float uWt;\n"+sh.vertexShader.replace("#include <defaultnormal_vertex>",`
         vec3 wOff=vec3(0.);
-        { float fw=length(fl); if(uWd.w>0.&&fw>1e-5){
-          vec3 d=fl/fw, k1=vec3(12.,24.,8.), k2=vec3(-19.,33.,22.), wL=normalize(uWd.xyz*mat3(modelMatrix)); float a1=dot(position,k1)+uWt, a2=dot(position,k2)+1.63*uWt+1.7;
-          #ifdef USE_SKINNING
-          d=(skinMatrix*vec4(d,0.)).xyz; k1=(skinMatrix*vec4(k1,0.)).xyz; k2=(skinMatrix*vec4(k2,0.)).xyz;
-          #endif
+        float fw=.034*(1.-smoothstep(-.33,-.03,position.y));
+        if(uWd.w>0.&&fw>1e-5){
+          vec3 d=vec3(0.,0.,-1.), k1=vec3(12.,24.,8.), k2=vec3(-19.,33.,22.), wL=normalize(uWd.xyz*mat3(modelMatrix));
+          float a1=dot(position,k1)+uWt, a2=dot(position,k2)+1.63*uWt+1.7;
           float A=fw*uWd.w*(.16+.84*smoothstep(-.35,.6,dot(d,wL)));
           wOff=d*A*(.42+.36*sin(a1)+.22*sin(a2))+wL*A*.35*(.6+.4*sin(.5*a1+1.));
           objectNormal=normalize(objectNormal-A*dot(d,objectNormal)*(.36*cos(a1)*k1+.22*cos(a2)*k2));
-        } }
+        }
         #include <defaultnormal_vertex>`).replace("#include <skinning_vertex>","#include <skinning_vertex>\ntransformed+=wOff;");
+    };
+    // 布には陰影の境界と細い逆光を重ねる。模様の座標はスキニング前の生地に固定。
+    mBody.onBeforeCompile=sh=>{
       sh.vertexShader="varying vec3 clothP; varying float garment; varying float vPn; attribute float pn;\n#ifdef USE_SKINNING\nattribute float patY;\n#endif\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nclothP=position; vPn=pn;\n#ifdef USE_SKINNING\ngarment=1.;clothP.y=patY;\n#else\ngarment=0.;\n#endif\n");
       sh.fragmentShader="varying vec3 clothP; varying float garment; varying float vPn;\n"+sh.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
         if((garment>.5&&clothP.y<-35.)||vPn>2.5){ // ダウン：よこの ぬい目（線だけ）と 前の ファスナー
@@ -6726,9 +6726,6 @@ void main(){ float b=vD.x*.5, s=0.;
       const g=role(gridG(P,12,true,false),0); g.userData.r=Uint8Array.from(R); return g;
     }
     // 服の 形（v823：上着・ズボンの 形を えらべる ように、体から 分けた）。D＝SKI_D・BRD_D か、wearD が かえた もの
-    //  v850：airy＝風で 動く 大きさ（m）を 点ごとに 決める。f(y, 点の 番号)＝大きさ。向きは しん（cz＝前後の ずれ）から 外へ、up＝上へも 動く 割合
-    const airy=(g,f,cz=0,up=0,from=0,a=null)=>{ const p=g.attributes.position; a=a||new Float32Array(p.count*3); for(let i=from;i<p.count;i++){ const w=f(p.getY(i),i); if(!(w>0)) continue; const x=p.getX(i), z=p.getZ(i)-cz, l=Math.hypot(x,z)||1; a[3*i]=x/l*w; a[3*i+1]=up*w; a[3*i+2]=z/l*w; } g.setAttribute("fl",new THREE.BufferAttribute(a,3)); return a; };
-    const WHD=[0,.35,.7,.95,1,1,1,.9,.4,0], WHM=[0,.5,.8,.97]; // フード・すその 折りかえしの 段ごとの 割合（中へ 入る 所は 動かさない）
     function shapes(D){ const [lt,ls]=LEG, tu=.01, two=f=>[f(0),f(1)];
       // 上着：背骨の 3つの 骨（腰・おなか・むね）で 曲がる・ねじれる（スキン）。腰の 骨が 腰の 関節（原点）、おなか 12cm 上、むね さらに 16cm 上
       const hk=(D.hood==null?1:D.hood)*(D.hs||1), hood=hk?[hoodG(D,hk,tu)]:[];
@@ -6740,15 +6737,13 @@ void main(){ float b=vD.x*.5, s=0.;
       for(let i=0;i<shade.length;i++) jg.userData.shade.fill(shade[i],i*waistCols,(i+1)*waistCols);
       for(let i=0;i<jn;i++){ const y=jp.getY(i), lo=y<.2, u=lo?Math.max(0,(y-.01)/.19):Math.min(1,(y-.2)/(.17+tu)), w=u*u*(3-2*u); py[i]=i>=bodyCount?1:y+(TU-tu)*sst(.1,.32+tu,y)-(D.mt?20:D.qu?40:D.plain?10:0); si[i*4]=lo?0:1; si[i*4+1]=lo?1:2; sw[i*4]=1-w; sw[i*4+1]=w; } // plain：むね・背中の もようは なし（前の ファスナーだけ）
       jg.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(si,4)); jg.setAttribute("skinWeight",new THREE.Float32BufferAttribute(sw,4)); jg.setAttribute("patY",new THREE.BufferAttribute(py,1));
-      { const y0=jp.getY(4*waistCols), A=airy(jg,(y,i)=>i>=bodyCount?0:(.026*(1-sst(.01,.22,y-y0))+.013*(1-sst(.28,.46,y)))*(WHM[i/waistCols|0]??1)); if(hk) airy(jg,(y,i)=>.022*WHD[(i-bodyCount)/28|0],-.07,.45,bodyCount,A); } // 上着：すそが いちばん、背中は うすく。フードは ふちが 上へも
       const cg=(g,k,n)=>{ if(!D.cg) return g; const r=g.userData.r, q=g.attributes.position, a=new Float32Array(q.count); for(let i=0;i<a.length;i++){ if(r[i]===11) r[i]=2; if(r[i]===2) a[i]=(k?-1:1)*n; } g.setAttribute("pn",new THREE.BufferAttribute(a,1)); return g; }; // pn：カーゴの もよう（1＝もも・2＝すね、＋−＝内がわの 向き）
       const qg=g=>{ if(D.qu) g.setAttribute("pn",new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(3),1)); return g; };
-      const slv=(g,L,f)=>{ airy(g,y=>f(Math.max(0,Math.min(1,y/L+.5)))); return g; }; // そで・ズボン：u＝0 上の はし〜1 下の はし。手袋・ブーツに 入る 所は 動かさない
-      return {jacket:jg, thigh:two(k=>slv(pantTop(cg(pantThigh(lt,D,k),k,1),D,k),lt,u=>.01*sst(.25,.6,u)*(1-.6*sst(.8,1,u)))),
+      return {jacket:jg, thigh:two(k=>pantTop(cg(pantThigh(lt,D,k),k,1),D,k)),
         shin:two(k=>{ const leg=pantShin(ls,D,k), {cuff,shade}=leg.userData, g=cg(mg([leg,role(new THREE.CylinderGeometry(.05,.055,D.hem+.05,12).translate(0,ls/2-D.hem/2-.005,0),14)]),k,2);
-          airy(g,(y,i)=>i<shade.length?(u=>(.004+.012*sst(0,.32,u))*(1-sst(.42,.7,u)))(Math.max(0,y/ls+.5)):0); Object.assign(g.userData,{cuff,shade,rest:g.attributes.position.array.slice(0,shade.length*3)}); for(const q of [g.attributes.position,g.attributes.normal]) q.setUsage(THREE.DynamicDrawUsage); return g; }),
-        uarm:two(()=>slv(qg(mg([ball(D.shB,-LUA/2,D.shR),limbG(LUA,...D.ua,y=>D.plain?0:Math.abs(y-.012)<.016?10:y>.032&&y<.052?11:D.slv(y,0))])),LUA,u=>.014*sst(.1,.5,u)*(1-.65*sst(.72,1,u)))),
-        farm:two(()=>slv(qg(mg([ball(D.elB,-LFA/2,D.elR),limbG(LFA,...D.fa,y=>y>(D.mt?.083:.065)?11:D.plain?0:Math.abs(y-.044)<.008?10:D.slv(y,1))])),LFA,u=>.014*(.35+.65*sst(0,.3,u))*(1-sst(.5,.8,u))))}; }
+          Object.assign(g.userData,{cuff,shade,rest:g.attributes.position.array.slice(0,shade.length*3)}); for(const q of [g.attributes.position,g.attributes.normal]) q.setUsage(THREE.DynamicDrawUsage); return g; }),
+        uarm:two(()=>qg(mg([ball(D.shB,-LUA/2,D.shR),limbG(LUA,...D.ua,y=>D.plain?0:Math.abs(y-.012)<.016?10:y>.032&&y<.052?11:D.slv(y,0))]))),
+        farm:two(()=>qg(mg([ball(D.elB,-LFA/2,D.elR),limbG(LFA,...D.fa,y=>y>(D.mt?.083:.065)?11:D.plain?0:Math.abs(y-.044)<.008?10:D.slv(y,1))])))}; }
     // 上着の 形（WJ）と ズボンの 形（WP）。0＝もとの 形。r 胴の 太さ・h 腰から 下の 長さ・a そでの 太さ・hood フード（0 なし）・qu ダウン（ぬい目の 線だけ。v825）・tail 後ろの すその 長さ（前は みじかい ので 脚を 曲げても ももが 出にくい）
     const WJ=[null,{r:.96,h:.7,a:.94,hood:0,plain:1},{r:1.05,h:1,a:1.09,hood:1.12,st:.4},{r:1,h:.6,a:1.06,hood:0,plain:1,qu:1,st:.2},{r:1,h:.4,a:1.02,hood:1},{r:1,h:.78,a:1.04,hood:1.08,plain:1,mt:1,st:.2},{r:1,h:.78,a:1.04,hood:1.08,plain:1,mt:2,st:.2}], WP=[null,.93,1.08,1.05]; // v827：標準との 差を 約3分の1に（太すぎ・広すぎを やめた）。標準が 長めなので、4 は ロングを やめて ショート、ほかも 標準より 長く しない。st＝腰の くびれを うめる 割合。v824：mt＝山の 上着（たて ポケット・前たて。2＝下が 黒の 2色）。ズボンの 3＝カーゴ（もものポケット・ひざと 内がわが 黒い 布）
     function wearD(D0,j,p){ const w=WJ[j], k=WP[p], D={...D0}, mu=(a,q)=>a.map(x=>x*q);
@@ -6798,7 +6793,7 @@ void main(){ float b=vD.x*.5, s=0.;
       mk(G(mg(hp)),mHard,B.headG); mk(mg([...shellG().map(inv),role(gFoam(),0)]),mLin,B.headG); // ヘルメットの 内がわ・ゴーグルの スポンジ（いつも 黒）
       B.lens=lensU(); lensCol(B.lens,D.lens); mk(gLens(),mirrorLens(B.lens),B.headG);
       // 髪：ヘルメットの 下から 出た、後ろで むすんだ 髪。むすび目（原点）から 下へ
-      B.hair=mk(G(mg([fabricG([[-.3,.002,.002,.004],[-.285,.012,.009,.002],[-.264,.0185,.0135,-.002],[-.24,.024,.017,-.006],[-.206,.0292,.0205,-.0095],[-.17,.033,.023,-.012],[-.135,.0345,.0245,-.0125],[-.1,.035,.025,-.012],[-.072,.0318,.0235,-.0092],[-.045,.027,.021,-.005],[-.012,.016,.015],[.006,.015,.015],[.03,.03,.02,.012]],14,15,(p,s,c)=>{ p.x+=.0022*Math.sin(5*Math.atan2(s,c))*sst(.02,-.06,p.y); }),fabricG([[-.016,.018,.017],[-.012,.021,.02],[.004,.021,.02],[.008,.018,.017]],12,4)])),mBody,B.headG); B.hair.position.set(0,-.034,-.142); { const g=B.hair.geometry, y=g.attributes.position, a=new Float32Array(y.count*3); for(let i=0;i<y.count;i++) a[3*i+2]=-.034*(1-sst(-.33,-.03,y.getY(i))); g.setAttribute("fl",new THREE.BufferAttribute(a,3)); }
+      B.hair=mk(G(mg([fabricG([[-.3,.002,.002,.004],[-.285,.012,.009,.002],[-.264,.0185,.0135,-.002],[-.24,.024,.017,-.006],[-.206,.0292,.0205,-.0095],[-.17,.033,.023,-.012],[-.135,.0345,.0245,-.0125],[-.1,.035,.025,-.012],[-.072,.0318,.0235,-.0092],[-.045,.027,.021,-.005],[-.012,.016,.015],[.006,.015,.015],[.03,.03,.02,.012]],14,15,(p,s,c)=>{ p.x+=.0022*Math.sin(5*Math.atan2(s,c))*sst(.02,-.06,p.y); }),fabricG([[-.016,.018,.017],[-.012,.021,.02],[.004,.021,.02],[.008,.018,.017]],12,4)])),mHair,B.headG); B.hair.position.set(0,-.034,-.142);
       tint(B); figSet(B,0); B.hood=true; return B; }
     // スキー：赤と 黒（えり・肩の まわり・わき、むねの 右に たての 黒い 帯）。上下 おなじ 赤の スーツ。ひじ・肩は 服、ひざは ズボンと 同じ 色の 玉（v735：肩も 服の 色で、関節は 上着の 内がわ）。上着は 股の 下 2cm まで（v741：3cm・v803：さらに 2cm 短く）。ヘルメットは 黒、ゴーグルは うす紫
     //  pal：0 上着・1 差し色・2 ズボン・3 はだ・4 手袋・5 そで口・6 ヘルメット・7 空気穴（ヘルメットから）・8 ゴーグルの わく・9 ベルト

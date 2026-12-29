@@ -5,7 +5,7 @@
 // v849 までは、平らな 坂を 同じ 操作で 何回 曲がっても 手の 位置が 1〜1.5cm しか ちがわず、左右の ターンは 鏡に うつした ように そろい、2本の 板の 向きと かたむきは いつも ぴったり 同じ だった。
 // ①ターンごとの ちがい：腰の 深さ・タイミング・むね・手・ストックが 毎回 少しずつ ちがう。右と 左にも 少し くせが ある
 // ②左右の 足：内の 板が 少し おくれて 回る。雪の でこぼこは 片足ずつ ひざで うける（板が 浮いて 見える ほど 上げない）
-// ③風：速いほど 上着の すそ・フード・そで・髪が なびく。止まって いる とき・リフト・「動きを減らす」では なびかない
+// ③風：上着・フード・そで・ズボンは風で動かず、髪だけがなびく。止まって いる とき・リフト・「動きを減らす」では なびかない
 // どれも 見た目 だけ。すべる 道と 速さは 1mm も かえない。場所だけで きまるので、リプレイでも 同じ 所で 同じ 形に なる。もとの 形が v795 と 同じ ことは tohachi-form.js・tohachi-steep.js が（ばらつきを 切って）見る
 'use strict';
 const B = require('./tohachi-body'), V = process.argv.includes('--v'); let bad = 0;
@@ -46,15 +46,16 @@ function measure(o) {
   const two = L => L.map(q => q.knee[0] - q.knee[1]), range = a => max(a) - Math.min(...a); out.str = [A, C].map(X => ({ ひざの差: range(two(X.S)), 頭: range(X.S.map(q => q.at[1][1])), 手: Math.max(...[2, 3].map(j => range(X.S.map(q => q.at[j][1])))), 顔: range(X.S.map(q => Math.atan2(q.dir[2][0], q.dir[2][2]) * D)) }));
   out.bad = [C.L, C.S, C.Q, C.J].flat().filter(q => ![...q.at.flat(), ...q.dir.flat(), ...q.limb.flat(), ...q.knee].every(Number.isFinite)).length; window.__pl = null; return out;
 }
-// 風：速さごとの 強さと、布の 動く 量の 表。いすに すわる・止まる・フォームの 見本
+// 風：速さごとの髪の動きと、ウェアに風の処理がないこと。いすに すわる・止まる・フォームの 見本
 function wind() {
   const G = window.__fr, F = G.FR, M = window.__m3d, R = M.rig(), L = R.live(), out = { w: {}, back: 1, wave: 0 }; let T = 5e6; performance.now = () => T; window.requestAnimationFrame = () => 0; const step = () => { T += 1000 / 60; M.step(1 / 60, 1); };
   window.__pl = (x, z) => 1500 - .3 * (z - 2760);
   for (const v of [0, 4, 8, 12, 17, 24, 0]) { let s = 0, was = L.wave.value; for (let i = 0; i < 240; i++) { if (i < 60) G.tp(-880, 2760, 0); F.hold = false; F.crash = null; F.v = v; F.sx = F.sy = 0; step(); if (i >= 120) { s += L.wind.w / 120; const d = L.wave.value - was; if (d > 0) out.wave = Math.max(out.wave, d); if (L.wind.w > .1) out.back = Math.min(out.back, -(L.wind.x * Math.sin(F.h) + L.wind.z * Math.cos(F.h)) / Math.hypot(L.wind.x, L.wind.z)); } was = L.wave.value; } (out.w[v] ||= []).push(s); }
   F.v = 17; for (let i = 0; i < 90; i++) { F.v = 17; step(); } const P = { ...M.rp() }; out.go = L.wind.w; for (let i = 0; i < 120; i++) R.update(1 / 60, { chair: 1, up: 0, t: i / 60 }); out.chair = L.wind.w; for (let i = 0; i < 90; i++) { F.v = 17; F.crash = null; step(); } for (let i = 0; i < 120; i++) R.update(1 / 60, { plant: { side: 0, k: 0 }, ...P, v: 17, studioRate: 0 }); out.studio = L.wind.w;
-  // 布の 動く 量（1.0 の 風で、cm）：fl の 長さ。そで・ズボンの はし（手袋・ブーツに 入る 所）は 0
-  const len = m => { const a = m.geometry && m.geometry.attributes.fl; if (!a) return null; let x = 0; for (let i = 0; i < a.count; i++) { const q = Math.hypot(a.getX(i), a.getY(i), a.getZ(i)); if (!Number.isFinite(q)) return NaN; x = Math.max(x, q); } return x * 100; }, end = m => { const g = m.geometry, a = g.attributes.fl, p = g.attributes.position; if (!a) return 0; let hi = -9, x = 0; for (let i = 0; i < p.count; i++) hi = Math.max(hi, p.getY(i)); for (let i = 0; i < p.count; i++) if (p.getY(i) > hi - .01) x = Math.max(x, Math.hypot(a.getX(i), a.getY(i), a.getZ(i))); return x * 100; };
-  out.cloth = [R.SB, R.B].map(b => { let mx = 0, n = 0; const see = o => o.traverse(m => { const l = len(m); if (l !== null) { n++; mx = Math.max(mx, l); } }); let top = b.pelvis; while (top.parent && top.parent !== M.rider && top.parent.parent) top = top.parent; see(top); return { n, mx, end: Math.max(...[...b.farm, ...b.shin].map(end)), glove: Math.max(0, ...b.glove.map(o => { let x = 0; o.traverse(m => { x = Math.max(x, len(m) || 0); }); return x; })) }; });
+  out.cloth = [R.SB, R.B].map(b => {
+    const clothes = [b.jm, b.pelvis, ...b.uarm, ...b.farm, ...b.thigh, ...b.shin, ...b.glove];
+    return clothes.every(m => m.material !== b.hair.material && !m.geometry.hasAttribute('fl'));
+  });
   window.__pl = null; return out;
 }
 // 風の 絵：同じ 形・同じ 所で 風だけ かえて、かわった 画素を かぞえる
@@ -65,16 +66,24 @@ async function picture(board) {
   const r = M.rider(), q = F.h + .7, X = r[0] - Math.sin(q) * 3.4, Z = r[2] - Math.cos(q) * 3.4, W = 300, H = 380, o = { w: W, h: H, fov: 22, near: .1, p: [X, Math.max(r[1] + 1.1, M.gy(X, Z) + .5), Z], t: [r[0], r[1] + .62, r[2]], noSpr: true }, w0 = L.wind.w, a0 = L.wave.value;
   const pic = async (w, a) => { L.wind.w = w; L.wave.value = a; M.shot(o); const im = new Image(); im.src = M.shot(o); await im.decode(); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, W, H).data; };
   const df = (a, b) => { let n = 0, lo = H, hi = 0; for (let i = 0; i < W * H; i++) if (Math.abs(a[i * 4] - b[i * 4]) + Math.abs(a[i * 4 + 1] - b[i * 4 + 1]) + Math.abs(a[i * 4 + 2] - b[i * 4 + 2]) > 40) { n++; const y = i / W | 0; lo = Math.min(lo, y); hi = Math.max(hi, y); } return [n, lo, hi]; };
+  // 髪を隠し、体の姿勢を固定したままウェアだけを比較する。
+  const hair = (board ? R.B : R.SB).hair;
+  hair.visible = false;
   // はじめは 光や 模様の よみこみで 絵が かわる ことが ある：はじめと おわりの「風 0」が 同じに なるまで 撮りなおす
   await pic(0, 0); await pic(1.1, 0); let A, A2, P, Q; for (let n = 0; n < 25; n++) { A = await pic(0, 0); A2 = await pic(0, 2.5); P = await pic(1.1, 0); Q = await pic(1.1, 3); if (!df(A, await pic(0, 0))[0]) break; await new Promise(r => setTimeout(r, 400)); }
-  L.wind.w = w0; L.wave.value = a0; M.solo(0); return { calm: df(A, A2), on: df(A, P), move: df(P, Q) };
+  // 髪を戻して頭の斜め後ろから撮り、風の有無が描画に反映されることも確認。
+  hair.visible = true;
+  o.t = hair.localToWorld(hair.position.clone().set(0, -.16, 0)).toArray();
+  o.p = hair.parent.localToWorld(hair.position.clone().set(1, .1, -1.2)).toArray();
+  const hairDiff = df(await pic(0, 0), await pic(1.1, 3));
+  L.wind.w = w0; L.wave.value = a0; M.solo(0); return { calm: df(A, A2), on: df(A, P), move: df(P, Q), hairDiff };
 }
 
 (async () => {
   const T = await B.start(), t0 = Date.now(), res = {}, S = (n, style, o) => async () => { const p = await T.open({ style, ls: { npc: false } }); res[n] = await p.page.evaluate(measure, o); await p.close(); }, Bd = (n, st, o) => async () => { const p = await T.open({ ls: { npc: false, povGear: 1, boardSt: st } }); res[n] = await p.page.evaluate(measure, { ...o, board: 1 }); await p.close(); };
   const extra = {
     wind: async () => { const p = await T.open({ ls: { npc: false } }); res.wind = await p.page.evaluate(wind); await p.close(); },
-    pic: async () => { res.pic = []; for (const g of [0, 1]) { const p = await T.open({ draw: true, ls: { npc: false, povGear: g } }); res.pic.push(await p.page.evaluate(picture, g)); await p.close(); } },
+    pic: async () => { res.pic = []; for (const g of [0, 1]) { const p = await T.open({ draw: true, ls: { npc: false, povGear: g, wear3d: { ski: [0, 0, 1], board: [0, 0, 1] } } }); res.pic.push(await p.page.evaluate(picture, g)); await p.close(); } },
     rep: async () => { const p = await T.open({ ls: { npc: false } }), r = await p.ride({ slope: 20, v: 11, T: 1.25, sec: 12, live: 1, rec: 1 }), P = B.NV * 3, A = r.log, d = []; for (const q of r.rep.slice(30, -30)) { let m = 9, w = null; for (const a of A) { const e = Math.hypot(a[P] - q[P], a[P + 1] - q[P + 1]); if (e < m) { m = e; w = a; } } if (m < .12) for (let j = 0; j < B.NV; j++) d.push(B.ang(B.dir(w, j), B.dir(q, j))); } res.rep = [d.length, B.pct(d, .5), B.pct(d, .95)]; await p.close(); },
     calm: async () => { const p = await T.open({ ls: { npc: false } }); await p.page.emulateMedia({ reducedMotion: 'reduce' }); await p.page.reload(); await p.page.waitForFunction(() => window.__m3d && window.__fr && window.__rp && window.__m3d.ed().ext, null, { timeout: 90000 });
       res.calm = await p.page.evaluate(async () => { __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); const F = __fr.FR, M = __m3d, R = M.rig(), L = R.live(); window.requestAnimationFrame = () => 0; window.__pl = (x, z) => 1500 - .36 * (z - 2760); for (let i = 0; i < 40; i++) { __fr.tp(-880, 2760, 0); F.hold = false; F.v = 14; F.sx = F.sy = 0; M.step(1 / 60, 1); } let act = 0, w = 0; for (let i = 0; i < 120; i++) { F.sx = Math.sin(i / 20) * .9; F.crash = null; M.step(1 / 60, 1); act = Math.max(act, R.live().act); w = Math.max(w, L.wind.w); } return [act, w, F.v]; }); await p.close(); },
@@ -97,10 +106,11 @@ async function picture(board) {
   ok('板を 持ち上げるのは 1.8cm まで（浮いて 見えない）', ski.every(([, r]) => r.up[0] >= 0 && r.up[2] < 1.8), line(ski, r => f1(r.up[2]) + 'cm'));
   ok('まっすぐ すべる 間も、左右の ひざが べつべつに 雪を うける（差の はば 2° から）。頭の 上下は 1.5cm までしか ふえない', R.every(([k, r]) => (/ボーゲン/.test(k) || r.str[1].ひざの差 > 2) && r.str[1].頭 < r.str[0].頭 + 1.5), line(R, r => `${f1(r.str[0].ひざの差)}→${f1(r.str[1].ひざの差)}° 頭 ${f1(r.str[0].頭)}→${f1(r.str[1].頭)}cm`));
   console.log('リプレイ・動きを減らす'); ok('リプレイでも 同じ 所で 同じ 形（まん中 1.5°・95% が 9° まで。ばらつきが なくても 1.2°・7.8°）', res.rep[0] > 5000 && res.rep[1] < 1.5 && res.rep[2] < 9, res.rep.map(f1).join('・')); ok('「動きを減らす」では ばらつきも 風も ない', res.calm[0] === 0 && res.calm[1] === 0 && res.calm[2] > 8, res.calm.map(f1).join('・'));
-  console.log('風に なびく 服'); { const w = res.wind, v = k => w.w[k][0];
+  console.log('ウェアと髪への風の影響'); { const w = res.wind, v = k => w.w[k][0];
     ok('速いほど 強い（時速 14km まで 0、時速 43km で 半分くらい、時速 61km から いっぱい）。止まると 0 に もどる', v(0) === 0 && v(4) === 0 && w.w[0][1] === 0 && v(8) > .05 && v(12) > v(8) * 1.8 && v(12) > .4 && v(12) < .85 && v(17) > .8 && v(24) < 1.3, [0, 4, 8, 12, 17, 24].map(k => `${Math.round(k * 3.6)}km ${v(k).toFixed(2)}`).join('・'));
     ok('うしろへ なびき、波は 1コマに 1.1rad まで（カクカク しない）', w.back > .97 && w.wave > .2 && w.wave <= 1.1001, `${w.back.toFixed(3)}・${w.wave.toFixed(2)}`); ok('リフトの いす・フォームの 見本では なびかない', w.go > .8 && w.chair === 0 && w.studio === 0, [w.go, w.chair, w.studio].map(x => x.toFixed(2)).join('・'));
-    ok('布の 動く 量は 3〜5cm。そで・ズボンの はし（手袋・ブーツに 入る 所）と 手袋は 動かない', w.cloth.every(c => c.n >= 8 && c.mx > 3 && c.mx < 5 && c.end < .05 && c.glove === 0), w.cloth.map(c => `${c.n}まい ${f1(c.mx)}cm はし ${c.end.toFixed(2)}`).join('・'));
-    ok('絵でも 服が 動く。風が 0 なら 画素は 1つも かわらない', res.pic.every(q => q.calm[0] === 0 && q.on[0] > 150 && q.move[0] > 150), res.pic.map(q => `${q.calm[0]}・${q.on[0]}・${q.move[0]}`).join('｜')); }
+    ok('スキー・スノボともにウェアは風の処理から独立', w.cloth.every(Boolean));
+    ok('同じ姿勢なら、強風でもウェアは変わらない', res.pic.every(q => q.calm[0] === 0 && q.on[0] === 0 && q.move[0] === 0), res.pic.map(q => `${q.calm[0]}・${q.on[0]}・${q.move[0]}画素`).join('｜'));
+    ok('髪を表示した場合は風で動く', res.pic.every(q => q.hairDiff[0] > 0), res.pic.map(q => q.hairDiff[0] + '画素').join('｜')); }
   ok('ページの エラー：なし', !T.errs.length, T.errs.slice(0, 3).join(' / ')); await T.stop(); console.log(bad ? `通らなかった ${bad}` : 'ぜんぶ 通った', `（${((Date.now() - t0) / 1000).toFixed(0)}秒）`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
