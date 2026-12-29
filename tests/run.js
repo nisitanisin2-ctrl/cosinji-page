@@ -1178,7 +1178,7 @@ async function runNpTools(browser) {
     NP_TOOLS.map(t => t.id).join(',')),
     'tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,tabeta,memo,calctmpl,fintmpl,kaikei,koe,eigo,sansu,kakijun,tohachi,gomi');
   {
-    // 🗓ごみカレンダー調整（gomi/。v795）：別のアプリ。43地区の はじめの 割り当てが そろい、控えに 入って いる
+    // 🗓ごみカレンダー調整（gomi/。v796）：別のアプリ。43地区の はじめの 割り当てが そろい、控えに 入って いる
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'gomi');
     const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
     check('  ごみカレンダー：ファイルがそろい、service-worker が持つ', ['index.html', 'data.js', 'manifest.json', 'icon-192.png'].every(f => fs.existsSync(path.join(dir, f)) && sw.includes("'./gomi/" + f + "'")), true);

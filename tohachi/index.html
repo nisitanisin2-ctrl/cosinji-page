@@ -2587,6 +2587,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
   <div class="st-row"><span id="stNpcL">ほかのスキーヤー<small>一般のスキーヤーとボーダーがコースを滑ります</small></span><div class="st-seg" id="stNpc" role="group" aria-labelledby="stNpcL"><button type="button" data-v="0" aria-pressed="false">オフ</button><button type="button" data-v="1" aria-pressed="false">オン</button></div></div>
   <label class="st-row" id="stNpcRow"><span>人の多さ<small>多いほど、混んだゲレンデになります</small></span><span class="st-rng"><input type="range" id="stNpcN" min="10" max="120" step="2" aria-label="ほかのスキーヤーの人数"><output id="stNpcO"></output></span></label>
+  <div class="st-row"><span id="stTreeL">木の透過<small>人の手前の木を透かす</small></span><div class="st-seg" id="stTree" role="group" aria-labelledby="stTreeL"><button type="button" data-v="0" aria-pressed="false">オフ</button><button type="button" data-v="1" aria-pressed="false">オン</button></div></div>
   <label class="st-row"><span>画質</span><select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label>
  </div>
  <div class="st-pane" id="stP-col" role="tabpanel" aria-labelledby="stT-col" hidden>
@@ -3731,7 +3732,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=36deac77"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=78d5ef9f"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 

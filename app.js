@@ -10567,7 +10567,7 @@ const NP_TOOLS=[
   {id:'sansu',    label:'🎓算数・数学', run:()=>openSansuApp()},                        // 同じく別のアプリ（sansu/。v527）
   {id:'kakijun',  label:'✍️かきじゅん帳', run:()=>openKakijunApp()},                    // 同じく別のアプリ（kakijun/。常用漢字の書き順。v532。v567 から 人名用漢字・地名の漢字も）
   {id:'tohachi',  label:'🏂東鉢ガイド', run:()=>openTohachiApp()},                     // 同じく別のアプリ（tohachi/。スキー場の3D地図）
-  {id:'gomi',     label:'🗓ごみカレンダー調整', run:()=>openGomiApp()},                  // 同じく別のアプリ（gomi/。養父市・朝来市の ごみ収集日の 調整。v795）
+  {id:'gomi',     label:'🗓ごみカレンダー調整', run:()=>openGomiApp()},                  // 同じく別のアプリ（gomi/。養父市・朝来市の ごみ収集日の 調整。v796）
 ];
 /* ── はじめに開くページ（v366）──
    アプリを開いたときに、表・電卓・道具のどれを出すかを選べる。
@@ -11203,7 +11203,7 @@ function openEigoApp(){ openSameWindow(sideAppUrl('eigo', '#from=hyo')); }   // 
 function openSansuApp(){ openSameWindow(sideAppUrl('sansu', '#from=hyo')); } // 🎓算数・数学チャレンジ（v527）
 function openKakijunApp(){ openSameWindow(sideAppUrl('kakijun', '#from=hyo')); } // ✍️かきじゅん帳（常用漢字の書き順。v532）
 function openTohachiApp(){ openSameWindow(sideAppUrl('tohachi', '#from=hyo')); } // 🏂東鉢ガイド（スキー場の3D地図。tohachi/）
-function openGomiApp(){ openSameWindow(sideAppUrl('gomi', '#from=hyo')); }       // 🗓ごみカレンダー調整（gomi/。v795）
+function openGomiApp(){ openSameWindow(sideAppUrl('gomi', '#from=hyo')); }       // 🗓ごみカレンダー調整（gomi/。v796）
 /* ── リンク集：名前付きでURLを登録し、一覧から開く ── */
 let linkList=[], linkEditIdx=-1;
 function loadLinkList(){
@@ -19070,7 +19070,7 @@ function attachSettingsSwipe(){
   el.addEventListener('mousedown',  e=>start(e.clientX, e.clientY, e.target));
   el.addEventListener('mouseup',    e=>end(e.clientX, e.clientY));
 }
-const APP_VERSION='v795';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
+const APP_VERSION='v796';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
 /* 説明書の関数一覧を、使える関数の定義そのものから作る。
    関数を増やしたときに説明書だけ古くなる、ということが起きないようにする。 */
 function renderHelpFuncTable(){

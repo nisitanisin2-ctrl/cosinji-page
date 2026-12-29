@@ -4354,11 +4354,12 @@ if(npF<.99&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))
   // シェーダー：カメラからの距離で、その木を この くわしさで描くか決める。かたまりは カメラのほうを向く。雪は 上を向いた所に
   // カメラから 見た 足もとと 頭を 結ぶ。木が 何本 あっても、調べるのは 画面ごとに 一度だけ。
   const sgFoot=new THREE.Vector3(), sgHead=new THREE.Vector3();
+  let treeSee=store.get("treeSee",true)!==false;
   const sgBody=new THREE.Vector4(0,0,0,0), sgAxis=new THREE.Vector4();
   // 幹の 真横を ぬけてから 2m は そのまま。そこから 1.4m で そっと すかす。
   const sgPass=2, sgRun=new THREE.Vector4(), sgFrame=new THREE.Vector4();
   function sgSight(){
-    sgBody.z=0;
+    sgBody.z=0; if(!treeSee) return; // v852：設定で 切ると、木を すかさない（影絵も かかない）
     if(!riderM.visible||ed.on||rideChair||CAMS[camIdx][0]==="eye")return;
     if(FR.on?FR.lift:!(follow&&anim&&anim.kind==="ski"))return;
     // からだが 傾いた ときや ジャンプ中も、実際に 描く 位置を 使う。
@@ -11486,6 +11487,7 @@ void main(){ float b=vD.x*.5, s=0.;
   segOn($("#stFoot"),v=>{goofy=v==="1";store.set("goofy",goofy)});
   segOn($("#stPress"),v=>{pressK=+v;store.set("pressK",pressK);spSync()});
   segOn($("#stCtl"),v=>setCtl(v));
+  segSet($("#stTree"),treeSee?1:0); segOn($("#stTree"),v=>{ treeSee=v==="1"; store.set("treeSee",treeSee); needDraw=true; });
   segSet($("#stWind"),SND.wind()?1:0); segOn($("#stWind"),v=>SND.wind(v==="1"));
   npcSetUI(); segOn($("#stNpc"),v=>npcSet(v==="1")); $("#stNpcN").oninput=e=>{ NP.n=+e.target.value; npcSetUI(); needDraw=true; }; $("#stNpcN").onchange=()=>store.set("npcN",NP.n);
   segOn($("#stVib"),v=>{vibOn=v==="1";store.set("frVib",vibOn?1:0);buzz(20,.3,.4)});
