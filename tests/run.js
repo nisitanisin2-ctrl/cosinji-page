@@ -21059,7 +21059,7 @@ async function runUi2640(browser) {
   check('  キーの 上の ＝数式 で 数式を 始める', await page.evaluate(() => document.getElementById('formulaInput').value), '=');
   await page.evaluate(() => { const fi = document.getElementById('formulaInput'); fi.value = '=2*3'; fi.dispatchEvent(new Event('input')); fi.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); fi.blur(); }); await w(500);
   check('  　数式が 入る', await page.evaluate(() => getCellDisplay(7, 1)), '6');
-  check('  上の バーに リセットは ない', await page.evaluate(() => !!document.getElementById('atReset')), false);
+  check('  上の バーにも リセット（v794）', await page.evaluate(() => !!document.getElementById('atReset')), true);
   await page.click('#appNav [data-nav="menu"]'); await w(500);
   check('  メニューの いちばん上に リセット', await page.evaluate(() => { const b = document.getElementById('moreReset'), body = b.parentElement; const first = [...body.children].find(e => e.offsetParent && e.getBoundingClientRect().height > 0); return (first === b) + '/' + b.textContent.includes('リセット'); }), 'true/true');
   await page.click('#moreReset'); await w(700);
@@ -23561,6 +23561,15 @@ async function runFullscreen708(browser) {
   await page.evaluate(() => { localStorage.setItem('excalc_ui2', '1'); }); await w(300); await page.reload(); await w(1300);
   check('  上の バーの いちばん 右に 全画面（⋮ の 右）', await page.evaluate(() => { const b = document.getElementById('atFull'), m = document.getElementById('atMore'); return [!b.hidden && b.offsetWidth > 0, b.previousElementSibling === m, Math.round(innerWidth - b.getBoundingClientRect().right) <= 6, b.getAttribute('aria-label')].join('/'); }), 'true/true/true/全画面にする');
   check('  名前と ↶↷・Aa・⋮ は いままでどおり 1行に 入る', await page.evaluate(() => { const t = document.getElementById('appTop').getBoundingClientRect(); return ['atTitle', 'atUndo', 'atRedo', 'atFmt', 'atMore', 'atFull'].every(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1 && r.right <= innerWidth; }); }), true);
+  check('  Aa の 右に 四角い リセット（v794）', await page.evaluate(() => { const b = document.getElementById('atReset'), s = b.querySelector('svg').getBoundingClientRect(); return [b.previousElementSibling.id, b.offsetWidth > 0, s.width === s.height, b.getBoundingClientRect().right <= innerWidth].join('/'); }), 'atFmt/true/true/true');
+  await page.evaluate(() => { setCellVal(0, 0, '5'); setCellVal(1, 0, 'りんご'); recalcAll(); }); await w(200);
+  await page.click('#atReset'); await w(500);
+  check('  押すと 表が 空に', await page.evaluate(() => data[0][0] + '|' + data[1][0]), '|');
+  await page.click('#atUndo'); await w(500);
+  check('  ↶ で もどる', await page.evaluate(() => data[0][0] + '|' + data[1][0]), '5|りんご');
+  await page.evaluate(() => navGo('calc')); await w(500);
+  check('  電卓の ときは リセットを 出さない', await page.evaluate(() => isDentaku() + '/' + document.getElementById('atReset').offsetWidth), 'true/0');
+  await page.evaluate(() => navGo('sheet')); await w(500);
   await page.click('#atFull'); await w(500);
   check('  押すと 全画面・絵と 名前が「やめる」に', await page.evaluate(() => [!!document.fullscreenElement, document.getElementById('atFull').classList.contains('on'), document.getElementById('atFull').getAttribute('aria-label'), document.body.classList.contains('app-fs'), getComputedStyle(document.querySelector('#atFull .fsb-out')).display].join('/')), 'true/true/全画面を やめる/true/block');
   await page.click('#atFull'); await w(500);
