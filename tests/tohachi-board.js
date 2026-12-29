@@ -28,13 +28,14 @@ async function kit() {   // 式の 坂・時計・さいころ を そろえる�
 function run(o) {
   const F = __fr.FR, M = __m3d, G = __fr, R = M.rig(), Q = R.B, K = __kit, tn = Math.tan(o.slope * Math.PI / 180), sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); K.seed();
   window.__pl = (x, z) => { const d = z - K.Z0; return 1500 - tn * d + sm(d, 2, 14) * (o.bump || 0) * Math.sin(d * 2 * Math.PI / (o.wave || 14)); }; const g = G.ground, fall = (x, z) => Math.atan2(g(x - 15, z) - g(x + 15, z), g(x, z - 15) - g(x, z + 15));
+  if (R.live) R.live(0);   // v850：ターンごとの 小さな ばらつきを 切って、もとの 形を v814 と 比べる（入れた ときの 大きさは tohachi-live.js）
   let top = Q.pelvis; while (top.parent) top = top.parent; const deck = () => R.gear()[0], ref = {};
   const read = () => { top.updateMatrixWorld(true); const v = [F.x - K.X0, F.z - K.Z0, wrap(F.h), F.v, F.skid || 0, F.air ? 1 : 0], m = deck(), p = m.geometry.attributes.position, u = m.userData.y0; for (const q of [Q.pelvis, Q.sp[2], Q.headG]) v.push(...K.ax(q, 1), ...K.ax(q, 2)); for (const q of [Q.uarm, Q.farm, Q.thigh, Q.shin]) for (const k of [0, 1]) v.push(...K.ax(q[k], 1)); v.push(...K.ax(m, 1), ...K.ax(m, 2));
     let b = 0, a = 0, c = 0; if (u) for (let j = 0; j < p.count; j++) { const z = p.getZ(j), d = p.getY(j) - u[j], x = p.getX(j); if (Math.abs(z) > .74) b = Math.max(b, d); if (z > .5) { a += x * d; c += x * x; } } v.push(b * 100, c ? Math.atan(a / c) * 180 / Math.PI : 0); return v; };
   K.hold(o.v, .6, 40); K.still(o.v, 160); const log = [], at = (a, t) => [].concat(a || []).some(q => Math.abs(q - t) < .005); let sg = 1, lt = -(o.T || 1) / 2, sx = 0;
   for (let i = 1; i <= Math.round(o.sec * 60); i++) { const t = i / 60, dw = wrap(fall(F.x, F.z) - F.h); if (o.T) { if (t - lt > o.T - 1e-6 || (t - lt > .35 && Math.abs(dw) > 1.4 && Math.sign(dw) === sg)) { sg = -sg; lt = t; } sx += (sg * .95 - sx) * (1 - Math.exp(-22 / 60)); }
     F.sx = Math.abs(sx) < .02 ? 0 : sx; F.sy = o.fy || 0; if (at(o.jump, t)) G.jump(1); if (at(o.trick, t)) G.trick(); if (at(o.swh, t)) G.swh(); if (at(o.down, t)) G.crash(['tree', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]); if (!o.down) F.crash = null; K.step(); log.push(read()); }
-  window.__pl = null; return log;
+  window.__pl = null; if (R.live) R.live(1); return log;
 }
 // 測る 台：場所と 速さを とめた まま 曲がる・切りかえる・とぶ（板の 力だけを くらべる）。o.snow＝新雪
 function lab(o) {
