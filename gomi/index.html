@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ごみカレンダー編集</title>
+<meta name="claude:search" content="地区ごとのごみ収集カレンダーを見て、収集日の割り当てを変えるアプリの叩き台です。日付を押してごみの種類を付けはずししたり、曜日のルールでまとめて決めたり、別の日へ移したりできます。変更の一覧、年間表、A4印刷つき。黄色い見出しと色分けした月間カレンダーの画面です。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#1b1c20,#f1f0ea);--sub:light-dark(#5b5d66,#b3b4bc);--line:light-dark(#d9d9de,#3a3c44);--soft:light-dark(#f5f4ef,#22242a);--top:light-dark(#ffd23f,#4a3b00);--act:light-dark(#1b1c20,#ffd23f);--actink:light-dark(#fff,#1b1c20);--sun:light-dark(#c4201d,#ff8d86);--sat:light-dark(#1554b8,#8fb8ff);--mark:light-dark(#c4201d,#ff8d86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0}
+h2{font-size:22px;line-height:1.25;margin:0}h3{font-size:17px;margin:0}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{background:var(--top);padding-block:18px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 14px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button.p,button[aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
+:focus-visible{outline:3px solid var(--sat);outline-offset:2px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{flex:none;border:0;border-radius:8px 8px 0 0;background:none;font-weight:700}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:20px 60px}
+.note{color:var(--sub);font-size:14px}
+.cal{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px}
+.grid>*{border:1px solid var(--line);border-width:0 1px 1px 0}
+.dow{text-align:center;font-weight:700;padding:6px 0;background:var(--soft)}
+.day{border-radius:0;min-height:104px;padding:5px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start}
+.day.off{background:var(--soft)}.day.sel{outline:3px solid var(--act);outline-offset:-3px}
+.day b{font-size:17px;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.day b i{font:700 13px/1.4 inherit;font-style:normal;font-size:13px;color:var(--mark)}
+.day small{font-size:13px;line-height:1.25;color:var(--sub)}
+.sun{color:var(--sun)}.sat{color:var(--sat)}
+.chip{border-radius:5px;padding:2px 6px;font-size:14px;line-height:1.35;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.s{display:none}
+aside{background:var(--soft);border-radius:12px;padding:16px;display:grid;gap:12px;position:sticky;top:12px}
+.kinds{display:grid;gap:6px}
+.kinds button{display:flex;gap:10px;align-items:center;text-align:left}
+.kinds button::after{content:"なし";margin-left:auto;font-size:14px}.kinds button[aria-pressed=true]::after{content:"あり"}
+.dot{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid #fff8}
+.kinds button[aria-pressed=true]{font-weight:700}
+label{display:grid;gap:4px;font-size:14px}label input{font-size:16px;width:100%}
+.list{border-top:1px solid var(--line);margin-top:14px}
+.item{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:10px}
+.item .nm{flex:1 1 200px;font-weight:700}.item input[type=color]{width:52px;padding:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{padding:6px 0;width:44px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin-top:14px}
+.mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:13px;text-align:center;margin-top:4px}
+.mini span{padding:2px 0 3px;border-top:1px solid var(--line);min-height:38px}
+.mini em{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}.mini em i{width:9px;height:9px;border-radius:2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+textarea{width:100%;min-height:140px;font:14px/1.5 monospace;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+section+section{margin-top:32px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--act);color:var(--actink);padding:10px 18px;border-radius:8px;max-width:90vw;z-index:9}#msg:empty{display:none}
+#closeDay{display:none}
+@media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;inset:auto 0 0 0;top:auto;border-radius:16px 16px 0 0;max-height:72vh;overflow:auto;box-shadow:0 -4px 24px #0005;z-index:5}aside.none{display:none}#closeDay{display:block}}
+@media(max-width:600px){.day{min-height:84px;padding:3px}.day b{font-size:15px}.chip{padding:2px 1px;font-size:13px;text-align:center}.f,.day small{display:none}.s{display:inline}}
+@media print{@page{size:A4 landscape;margin:9mm}:root{color-scheme:light!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header .row,nav,aside,.noprint,#msg{display:none!important}header{padding:0 0 4px;background:none}main{padding:0}.w{padding:0;max-width:none}.cal{display:block}.day{min-height:25mm}.day.sel{outline:0}.day b i{display:none}
+.f{display:inline}.s{display:none}.year{grid-template-columns:repeat(4,1fr);gap:8px 14px}.mini span{min-height:0;padding:0 0 1px}.mini{font-size:11px;line-height:1.3}.mini em{min-height:8px}.mini em i{width:7px;height:7px}.year section{break-inside:avoid;margin:0}.year h3{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<div class="row sp"><h1>ごみカレンダー編集</h1><div class="row"><select id="area" aria-label="地区"></select><button id="undo">元に戻す</button><button id="redo">やり直す</button></div></div>
+<nav id="tabs" aria-label="画面"></nav></div></header>
+<main class="w" id="view"></main>
+<div id="msg" role="status"></div>
+<script src="data.js"></script>
+<script>
+{
+const KEY='gomi-cal-v1',$=i=>document.getElementById(i),DW='日月火水木金土';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
+const jp=s=>{const d=toD(s);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+DW[d.getDay()]+'）'};
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&ymd(toD(s))===s;
+const HOL={'2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日'};
+const copy=o=>JSON.parse(JSON.stringify(o));
+// 読みこんだデータを確かめて、使う項目だけを取り出す
+function clean(o){
+  if(!o||!Array.isArray(o.kinds)||!Array.isArray(o.areas)||!o.areas.length||!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.start))throw 0;
+  const kinds=o.kinds.map(k=>({id:String(k.id),name:String(k.name),short:String(k.short||k.name).slice(0,2),color:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#555555'}));
+  const nums=(a,lo,hi)=>Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>=lo&&n<=hi):[];
+  return{start:o.start,months:Math.min(24,Math.max(1,o.months|0||12)),sample:!!o.sample,kinds,
+    closed:(o.closed||[]).filter(c=>isDate(c.from)&&isDate(c.to)).map(c=>({from:c.from,to:c.to,name:String(c.name||'')})),
+    areas:o.areas.map(a=>{const r={id:String(a.id),name:String(a.name),rules:{},over:{},notes:{}};
+      for(const k of kinds){const x=(a.rules||{})[k.id]||{};r.rules[k.id]={d:nums(x.d,0,6),w:nums(x.w,1,5)}}
+      for(const[d,v]of Object.entries(a.over||{}))if(isDate(d)&&Array.isArray(v))r.over[d]=v.map(String);
+      for(const[d,v]of Object.entries(a.notes||{}))if(isDate(d)&&v)r.notes[d]=String(v);
+      return r})};
+}
+let S,past=[],next=[],tab='cal',sel='',areaId,month,armed='';
+try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean(GOMI_DATA)}
+const months=()=>Array.from({length:S.months},(_,i)=>{const d=toD(S.start);return ymd(new Date(d.getFullYear(),d.getMonth()+i,1)).slice(0,7)});
+const A=()=>S.areas.find(a=>a.id===areaId)||S.areas[0];
+const inRange=d=>months().includes(d.slice(0,7));
+month=months().find(m=>m===ymd(new Date()).slice(0,7))||months()[0];
+const closed=d=>S.closed.find(c=>c.from<=d&&d<=c.to);
+function byRule(a,d){if(closed(d))return[];const t=toD(d),n=Math.ceil(t.getDate()/7),w=t.getDay();return S.kinds.filter(k=>{const r=a.rules[k.id];return r&&r.d.includes(w)&&r.w.includes(n)}).map(k=>k.id)}
+const on=(a,d)=>{const v=a.over[d]||byRule(a,d);return S.kinds.filter(k=>v.includes(k.id))};
+function setDay(a,d,ids){const r=byRule(a,d);if(ids.length===r.length&&ids.every(i=>r.includes(i)))delete a.over[d];else a.over[d]=ids}
+let mt;const msg=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg('この端末には保存できません。「データ」で控えを取ってください')}}
+function edit(f){past.push(copy(S));if(past.length>100)past.shift();next=[];f();store();draw()}
+const days=m=>{const d=toD(m),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>m+'-'+pad(i+1))};
+const mname=m=>{const[y,n]=m.split('-');return y+'年'+ +n+'月'};
+const dc=d=>{const w=toD(d).getDay();return w===0||HOL[d]?'sun':w===6?'sat':''};
+const legend=()=>'<div class="leg">'+S.kinds.map(k=>`<span class="chip" style="background:${k.color}">${esc(k.name)}</span>`).join('')+'</div>';
+const printBtn=self===top?'<button id="print">A4で印刷</button>':'';
+const V={
+cal(){const a=A(),ds=days(month),ms=months(),i=ms.indexOf(month);
+ const cells=ds.map(d=>{const c=closed(d),t=c?.name||HOL[d]||'';return`<button id="d-${d}" class="day ${c?'off':''} ${sel===d?'sel':''}" data-day="${d}" aria-label="${jp(d)} ${esc(on(a,d).map(k=>k.name).join('、')||'収集なし')}${a.over[d]?' 変更あり':''}"><b><span class="${dc(d)}">${+d.slice(8)}</span>${a.over[d]?'<i>変更</i>':''}</b>${on(a,d).map(k=>`<span class="chip" style="background:${k.color}"><span class="f">${esc(k.name)}</span><span class="s">${esc(k.short)}</span></span>`).join('')}${t?`<small>${esc(t)}</small>`:''}${a.notes[d]?`<small>${esc(a.notes[d])}</small>`:''}</button>`}).join('');
+ return`<div class="row sp"><h2>${mname(month)} <span class="note">${esc(a.name)}</span></h2><div class="row noprint"><button id="prev" ${i<1?'disabled':''}>前の月</button><button id="nextm" ${i>ms.length-2?'disabled':''}>次の月</button>${printBtn}</div></div>
+ ${S.sample?'<p class="note">いま入っている割り当ては仮のものです。実際の収集日ではありません。</p>':''}
+ <div class="cal"><div><div class="grid">${[...DW].map((w,i)=>`<div class="dow ${i?i===6?'sat':'':'sun'}">${w}</div>`).join('')}${'<div class="noday"></div>'.repeat(toD(month).getDay())}${cells}${'<div></div>'.repeat((42-toD(month).getDay()-ds.length)%7)}</div>${legend()}</div>${panel(a)}</div>`},
+rule(){const a=A();return`<h2>${esc(a.name)}の曜日ルール</h2><p class="note">曜日と「第何週」を選ぶと、全部の月にまとめて反映します。日ごとに変えた日はそのまま残ります。</p>
+ <div class="list">${S.kinds.map(k=>{const r=a.rules[k.id]||{d:[],w:[]};return`<div class="item"><div class="row"><input type="color" id="kc-${esc(k.id)}" data-kc="${esc(k.id)}" value="${k.color}" aria-label="${esc(k.name)}の色"><input class="nm" id="kn-${esc(k.id)}" data-kn="${esc(k.id)}" value="${esc(k.name)}" aria-label="種類の名前"><button id="kd-${esc(k.id)}" data-kd="${esc(k.id)}">${armed==='k'+k.id?'本当に消す':'消す'}</button></div>
+ <div class="row"><div class="seg" role="group" aria-label="曜日">${[...DW].map((w,i)=>`<button id="r-${esc(k.id)}-d${i}" data-r="${esc(k.id)}" data-f="d" data-n="${i}" aria-pressed="${r.d.includes(i)}">${w}</button>`).join('')}</div><div class="seg" role="group" aria-label="第何週">${[1,2,3,4,5].map(i=>`<button id="r-${esc(k.id)}-w${i}" data-r="${esc(k.id)}" data-f="w" data-n="${i}" aria-pressed="${r.w.includes(i)}">第${i}</button>`).join('')}</div></div></div>`}).join('')}</div>
+ <p style="margin-top:14px"><button id="addkind">種類を足す</button></p>
+ <section><h2>収集を休む期間</h2><p class="note">全部の地区で、ルールの収集を止めます。日ごとに入れた収集は残ります。</p><div class="list">${S.closed.map((c,i)=>`<div class="item"><div class="row"><span class="nm">${esc(c.name)}　${jp(c.from)}〜${jp(c.to)}</span><button id="cd-${i}" data-cd="${i}">消す</button></div></div>`).join('')}</div>
+ <div class="row" style="margin-top:14px;align-items:end"><label>はじめ<input type="date" id="cf"></label><label>おわり<input type="date" id="ct"></label><label>名前<input id="cn" placeholder="年末年始"></label><button id="addclosed">休みを足す</button></div></section>`},
+year(){const a=A();return`<div class="row sp"><h2>年間表 <span class="note">${esc(a.name)}</span></h2><div class="noprint">${printBtn}</div></div>${S.sample?'<p class="note">いま入っている割り当ては仮のものです。実際の収集日ではありません。</p>':''}${legend()}<div class="year">${months().map(m=>`<section style="margin:0"><h3>${mname(m)}</h3><div class="mini">${[...DW].map(w=>`<b>${w}</b>`).join('')}${'<span></span>'.repeat(toD(m).getDay())}${days(m).map(d=>`<span class="${dc(d)}">${+d.slice(8)}<em>${on(a,d).map(k=>`<i style="background:${k.color}" title="${esc(k.name)}"></i>`).join('')}</em></span>`).join('')}</div></section>`).join('')}</div>`},
+diff(){const a=A(),ds=Object.keys(a.over).sort(),nm=ids=>S.kinds.filter(k=>ids.includes(k.id)).map(k=>k.name).join('、')||'収集なし';
+ return`<h2>${esc(a.name)}で日ごとに変えた日（${ds.length}件）</h2><p class="note">ルールと違う割り当てになっている日です。</p><div class="list">${ds.map(d=>`<div class="item"><div class="row"><span class="nm">${jp(d)}<br><span class="note">${esc(nm(byRule(a,d)))} → ${esc(nm(a.over[d]))}</span></span><button id="go-${d}" data-go="${d}">見る</button><button id="rv-${d}" data-rv="${d}">ルールに戻す</button></div></div>`).join('')||'<p class="item">まだありません。カレンダーの日付を押すと変えられます。</p>'}</div>`},
+data(){return`<section><h2>地区</h2><div class="list">${S.areas.map(a=>`<div class="item"><div class="row"><input class="nm" id="an-${esc(a.id)}" data-an="${esc(a.id)}" value="${esc(a.name)}" aria-label="地区の名前"><button id="ac-${esc(a.id)}" data-ac="${esc(a.id)}">写して足す</button><button id="ad-${esc(a.id)}" data-ad="${esc(a.id)}" ${S.areas.length<2?'disabled':''}>${armed==='a'+a.id?'本当に消す':'消す'}</button></div></div>`).join('')}</div></section>
+ <section><h2>期間</h2><div class="row" style="margin-top:12px;align-items:end"><label>はじめの月（例 2026-10）<input id="pstart" value="${S.start}"></label><label>月の数<input id="pmonths" type="number" min="1" max="24" value="${S.months}"></label></div></section>
+ <section><h2>控えと受け渡し</h2><p class="note">変えた内容はこの端末のブラウザに保存されます。ほかの端末へは自動では届きません。下の文字を写して、相手の端末で読みこんでください。</p>
+ <div class="row" style="margin:12px 0"><button id="outjson" class="p">控えを写す</button><button id="outcsv">収集日の一覧（CSV）を写す</button><button id="load">下の欄から読みこむ</button><button id="reset">${armed==='reset'?'本当に最初に戻す':'最初の状態に戻す'}</button></div><textarea id="io" aria-label="控えの文字" placeholder="控えの文字をここに貼る"></textarea></section>`}
+};
+function panel(a){if(!sel)return'<aside class="none"><h3>日付を押してください</h3><p class="note">その日のごみの種類を変えたり、別の日へ移したりできます。</p></aside>';
+ const v=on(a,sel).map(k=>k.id);
+ return`<aside><div class="row sp"><h3>${jp(sel)}</h3><button id="closeDay">閉じる</button></div><div class="kinds">${S.kinds.map(k=>`<button id="t-${esc(k.id)}" data-t="${esc(k.id)}" aria-pressed="${v.includes(k.id)}"><span class="dot" style="background:${k.color}"></span>${esc(k.name)}</button>`).join('')}</div>
+ <label>この日のメモ<input id="dnote" value="${esc(a.notes[sel]||'')}"></label>
+ <label>この日の収集をまるごと移す先<input type="date" id="mvto" min="${months()[0]}-01" max="${days(months().at(-1)).at(-1)}"></label>
+ <div class="row"><button id="mv" ${v.length?'':'disabled'}>移す</button><button id="rvday" ${a.over[sel]?'':'disabled'}>ルールに戻す</button></div></aside>`}
+function draw(){const f=document.activeElement?.id;if(!months().includes(month))month=months()[0];areaId=A().id;
+ $('area').innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');$('area').value=areaId;
+ $('undo').disabled=!past.length;$('redo').disabled=!next.length;
+ $('tabs').innerHTML=[['cal','カレンダー'],['rule','ルール'],['diff','変更一覧'],['year','年間表'],['data','データ']].map(([i,n])=>`<button id="tab-${i}" data-tab="${i}" ${tab===i?'aria-current="page"':''}>${n}</button>`).join('');
+ const sc=document.querySelector('aside')?.scrollTop;$('view').innerHTML=V[tab]();if(sc)document.querySelector('aside')&&(document.querySelector('aside').scrollTop=sc);
+ if(f)$(f)?.focus({preventScroll:true})}
+const arm=(k,f)=>{if(armed===k){armed='';edit(f)}else{armed=k;draw()}};
+const put=async t=>{$('io').value=t;try{await navigator.clipboard.writeText(t);msg('写しました')}catch(e){$('io').select();msg('下の欄に出しました。選んで写してください')}};
+const uid=()=>'x'+Date.now().toString(36);
+const act={
+ undo(){if(past.length){next.push(copy(S));S=past.pop();store();draw()}},redo(){if(next.length){past.push(copy(S));S=next.pop();store();draw()}},
+ prev(){step(-1)},nextm(){step(1)},print(){window.print()},closeDay(){sel='';draw()},
+ rvday(){edit(()=>delete A().over[sel])},
+ mv(){const to=$('mvto').value;if(!isDate(to)||!inRange(to)||to===sel)return msg('移す先の日付を選んでください');const a=A(),ids=on(a,sel).map(k=>k.id),from=sel;edit(()=>{setDay(a,to,[...new Set([...on(a,to).map(k=>k.id),...ids])]);setDay(a,from,[]);sel=to;month=to.slice(0,7)});msg(jp(to)+'へ移しました')},
+ addkind(){edit(()=>{const id=uid();S.kinds.push({id,name:'新しい種類',short:'新',color:'#5a5f73'});S.areas.forEach(a=>a.rules[id]={d:[],w:[1,2,3,4,5]})})},
+ addclosed(){const f=$('cf').value,t=$('ct').value||f,n=$('cn').value||'休み';if(!isDate(f)||t<f)return msg('はじめとおわりの日付を確かめてください');edit(()=>S.closed.push({from:f,to:t,name:n}))},
+ outjson(){put(JSON.stringify(S))},
+ outcsv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';put('地区,日付,曜日,種類,メモ\n'+S.areas.flatMap(a=>months().flatMap(days).filter(d=>on(a,d).length||a.notes[d]).map(d=>[q(a.name),d,DW[toD(d).getDay()],q(on(a,d).map(k=>k.name).join('・')),q(a.notes[d]||'')].join(','))).join('\n'))},
+ load(){let o;try{o=clean(JSON.parse($('io').value))}catch(e){return msg('控えの文字として読めませんでした')}edit(()=>S=o);msg('読みこみました')},
+ reset(){arm('reset',()=>S=clean(GOMI_DATA))}
+};
+const step=n=>{const m=months(),i=m.indexOf(month)+n;if(m[i]){month=m[i];sel='';draw()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,a=A();
+ if(!(x.kd||x.ad||b.id==='reset'))armed='';
+ if(act[b.id])act[b.id]();
+ else if(x.tab){tab=x.tab;draw()}
+ else if(x.day){sel=x.day;draw()}
+ else if(x.go){tab='cal';sel=x.go;if(inRange(sel))month=sel.slice(0,7);draw()}
+ else if(x.t){const v=on(a,sel).map(k=>k.id);edit(()=>setDay(a,sel,v.includes(x.t)?v.filter(i=>i!==x.t):[...v,x.t]))}
+ else if(x.rv)edit(()=>delete a.over[x.rv]);
+ else if(x.r)edit(()=>{const r=a.rules[x.r],n=+x.n;r[x.f]=r[x.f].includes(n)?r[x.f].filter(i=>i!==n):[...r[x.f],n]});
+ else if(x.kd)arm('k'+x.kd,()=>{S.kinds=S.kinds.filter(k=>k.id!==x.kd);S.areas.forEach(a=>{delete a.rules[x.kd];for(const d in a.over)setDay(a,d,a.over[d].filter(i=>i!==x.kd))})});
+ else if(x.cd)edit(()=>S.closed.splice(+x.cd,1));
+ else if(x.ac)edit(()=>{const s=copy(S.areas.find(y=>y.id===x.ac));s.id=uid();s.name+='の写し';S.areas.push(s);areaId=s.id});
+ else if(x.ad)arm('a'+x.ad,()=>S.areas=S.areas.filter(y=>y.id!==x.ad));
+});
+document.addEventListener('change',e=>{const t=e.target,x=t.dataset,v=t.value.trim();
+ if(t.id==='area'){areaId=t.value;draw()}
+ else if(t.id==='dnote'){const d=sel,a=A();edit(()=>v?a.notes[d]=v:delete a.notes[d])}
+ else if(x.kn){if(v)edit(()=>{const k=S.kinds.find(k=>k.id===x.kn);k.name=v;k.short=v.slice(0,2)});else draw()}
+ else if(x.kc)edit(()=>S.kinds.find(k=>k.id===x.kc).color=t.value);
+ else if(x.an){if(v)edit(()=>S.areas.find(a=>a.id===x.an).name=v);else draw()}
+ else if(t.id==='pstart'){if(/^\d{4}-(0[1-9]|1[0-2])$/.test(v))edit(()=>S.start=v);else{msg('2026-10 の形で入れてください');draw()}}
+ else if(t.id==='pmonths')edit(()=>S.months=Math.min(24,Math.max(1,+v||12)));
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?act.redo():act.undo()}});
+draw();
+}
+</script>
+</body>
+</html>
