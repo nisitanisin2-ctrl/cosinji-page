@@ -3716,21 +3716,20 @@ function has3D(id){ return !!(GEO3D.courses[id]||GEO3D.lifts[id]||["openbahn","k
 // マップの画面を開いたら 3D を出す（はじめて出すときは、いま選んでいるものへ飛んでいく）
 // 3D が できるまで 出して おく 地図の 絵（3D と 同じ 向き）。3D の はじめの 1枚を 描いたら 消す
 const FIRST3D=["near3d_h.png","mid3d_h.png","far3d_h.png","near3d_l.png","mid3d_l.png","far3d_l.png","sat3d_s.jpg","road3d_s.jpg","cafe3d_s.jpg","near3d_s.jpg","mid3d_s.jpg","far3d.jpg"].map(f=>"img/"+f);
-let poster=null;
+let poster=null, posterOn=false;
 function poster3D(on){
-  if(on){ if(poster||store.get("look3d","snow")!=="snow"||store.get("snow3d",true)===false||store.get("mountainLight",0)||store.get("sunDir",0)) return; const b=$("#map3d"); poster=new Image(); poster.className="m3d-poster"; poster.alt=""; poster.src=imgV("img/start3d.webp"); b.prepend(poster); b.classList.add("wait3d"); return; }
-  const p=poster; poster=null; $("#map3d").classList.remove("wait3d"); if(p){ p.classList.add("gone"); setTimeout(()=>p.remove(),reduce?0:400); } }
+  if(on){ if(poster||store.get("look3d","snow")!=="snow"||store.get("snow3d",true)===false||store.get("mountainLight",0)||store.get("sunDir",0)) return; const b=$("#map3d"); posterOn=true; poster=new Image(); poster.className="m3d-poster"; poster.alt=""; poster.src=imgV("img/start3d.webp"); b.prepend(poster); b.classList.add("wait3d"); return; }
+  const p=poster; poster=null; posterOn=false; $("#map3d").classList.remove("wait3d"); if(p){ p.classList.add("gone"); setTimeout(()=>p.remove(),reduce?0:400); } }
 // はじめの 画面を 出し終わって ひまに なったら、3D の プログラムと 地形を 先に 読んで おく（通信量を おさえる 設定・遅い 回線では しない）
 addEventListener("load",()=>setTimeout(()=>{ const c=navigator.connection; if(t3dLoading||(c&&(c.saveData||/2g|3g/.test(c.effectiveType||"")))) return;
-  const s=map3dSrc(), L=["./three.module.js?v=160",s].concat(["terrain.png","terrain_l.png","forest.png","trees.png","start3d.webp"].map(f=>imgV("img/"+f)),FIRST3D.map(imgV)); let i=0;
+  const L=["./three.module.js?v=160","map3d.js?v=28208afc"].concat(["terrain.png","terrain_l.png","forest.png","trees.png","start3d.webp"].map(f=>imgV("img/"+f)),FIRST3D.map(imgV)); let i=0;
   const next=()=>{ if(t3dLoading||i>=L.length) return; fetch(L[i++],{priority:"low"}).then(r=>r.ok&&r.blob()).catch(()=>{ i=L.length; }).then(next); }; next(); next(); },2500),{once:true});
 function open3D(){ load3D().then(T=>{ T.start(); if(poster) requestAnimationFrame(()=>requestAnimationFrame(()=>{ poster3D(false); setTimeout(()=>T.sharp(),600); })); else T.sharp(); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return !!poster; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-const map3dSrc=()=>"map3d.js?v=28208afc";
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=map3dSrc(); s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=28208afc"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
