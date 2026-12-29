@@ -20,15 +20,18 @@ const { chromium } = require('playwright'), DIR = path.join(__dirname, '..', 'to
   let go; const gate = new Promise(r => go = r), a = await open({}, g => g.route('**/map3d.js*', async r => { await gate; r.continue(); }));
   const pic = await a.g.waitForFunction(() => { const p = document.querySelector('.m3d-poster'); return p && p.complete && p.naturalWidth > 500 && !document.querySelector('.m3d-canvas'); }, null, { timeout: 15000 }).then(() => true, () => false); go();
   ok('3D の プログラムより 先に 地図の 絵が 出る', pic); await up(a.g); ok('3D が できたら 絵は 消える', await a.g.evaluate(() => !!document.querySelector('.m3d-canvas') && !document.querySelector('.m3d-poster,.wait3d'))); await outer(a.g); await a.g.waitForTimeout(1500);
-  ok('はじめは 軽量：まわりの スキー場は 読まない', !await ext(a.g) && !a.req.some(u => /img\/ext\//.test(u)) && !a.req.includes('img/near3d.jpg'), S(a.req.filter(u => /ext\//.test(u)).slice(0, 3)));
-  ok('地図が 出た あとで 細かい 写真に 入れかわる', ['sat3d', 'road3d', 'cafe3d'].every(n => a.req.includes(`img/${n}.jpg`)));
+  ok('はじめは 軽量：まわりの スキー場は 読まない', !await ext(a.g) && !a.req.some(u => /img\/ext\//.test(u)) && !a.req.includes('img/mid3d.jpg'), S(a.req.filter(u => /ext\//.test(u)).slice(0, 3)));
+  ok('地図が 出た あとで 細かい 写真に 入れかわる', ['sat3d', 'road3d', 'cafe3d', 'near3d'].every(n => a.req.includes(`img/${n}.jpg`)));
+  // ながめる ときは 木を 遠くまで。すべる ときは 前と 同じ 遠さ（重く しない）
+  const tf = () => a.g.waitForFunction(() => __m3d.ed().tf[0] === __m3d.ed().tf[2], null, { timeout: 20000 }).then(() => true, () => false); ok('ながめる ときは 林の 木が 遠くまで 出る', await tf());
   // 軽量の まま 氷ノ山を えらぶと、足りない 所を 読んでから すべり出す
   ok('出発地点の 一覧に まわりの 山も ある', (await a.g.evaluate(() => __fr.pkKeys())).includes('spot:hyonosen')); await a.g.evaluate(() => __fr.go('spot:hyonosen'));
   const rode = await a.g.waitForFunction(() => __fr.FR.on && __m3d.extOn(), null, { timeout: 60000 }).then(() => true, () => false); ok('氷ノ山を えらぶと、読みこんで そこから すべる', rode, S(await a.g.evaluate(() => [__fr.FR.x, __fr.FR.z, __fr.FR.y].map(Math.round))));
+  ok('すべる ときは 木を 出す 遠さが もとに もどる', await a.g.waitForFunction(() => __m3d.ed().tf[0] === __m3d.ed().tf[1], null, { timeout: 20000 }).then(() => true, () => false));
   ok('設定は 軽量の まま（地図の メニューと 景色の 設定）', await a.g.evaluate(() => [...document.querySelectorAll('[data-m3dkind=light]')].filter(b => b.getAttribute('aria-pressed') === 'true').length === 2 && localStorage.getItem('tohachi_map3dFull') !== 'true')); await a.close();
   // 本格：設定で えらぶ → すぐ 足す。つぎに 開いても 本格。すき間なし
   const b = await open({}); await up(b.g); await outer(b.g); await b.g.evaluate(() => document.querySelector('[data-m3dkind=full]').click()); await b.g.waitForFunction(() => __m3d.extOn(), null, { timeout: 60000 }); await b.g.waitForTimeout(1500);
-  const seam = await b.g.evaluate(() => __m3d.xseam()); ok('本格に すると まわりの スキー場が 出る・読みなおし いらず', b.req.includes('img/ext/ext_h.png') && b.req.includes('img/near3d.jpg')); ok('地形の つぎ目に すき間・うら返しが ない', seam.bad === 0 && seam.flip === 0, S(seam).slice(0, 200));
+  const seam = await b.g.evaluate(() => __m3d.xseam()); ok('本格に すると まわりの スキー場が 出る・読みなおし いらず', b.req.includes('img/ext/ext_h.png') && b.req.includes('img/mid3d.jpg')); ok('地形の つぎ目に すき間・うら返しが ない', seam.bad === 0 && seam.flip === 0, S(seam).slice(0, 200));
   await b.g.reload({ waitUntil: 'commit' }); await up(b.g); ok('つぎに 開いても 本格', await b.g.waitForFunction(() => __m3d.extOn(), null, { timeout: 60000 }).then(() => true, () => false) && await b.g.evaluate(() => document.querySelector('[data-m3dkind=full]').getAttribute('aria-pressed') === 'true')); await b.close();
   // プログラムが 読めない とき：絵の まま 止まらず、知らせが 出る
   const c = await open({}, g => g.route('**/map3d.js*', r => r.abort())); ok('読めない ときは 知らせが 出る（絵の まま 止まらない）', await c.g.waitForFunction(() => /読み込めません/.test(document.querySelector('#m3dMsg').textContent) && !document.querySelector('.m3d-poster:not(.gone)'), null, { timeout: 20000 }).then(() => true, () => false)); await c.close();
