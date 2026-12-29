@@ -14,13 +14,13 @@ async function kit(live) {   // live＝時計と くりかえしは そのまま
   const Q = M.rig().B, D = 57.29578, step = () => { T += 1000 / 60; M.step(1 / 60, 1); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => a.map((x, i) => x - b[i]), len = a => Math.hypot(...a), nrm = a => { const l = len(a) || 1; return a.map(x => x / l); }, as = x => D * Math.asin(Math.max(-1, Math.min(1, x)));
   const pos = q => { const e = q.matrixWorld.elements; return [e[12], e[13], e[14]]; }, ax = (q, i) => { const e = q.matrixWorld.elements; return nrm([e[i * 4], e[i * 4 + 1], e[i * 4 + 2]]); }, seg = (p, a, b) => { const v = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), v) / dot(v, v))); return len(sub(p, a.map((x, i) => x + v[i] * t))); };
   let top = Q.pelvis, th = 0; while (top.parent) top = top.parent;
-  window.__one = () => { top.updateMatrixWorld(true); const c = Q.sp[2], e = c.matrixWorld.elements, sc = Math.hypot(e[4], e[5], e[6]), up = ax(c, 1), fw = ax(c, 2), N = [0, Math.cos(th), Math.sin(th)], ua = [0, 1].map(k => ax(Q.uarm[k], 1)), fa = [0, 1].map(k => ax(Q.farm[k], 1)), sh = [0, 1].map(k => sub(pos(Q.uarm[k]), ua[k].map(x => x * .14 * sc))), hd = ax(Q.headG, 2), kn = Q.knee.map(pos), nose = ax(Q.pelvis.parent.parent, 2);
+  window.__one = (shoulders = false) => { top.updateMatrixWorld(true); const c = Q.sp[2], e = c.matrixWorld.elements, sc = Math.hypot(e[4], e[5], e[6]), up = ax(c, 1), fw = ax(c, 2), N = [0, Math.cos(th), Math.sin(th)], ua = [0, 1].map(k => ax(Q.uarm[k], 1)), fa = [0, 1].map(k => ax(Q.farm[k], 1)), sh = [0, 1].map(k => sub(pos(Q.uarm[k]), ua[k].map(x => x * .14 * sc))), hd = ax(Q.headG, 2), kn = Q.knee.map(pos), nose = ax(Q.pelvis.parent.parent, 2);
     const arm = [0, 1].map(k => { const g = pos(Q.glove[k]), out = nrm(sub(sh[k], sh[1 - k])), r = sub(g, sh[k]).map(x => x / sc), el = sub(pos(Q.farm[k]), fa[k].map(x => x * .125 * sc)); return [D * Math.atan2(dot(ua[k], fw), -dot(ua[k], up)), D * Math.acos(Math.max(-1, Math.min(1, dot(ua[k], fa[k])))), dot(r, out), dot(r, up), dot(r, fw), dot(r, nose), Math.min(...kn.map(p => len(sub(g, p)))) / sc, Math.min(...kn.map(p => seg(p, el, g))) / sc, (g[1] - G.ground(g[0], g[2])) * Math.cos(th) / sc]; });
-    return { p: [F.x - X0, F.z - Z0, F.h, F.v], air: F.air ? 1 : 0, sx: F.sx, phi: M.rp().phi, bk: M.rp().bk, sk: M.rp().sk || 0, arm, head: as(dot(hd, N)), headW: as(hd[1]), roll: as(ax(Q.headG, 0)[1]), hd, legs: [...pos(Q.pelvis), ...kn.flat()].map((x, i) => x - [X0, 0, Z0][i % 3]) }; };
+    return { upper: shoulders ? ua.map(u => [dot(u, ax(c, 0)), dot(u, up), dot(u, fw)]) : undefined, p: [F.x - X0, F.z - Z0, F.h, F.v], air: F.air ? 1 : 0, sx: F.sx, phi: M.rp().phi, bk: M.rp().bk, sk: M.rp().sk || 0, arm, head: as(dot(hd, N)), headW: as(hd[1]), roll: as(ax(Q.headG, 0)[1]), hd, legs: [...pos(Q.pelvis), ...kn.flat()].map((x, i) => x - [X0, 0, Z0][i % 3]) }; };
   window.__ar = o => { th = o.slope * Math.PI / 180; const tn = Math.tan(th); Math.random = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; }; sd = 5; window.__pl = (x, z) => 1500 - tn * (z - Z0);
     for (let i = 0; i < 160; i++) { G.tp(X0, Z0, 0); F.crash = null; F.hold = false; F.v = o.v; F.sx = F.sy = 0; F.sw = 0; __fr.TRK.on = 0; for (const k in F.prs) if (typeof F.prs[k] === 'number') F.prs[k] = 0; step(); }
     if (o.rec) { const C = __rp.REC; C.n = 0; C.t = 0; C.acc = 0; C.cut = true; } const log = [], N = Math.round((o.T || 1) * 60), at = (q, i) => q && i >= q[0] * 60 && i < q[1] * 60; let sx = 0;   // 押し：T 秒ごとに 左右を 入れかえる（はじめの 1回は 半分）。bk・tk＝ブレーキ・加速を 押す 間（秒）、sw＝スイッチ
-    for (let i = 0; i < Math.round(o.sec * 60); i++) { const sg = (Math.floor((i + N / 2) / N) % 2 ? -1 : 1) * (o.m || 1); sx = o.T ? sx + (sg * .95 - sx) * (1 - Math.exp(-22 / 60)) : 0; F.sx = sx; F.sy = o.sy || (at(o.bk, i) ? -1 : at(o.tk, i) ? 1 : 0); if (o.sw) F.sw = 1; if (o.jump && i === Math.round(o.jump * 60)) G.jump(1); if (o.trick && i === Math.round(o.trick * 60)) G.trick(); F.crash = null; step(); log.push(__one()); }
+    for (let i = 0; i < Math.round(o.sec * 60); i++) { const sg = (Math.floor((i + N / 2) / N) % 2 ? -1 : 1) * (o.m || 1); sx = o.T ? sx + (sg * .95 - sx) * (1 - Math.exp(-22 / 60)) : 0; F.sx = sx; F.sy = o.sy || (at(o.bk, i) ? -1 : at(o.tk, i) ? 1 : 0); if (o.sw) F.sw = 1; if (o.jump && i === Math.round(o.jump * 60)) G.jump(1); if (o.trick && i === Math.round(o.trick * 60)) G.trick(); F.crash = null; step(); log.push(__one(o.shoulders)); }
     const out = { log }; if (o.rec) { const C = __rp.fromRec(); out.rep = []; if (C && __rp.open(C) !== false) { __rp.seek(0); __rp.RPL.play = true; for (let i = 0; i < o.sec * 60 && __rp.RPL.T < C.dur - .05; i++) { step(); out.rep.push(__one()); } __rp.close(); } }
     window.__pl = null; return out; };
 }
@@ -54,12 +54,27 @@ const STY = {
 (async () => {
   const T = await B.start(process.env.ROOT_DIR || undefined), t0 = Date.now(), V = process.argv.includes('--v'), G = 'ゆるい坂', ids = Object.keys(STY);
   const SC = { ゆるい坂: { slope: 16, v: 11, T: 1.4, sec: 7.6, rec: 1 }, 急な坂: { slope: 32, v: 15, T: 1.2, sec: 6.6 }, 小回り: { slope: 24, v: 12, T: .8, sec: 5.4 }, まっすぐ: { slope: 18, v: 12, sec: 3 }, ブレーキ: { slope: 26, v: 14, T: 1.2, sec: 3.6, bk: [1.3, 2.6] }, ブレーキ2: { slope: 26, v: 14, T: 1.2, sec: 3.6, bk: [1.3, 2.6], m: -1 }, 加速: { slope: 24, v: 12, T: 1.6, sec: 4, tk: [1.4, 2.8] }, とぶ: { slope: 24, v: 15, T: 1.2, sec: 5, jump: 2.4, trick: 2.55 }, スイッチ: { slope: 24, v: 12, T: 1.2, sec: 4.5, sw: 1 }, けって進む: { slope: 1, v: .5, sec: 3, sy: 1 } };
-  const go = (ls, list = Object.keys(SC), m) => async () => { const p = await T.open({ ls: { ...LS, ...ls } }), o = {}; await p.page.evaluate(kit); for (const n of list) o[n] = await p.page.evaluate(o => __ar(o), m ? { ...SC[n], m, rec: 0 } : SC[n]); await p.close(); return o; };
+  // 肩の安定性は、急旋回で必要な手の動きと分けてスタンダードで測る。
+  SC.浅いターン = { slope: 14, v: 13, sec: 6, T: 1.2, m: .12, shoulders: true };
+  const go = (ls, list = Object.keys(SC).filter(n => !SC[n].shoulders || ls.boardSt === 'free'), m) => async () => { const p = await T.open({ ls: { ...LS, ...ls } }), o = {}; await p.page.evaluate(kit); for (const n of list) o[n] = await p.page.evaluate(o => __ar(o), m ? { ...SC[n], m, rec: 0 } : SC[n]); await p.close(); return o; };
   const form = ls => async () => { const p = await T.open({ ls: { ...LS, ...ls } }); await p.page.evaluate(kit, true); const o = await p.page.evaluate(sample, [250, 750, 100, 250]); await p.close(); return o; };
   // 滑り方ごとに：いつもの 設定・「腕の追従」0%・グーフィー・フォームの 見本。さいごに、腕の つまみを 端まで 動かした スラローム
   const J = await B.many([...ids.map(s => go({ boardSt: s })), ...ids.flatMap(s => [go({ boardSt: s, boardPose1: { [s]: { follow: 0 } } }, [G, '小回り', 'とぶ']), go({ boardSt: s, goofy: true }, [G], -1), form({ boardSt: s })]), go({ boardSt: 'slalom', boardPose1: { slalom: { follow: 150, Hfan: 100, Tfan: 100, Hlow: 100, Tlow: 100 } } }, ['急な坂', '小回り'])], 3), R = Object.fromEntries(ids.map((s, i) => [s, { a: J[i], z: J[5 + i * 3], g: J[6 + i * 3], q: J[7 + i * 3] }]));
-  const turns = [G, '急な坂', '小回り'], all = Object.keys(SC);
+  const turns = [G, '急な坂', '小回り'], all = Object.keys(SC).filter(n => !SC[n].shoulders);
   ok('こわれた 数が ない', ids.every(s => [R[s].a, R[s].z, R[s].g].every(o => Object.values(o).every(q => q.log.every(r => [...r.p, r.head, ...r.arm.flat(), ...r.legs].every(Number.isFinite))))));
+
+  {
+    // 胸から見た上腕の向きの変化。肩を抑えた分まで肘が固まっていないかも見る。
+    const q = R.free.a.浅いターン.log.slice(60);
+    for (const k of [0, 1]) {
+      const speed = mean(q.slice(1).map((r, i) => {
+        const a = q[i].upper[k], b = r.upper[k];
+        return 60 * 180 / Math.PI * Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+      }));
+      const elbow = mean(q.slice(1).map((r, i) => 60 * Math.abs(r.arm[k][1] - q[i].arm[k][1])));
+      ok(`浅いターンで${k ? '後ろ' : '前'}の上腕は落ち着き、肘は動く`, speed < 26 && elbow > 18, `上腕 ${f(speed, 1)}°/秒、肘 ${f(elbow, 1)}°/秒`);
+    }
+  }
 
   for (const s of ids) { const { a, z, g, q: F } = R[s], S = STY[s], L = n => a[n].log.slice(60), he = turns.flatMap(n => L(n).filter(r => r.phi > .35)), to = turns.flatMap(n => L(n).filter(r => r.phi < -.35)); console.log(`腕（${S.n}）`);
     if (V) for (const n of all) { const q = a[n].log; console.log('   ', n, [0, 1].map(k => `${k ? '後' : '前'} 前へ${show(col(q, k, 0))} ひじ${show(col(q, k, 1))} 横${show(col(q, k, 2), 2)} 上${show(col(q, k, 3), 2)} 前${show(col(q, k, 4), 2)} 先へ${show(col(q, k, 5), 2)} ひざ${f(mm(col(q, k, 6))[0], 3)}/${f(mm(col(q, k, 7))[0], 3)} 雪${f(mm(col(q, k, 8))[0], 2)} 道${f(path(q, k), 2)}`).join(' ｜ '), `とび${f(hop(q), 1)}cm 頭${show(q.map(r => r.head))}° 世界${show(q.map(r => r.headW))} よこ${show(q.map(r => r.roll))} うなずき${f(nod(q), 1)}`); }
