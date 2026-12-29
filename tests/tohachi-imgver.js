@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const DIR = path.join(__dirname, '..', 'tohachi'), IMG = path.join(DIR, 'img');
 // 1枚ずつ しるしと 大きさを もつ 絵（地形の 高さ・光・林・木・写真）→ ["しるし", 横, 縦]
 const FILES = ['terrain.png', 'terrain_l.png', 'forest.png', 'trees.png', 'sat3d.jpg', 'map.jpg',
-  'near3d.jpg', 'near3d_h.png', 'near3d_l.png', 'mid3d.jpg', 'mid3d_h.png', 'mid3d_l.png', 'far3d.jpg', 'far3d_h.png', 'far3d_l.png',
+  'sat3d_s.jpg', 'road3d.jpg', 'road3d_s.jpg', 'cafe3d.jpg', 'cafe3d_s.jpg', 'near3d_s.jpg', 'mid3d_s.jpg', 'start3d.webp', 'near3d.jpg', 'near3d_h.png', 'near3d_l.png', 'mid3d.jpg', 'mid3d_h.png', 'mid3d_l.png', 'far3d.jpg', 'far3d_h.png', 'far3d_l.png',
   'ext/ext_h.png', 'ext/ext_l.png', 'ext/ext_f.png', 'ext/ext_t.png'];
 // フォルダごとに 1つの しるし（中の 絵 ぜんぶ。細かい 写真の かたまり。大きさは まちまち）→ "しるし"
 const DIRS = ['d18/', 'ext/d17/', 'ext/relief/'];  // ext/relief：氷ノ山側の 1m 標高（v780）
@@ -27,6 +27,9 @@ function imgSize(b) {
       if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
       i += 2 + b.readUInt16BE(i + 2);
     }
+  }
+  if (b.toString('latin1', 8, 12) === 'WEBP') {   // WebP（VP8・VP8X）
+    const k = b.toString('latin1', 12, 16); if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; if (k === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
   }
   throw new Error('大きさが 読めない 絵');
 }

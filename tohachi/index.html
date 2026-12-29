@@ -445,6 +445,9 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .m3d-compass{ position:absolute; z-index:4; left:10px; top:10px; width:38px; height:38px; padding:0; border:1px solid var(--line); border-radius:50%; background:color-mix(in srgb, var(--panel) 90%, transparent); box-shadow:var(--shadow); display:grid; place-items:center; cursor:pointer; }
 .m3d-compass::before{ content:""; position:absolute; top:3px; left:50%; margin-left:-4px; border:4px solid transparent; border-bottom:7px solid #e5484d; border-top:0; }
 .m3d-compass i{ font-style:normal; font-family:var(--f-num); font-weight:800; font-size:.75rem; color:var(--text); margin-top:5px; }
+.m3d-poster{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; transition:opacity .35s; z-index:1; }
+.m3d-poster.gone{ opacity:0; }
+.map3d.wait3d .m3d-msg{ z-index:2; top:auto; bottom:22%; left:50%; right:auto; transform:translateX(-50%); padding:7px 14px; border-radius:999px; background:rgba(16,36,58,.78); color:#fff; white-space:nowrap; }
 .mapfb{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:var(--panel2); }
 .map.nogl .m3d-nav, .map.nogl .m3d-compass, .map.nogl .m3d-hint, .map.nogl .areasw, .map.nogl .m3d-labels, .map.nogl .m3d-menubtn, .map.nogl .m3d-gps{ display:none; }
 .map.nogl .map3d{ touch-action:auto; }
@@ -2355,24 +2358,12 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 .mp-amenities article{font-size:.85rem;background:var(--panel2);padding:16px;border-radius:12px}
 .mp-amenities svg{color:var(--acc);width:30px;height:30px}
 .mp-amenities h4{font-size:1rem;margin:3px 0}
-.mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 28px}
-.mp-grid button{border:none;background:var(--panel2);cursor:zoom-in;border-radius:10px;overflow:hidden;aspect-ratio:4/3;padding:0}
-#marukoya-parking .mp-grid button:first-child{grid-column:span 2;grid-row:span 2}
-.mp-grid img{display:block;width:100%;height:100%;object-fit:cover}
 .mp-address{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
 #marukoya-parking .mp-address p{margin-bottom:0}
-html:has(#mp-lightbox[open]){overflow:hidden}
-#mp-lightbox{background:#0e1b2c;color:#fff;padding:10px;border:none;border-radius:15px;margin:auto;width:min(96vw,940px);max-height:97dvh}
-#mp-lightbox::backdrop{background:#030b18cf}
-#mp-lightbox img{display:block;width:100%;height:auto;max-height:calc(96dvh - 135px);object-fit:contain}
-#mp-lightbox form{text-align:right}
-#mp-lightbox button{font-size:.98rem;min-height:44px;min-width:48px;background:transparent;color:inherit;border:none;cursor:pointer}
-#mp-lightbox div{display:flex;align-items:center;justify-content:space-between;font-size:.9rem}
-#mp-lightbox div button{font-size:1.8rem}
 @media(max-width:720px){
  #marukoya-parking .mp-view{padding:24px 8px min(42vw,224px);text-align:center;background:linear-gradient(#e1f6ff 0%,#d8f2fe 46%,transparent 70%),#afe1fa url("img/parking/winter.svg") right bottom/149% auto no-repeat}
  #marukoya-parking .mp-view h2{font-size:clamp(1.65rem,8.1vw,2.35rem)}
- .mp-price,.mp-grid{grid-template-columns:1fr 1fr}
+ .mp-price{grid-template-columns:1fr 1fr}
  .mp-price{padding:18px 0}
  .mp-price h3{grid-column:1/-1;text-align:center;padding-bottom:12px}
  .mp-price div:first-of-type{border:0}
@@ -2582,6 +2573,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
   <div class="st-row" id="stVibRow" hidden><span id="stVibL">振動<small>板を押しきった時や、転んだ時</small></span><div class="st-seg" id="stVib" role="group" aria-labelledby="stVibL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">あり</button></div></div>
  </div>
  <div class="st-pane" id="stP-look" role="tabpanel" aria-labelledby="stT-look" hidden>
+  <div class="st-row"><span id="stKindL">地図の種類<small>本格は氷ノ山・ハチ北まで。表示に時間がかかります</small></span><div class="st-seg" role="group" aria-labelledby="stKindL"><button type="button" data-m3dkind="light" aria-pressed="true">軽量</button><button type="button" data-m3dkind="full" aria-pressed="false">本格</button></div></div>
   <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ（ななめ後ろ）</option><option>ジオラマ（真後ろ）</option></select></label>
   <label class="st-row"><span>空と光</span><select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label>
   <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
@@ -2720,6 +2712,8 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <div class="mm-scrim" id="mmScrim" hidden></div>
       <section class="m3d-menu" id="m3dMenu" aria-labelledby="mmH" hidden>
         <div class="mm-hd"><h2 id="mmH">マップメニュー</h2><button type="button" class="mm-x" id="mmX" aria-label="メニューを 閉じる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div>
+        <p class="mm-lbl" id="mmKindL">地図の種類</p>
+        <div class="mm-seg" role="group" aria-labelledby="mmKindL"><button type="button" data-m3dkind="light" aria-pressed="true">軽量</button><button type="button" data-m3dkind="full" aria-pressed="false">本格（氷ノ山まで）</button></div>
         <p class="mm-lbl" id="mmLookL">地図の表示</p>
         <div class="mm-seg" id="mmLook" role="group" aria-labelledby="mmLookL"><button type="button" data-v="snow" aria-pressed="true">雪</button><button type="button" data-v="photo" aria-pressed="false">写真</button><button type="button" data-v="photoT" aria-pressed="false">写真＋木</button></div><div class="snow-settings"><label>空と光<select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label><label>太陽の向き<select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label><label>画質<select class="snow-detail"><option>軽量</option><option>標準</option><option>高画質</option></select></label></div>
         <p class="mm-lbl" id="mmRouteL">選んだコースの表示</p>
@@ -2987,12 +2981,6 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <h3>設備案内</h3>
       <p>駐車場をご利用の方は、以下の設備を自由にお使いいただけます。</p>
       <div class="mp-amenities"><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M12 9a4 4 0 1 1 4 4v2L2 24v2h28v-2l-14-9"/></svg><h4>更衣室</h4>洗面用の水道付き</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 3v26M7 5a2 2 0 1 0 .1 0M3 20v-8h8v8M7 12v16M25 5a2 2 0 1 0 .1 0M25 10l-5 12h10ZM25 22v6"/></svg><h4>水洗トイレ</h4>場内に設置しています</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 2Q5 16 5 20a11 11 0 0 0 22 0Q27 16 16 2ZM10 20q0 5 6 5"/></svg><h4>雪落とし用の水</h4>スキー板の雪落としに</article></div>
-      <h3>場内・周辺の写真</h3>
-      <div class="mp-grid"><button type="button" aria-label="駐車場の全景を拡大"><img loading="lazy" decoding="async" src="img/parking/1.jpg?v=2" alt="駐車場の全景"></button>
-<button type="button" aria-label="東鉢の看板を拡大"><img loading="lazy" decoding="async" src="img/parking/2.jpg" alt="東鉢の看板"></button>
-<button type="button" aria-label="周辺道路を拡大"><img loading="lazy" decoding="async" src="img/parking/3.jpg?v=2" alt="周辺道路"></button>
-<button type="button" aria-label="駐車場入口を拡大"><img loading="lazy" decoding="async" src="img/parking/4.jpg?v=2" alt="駐車場入口"></button>
-<button type="button" aria-label="冬の場内周辺を拡大"><img loading="lazy" decoding="async" src="img/parking/5.jpg" alt="冬の場内周辺"></button></div>
       <div class="mp-address">
         <div><h3>駐車場へのアクセス</h3>
         <p>〒667-1128　兵庫県養父市別宮132<br>Googleマップでの表示名は「まるこ屋」です。</p></div>
@@ -3000,11 +2988,6 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       </div>
     </div>
   </div>
-  <dialog id="mp-lightbox" aria-labelledby="mp-caption">
-    <form method="dialog"><button autofocus>閉じる ×</button></form>
-    <img alt="">
-    <div><button type="button" id="mp-prev" aria-label="前の写真">‹</button><span id="mp-caption" aria-live="polite"></span><button type="button" id="mp-next" aria-label="次の写真">›</button></div>
-  </dialog>
 </section>
 <!-- ============ TIPS ============ -->
 <section id="tips" class="reveal">
@@ -3694,28 +3677,32 @@ var T3D=null, t3dLoading=null;
 //  URL に「?v=しるし」を つける：絵を 新しくすると URL も かわるので、スマホに のこった 古い 控え（キャッシュ）の 絵を 新しい プログラムで 読まない
 //  （古い 近くの 山の 絵が まざると、山が 西へ 約500m・北へ 約1km ずれ、足りない 所が 0m に なって 壁と 緑の 平らな 所が できた）
 //  表は node tests/tohachi-imgver.js --write で 作りなおす（テストが 合っているか 見る）
-const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
+const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"sat3d_s.jpg":["46b4f23f",1178,614],"road3d.jpg":["22302e50",1920,1136],"road3d_s.jpg":["44987f0d",768,454],"cafe3d.jpg":["caf8a982",2432,1536],"cafe3d_s.jpg":["bae1c42e",973,614],"near3d_s.jpg":["bd469ff5",1152,1152],"mid3d_s.jpg":["8fee1732",1024,896],"start3d.webp":["75e5aae5",820,790],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
 function imgV(p){ const k=p.replace(/^img\//,""), e=IMGV[k], v=Array.isArray(e)?e[0]:IMGV[k.replace(/[^/]*$/,"")]; return v?p+"?v="+v:p; }
 // 3D の 絵を 読む：しるしつきの URL で。読めなければ しるしなしで もう1回。大きさも たしかめ（w・h を わたさなければ 表の 大きさ）、
 //  ちがえば 控えを 使わずに 読みなおす（それでも ちがえば null＝その 絵は 使わない。まちがった 高さ・写真で 地形を 作らない）
-function img3D(src,w,h){ const e=IMGV[src.replace(/^img\//,"")]; if(!w&&Array.isArray(e)){ w=e[1]; h=e[2]; }
+const pre3D={}; // 先に 読みはじめた 絵（3D の プログラムが できたら そのまま つかう）
+function img3D(src,w,h){ if(pre3D[src]){ const p=pre3D[src]; delete pre3D[src]; return p; } const e=IMGV[src.replace(/^img\//,"")]; if(!w&&Array.isArray(e)){ w=e[1]; h=e[2]; }
   const ok=im=>!w||(im.naturalWidth===w&&im.naturalHeight===h), u=imgV(src);
   const one=s=>new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=s; });
   return one(u).then(im=>im||(u!==src?one(src):null)).then(im=>{ if(!im||ok(im)) return im; console.warn("3D: 絵の 大きさが ちがう",src,im.naturalWidth,im.naturalHeight);
     return one(u+(u.includes("?")?"&":"?")+"r="+Date.now()).then(j=>j&&ok(j)?j:null); }); }
 function load3D(){
   if(t3dLoading) return t3dLoading;
-  const msg=$("#m3dMsg"); msg.hidden=false; msg.textContent="3Dの地形を読みこみ中…";
+  const msg=$("#m3dMsg"); msg.hidden=false; msg.textContent="3Dの地形を読みこみ中…"; poster3D(true);
   t3dLoading=(async()=>{
     // 3D の プログラム（three.js と map3d.js）と、地形の 絵を いっしょに 読む（v726〜。前は three.js の あとで 絵を 読んで いた）
     const G=GEO3D, litP=img3D("img/terrain_l.png",G.gw,G.gh), forP=img3D("img/forest.png",G.w,G.h), imgP=img3D("img/terrain.png",G.gw,G.gh), treP=img3D("img/trees.png",G.w,G.h);
+    // v853：まわりの 山と 小さい 写真も いっしょに 読みはじめる（前は 3D を 組み立てた あとで 読んで いた）
+    for(const f of FIRST3D) if(!pre3D[f]) pre3D[f]=img3D(f);
     const [THREE,build3D]=await Promise.all([import("./three.module.js?v=160"),map3dJs()]);
     const img=await imgP.then(im=>{ if(!im) throw new Error("terrain"); return im; });
     T3D=build3D(THREE,img,await litP,await forP,await treP);
-    await Promise.race([T3D.ready,new Promise(r=>setTimeout(r,6000))]); // まわりの山がそろうまで（遅いときは先に出す）
+    const till=ms=>new Promise(r=>setTimeout(r,ms));
+    await Promise.race([T3D.first,till(4000)]); await Promise.race([T3D.ready,till(1200)]); // まんなかの 写真が そろったら 出す。まわりの 山は 少しだけ 待つ（遅い ときは あとから 出る）
     msg.hidden=true; msg.classList.remove("fb"); $(".stage-map .map").classList.remove("nogl"); $("#mapFallback")?.remove(); return T3D;
   })();
-  t3dLoading.catch(e=>{ console.error("3D:",e); t3dLoading=null; msg.hidden=false; msg.classList.add("fb"); const why=String(e?.message||e);
+  t3dLoading.catch(e=>{ poster3D(false); console.error("3D:",e); t3dLoading=null; msg.hidden=false; msg.classList.add("fb"); const why=String(e?.message||e);
     msg.textContent=why==="terrain"?"地形画像（img/terrain.png）を読み込めません。公開フォルダと通信状態をご確認ください。":
       /webgl|context creation/i.test(why)?"WebGLを開始できません。ブラウザのグラフィックアクセラレーション設定をご確認ください。":
       /map3d.js|module|import/i.test(why)?"3D用ファイルを読み込めません。map3d.js と three.module.js の配置をご確認ください。":
@@ -3727,12 +3714,23 @@ function load3D(){
 // 3Dの図で見られるか（コース・リフト、いくつかのエリア）
 function has3D(id){ return !!(GEO3D.courses[id]||GEO3D.lifts[id]||["openbahn","kids","skyvalley","sv_signHub","sv_signTop"].includes(id)); }
 // マップの画面を開いたら 3D を出す（はじめて出すときは、いま選んでいるものへ飛んでいく）
-function open3D(){ load3D().then(T=>{ T.start(); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
+// 3D が できるまで 出して おく 地図の 絵（3D と 同じ 向き）。3D の はじめの 1枚を 描いたら 消す
+const FIRST3D=["near3d_h.png","mid3d_h.png","far3d_h.png","near3d_l.png","mid3d_l.png","far3d_l.png","sat3d_s.jpg","road3d_s.jpg","cafe3d_s.jpg","near3d_s.jpg","mid3d_s.jpg","far3d.jpg"].map(f=>"img/"+f);
+let poster=null;
+function poster3D(on){
+  if(on){ if(poster||store.get("look3d","snow")!=="snow"||store.get("snow3d",true)===false||store.get("mountainLight",0)||store.get("sunDir",0)) return; const b=$("#map3d"); poster=new Image(); poster.className="m3d-poster"; poster.alt=""; poster.src=imgV("img/start3d.webp"); b.prepend(poster); b.classList.add("wait3d"); return; }
+  const p=poster; poster=null; $("#map3d").classList.remove("wait3d"); if(p){ p.classList.add("gone"); setTimeout(()=>p.remove(),reduce?0:400); } }
+// はじめの 画面を 出し終わって ひまに なったら、3D の プログラムと 地形を 先に 読んで おく（通信量を おさえる 設定・遅い 回線では しない）
+addEventListener("load",()=>setTimeout(()=>{ const c=navigator.connection; if(t3dLoading||(c&&(c.saveData||/2g|3g/.test(c.effectiveType||"")))) return;
+  const s=map3dSrc(), L=["./three.module.js?v=160",s].concat(["terrain.png","terrain_l.png","forest.png","trees.png","start3d.webp"].map(f=>imgV("img/"+f)),FIRST3D.map(imgV)); let i=0;
+  const next=()=>{ if(t3dLoading||i>=L.length) return; fetch(L[i++],{priority:"low"}).then(r=>r.ok&&r.blob()).catch(()=>{ i=L.length; }).then(next); }; next(); next(); },2500),{once:true});
+function open3D(){ load3D().then(T=>{ T.start(); if(poster) requestAnimationFrame(()=>requestAnimationFrame(()=>{ poster3D(false); setTimeout(()=>T.sharp(),600); })); else T.sharp(); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return !!poster; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=78d5ef9f"; s.async=true;
+const map3dSrc=()=>"map3d.js?v=49724a0a";
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=map3dSrc(); s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4702,27 +4700,6 @@ renderHome();
     if(!navigator.onLine) setTimeout(()=>toast("📴 電波が ありません。保存して ある 内容で 表示して います"),1500); }
   state(); hint();
   const ai=document.querySelector('#scr-info .subnav [data-go="about-app"]'); if(ai) ai.addEventListener("click",()=>{ state(); hint(); }); }
-})();
-</script>
-<script>
-/* 駐車場の 写真を 大きく 見る */
-(()=>{
-  const box=document.getElementById("mp-lightbox"), buttons=[...document.querySelectorAll(".mp-grid button")];
-  const image=box.querySelector("img"), caption=document.getElementById("mp-caption");
-  let pos=0;
-  function show(i){
-    pos=(i+buttons.length)%buttons.length;
-    const thumb=buttons[pos].querySelector("img");
-    image.src=thumb.src; image.alt=thumb.alt;
-    caption.textContent=thumb.alt+"　"+(pos+1)+" / "+buttons.length;
-  }
-  buttons.forEach((b,i)=>b.onclick=()=>{ show(i); box.showModal(); });
-  document.getElementById("mp-next").onclick=()=>show(pos+1);
-  document.getElementById("mp-prev").onclick=()=>show(pos-1);
-  box.onkeydown=e=>{
-    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.stopPropagation(); e.preventDefault(); show(pos+(e.key==="ArrowLeft"?-1:1)); }
-  };
-  box.onclick=e=>{ if(e.target===box) box.close(); };
 })();
 </script>
 </body>
