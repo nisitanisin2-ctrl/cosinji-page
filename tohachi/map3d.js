@@ -9172,7 +9172,7 @@ void main(){ float b=vD.x*.5, s=0.;
   //  ブレーキ／横すべり／ボーゲンの「ザザッ」・スケーティングの けり「シュッ」・耳の 風（速いほど。空中でも）・とび出し「シュッ」・着地「ドスッ」・転ぶ「ドサッ」・
   //  トリックの「ヒュン」・リフトの いすが 支柱を 通る「カタカタ」。スノボは ひくめで 大きめ。見る 位置が 遠いほど 雪の 音は 小さく、風は もっと 小さく
   const SND=(()=>{ const AC=window.AudioContext||window.webkitAudioContext;
-    let ctx=null, out=null, ly=null, WB=null, GB=null, on=store.get("frSound",true)!==false, onC=store.get("crSound",false)===true, live=false, wd=0, sd=0, rsT=0, gust=0, rough=0, pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false};
+    let ctx=null, out=null, ly=null, WB=null, GB=null, on=store.get("frSound",true)!==false, onC=store.get("crSound",false)===true, wOn=store.get("windSound",true)!==false/* v851：風の 音だけ 消せる */, live=false, wd=0, sd=0, rsT=0, gust=0, rough=0, pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false};
     const rs=()=>{ try{ const p=ctx.resume&&ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }, sp=()=>{ try{ const p=ctx.suspend&&ctx.suspend(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} };
     const bq=(type,f,Q)=>{ const x=ctx.createBiquadFilter(); x.type=type; x.frequency.value=f; if(Q!=null) x.Q.value=Q; return x; };
     const gn=v=>{ const g=ctx.createGain(); g.gain.value=v||0; return g; };
@@ -9248,7 +9248,7 @@ void main(){ float b=vD.x*.5, s=0.;
       if(rail){ T(ly.skG.gain,kS*.5*sst(.4,4,v),.03); T(ly.skF.frequency,2900+70*v); T(ly.skS.playbackRate,1.4,.1); } // レールを すべる「キーン」
       else { T(ly.skG.gain,(1-.52*muffled)*kS*1.3*skid*(brd?1.15:1),.03); T(ly.skF.frequency,(brd?800:1100)+v*30); T(ly.skS.playbackRate,.8+.02*v,.1); }
       T(ly.puG.gain,kS*1.0*push,.02);
-      const fst=sst(16.7,24,v); T(ly.wiG.gain,kW*.55*wind*(wind+.24*float)*(1+.35*gust)*(1+.5*fst),.12); T(ly.wiF.frequency,360+v*26+gust*60+260*fst); // 時速60kmを こえると 風の 音を 少し 強く
+      const fst=sst(16.7,24,v); T(ly.wiG.gain,(wOn?1:0)*kW*.55*wind*(wind+.24*float)*(1+.35*gust)*(1+.5*fst),.12); T(ly.wiF.frequency,360+v*26+gust*60+260*fst); // 時速60kmを こえると 風の 音を 少し 強く
       if(crs){ const st=!!anim.stop; if(st&&!pv.stop) shot(GB,"bandpass",1300,650,.7,.4,.01,.6); pv.stop=st; } // コース：ゴールで 板を 横に した ときの「ザッ」
       if(!lift){ // 出来事
         if(pv.air&&!air&&!cr){ thump(.3+.7*F.land); shot(WB,"bandpass",520,260,1.2,.25+.45*FR.land,.004,.2); shot(GB,"bandpass",1200,700,.7,.08+.25*FR.land,.004,.32); } // 着地
@@ -9261,7 +9261,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const al=Math.sqrt(Math.max(0,d*d-4.45)); if(d<4) for(const w of [1.25,.42]) if((pv.tw-w)*(al-w)<0){ shot(GB,"bandpass",1500,1500,2.5,.1,.002,.06); shot(WB,"bandpass",420,420,1.5,.12,.003,.08); thump(.1); } // 目は 支柱から 約2.1m 横
         pv.tw=al; }
       pv.air=air; pv.crash=cr; pv.v=F.v; pv.trk=fr&&!!TRK.on; pv.rail=rail; pv.pop=fr?F.prs.pop:0; }
-    return { dbg:()=>ctx&&{ctx,comp:ly.comp}, cap(){ if(!ctx||!ly) return null; try{ if(!ly.md){ ly.md=ctx.createMediaStreamDestination(); ly.comp.connect(ly.md); } return ly.md.stream; }catch(e){ return null; } }, on:isOn, set(v){ if(FR.on){ on=!!v; store.set("frSound",on); } else { onC=!!v; store.set("crSound",onC); } if(v) wake(); else hush(); }, wake, tick, pat, slide, stop(){ hush(); pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false}; },
+    return { dbg:()=>ctx&&{ctx,comp:ly.comp}, cap(){ if(!ctx||!ly) return null; try{ if(!ly.md){ ly.md=ctx.createMediaStreamDestination(); ly.comp.connect(ly.md); } return ly.md.stream; }catch(e){ return null; } }, on:isOn, set(v){ if(FR.on){ on=!!v; store.set("frSound",on); } else { onC=!!v; store.set("crSound",onC); } if(v) wake(); else hush(); }, wind(v){ if(v!=null){ wOn=!!v; store.set("windSound",wOn); if(ctx&&!wOn) ly.wiG.gain.setTargetAtTime(0,ctx.currentTime,.05); } return wOn; }, wake, tick, pat, slide, stop(){ hush(); pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false}; },
       meter(){ if(!ctx) return null; if(!ly.an){ ly.an=ctx.createAnalyser(); ly.an.fftSize=4096; ly.comp.connect(ly.an); } const a=new Float32Array(4096); ly.an.getFloatTimeDomainData(a); let q=0,p=0; for(const x of a){ q+=x*x; p=Math.max(p,Math.abs(x)); } const r2=x=>+x.toFixed(3); return {rms:Math.sqrt(q/a.length),peak:p,state:ctx.state,live,g:{gl:r2(ly.glG.gain.value),ru:r2(ly.ruG.gain.value),ca:r2(ly.caG.gain.value),sk:r2(ly.skG.gain.value),pu:r2(ly.puG.gain.value),wi:r2(ly.wiG.gain.value)}}; } }; })();
   const sndBtn=$("#sndBtn"), sndLabel=()=>{ const o=SND.on(); icoLab(sndBtn,o?"🔊 オン":"🔇 オフ"); sndBtn.setAttribute("aria-pressed",String(o)); sndBtn.title=(FR.on?"":"コースの ")+(o?"すべる 音：オン（押すと 消す・M キー）":"すべる 音：オフ（押すと 出す・M キー）"); }; sndLabel();
   function sndToggle(){ SND.set(!SND.on()); sndLabel(); toast(SND.on()?"🔊 すべる 音：オン":"🔇 すべる 音：オフ"); }
@@ -11335,6 +11335,7 @@ void main(){ float b=vD.x*.5, s=0.;
   segOn($("#stFoot"),v=>{goofy=v==="1";store.set("goofy",goofy)});
   segOn($("#stPress"),v=>{pressK=+v;store.set("pressK",pressK);spSync()});
   segOn($("#stCtl"),v=>setCtl(v));
+  segSet($("#stWind"),SND.wind()?1:0); segOn($("#stWind"),v=>SND.wind(v==="1"));
   npcSetUI(); segOn($("#stNpc"),v=>npcSet(v==="1")); $("#stNpcN").oninput=e=>{ NP.n=+e.target.value; npcSetUI(); needDraw=true; }; $("#stNpcN").onchange=()=>store.set("npcN",NP.n);
   segOn($("#stVib"),v=>{vibOn=v==="1";store.set("frVib",vibOn?1:0);buzz(20,.3,.4)});
   $("#stPlay").onclick=()=>stPause(stRunning);
