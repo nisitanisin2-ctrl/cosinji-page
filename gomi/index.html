@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ごみカレンダー編集</title>
-<meta name="claude:search" content="地区ごとのごみ収集カレンダーを見て、収集日の割り当てを変えるアプリの叩き台です。日付を押してごみの種類を付けはずししたり、曜日のルールでまとめて決めたり、別の日へ移したりできます。変更の一覧、年間表、A4印刷つき。黄色い見出しと色分けした月間カレンダーの画面です。">
+<title>ごみカレンダー調整</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ごみ調整"><meta name="theme-color" content="#ffd23f">
+<meta name="claude:search" content="養父市・朝来市の43地区のごみ収集カレンダーを、全体を見ながら調整するアプリの叩き台です。地区と日付の一覧で同じ種類が重なる日を棒と数で見て、収集日を別の日へ移したり、重なりを減らす案を自動で作ったりできます。地区ごとの月間カレンダー、曜日ルール、変更一覧、期間表、A4印刷つき。黄色い見出しと色分けした表の画面です。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181c);--ink:light-dark(#1b1c20,#f1f0ea);--sub:light-dark(#5b5d66,#b3b4bc);--line:light-dark(#d9d9de,#3a3c44);--soft:light-dark(#f5f4ef,#22242a);--top:light-dark(#ffd23f,#4a3b00);--act:light-dark(#1b1c20,#ffd23f);--actink:light-dark(#fff,#1b1c20);--sun:light-dark(#c4201d,#ff8d86);--sat:light-dark(#1554b8,#8fb8ff);--mark:light-dark(#c4201d,#ff8d86)}
@@ -34,6 +36,7 @@ main{padding-block:20px 60px}
 .day b{font-size:17px;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:4px}
 .day b i{font:700 13px/1.4 inherit;font-style:normal;font-size:13px;color:var(--mark)}
 .day small{font-size:13px;line-height:1.25;color:var(--sub)}
+.mn{display:inline-block;background:#fff100;color:#17181c;font-weight:700;padding:4px 10px;margin-top:8px}a{color:inherit}
 .sun{color:var(--sun)}.sat{color:var(--sat)}
 .chip{border-radius:5px;padding:2px 6px;font-size:14px;line-height:1.35;font-weight:700;color:#fff;overflow-wrap:anywhere}
 .s{display:none}
@@ -44,6 +47,24 @@ aside{background:var(--soft);border-radius:12px;padding:16px;display:grid;gap:12
 .dot{width:18px;height:18px;border-radius:5px;flex:none;border:1px solid #fff8}
 .kinds button[aria-pressed=true]{font-weight:700}
 label{display:grid;gap:4px;font-size:14px}label input{font-size:16px;width:100%}
+.ks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ks button{padding:4px 12px;font-weight:700;border-width:2px}.ks button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.stat{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:14px 0 10px}.stat b{font-size:26px;line-height:1.1}
+.tool{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:14px}.tool label input{width:88px}
+.mxw{overflow:auto;max-height:78vh;border:1px solid var(--line)}
+.mx{display:grid;grid-template-columns:168px repeat(var(--n),minmax(30px,1fr));min-width:max-content}
+.mx>*{border:0 solid var(--line);border-width:0 1px 1px 0;border-radius:0}
+.hd{position:sticky;top:0;z-index:2;background:var(--bg);height:112px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;line-height:1.25}
+.hd u{display:block;width:70%;background:#1660b8;text-decoration:none;border-radius:2px 2px 0 0}.hd.ov u{background:var(--mark)}.hd.ov em{color:var(--mark)}.hd em{font-style:normal;font-weight:700}
+.nm0{position:sticky;left:0;z-index:1;background:var(--bg);display:flex;align-items:stretch}.hd.nm0{z-index:3;align-items:flex-start;padding:6px;font-size:13px;color:var(--sub)}
+.nm0 button{min-height:30px;border:0;border-radius:0;padding:2px 6px;font-size:14px;line-height:1.2}.nm0 .go{flex:1;text-align:left}.nm0 .lk{font-size:13px;color:var(--sub)}.nm0 .lk[aria-pressed=true]{color:var(--actink)}
+.c{min-height:30px;padding:0;position:relative;font-size:13px;font-weight:700;background:var(--bg)}.c.we{background:var(--soft)}
+.c.ch::after{content:"";position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:var(--mark);border:1px solid #fff}
+.c.pk{outline:3px solid var(--ink);outline-offset:-3px;z-index:1}.c.to{outline:3px dashed var(--mark);outline-offset:-3px}.c.fr{opacity:.35}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--act);color:var(--actink);padding:12px max(16px,2.5vw);display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar span{flex:1 1 260px}.bar button{background:var(--bg);color:var(--ink)}
+.plan{border:2px solid var(--mark);border-radius:12px;padding:16px;margin-bottom:14px}.plan .pl{columns:3 250px;column-gap:24px;margin-top:10px;max-height:300px;overflow:auto}.plan label{display:flex;gap:8px;align-items:center;break-inside:avoid;padding:3px 0;font-size:14px}.plan input{width:20px;min-height:20px;flex:none}
+#backHyo{display:inline-block;padding:4px 0 10px;font-weight:700;color:inherit}#backHyo[hidden]{display:none}
+.mxw{scroll-padding-left:175px}
+@media(max-width:600px){.ks{flex-wrap:nowrap;overflow-x:auto;padding:4px}.ks button{flex:none}.mx{grid-template-columns:124px repeat(var(--n),minmax(34px,1fr))}.nm0 button{font-size:13px;padding:2px 4px}.mxw{scroll-padding-left:130px}.c,.nm0 button{min-height:36px}header .row{gap:6px}header select{flex:1 1 100%}}
 .list{border-top:1px solid var(--line);margin-top:14px}
 .item{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:10px}
 .item .nm{flex:1 1 200px;font-weight:700}.item input[type=color]{width:52px;padding:4px}
@@ -55,80 +76,144 @@ label{display:grid;gap:4px;font-size:14px}label input{font-size:16px;width:100%}
 .leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 textarea{width:100%;min-height:140px;font:14px/1.5 monospace;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
 section+section{margin-top:32px}
-#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--act);color:var(--actink);padding:10px 18px;border-radius:8px;max-width:90vw;z-index:9}#msg:empty{display:none}
+#msg{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--act);color:var(--actink);padding:10px 18px;border-radius:8px;width:max-content;max-width:90vw;z-index:9;box-shadow:0 2px 12px #0006}#msg:empty{display:none}
 #closeDay{display:none}
 @media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}
 aside{position:fixed;inset:auto 0 0 0;top:auto;border-radius:16px 16px 0 0;max-height:72vh;overflow:auto;box-shadow:0 -4px 24px #0005;z-index:5}aside.none{display:none}#closeDay{display:block}}
 @media(max-width:600px){.day{min-height:84px;padding:3px}.day b{font-size:15px}.chip{padding:2px 1px;font-size:13px;text-align:center}.f,.day small{display:none}.s{display:inline}}
 @media print{@page{size:A4 landscape;margin:9mm}:root{color-scheme:light!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-header .row,nav,aside,.noprint,#msg{display:none!important}header{padding:0 0 4px;background:none}main{padding:0}.w{padding:0;max-width:none}.cal{display:block}.day{min-height:25mm}.day.sel{outline:0}.day b i{display:none}
-.f{display:inline}.s{display:none}.year{grid-template-columns:repeat(4,1fr);gap:8px 14px}.mini span{min-height:0;padding:0 0 1px}.mini{font-size:11px;line-height:1.3}.mini em{min-height:8px}.mini em i{width:7px;height:7px}.year section{break-inside:avoid;margin:0}.year h3{font-size:13px}}
+header .row,#backHyo,.ks,.tool,.bar,.plan,nav,aside,.noprint,#msg{display:none!important}header{padding:0 0 4px;background:none}main{padding:0}.w{padding:0;max-width:none}.cal{display:block}.day{min-height:25mm}.day.sel{outline:0}.day b i{display:none}
+.f{display:inline}.s{display:none}.year{grid-template-columns:repeat(4,1fr);gap:8px 14px}.mini span{min-height:0;padding:0 0 1px}.mini{font-size:11px;line-height:1.3}.mini em{min-height:8px}.mini em i{width:7px;height:7px}.mxw{overflow:visible;max-height:none;border-width:1px 0 0 1px}.mx{min-width:0;grid-template-columns:30mm repeat(var(--n),minmax(0,1fr))}.hd{position:static;height:15mm;font-size:9px}.nm0{position:static}.nm0 button,.c{min-height:0;height:3.3mm;font-size:8px;line-height:1;padding:0 2px}.nm0 .lk{display:none}.stat{margin:4px 0;font-size:11px}.stat b{font-size:14px}.c.pk{outline:0}.year section{break-inside:avoid;margin:0}.year h3{font-size:13px}}
 </style>
 </head>
 <body>
 <header><div class="w">
-<div class="row sp"><h1>ごみカレンダー編集</h1><div class="row"><select id="area" aria-label="地区"></select><button id="undo">元に戻す</button><button id="redo">やり直す</button></div></div>
+<a id="backHyo" href="../index.html" hidden>← 表電卓</a><div class="row sp"><h1>ごみカレンダー調整</h1><div class="row"><select id="area" aria-label="地区"></select><button id="undo">元に戻す</button><button id="redo">やり直す</button></div></div>
 <nav id="tabs" aria-label="画面"></nav></div></header>
 <main class="w" id="view"></main>
-<div id="msg" role="status"></div>
+<div id="bar"></div><div id="msg" role="status"></div>
 <script src="data.js"></script>
 <script>
 {
-const KEY='gomi-cal-v1',$=i=>document.getElementById(i),DW='日月火水木金土';
+const KEY='gomi-cal-v3',$=i=>document.getElementById(i),DW='日月火水木金土';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
 const jp=s=>{const d=toD(s);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+DW[d.getDay()]+'）'};
 const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&ymd(toD(s))===s;
 const HOL={'2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日'};
+const days=m=>{const d=toD(m),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>m+'-'+pad(i+1))};
 const copy=o=>JSON.parse(JSON.stringify(o));
 // 読みこんだデータを確かめて、使う項目だけを取り出す
+const SRC=Object.fromEntries(GOMI_DATA.areas.map(a=>[a.id,a])),MARK=Object.fromEntries(GOMI_DATA.kinds.map(k=>[k.mark,k.id])),ORIG={};
+for(const a of GOMI_DATA.areas){const o=ORIG[a.id]={};for(const[m,t]of Object.entries(a.official)){for(const d of days(m))o[d]=[];for(const x of t.split(' '))if(x)o[m+'-'+pad(parseInt(x))]=[...x.replace(/\d/g,'')].map(c=>MARK[c])}}
 function clean(o){
   if(!o||!Array.isArray(o.kinds)||!Array.isArray(o.areas)||!o.areas.length||!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.start))throw 0;
-  const kinds=o.kinds.map(k=>({id:String(k.id),name:String(k.name),short:String(k.short||k.name).slice(0,2),color:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#555555'}));
+  const seed=o===GOMI_DATA,kinds=o.kinds.map(k=>({id:String(k.id),name:String(k.name),short:String(k.short||k.name).slice(0,2),color:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#555555',fixed:!!k.fixed}));
   const nums=(a,lo,hi)=>Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>=lo&&n<=hi):[];
-  return{start:o.start,months:Math.min(24,Math.max(1,o.months|0||12)),sample:!!o.sample,kinds,
+  const lim={};for(const k of kinds){const n=+(o.limits||{})[k.id];if(n>0)lim[k.id]=Math.floor(n)}
+  return{start:o.start,months:Math.min(24,Math.max(1,o.months|0||12)),kinds,limits:lim,
     closed:(o.closed||[]).filter(c=>isDate(c.from)&&isDate(c.to)).map(c=>({from:c.from,to:c.to,name:String(c.name||'')})),
-    areas:o.areas.map(a=>{const r={id:String(a.id),name:String(a.name),rules:{},over:{},notes:{}};
+    areas:o.areas.map(a=>{const src=seed?a.id:SRC[a.src]?String(a.src):'',r={id:String(a.id),src,name:String(a.name),city:String(a.city||''),towns:String(a.towns||''),lock:!!a.lock,rules:{},over:{},notes:{},mnotes:{}};
       for(const k of kinds){const x=(a.rules||{})[k.id]||{};r.rules[k.id]={d:nums(x.d,0,6),w:nums(x.w,1,5)}}
-      for(const[d,v]of Object.entries(a.over||{}))if(isDate(d)&&Array.isArray(v))r.over[d]=v.map(String);
-      for(const[d,v]of Object.entries(a.notes||{}))if(isDate(d)&&v)r.notes[d]=String(v);
+      for(const[d,v]of Object.entries(a.over||{}))if(isDate(d)&&v&&Array.isArray(v.a)&&Array.isArray(v.x))r.over[d]={a:v.a.map(String),x:v.x.map(String)};
+      for(const[d,v]of Object.entries((seed?o.notes:a.notes)||{}))if(isDate(d)&&v)r.notes[d]=String(v);
+      for(const[m,v]of Object.entries(a.mnotes||{}))if(isDate(m+'-01')&&v)r.mnotes[m]=String(v);
+      if(seed)for(const d in ORIG[src])setDay(r,d,ORIG[src][d],kinds,[]);
       return r})};
 }
-let S,past=[],next=[],tab='cal',sel='',areaId,month,armed='';
+let S,past=[],next=[],tab='all',kind='funen',city='',pick=null,plan=null,span=7,scope='m',sel='',areaId,month,armed='';
 try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean(GOMI_DATA)}
 const months=()=>Array.from({length:S.months},(_,i)=>{const d=toD(S.start);return ymd(new Date(d.getFullYear(),d.getMonth()+i,1)).slice(0,7)});
 const A=()=>S.areas.find(a=>a.id===areaId)||S.areas[0];
 const inRange=d=>months().includes(d.slice(0,7));
 month=months().find(m=>m===ymd(new Date()).slice(0,7))||months()[0];
 const closed=d=>S.closed.find(c=>c.from<=d&&d<=c.to);
-function byRule(a,d){if(closed(d))return[];const t=toD(d),n=Math.ceil(t.getDate()/7),w=t.getDay();return S.kinds.filter(k=>{const r=a.rules[k.id];return r&&r.d.includes(w)&&r.w.includes(n)}).map(k=>k.id)}
-const on=(a,d)=>{const v=a.over[d]||byRule(a,d);return S.kinds.filter(k=>v.includes(k.id))};
-function setDay(a,d,ids){const r=byRule(a,d);if(ids.length===r.length&&ids.every(i=>r.includes(i)))delete a.over[d];else a.over[d]=ids}
+// 日の割り当て＝曜日ルール＋足した種類（a）−抜いた種類（x）
+function byRule(a,d,kinds=S.kinds,off=S.closed){if(off.some(c=>c.from<=d&&d<=c.to))return[];const t=toD(d),n=Math.ceil(t.getDate()/7),w=t.getDay();return kinds.filter(k=>{const r=a.rules[k.id];return r&&r.d.includes(w)&&r.w.includes(n)}).map(k=>k.id)}
+const on=(a,d)=>{const r=byRule(a,d),o=a.over[d]||{a:[],x:[]};return S.kinds.filter(k=>o.a.includes(k.id)||r.includes(k.id)&&!o.x.includes(k.id))};
+function setDay(a,d,ids,kinds,off){const r=byRule(a,d,kinds,off),o={a:ids.filter(i=>!r.includes(i)),x:r.filter(i=>!ids.includes(i))};if(o.a.length||o.x.length)a.over[d]=o;else delete a.over[d]}
+// もとの割り当て（市のPDFにある月はその内容、ない月は曜日ルール）と、そこからの変更
+const base=(a,d)=>{const v=ORIG[a.src]?.[d]||byRule(a,d);return S.kinds.filter(k=>v.includes(k.id)).map(k=>k.id)};
+const changed=(a,d)=>base(a,d).join()!==on(a,d).map(k=>k.id).join();
+const fg=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.2?'#17181c':'#fff'};
+const paint=k=>`background:${k.color};color:${fg(k.color)}`;
 let mt;const msg=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg('この端末には保存できません。「データ」で控えを取ってください')}}
-function edit(f){past.push(copy(S));if(past.length>100)past.shift();next=[];f();store();draw()}
-const days=m=>{const d=toD(m),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>m+'-'+pad(i+1))};
+function edit(f){past.push(copy(S));if(past.length>60)past.shift();next=[];plan=null;f();store();draw()}
 const mname=m=>{const[y,n]=m.split('-');return y+'年'+ +n+'月'};
 const dc=d=>{const w=toD(d).getDay();return w===0||HOL[d]?'sun':w===6?'sat':''};
-const legend=()=>'<div class="leg">'+S.kinds.map(k=>`<span class="chip" style="background:${k.color}">${esc(k.name)}</span>`).join('')+'</div>';
+const legend=()=>'<div class="leg">'+S.kinds.map(k=>`<span class="chip" style="${paint(k)}">${esc(k.name)}</span>`).join('')+'</div>';
 const printBtn=self===top?'<button id="print">A4で印刷</button>':'';
+// ── 全体調整：地区×日付の一覧。棒と数は、その日に同じ種類を集める地区の数 ──
+const md=d=>+d.slice(5,7)+'/'+ +d.slice(8)+'（'+DW[toD(d).getDay()]+'）';
+const shown=()=>S.areas.filter(a=>!city||a.city===city||a.city==='両市');
+const work=d=>{const w=toD(d).getDay();return w>0&&w<6&&!HOL[d]&&!closed(d)};
+const kd=i=>S.kinds.find(k=>k.id===i);
+const has=(a,d,k)=>on(a,d).some(x=>x.id===k);
+const autoLimit=(total,ds)=>Math.ceil(total/Math.max(1,ds.filter(work).length))+1;
+function limitOf(k){if(S.limits[k])return S.limits[k];const ds=days(month);let t=0;for(const a of shown())for(const d of ds)if(has(a,d,k))t++;return autoLimit(t,ds)}
+const add=(d,n)=>{const t=toD(d);t.setDate(t.getDate()+n);return ymd(t)},diffD=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
+// 重なりを減らす案：重なりの多い日から順に、動かしてよい範囲の空いた平日へ1件ずつ移す。
+// 同じ地区の前後の収集との間が、ふだんの間隔の6割より詰まる日へは移さない
+function makePlan(){
+  const ds=scope==='m'?days(month):months().flatMap(days),all=months().flatMap(days),as=shown(),moves=[],sum=[];
+  const N={};all.forEach((d,i)=>N[d]=i);
+  const G={},okd=new Set(ds.filter(work));for(const a of as){const g=G[a.id]={};for(const d of all)g[d]=ids(a,d)}
+  for(const k of kind?[kd(kind)]:S.kinds){if(k.fixed)continue;
+    const cnt=Object.fromEntries(ds.map(d=>[d,0])),items=[],own={};
+    for(const a of as){const l=own[a.id]=all.filter(d=>G[a.id][d].includes(k.id));const g=l.slice(1).map((d,i)=>diffD(l[i],d)).sort((x,y)=>x-y);const need=g.length?Math.ceil(g[g.length>>2]*.6):0;
+      for(const d of l)if(d in cnt){cnt[d]++;items.push({a,k:k.id,from:d,to:d,need,w:toD(d).getDay(),n:N[d]})}}
+    if(!items.length)continue;
+    const lim=S.limits[k.id]||autoLimit(items.length,ds),before=Math.max(...Object.values(cnt)),stuck=new Set();
+    for(;;){const d=ds.filter(d=>cnt[d]>lim&&!stuck.has(d)).sort((x,y)=>cnt[y]-cnt[x])[0];if(!d)break;let best=null;
+      for(const it of items){if(it.to!==d||it.a.lock)continue;const w=it.w,f=it.n;
+        for(const t of ds){if(cnt[t]>=lim||!okd.has(t)||own[it.a.id].includes(t))continue;const n=N[t]-f;
+          if(span===7?(n<1-w||n>5-w):Math.abs(n)>span-7)continue;
+          if(own[it.a.id].some(o=>o!==d&&Math.abs(N[o]-N[t])<it.need))continue;
+          const sc=cnt[t]*10+Math.abs(n)*2+G[it.a.id][t].length;if(!best||sc<best.sc)best={sc,it,t}}}
+      if(!best){stuck.add(d);continue}
+      cnt[d]--;cnt[best.t]++;const l=own[best.it.a.id];l[l.indexOf(d)]=best.t;best.it.to=best.t}
+    const mv=items.filter(i=>i.to!==i.from).map(i=>({a:i.a.id,k:i.k,from:i.from,to:i.to,use:true}));moves.push(...mv);
+    sum.push({k:k.id,before,after:Math.max(...Object.values(cnt)),lim,left:stuck.size,n:mv.length})}
+  return{moves,sum}}
+const planBox=()=>{if(!plan)return'';const ch=plan.sum.filter(x=>x.n||x.left);
+  return`<div class="plan"><h3>${plan.moves.length?`重なりを減らす案（${plan.moves.length}件を移す）`:'この条件では移すものがありません'}</h3>${ch.map(x=>`<p>${esc(kd(x.k).name)}：いちばん重なる日が ${x.before}地区 → <b>${x.after}地区</b>（上限${x.lim}）${x.left?`。上限を超えたままの日が${x.left}日あります。上限か動かす範囲を広げてください`:''}</p>`).join('')}
+  ${plan.moves.length?`<div class="pl">${plan.moves.map((m,i)=>`<label><input type="checkbox" id="pm${i}" data-pm="${i}" ${m.use?'checked':''}>${esc(S.areas.find(a=>a.id===m.a).name)} ${kind?'':esc(kd(m.k).name)} ${md(m.from)}→${md(m.to)}</label>`).join('')}</div>`:''}
+  <div class="row" style="margin-top:12px">${plan.moves.length?'<button id="useplan" class="p">印のついた案を使う</button>':''}<button id="dropplan">案を閉じる</button></div></div>`};
 const V={
+all(){const as=shown(),ds=days(month),ms=months(),i=ms.indexOf(month),K=kind?kd(kind):null,lim=K?limitOf(kind):0;
+ const grid=as.map(a=>ds.map(d=>on(a,d))),cnt=ds.map((d,j)=>grid.reduce((n,r)=>n+(r[j].some(k=>K?k.id===kind:!k.fixed)?1:0),0)),mx=Math.max(1,...cnt),top=cnt.indexOf(Math.max(...cnt));
+ const old=K?Math.max(...ds.map(d=>as.reduce((n,a)=>n+(base(a,d).includes(kind)?1:0),0))):0,ov=K?cnt.filter(c=>c>lim).length:0;
+ const pf=new Set(),pt=new Set();for(const m of plan?.moves||[])if(m.use&&(!kind||m.k===kind)){pf.add(m.a+'|'+m.from);pt.add(m.a+'|'+m.to)}
+ return`<div class="row sp"><h2>${mname(month)}の全体 <span class="note">${as.length}地区</span></h2><div class="row noprint"><select id="city" aria-label="市"><option value="">養父市と朝来市</option><option>養父市</option><option>朝来市</option></select><button id="prev" ${i<1?'disabled':''}>前の月</button><button id="nextm" ${i>ms.length-2?'disabled':''}>次の月</button>${printBtn}</div></div>
+ <div class="ks" role="group" aria-label="種類">${[{id:'',name:'すべて',color:'#ffffff'},...S.kinds].map(k=>`<button id="ks-${esc(k.id)}" data-ks="${esc(k.id)}" aria-pressed="${kind===k.id}" style="${paint(k)};border-color:${k.color}">${esc(k.name)}</button>`).join('')}</div>
+ <div class="stat">${K?`<span>${esc(K.name)}がいちばん重なる日 <b>${md(ds[top])} ${cnt[top]}地区</b></span><span>上限${lim}地区を超える日 <b>${ov}日</b></span><span class="note">もとの割り当てでは最大${old}地区</span>`:`<span>収集のある地区がいちばん多い日 <b>${md(ds[top])} ${cnt[top]}地区</b></span><span class="note">種類を選ぶと、その種類だけの重なりが見えます。</span>`}</div>
+ ${K?.fixed?'':`<div class="tool">${K?`<label>1日の上限（地区）<input type="number" id="lim" min="1" max="99" value="${lim}"></label>`:''}<label>動かす範囲<select id="span"><option value="7">同じ週の平日</option><option value="14">前後7日まで</option><option value="21">前後14日まで</option></select></label><label>期間<select id="scope"><option value="m">この月</option><option value="a">全部の月</option></select></label><button id="mkplan" class="p">重なりを減らす案を作る</button><p class="note">祝日と土日へは移しません。「固定」にした地区は動かしません。</p></div>`}
+ ${planBox()}
+ <div class="mxw" tabindex="0" aria-label="地区と日付の一覧"><div class="mx" style="--n:${ds.length}"><div class="hd nm0">${K?'棒：同じ日に集める地区の数':'棒：収集のある地区の数'}</div>${ds.map((d,j)=>`<div class="hd ${K&&cnt[j]>lim?'ov':''}"><em>${cnt[j]||''}</em><u style="height:${Math.round(cnt[j]/mx*52)}px"></u><span class="${dc(d)}">${+d.slice(8)}</span><span class="${dc(d)}">${DW[toD(d).getDay()]}</span></div>`).join('')}
+ ${as.map((a,r)=>`<div class="nm0"><button class="go" id="ar-${esc(a.id)}" data-ar="${esc(a.id)}" title="${esc(a.towns)}">${esc(a.name)}</button><button class="lk" id="lk-${esc(a.id)}" data-lk="${esc(a.id)}" aria-pressed="${a.lock}" aria-label="${esc(a.name)}を固定">固定</button></div>${ds.map((d,j)=>{const ks=grid[r][j],v=K?ks.filter(k=>k.id===kind):ks,q=a.id+'|'+d,n=v.length;
+   const bg=n===1?`background:${v[0].color};color:${fg(v[0].color)}`:n?`background:linear-gradient(${v.map((k,i)=>`${k.color} ${i/n*100}% ${(i+1)/n*100}%`).join(',')})`:'';
+   const b=base(a,d),ch=K?b.includes(kind)!==n>0:b.join()!==ks.map(k=>k.id).join();
+   return`<button class="c ${work(d)?'':'we'} ${ch?'ch':''} ${pick?.a===a.id&&pick.d===d?'pk':''} ${pf.has(q)?'fr':''} ${pt.has(q)?'to':''}" id="c-${esc(q)}" data-c="${esc(q)}" tabindex="${n?0:-1}" style="${bg}" aria-label="${esc(a.name)} ${md(d)} ${esc(v.map(k=>k.name).join('、')||'なし')}">${n===1?esc(v[0].short):''}</button>`}).join('')}`).join('')}</div></div>
+ <p class="note noprint" style="margin-top:10px">赤い点は、市のカレンダーから変えたところ。${K?'色のついた日を押してから、同じ行の空いた日を押すと移ります。':'日を押すと中身が見えます。'}近い地区を同じ日にまとめて回りたいときは「固定」にするか、案の印を外してください。</p>
+ <p class="note noprint">もとのデータ：<a href="${GOMI_PAGE}">南但広域行政事務組合「ごみ収集カレンダー」2026年度 10月〜3月</a>。PDFから読み取ったもので、市や組合の公式のアプリではありません。</p>`},
 cal(){const a=A(),ds=days(month),ms=months(),i=ms.indexOf(month);
- const cells=ds.map(d=>{const c=closed(d),t=c?.name||HOL[d]||'';return`<button id="d-${d}" class="day ${c?'off':''} ${sel===d?'sel':''}" data-day="${d}" aria-label="${jp(d)} ${esc(on(a,d).map(k=>k.name).join('、')||'収集なし')}${a.over[d]?' 変更あり':''}"><b><span class="${dc(d)}">${+d.slice(8)}</span>${a.over[d]?'<i>変更</i>':''}</b>${on(a,d).map(k=>`<span class="chip" style="background:${k.color}"><span class="f">${esc(k.name)}</span><span class="s">${esc(k.short)}</span></span>`).join('')}${t?`<small>${esc(t)}</small>`:''}${a.notes[d]?`<small>${esc(a.notes[d])}</small>`:''}</button>`}).join('');
+ const cells=ds.map(d=>{const c=closed(d),t=c?.name||HOL[d]||'';return`<button id="d-${d}" class="day ${c?'off':''} ${sel===d?'sel':''}" data-day="${d}" aria-label="${jp(d)} ${esc(on(a,d).map(k=>k.name).join('、')||'収集なし')}${changed(a,d)?' 変更あり':''}"><b><span class="${dc(d)}">${+d.slice(8)}</span>${changed(a,d)?'<i>変更</i>':''}</b>${on(a,d).map(k=>`<span class="chip" style="${paint(k)}"><span class="f">${esc(k.name)}</span><span class="s">${esc(k.short)}</span></span>`).join('')}${t?`<small>${esc(t)}</small>`:''}${a.notes[d]?`<small>${esc(a.notes[d])}</small>`:''}</button>`}).join('');
  return`<div class="row sp"><h2>${mname(month)} <span class="note">${esc(a.name)}</span></h2><div class="row noprint"><button id="prev" ${i<1?'disabled':''}>前の月</button><button id="nextm" ${i>ms.length-2?'disabled':''}>次の月</button>${printBtn}</div></div>
- ${S.sample?'<p class="note">いま入っている割り当ては仮のものです。実際の収集日ではありません。</p>':''}
- <div class="cal"><div><div class="grid">${[...DW].map((w,i)=>`<div class="dow ${i?i===6?'sat':'':'sun'}">${w}</div>`).join('')}${'<div class="noday"></div>'.repeat(toD(month).getDay())}${cells}${'<div></div>'.repeat((42-toD(month).getDay()-ds.length)%7)}</div>${legend()}</div>${panel(a)}</div>`},
-rule(){const a=A();return`<h2>${esc(a.name)}の曜日ルール</h2><p class="note">曜日と「第何週」を選ぶと、全部の月にまとめて反映します。日ごとに変えた日はそのまま残ります。</p>
+ ${a.mnotes[month]?`<p class="mn">${esc(a.mnotes[month])}</p>`:''}
+ <div class="cal"><div><div class="grid">${[...DW].map((w,i)=>`<div class="dow ${i?i===6?'sat':'':'sun'}">${w}</div>`).join('')}${'<div class="noday"></div>'.repeat(toD(month).getDay())}${cells}${'<div></div>'.repeat((42-toD(month).getDay()-ds.length)%7)}</div>${legend()}<div class="noprint" style="margin-top:16px"><label>${mname(month)}のお知らせ<input id="mnote" value="${esc(a.mnotes[month]||'')}"></label></div>
+ ${a.towns?`<p class="note" style="margin-top:14px">${esc(a.towns)}</p>`:''}${SRC[a.src]?.info?`<p class="note">${esc(SRC[a.src].info)}</p>`:''}<p class="note noprint" style="margin-top:8px">${SRC[a.src]?`もとのデータ：<a href="${GOMI_PDF+encodeURI(SRC[a.src].url)}">このPDF</a>。PDFから読み取ったもので、`:''}市や組合の公式のアプリではありません。</p></div>${panel(a)}</div>`},
+rule(){const a=A();return`<h2>${esc(a.name)}の曜日ルール</h2><p class="note">曜日と「第何週」を選ぶと、全部の月にまとめて反映します。祝日のずれなど、日ごとに足した分・抜いた分はそのまま残ります。新聞やダンボールのように決まった曜日がない種類は、カレンダーで日ごとに入れます。</p>
  <div class="list">${S.kinds.map(k=>{const r=a.rules[k.id]||{d:[],w:[]};return`<div class="item"><div class="row"><input type="color" id="kc-${esc(k.id)}" data-kc="${esc(k.id)}" value="${k.color}" aria-label="${esc(k.name)}の色"><input class="nm" id="kn-${esc(k.id)}" data-kn="${esc(k.id)}" value="${esc(k.name)}" aria-label="種類の名前"><button id="kd-${esc(k.id)}" data-kd="${esc(k.id)}">${armed==='k'+k.id?'本当に消す':'消す'}</button></div>
  <div class="row"><div class="seg" role="group" aria-label="曜日">${[...DW].map((w,i)=>`<button id="r-${esc(k.id)}-d${i}" data-r="${esc(k.id)}" data-f="d" data-n="${i}" aria-pressed="${r.d.includes(i)}">${w}</button>`).join('')}</div><div class="seg" role="group" aria-label="第何週">${[1,2,3,4,5].map(i=>`<button id="r-${esc(k.id)}-w${i}" data-r="${esc(k.id)}" data-f="w" data-n="${i}" aria-pressed="${r.w.includes(i)}">第${i}</button>`).join('')}</div></div></div>`}).join('')}</div>
  <p style="margin-top:14px"><button id="addkind">種類を足す</button></p>
  <section><h2>収集を休む期間</h2><p class="note">全部の地区で、ルールの収集を止めます。日ごとに入れた収集は残ります。</p><div class="list">${S.closed.map((c,i)=>`<div class="item"><div class="row"><span class="nm">${esc(c.name)}　${jp(c.from)}〜${jp(c.to)}</span><button id="cd-${i}" data-cd="${i}">消す</button></div></div>`).join('')}</div>
  <div class="row" style="margin-top:14px;align-items:end"><label>はじめ<input type="date" id="cf"></label><label>おわり<input type="date" id="ct"></label><label>名前<input id="cn" placeholder="年末年始"></label><button id="addclosed">休みを足す</button></div></section>`},
-year(){const a=A();return`<div class="row sp"><h2>年間表 <span class="note">${esc(a.name)}</span></h2><div class="noprint">${printBtn}</div></div>${S.sample?'<p class="note">いま入っている割り当ては仮のものです。実際の収集日ではありません。</p>':''}${legend()}<div class="year">${months().map(m=>`<section style="margin:0"><h3>${mname(m)}</h3><div class="mini">${[...DW].map(w=>`<b>${w}</b>`).join('')}${'<span></span>'.repeat(toD(m).getDay())}${days(m).map(d=>`<span class="${dc(d)}">${+d.slice(8)}<em>${on(a,d).map(k=>`<i style="background:${k.color}" title="${esc(k.name)}"></i>`).join('')}</em></span>`).join('')}</div></section>`).join('')}</div>`},
-diff(){const a=A(),ds=Object.keys(a.over).sort(),nm=ids=>S.kinds.filter(k=>ids.includes(k.id)).map(k=>k.name).join('、')||'収集なし';
- return`<h2>${esc(a.name)}で日ごとに変えた日（${ds.length}件）</h2><p class="note">ルールと違う割り当てになっている日です。</p><div class="list">${ds.map(d=>`<div class="item"><div class="row"><span class="nm">${jp(d)}<br><span class="note">${esc(nm(byRule(a,d)))} → ${esc(nm(a.over[d]))}</span></span><button id="go-${d}" data-go="${d}">見る</button><button id="rv-${d}" data-rv="${d}">ルールに戻す</button></div></div>`).join('')||'<p class="item">まだありません。カレンダーの日付を押すと変えられます。</p>'}</div>`},
-data(){return`<section><h2>地区</h2><div class="list">${S.areas.map(a=>`<div class="item"><div class="row"><input class="nm" id="an-${esc(a.id)}" data-an="${esc(a.id)}" value="${esc(a.name)}" aria-label="地区の名前"><button id="ac-${esc(a.id)}" data-ac="${esc(a.id)}">写して足す</button><button id="ad-${esc(a.id)}" data-ad="${esc(a.id)}" ${S.areas.length<2?'disabled':''}>${armed==='a'+a.id?'本当に消す':'消す'}</button></div></div>`).join('')}</div></section>
+year(){const a=A();return`<div class="row sp"><h2>まとめ表 <span class="note">${esc(a.name)}</span></h2><div class="noprint">${printBtn}</div></div>${legend()}<div class="year">${months().map(m=>`<section style="margin:0"><h3>${mname(m)}</h3>${a.mnotes[m]?`<p class="note">${esc(a.mnotes[m])}</p>`:''}<div class="mini">${[...DW].map(w=>`<b>${w}</b>`).join('')}${'<span></span>'.repeat(toD(m).getDay())}${days(m).map(d=>`<span class="${dc(d)}">${+d.slice(8)}<em>${on(a,d).map(k=>`<i style="background:${k.color}" title="${esc(k.name)}"></i>`).join('')}</em></span>`).join('')}</div></section>`).join('')}</div>`},
+diff(){const all=months().flatMap(days),ds=S.areas.flatMap(a=>all.filter(d=>changed(a,d)).map(d=>[a,d])),nm=ids=>S.kinds.filter(k=>ids.includes(k.id)).map(k=>k.name).join('、')||'収集なし';
+ return`<div class="row sp"><h2>変更（${ds.length}件）</h2>${ds.length?`<button id="rvall">${armed==='rvall'?'本当に全部戻す':'全部もとに戻す'}</button>`:''}</div><p class="note">市のカレンダーと違っている日です。${ds.length>300?'はじめの300件を出しています。':''}</p><div class="list">${ds.slice(0,300).map(([a,d])=>{const q=esc(a.id)+'|'+d;return`<div class="item"><div class="row"><span class="nm">${esc(a.name)}　${jp(d)}<br><span class="note">${esc(nm(base(a,d)))} → ${esc(nm(on(a,d).map(k=>k.id)))}</span></span><button id="go-${q}" data-go="${q}">見る</button><button id="rv-${q}" data-rv="${q}">もとに戻す</button></div></div>`}).join('')||'<p class="item">まだありません。</p>'}</div>`},
+data(){return`<section><h2>地区</h2><div class="list">${S.areas.map(a=>`<div class="item"><div class="row"><input class="nm" id="an-${esc(a.id)}" data-an="${esc(a.id)}" value="${esc(a.name)}" aria-label="地区の名前"><input class="nm" style="font-weight:400" id="at-${esc(a.id)}" data-at="${esc(a.id)}" value="${esc(a.towns)}" aria-label="ふくまれる集落"><button id="ac-${esc(a.id)}" data-ac="${esc(a.id)}">写して足す</button><button id="ad-${esc(a.id)}" data-ad="${esc(a.id)}" ${S.areas.length<2?'disabled':''}>${armed==='a'+a.id?'本当に消す':'消す'}</button></div></div>`).join('')}</div></section>
  <section><h2>期間</h2><div class="row" style="margin-top:12px;align-items:end"><label>はじめの月（例 2026-10）<input id="pstart" value="${S.start}"></label><label>月の数<input id="pmonths" type="number" min="1" max="24" value="${S.months}"></label></div></section>
  <section><h2>控えと受け渡し</h2><p class="note">変えた内容はこの端末のブラウザに保存されます。ほかの端末へは自動では届きません。下の文字を写して、相手の端末で読みこんでください。</p>
  <div class="row" style="margin:12px 0"><button id="outjson" class="p">控えを写す</button><button id="outcsv">収集日の一覧（CSV）を写す</button><button id="load">下の欄から読みこむ</button><button id="reset">${armed==='reset'?'本当に最初に戻す':'最初の状態に戻す'}</button></div><textarea id="io" aria-label="控えの文字" placeholder="控えの文字をここに貼る"></textarea></section>`}
@@ -138,21 +223,28 @@ function panel(a){if(!sel)return'<aside class="none"><h3>日付を押してく�
  return`<aside><div class="row sp"><h3>${jp(sel)}</h3><button id="closeDay">閉じる</button></div><div class="kinds">${S.kinds.map(k=>`<button id="t-${esc(k.id)}" data-t="${esc(k.id)}" aria-pressed="${v.includes(k.id)}"><span class="dot" style="background:${k.color}"></span>${esc(k.name)}</button>`).join('')}</div>
  <label>この日のメモ<input id="dnote" value="${esc(a.notes[sel]||'')}"></label>
  <label>この日の収集をまるごと移す先<input type="date" id="mvto" min="${months()[0]}-01" max="${days(months().at(-1)).at(-1)}"></label>
- <div class="row"><button id="mv" ${v.length?'':'disabled'}>移す</button><button id="rvday" ${a.over[sel]?'':'disabled'}>ルールに戻す</button></div></aside>`}
+ <div class="row"><button id="mv" ${v.length?'':'disabled'}>移す</button><button id="rvday" ${changed(a,sel)?'':'disabled'}>もとに戻す</button></div></aside>`}
+function bar(){const a=pick&&S.areas.find(a=>a.id===pick.a);if(tab!=='all'||!a)return'';const v=on(a,pick.d),h=kind&&v.some(k=>k.id===kind);
+ return`<div class="bar"><span><b>${esc(a.name)}　${md(pick.d)}</b>　${kind?h?esc(kd(kind).name)+'。同じ行の空いた日を押すと移ります':esc(kd(kind).name)+'はありません':esc(v.map(k=>k.name).join('、')||'収集なし')}</span>${kind?`<button id="${h?'cdel':'cadd'}">${h?'この日を取りやめる':'この日に足す'}</button>`:''}<button id="cgo">カレンダーで直す</button><button id="cx">閉じる</button></div>`}
 function draw(){const f=document.activeElement?.id;if(!months().includes(month))month=months()[0];areaId=A().id;
- $('area').innerHTML=S.areas.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');$('area').value=areaId;
+ $('area').innerHTML=[...new Set(S.areas.map(a=>a.city))].map(c=>`<optgroup label="${esc(c==='両市'?'養父市・朝来市':c||'ほか')}">${S.areas.filter(a=>a.city===c).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</optgroup>`).join('');$('area').value=areaId;
  $('undo').disabled=!past.length;$('redo').disabled=!next.length;
- $('tabs').innerHTML=[['cal','カレンダー'],['rule','ルール'],['diff','変更一覧'],['year','年間表'],['data','データ']].map(([i,n])=>`<button id="tab-${i}" data-tab="${i}" ${tab===i?'aria-current="page"':''}>${n}</button>`).join('');
- const sc=document.querySelector('aside')?.scrollTop;$('view').innerHTML=V[tab]();if(sc)document.querySelector('aside')&&(document.querySelector('aside').scrollTop=sc);
+ $('tabs').innerHTML=[['all','全体調整'],['cal','地区カレンダー'],['rule','ルール'],['diff','変更一覧'],['year','まとめ表'],['data','データ']].map(([i,n])=>`<button id="tab-${i}" data-tab="${i}" ${tab===i?'aria-current="page"':''}>${n}</button>`).join('');
+ const sc=document.querySelector('aside')?.scrollTop,w=document.querySelector('.mxw'),wp=w&&[w.scrollLeft,w.scrollTop];if(kind&&!kd(kind))kind='';$('view').innerHTML=V[tab]();$('bar').innerHTML=bar();if(tab==='all'){$('city').value=city;if($('span')){$('span').value=span;$('scope').value=scope}if(wp)document.querySelector('.mxw').scrollTo(...wp)}if(sc)document.querySelector('aside')&&(document.querySelector('aside').scrollTop=sc);
  if(f)$(f)?.focus({preventScroll:true})}
 const arm=(k,f)=>{if(armed===k){armed='';edit(f)}else{armed=k;draw()}};
 const put=async t=>{$('io').value=t;try{await navigator.clipboard.writeText(t);msg('写しました')}catch(e){$('io').select();msg('下の欄に出しました。選んで写してください')}};
+const PA=()=>S.areas.find(a=>a.id===pick.a),ids=(a,d)=>on(a,d).map(k=>k.id);
 const uid=()=>'x'+Date.now().toString(36);
 const act={
  undo(){if(past.length){next.push(copy(S));S=past.pop();store();draw()}},redo(){if(next.length){past.push(copy(S));S=next.pop();store();draw()}},
  prev(){step(-1)},nextm(){step(1)},print(){window.print()},closeDay(){sel='';draw()},
- rvday(){edit(()=>delete A().over[sel])},
+ rvday(){const a=A();edit(()=>setDay(a,sel,base(a,sel)))},
  mv(){const to=$('mvto').value;if(!isDate(to)||!inRange(to)||to===sel)return msg('移す先の日付を選んでください');const a=A(),ids=on(a,sel).map(k=>k.id),from=sel;edit(()=>{setDay(a,to,[...new Set([...on(a,to).map(k=>k.id),...ids])]);setDay(a,from,[]);sel=to;month=to.slice(0,7)});msg(jp(to)+'へ移しました')},
+ mkplan(){plan=makePlan();pick=null;draw()},dropplan(){plan=null;draw()},
+ useplan(){const m=plan.moves.filter(m=>m.use);if(!m.length)return msg('印がひとつもついていません');edit(()=>{for(const x of m){const a=S.areas.find(a=>a.id===x.a);setDay(a,x.from,ids(a,x.from).filter(i=>i!==x.k));setDay(a,x.to,[...ids(a,x.to),x.k])}});msg(m.length+'件を移しました')},
+ cdel(){const a=PA(),d=pick.d;pick=null;edit(()=>setDay(a,d,ids(a,d).filter(i=>i!==kind)))},cadd(){const a=PA(),d=pick.d;edit(()=>setDay(a,d,[...ids(a,d),kind]))},cx(){pick=null;draw()},cgo(){areaId=pick.a;sel=pick.d;tab='cal';pick=null;draw()},
+ rvall(){arm('rvall',()=>{const all=months().flatMap(days);for(const a of S.areas)for(const d of all)if(changed(a,d))setDay(a,d,base(a,d))})},
  addkind(){edit(()=>{const id=uid();S.kinds.push({id,name:'新しい種類',short:'新',color:'#5a5f73'});S.areas.forEach(a=>a.rules[id]={d:[],w:[1,2,3,4,5]})})},
  addclosed(){const f=$('cf').value,t=$('ct').value||f,n=$('cn').value||'休み';if(!isDate(f)||t<f)return msg('はじめとおわりの日付を確かめてください');edit(()=>S.closed.push({from:f,to:t,name:n}))},
  outjson(){put(JSON.stringify(S))},
@@ -160,31 +252,44 @@ const act={
  load(){let o;try{o=clean(JSON.parse($('io').value))}catch(e){return msg('控えの文字として読めませんでした')}edit(()=>S=o);msg('読みこみました')},
  reset(){arm('reset',()=>S=clean(GOMI_DATA))}
 };
-const step=n=>{const m=months(),i=m.indexOf(month)+n;if(m[i]){month=m[i];sel='';draw()}};
+const step=n=>{const m=months(),i=m.indexOf(month)+n;if(m[i]){month=m[i];sel='';pick=null;if(scope==='m')plan=null;draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,a=A();
- if(!(x.kd||x.ad||b.id==='reset'))armed='';
+ if(!(x.kd||x.ad||b.id==='reset'||b.id==='rvall'))armed='';
  if(act[b.id])act[b.id]();
  else if(x.tab){tab=x.tab;draw()}
  else if(x.day){sel=x.day;draw()}
- else if(x.go){tab='cal';sel=x.go;if(inRange(sel))month=sel.slice(0,7);draw()}
+ else if(x.ks!==undefined){kind=x.ks;pick=null;plan=null;draw()}
+ else if(x.ar){areaId=x.ar;sel='';tab='cal';draw()}
+ else if(x.lk)edit(()=>{const a=S.areas.find(a=>a.id===x.lk);a.lock=!a.lock});
+ else if(x.c){const[i,d]=x.c.split('|'),a=S.areas.find(a=>a.id===i);if(kind&&pick?.a===i&&pick.d!==d&&has(a,pick.d,kind)&&!has(a,d,kind)){const f=pick.d;pick={a:i,d};edit(()=>{setDay(a,f,ids(a,f).filter(k=>k!==kind));setDay(a,d,[...ids(a,d),kind])});msg(a.name+' '+md(f)+'から'+md(d)+'へ移しました')}else{pick={a:i,d};draw()}}
+ else if(x.go){tab='cal';[areaId,sel]=x.go.split('|');if(inRange(sel))month=sel.slice(0,7);draw()}
  else if(x.t){const v=on(a,sel).map(k=>k.id);edit(()=>setDay(a,sel,v.includes(x.t)?v.filter(i=>i!==x.t):[...v,x.t]))}
- else if(x.rv)edit(()=>delete a.over[x.rv]);
+ else if(x.rv){const[i,d]=x.rv.split('|'),r=S.areas.find(a=>a.id===i);edit(()=>setDay(r,d,base(r,d)))}
  else if(x.r)edit(()=>{const r=a.rules[x.r],n=+x.n;r[x.f]=r[x.f].includes(n)?r[x.f].filter(i=>i!==n):[...r[x.f],n]});
- else if(x.kd)arm('k'+x.kd,()=>{S.kinds=S.kinds.filter(k=>k.id!==x.kd);S.areas.forEach(a=>{delete a.rules[x.kd];for(const d in a.over)setDay(a,d,a.over[d].filter(i=>i!==x.kd))})});
+ else if(x.kd)arm('k'+x.kd,()=>{S.kinds=S.kinds.filter(k=>k.id!==x.kd);S.areas.forEach(a=>delete a.rules[x.kd])});
  else if(x.cd)edit(()=>S.closed.splice(+x.cd,1));
  else if(x.ac)edit(()=>{const s=copy(S.areas.find(y=>y.id===x.ac));s.id=uid();s.name+='の写し';S.areas.push(s);areaId=s.id});
  else if(x.ad)arm('a'+x.ad,()=>S.areas=S.areas.filter(y=>y.id!==x.ad));
 });
 document.addEventListener('change',e=>{const t=e.target,x=t.dataset,v=t.value.trim();
- if(t.id==='area'){areaId=t.value;draw()}
+ if(t.id==='area'){areaId=t.value;if(tab==='all')tab='cal';draw()}
+ else if(t.id==='city'){city=t.value;pick=plan=null;draw()}
+ else if(t.id==='span'){span=+t.value;plan=null;draw()}
+ else if(t.id==='scope'){scope=t.value;plan=null;draw()}
+ else if(t.id==='lim'){const n=Math.floor(+v);edit(()=>{if(n>0)S.limits[kind]=Math.min(99,n);else delete S.limits[kind]})}
+ else if(x.pm){plan.moves[+x.pm].use=t.checked;draw()}
  else if(t.id==='dnote'){const d=sel,a=A();edit(()=>v?a.notes[d]=v:delete a.notes[d])}
  else if(x.kn){if(v)edit(()=>{const k=S.kinds.find(k=>k.id===x.kn);k.name=v;k.short=v.slice(0,2)});else draw()}
  else if(x.kc)edit(()=>S.kinds.find(k=>k.id===x.kc).color=t.value);
  else if(x.an){if(v)edit(()=>S.areas.find(a=>a.id===x.an).name=v);else draw()}
+ else if(x.at)edit(()=>S.areas.find(a=>a.id===x.at).towns=v);
+ else if(t.id==='mnote'){const m=month,a=A();edit(()=>v?a.mnotes[m]=v:delete a.mnotes[m])}
  else if(t.id==='pstart'){if(/^\d{4}-(0[1-9]|1[0-2])$/.test(v))edit(()=>S.start=v);else{msg('2026-10 の形で入れてください');draw()}}
  else if(t.id==='pmonths')edit(()=>S.months=Math.min(24,Math.max(1,+v||12)));
 });
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?act.redo():act.undo()}});
+// 表電卓から開いたとき（#from=hyo）は、上に「← 表電卓」を出す
+{let f=false;try{if(/from=hyo/.test(location.hash)){sessionStorage.setItem('gomi_from_hyo','1');history.replaceState(history.state,'',location.pathname+location.search)}f=sessionStorage.getItem('gomi_from_hyo')==='1'}catch(e){}$('backHyo').hidden=!f}
 draw();
 }
 </script>

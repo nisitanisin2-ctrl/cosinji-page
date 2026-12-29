@@ -1176,7 +1176,16 @@ async function runNpTools(browser) {
     ['npToolToggle', 'npToolMove', 'npToolFlick', 'renderNpToolList', 'bindNpToolSwipe'].filter(f => typeof window[f] === 'function').join(',')), '');
   check('  中身は全画面で開く道具', await page.evaluate(() =>
     NP_TOOLS.map(t => t.id).join(',')),
-    'tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,tabeta,memo,calctmpl,fintmpl,kaikei,koe,eigo,sansu,kakijun,tohachi');
+    'tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,tabeta,memo,calctmpl,fintmpl,kaikei,koe,eigo,sansu,kakijun,tohachi,gomi');
+  {
+    // 🗓ごみカレンダー調整（gomi/。v795）：別のアプリ。43地区の はじめの 割り当てが そろい、控えに 入って いる
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'gomi');
+    const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
+    check('  ごみカレンダー：ファイルがそろい、service-worker が持つ', ['index.html', 'data.js', 'manifest.json', 'icon-192.png'].every(f => fs.existsSync(path.join(dir, f)) && sw.includes("'./gomi/" + f + "'")), true);
+    const D = new Function(fs.readFileSync(path.join(dir, 'data.js'), 'utf8') + ';return GOMI_DATA')(), n = (a, k) => Object.values(a.official).join(' ').split(' ').filter(x => x.includes(k)).length;
+    check('  ごみカレンダー：43地区・6か月。不燃と 危険は どの 地区も 月1回（23 幸陽区は 2日続き）', [D.areas.length, D.areas.every(a => Object.keys(a.official).length === 6), D.areas.filter(a => n(a, 'F') !== 6 || n(a, 'D') !== 6).map(a => a.id + ':' + n(a, 'F') + ',' + n(a, 'D')).join(' ')].join('/'), '43/true/23:12,12');
+    check('  ごみカレンダー：道具から 開ける・ホーム画面の アイコン・まとまり（💼）', await page.evaluate(() => { const t = NP_TOOLS.find(x => x.id === 'gomi'); return [!!t && !t.ov, !!KEY_FUNCS.a_gomi, /gomi\//.test(appIconUrl(t)), TOOL_CATS.find(c => c[1].includes('gomi'))[0]].join('/'); }), 'true/true/true/💼 仕事');
+  }
   {
     // 📚英単語マスター（eigo/。v449）：別のアプリとして同じ画面で開く。同じサイトのほかのアプリの控えを消さない
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'eigo');
