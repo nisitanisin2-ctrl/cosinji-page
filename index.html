@@ -2486,6 +2486,11 @@ body.ui2 .app-top {
 #tbFull .ui-ic { width: 20px; height: 20px; }
 .at-ib .ui-ic { width: 23px; height: 23px; }
 .at-aa { font-weight: 800; font-size: 17px; }
+/* リセット（v794）：まわりの 丸い ボタンと 見分けられる ように 四角い 赤。押せる 広さは ほかと 同じで、四角だけ ひとまわり 小さく */
+.at-reset { color: var(--danger); }
+.at-reset .ui-ic { box-sizing: border-box; padding: 5px; border: 1.5px solid currentColor; border-radius: 7px; background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.at-ib.at-reset .ui-ic, body.ui2 .at-ib.at-reset .ui-ic { width: 30px; height: 30px; }
+body.dentaku-mode .at-reset { display: none; }
 body.ui2 .toolbar:not(.sheets-open) { display: none; }
 body.ui2 .fb-menu { display: none !important; }
 .ui2-only { display: none !important; }
@@ -4918,6 +4923,8 @@ body.dark {
   <button class="at-ib" id="atUndo" onclick="undoLast()" aria-label="元に戻す" title="元に戻す（長押しで 取り消せる操作の一覧）" disabled><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="at-ib" id="atRedo" onclick="redoLast()" aria-label="やり直す" title="やり直す" disabled><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   <button class="at-ib at-aa" id="atFmt" onclick="atFmtTap()" aria-label="書式" title="書式・枠線（太字・色・寄せ・罫線）">Aa</button>
+  <!-- リセット（v794）：いまの 表を 空に。すぐ あとなら 元に 戻せる。電卓の ときは 出さない -->
+  <button class="at-ib at-reset" id="atReset" onclick="resetAll()" aria-label="リセット（表を空にする）" title="リセット（表の中身を消して空にする。元に戻せます）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V9.5H9"/><path d="M4.6 9.5A8 8 0 1 1 4 13"/></svg></button>
   <button class="at-ib" id="atMore" onclick="openTableMenu()" aria-label="この表のメニュー" title="この表のメニュー"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg></button>
   <!-- 全画面（v708）。できない ブラウザ（iPhone の Safari など）では 出さない -->
   <button class="at-ib fs-btn" id="atFull" onclick="toggleAppFullscreen()" aria-label="全画面にする" title="全画面にする（もう一度 押すと もどる）" hidden><svg class="ui-ic fsb-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><svg class="ui-ic fsb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button>
