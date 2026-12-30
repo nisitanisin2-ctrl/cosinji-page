@@ -24,7 +24,7 @@ let bad = 0; const errs = [], w = ms => new Promise(r => setTimeout(r, ms));
     await p.route(u => !u.href.startsWith(url), r => r.abort()); if (init) await p.addInitScript(init);
     // 絵は 描かない（計算と 画面の 部品だけ。はやく する）
     await p.addInitScript(() => { for (const [k, v] of Object.entries({ npc: false, frHelpN: 9, povCam: 1, rpTold2: true, rpTapTip: 9, eyeTold: true })) localStorage.setItem('tohachi_' + k, JSON.stringify(v)); for (const G of [WebGL2RenderingContext, WebGLRenderingContext]) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (G.prototype[n]) G.prototype[n] = () => {}; });
-    await p.goto(url + 'tohachi/?dbg3d#map', { timeout: 90000 }); await p.waitForFunction(() => window.__m3d && window.__fr && window.__rp && __m3d.ed().ext, null, { timeout: 90000 });
+    await p.goto(url + 'tohachi/?dbg3d#map', { waitUntil: 'commit' }); await p.waitForFunction(() => window.__m3d && window.__fr && window.__rp && __m3d.ed().ext, null, { timeout: 90000 });
     const st = () => p.evaluate(() => { const F = __fr.FR, v = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, m = document.querySelector('.stage-map .map'), r = m.getBoundingClientRect();
       return { fs: !!document.fullscreenElement, full: m.classList.contains('full') && Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, on: F.on, rp: __rp.RPL.on, T: __rp.RPL.T, x: F.x, z: F.z, v: F.v, ask: v('#fsAsk'), btn: v('#frFull') }; });
     const until = async (f, ms = 15000) => { const e = Date.now() + ms; let s; do { s = await st(); if (f(s)) return s; await w(60); } while (Date.now() < e); return s; };

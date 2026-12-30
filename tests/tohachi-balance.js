@@ -49,7 +49,7 @@ function serve() {   // この リポジトリの ファイルを そのまま �
   const go = async bal => { const cx = await br.newContext({ viewport: { width: 200, height: 160 }, serviceWorkers: 'block' }), page = await cx.newPage(); page.on('pageerror', e => errs.push(e.message));
     await page.route(u => !u.href.startsWith(url), r => r.abort());          // 外へは つながない
     await page.addInitScript(b => { try { for (const [k, v] of Object.entries({ povGear: 1, povCam: 1, powder12: 0, mountainDetail: 0, boardSt: 'free', goofy: false, boardPose1: { free: { balance: b, twist: b } } })) localStorage.setItem('tohachi_' + k, JSON.stringify(v)); } catch (_) {} }, bal);
-    await page.goto(url + 'tohachi/?dbg3d#map'); await page.waitForFunction(() => window.__m3d && window.__fr, null, { timeout: 60000 });
+    await page.goto(url + 'tohachi/?dbg3d#map', { waitUntil: 'commit' }); await page.waitForFunction(() => window.__m3d && window.__fr, null, { timeout: 60000 });
     await page.evaluate(async () => { __m3d.freeze(true); __fr.start(); await new Promise(r => setTimeout(r, 300)); __m3d.freeze(true); __m3d.step(1 / 60, 2); });
     const r = await page.evaluate(ride, { HALF, TURNS }); await cx.close(); return r; };
   try {
