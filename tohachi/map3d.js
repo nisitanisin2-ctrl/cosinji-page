@@ -11802,6 +11802,10 @@ void main(){ float b=vD.x*.5, s=0.;
     if(xp.lift){ const l=xp.labs.find(l=>l.r&&p.x>l.r[0]-6&&p.x<l.r[2]+6&&p.y>l.r[1]-8&&p.y<l.r[3]+8), c=l||xpCourse(p.x,p.y,p.touch?24:14,xp.lit); if(c) xpLater(l||!p.touch?0:330,()=>tapPick(c.id)); } }; // 2回 タップ（その場所へ 近づく）の 1回目では えらばない
   function xpGoLift(L){ const o=liftObj[L.id]; if(L.badge){ tapPick(L.id); xpLater(340,()=>xpFit()); return; } o.set(2); needDraw=true; const f=()=>{ tapPick(L.id); xpFit(); }; f.undo=()=>{ o.set(L.id===PAGE.selected); needDraw=true; }; xpLater(330,f); }
   window.addEventListener("pointerup",xpUp); window.addEventListener("pointercancel",xpUp);
+  // 地図の 上の ボタンは、手袋でも 押せる ように 見た目より 広く 押せる。見えて いる ボタンの 外で リフトの 丸を 押した ときは、丸を 先に（v859：せまい 画面で「2」を 押すと スカイバレイに かわって いた）
+  let xpB=null; window.addEventListener("pointerdown",e=>{ xpB=null; if(!e.isPrimary||e.button>0||!xpFree()||!e.target.closest) return; const b=e.target.closest("#areaSw,#menuBtn,.map-locate,#m3dNav,#m3dCompass"); if(!b) return;
+    const r=b.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) return; const p=xpXY(e), L=xpLift(p.x,p.y,p.touch); if(L&&L.badge&&L.d<14) xpB={L,t:performance.now()}; },true);
+  window.addEventListener("click",e=>{ const B=xpB; xpB=null; if(!B||!e.detail||performance.now()-B.t>1200||!xpFree()) return; e.preventDefault(); e.stopImmediatePropagation(); xpGoLift(B.L); },true);
   // 東鉢／スカイバレイの 全体へ
   function areaView(a,ms){ if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),ms==null?1100:ms,0,azSV()); return; } } home(ms); }

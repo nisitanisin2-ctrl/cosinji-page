@@ -69,6 +69,13 @@ const { chromium } = require('playwright');
     await g.mouse.move(...(await at(g, 'centerB', .3)).slice(0, 2)); await W(g, 200); await g.mouse.move(1240, 300); await W(g, 200); x = await X(g); ok('地図の 外へ 出すと 名前は 消える', !x.hot && !(await tip(g)).t);
     await press(g, '#xpBtn'); await press(g, '#mcX'); await g.evaluate(() => __m3d.home0()); await W(g, 200); const b = await badge(g, '1'); await g.mouse.click(b[0], b[1]); await W(g, 600); x = await X(g); ok('マウスでも リフトを 押すと 光る（ボタンの 文字も 切れない）', x.lift === 'lift1' && x.seen.length === 2 && await clip(g), S(x.seen)); await close(); };
 
-  const jobs = [trace, lift, none, mouse]; await Promise.all([0, 1].map(async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok('とちゅうで 止まらない', false, String(e.message).slice(0, 240)); } } }));
+  // せまい 画面：リフトの 丸が、ボタンの 見えない「押せる 所」に 入って いても 押せる。ボタンは いままで どおり 広く 押せる
+  const small = async () => { for (const [w, h] of [[360, 640], [320, 568]]) { const { g, c, close } = await open({ w, h }), area = () => g.evaluate(() => document.querySelector('#areaSw [aria-pressed=true]').dataset.a), n = [];
+      for (const t of ['1', '2', '3', '4']) { const p = await badge(g, t), un = await g.evaluate(([x, y]) => [...document.querySelectorAll('#areaSw,#menuBtn,.map-locate,#m3dNav,#m3dCompass')].some(e => { const r = e.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; }), p); if (un) continue; // 丸の まん中が ボタンの 下
+        await tap(g, c, p); const x = await X(g); n.push([t, x.lift === 'lift' + t && await area() === 'tohachi']); await press(g, '#mcX'); await g.evaluate(() => __m3d.home0()); await W(g, 250); }
+      ok(`${w}×${h}：見えて いる リフトの 丸は ぜんぶ 押せる（エリアは かわらない）`, n.length >= 2 && n.every(v => v[1]), S(n));
+      const b = await g.evaluate(() => { const r = document.querySelector('#areaSw [data-a=sv]').getBoundingClientRect(); return [r.right - 8, r.bottom + 6]; }); await tap(g, c, b, 1200); const a1 = await area(); await tap(g, c, [b[0] - 90, b[1] - 18], 1200); ok(`${w}×${h}：丸が ない 所では、ボタンの すぐ 下を 押しても エリアが かわる`, a1 === 'sv' && await area() === 'tohachi', a1); await close(); } };
+
+  const jobs = [trace, lift, none, mouse, small]; await Promise.all([0, 1].map(async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok('とちゅうで 止まらない', false, String(e.message).slice(0, 240)); } } }));
   ok('画面の エラーが 出ない', !errs.length, errs.slice(0, 3).join(' / ')); await br.close(); srv.close(); console.log(bad ? `\n${bad}件 だめ` : '\nぜんぶ ✓'); process.exit(bad ? 1 : 0);
 })();
