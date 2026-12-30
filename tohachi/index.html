@@ -2298,7 +2298,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .m3d-nav button{width:36px;height:34px}
 #map .map:not(.free3d):not(.editing3d) .m3d-nav .fsbtn{display:grid;width:36px;height:34px} /* v859：全画面は いつも ＋－の 上（滑走を見る の 間も） */
 #map .map-locate{left:calc(8px + var(--el));top:calc(50px + var(--et));border-radius:11px}
-#map .map-locate button{width:46px;height:42px;gap:2px;font-size:10px}
+#map .map-locate button{width:42px;height:42px;gap:2px;font-size:10px}
 #map #m3dHint{left:calc(8px + var(--el));bottom:13px;max-width:calc(100% - 150px)}
 #map #m3dHint span{padding:5px 10px;font-size:11px;white-space:pre-line;border-radius:14px}
 #map .m3d-run{position:absolute;z-index:4;right:calc(8px + var(--er));bottom:8px;display:flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 12px;border:0;border-radius:21px;background:var(--hot);color:#fff;box-shadow:var(--lift-shadow);font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2678,7 +2678,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
         <div class="map-locate">
           <button type="button" id="mapReset" title="ゲレンデ全体を表示"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>全体</button>
           <button type="button" class="m3d-gps" id="gpsBtn" aria-pressed="false" aria-label="現在地を地図に表示" title="いまここ（いる 所）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg><span class="tx">現在地</span></button>
-          <button type="button" id="xpBtn" aria-pressed="false" aria-label="地図をなぞってコース名を調べる" title="地図をなぞってコース名を調べる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg>コース名</button>
+          <button type="button" id="xpBtn" aria-pressed="false" aria-label="地図をなぞってコース名を調べる" title="地図をなぞってコース名を調べる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg>コース</button>
         </div>
         <p class="xp-tip" id="xpTip" hidden aria-hidden="true"><i class="lvdot"></i><b></b><span></span></p>
         <p class="m3d-msg" id="m3dMsg" hidden></p>
@@ -3165,7 +3165,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <ul class="ht-ul">
         <li><b>初級・中級・上級</b> では、東鉢と スカイバレイ側の コースが 出ます。<b>おすすめ</b> は、ホームの「あなたの レベル」に 合う コースです。制覇した コースには <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-check"/></svg></b>。</li>
         <li><b>道・リフト</b> には、道（初心者コース・らくらくルート など）・<b>リフト</b>・<b>エリア</b> が あります。リフトでは <b>目線で乗る</b>・<b>上から滑る</b>。</li>
-        <li>地図の左の <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg> コース名</b> を押すと、全部のコースが薄く出ます。1本指で地図をなぞると、指の下のコースが光って名前が出て、離すとそのコースを選べます。地図は2本指で動かします。もう一度押すと終わります。</li>
+        <li>地図の左の <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg> コース</b> を押すと、全部のコースが薄く出ます。1本指で地図をなぞると、指の下のコースが光って名前が出て、離すとそのコースを選べます。地図は2本指で動かします。もう一度押すと終わります。</li>
         <li>地図の <b>リフト</b>（番号の丸か線）を押すと、そこから滑れるコースが全部光ります。光ったコースを押すと、そのコースを選べます。</li>
         <li><b>じぶんの コース</b>は、<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button> で 作った コースです。</li>
         <li>コースの 線の 出し方は、メニューの <b>選んだコースの表示</b> で かえられます：<b>帯と矢印</b>（帯・線・矢印・ゲート）／<b>細線</b>／<b>非表示</b>。すべって いる 間は、帯と矢印・細線 の とき 雪の 上に 細い ガイドの 線が 出ます</li>
