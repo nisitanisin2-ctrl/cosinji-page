@@ -5,7 +5,7 @@
    中身を かえたら node tests/tohachi-imgver.js --write で しるしを 書きなおす */
 window.tohachi3D=function(PAGE){
 "use strict";
-const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D}=PAGE;
+const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D}=PAGE;
 // 地図のように動かす：
 //  1本指・左ドラッグ＝移動（地面をつかんで動かす。はなすと少しすべる）
 //  2本指＝ピンチで拡大・縮小、ひねって回転（どちらも指の間を中心に）、2本指をそろえて上下＝傾き
@@ -2631,9 +2631,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   rtBs.forEach(b=>b.onclick=()=>{ const m=+b.dataset.v; if(m===routeMode) return; routeMode=m; store.set("routeMode",routeMode); routeBtnShow(); needDraw=true; });
   // 表示の しかたが 変わったら、帯・矢印・ゲートを 出す／かくし、線の 太さを 切りかえる（毎フレーム よぶ。変わった ときだけ）
   //  sk＝すべって いる 間：雪の 上の 細い ガイドの 線だけ（帯・矢印・ゲート・うかせた 線は 出さない）
-  function routeLook(eye,sk){ for(const id in courseObj){ const o=courseObj[id]; if(o.grp.visible&&!o.vis) o.make(); } const full=routeMode===0||ed.on, key=(sk?"s":full?"f":"t")+(eye?"e":""); if(key===routeKey) return; routeKey=key; routeFull=full&&!sk;
-    Object.values(courseObj).forEach(o=>{ if(!o.vis) return; o.band.visible=o.flow.visible=full&&!eye&&!sk; o.gates.visible=routeFull&&o.op>.6; o.L.grp.visible=!sk; o.Gd.grp.visible=!!sk; o.L.cas.material.uniforms.uHalf.value=full?2:1.5; o.L.ln.material.uniforms.uHalf.value=full?1.1:.9; }); needDraw=true; }
-  function removeCourse(id){ const o=courseObj[id]; if(!o) return; removeFixtures(id); courseRoot.remove(o.grp); dispose(o.grp); delete courseObj[id]; needDraw=true; afLater(); }
+  function routeLook(eye,sk){ for(const id in courseObj){ const o=courseObj[id]; if(o.grp.visible&&!o.vis) o.make(); } const full=routeMode===0||ed.on||xp.on||!!xp.lift, key=(sk?"s":full?"f":"t")+(eye?"e":""); if(key===routeKey) return; routeKey=key; routeFull=full&&!sk;
+    Object.values(courseObj).forEach(o=>{ if(!o.vis) return; o.band.visible=full&&!eye&&!sk; o.flow.visible=o.band.visible&&!o.dim; o.gates.visible=routeFull&&o.op>.6&&!o.many&&!o.hot; o.L.grp.visible=!sk; o.Gd.grp.visible=!!sk; o.L.cas.material.uniforms.uHalf.value=o.hot?3.4:o.many?2.8:full?2:1.5; o.L.ln.material.uniforms.uHalf.value=o.hot?2.2:o.many?1.8:full?1.1:.9; }); needDraw=true; }
+  function removeCourse(id){ const o=courseObj[id]; if(!o) return; removeFixtures(id); courseRoot.remove(o.grp); dispose(o.grp); delete courseObj[id]; xpL.n=0; xp.lit.delete(id); if(xp.hot===id) xpHot(null); needDraw=true; afLater(); }
   // 長さ（斜面にそって）・平均と最大の斜度（約30mの区間ごと）。標高は本当の高さで
   function courseStats(pts){ const sp=smooth(pts), H=sp.map(p=>elev(p[0],p[1])), D=[0]; let len=0;
     for(let i=1;i<sp.length;i++){ const d=Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1])*M; D.push(D[i-1]+d); len+=Math.hypot(d,H[i]-H[i-1]); }
@@ -3205,7 +3205,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     const rope=new THREE.Mesh(ropeGeo(loop,cum),ropeMat(0x2b3138,.7,.9)); rope.geometry.computeBoundingBox(); rope.renderOrder=6; rope.userData.ownMat=true; scene.add(rope); liftParts.push(rope);
     const curve=new THREE.CatmullRomCurve3(upP.filter((p,i)=>i%3===0||i===upP.length-1),false,"centripetal");
     const o={Lf,a,b,lenM:lenH,curve,rope:rope.material.uniforms.uOff,chairBounds:rope.geometry.boundingBox.clone().expandByScalar(5),side:new THREE.Vector3(),pts:loop,cum,L:cum[cum.length-1],upLen,off:0,mul:1,
-      set:on=>{ const u=rope.material.uniforms; u.uColor.value.set(on?0x2a7bd6:0x2b3138); u.uHalf.value=on?1.15:.7; u.uOp.value=on?1:.9; }};
+      set:on=>{ const u=rope.material.uniforms; u.uColor.value.set(on===2?0x0d2238:on?0x2a7bd6:0x2b3138); u.uHalf.value=on===2?1.7:on?1.15:.7; u.uOp.value=on?1:.9; }};
     const N=Math.max(8,Math.floor(o.L/CH_GAP)), K=CHAIRS3D[Lf.id]||CHAIRS3D.lift1; for(let i=0;i<N;i++) chairs.push({o,base:i*o.L/N,col:new THREE.Color(K[0]),pad:K[1],wide:Lf.seats===3?.27:0,no:i+1,ph:0,riders:[]}); // wide＝3人乗りの わくを 左右へ 広げる 長さ
     o.tw=sup.slice(1,nS).map(p=>[p.x,p.z,p.y+.9]); o.sup=sup; liftObj[Lf.id]=o; lifts.push(o); }
   for(const layers of liftBatch.values()){ yield; finishLiftCell(layers); }
@@ -10363,19 +10363,19 @@ void main(){ float b=vD.x*.5, s=0.;
   const lines=[], pv=new THREE.Vector3();
   function screenLines(w,h){ lines.length=0;
     const add=pts=>{ const L=[]; for(const q of pts){ pv.copy(q).project(camera); L.push(pv.z<1?(pv.x+1)/2*w:NaN,(1-pv.y)/2*h); } lines.push(L); };
-    Object.values(courseObj).forEach(o=>{ if(!o.grp.visible||!courseRoot.visible) return; if(!o.s3) o.s3=o.sp.filter((p,i)=>i%2===0||i===o.sp.length-1).map(p=>P3(p[0],p[1],4)); add(o.s3); });
+    Object.values(courseObj).forEach(o=>{ if(!o.grp.visible||!courseRoot.visible||o.dim&&xp.on) return; add(s3Of(o)); });
     if(ed.on&&ed.pts.length>1) add(smooth(ed.pts).filter((p,i)=>i%2===0).map(p=>P3(p[0],p[1],4))); }
   function hits(r){ for(const L of lines) for(let i=2;i<L.length;i+=2){ const x1=L[i-2], x2=L[i]; if(x1!==x1||x2!==x2) continue; if(segHit(x1,L[i-1],x2,L[i+1],r)) return true; } return false; }
   function placeLabels(){
     const w=vw, h=vh, v=new THREE.Vector3(); const cam=camera.position, M2=5;
     screenLines(w,h);
-    const show=(d,p)=>{ v.copy(p).project(camera); const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    const show=(d,p,top)=>{ v.copy(p).project(camera); const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
       if(!vis){ d.style.opacity="0"; return; }
       const x=(v.x+1)/2*w, y=(1-v.y)/2*h; if(!d._w){ d._w=d.offsetWidth; d._h=d.offsetHeight; }
-      const over=lines.length&&hits([x-d._w/2-M2,y-d._h-M2,x+d._w/2+M2,y+4+M2]);
+      const over=!top&&lines.length&&hits([x-d._w/2-M2,y-d._h-M2,x+d._w/2+M2,y+4+M2]);
       d.style.opacity=over?".16":""; d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; };
-    LABELS.forEach(L=>show(L.d,L.p));
-    if(selP){ selLab.hidden=false; v.copy(selP).project(camera); const a=[(v.x+1)/2*w,(1-v.y)/2*h], ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    LABELS.forEach(L=>show(L.d,L.p,xp.lift&&L.lift===xp.lift)); xpPlace(w,h);
+    if(selP&&!(xp.hot&&xp.hot!==selId)){ selLab.hidden=false; v.copy(selP).project(camera); const a=[(v.x+1)/2*w,(1-v.y)/2*h], ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
       v.copy(selP2).project(camera); let tx=(v.x+1)/2*w-a[0], ty=(1-v.y)/2*h-a[1]; const tl=Math.hypot(tx,ty)||1; tx/=tl; ty/=tl;
       if(!selLab._w){ selLab._w=selLab.offsetWidth; selLab._h=selLab.offsetHeight; }
       const W2l=selLab._w/2, H2l=selLab._h/2, gap=Math.abs(-ty)*W2l+Math.abs(tx)*H2l+8; let best=null;
@@ -10392,14 +10392,14 @@ void main(){ float b=vD.x*.5, s=0.;
     if(ed.on){ if(ed.tool==="lift"&&f.kind==="lift"&&liftObj[id]){ edLiftSel.value=id; liftUI(); liftView(liftObj[id]); }
       else if(ed.tool==="course"&&f.kind==="course"&&(COURSE_IDS.has(id)||isMy(id))&&id!==ed.id){ edKeep(); edOpen(id); } return; }
     const run=RUN3D[id]||[id], showSet=new Set((showIds||[]).concat(run,SHOW3D[id]||[]));
-    Object.entries(courseObj).forEach(([cid,o])=>{ o.grp.visible=showSet.has(cid); o.set(cid===id||!run.includes(cid)?1:.6); });
-    Object.entries(liftObj).forEach(([lid,o])=>o.set(lid===id));
+    const stay=quiet==="stay"; xp.lit=new Map([...showSet].map(c=>[c,c===id||!run.includes(c)?1:.6])); xp.lift=f.kind==="lift"&&showIds&&showIds.length?id:null; xp.hot=null; xpTip.hidden=true; xpShow(); xpNames(); // stay＝地図を さわって えらんだ：カメラは 動かさない
+    Object.entries(liftObj).forEach(([lid,o])=>o.set(lid!==id?false:xp.lift?2:true)); // 2＝コースも 光らせる とき：こい 紺の 太い 線（中級の 青と まぎれない）
     LABELS.forEach(L=>{ if(L.lift) L.d.classList.toggle("on",L.lift===id); });
     clearTimeout(selT); selId=id; anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null; replayFn=null;
     if(f.kind==="course"&&courseObj[id]){ const o=courseObj[id], allSp=[].concat(...run.map(c=>courseObj[c]?courseObj[c].sp:[]));
-      frameXY(allSp.length?allSp:o.sp, quiet?0:1100, 0, azOf(id)); const mi=Math.floor(o.sp.length/2), mid=o.sp[mi], mid2=o.sp[Math.min(o.sp.length-1,mi+4)]; selP=P3(mid[0],mid[1],4); selP2=P3(mid2[0],mid2[1],4); selLab.textContent=f.item.name; selLab._w=0;
+      if(!stay) frameXY(allSp.length?allSp:o.sp, quiet?0:1100, 0, azOf(id)); const mi=Math.floor(o.sp.length/2), mid=o.sp[mi], mid2=o.sp[Math.min(o.sp.length-1,mi+4)]; selP=P3(mid[0],mid[1],4); selP2=P3(mid2[0],mid2[1],4); selLab.textContent=f.item.name; selLab._w=0;
       lastMove=()=>startSki(run.filter(c=>courseObj[c])); if(!quiet) autoMove(); }
-    else if(f.kind==="lift"&&liftObj[id]){ const o=liftObj[id]; frameXY([o.a,o.b],quiet?0:1100,0,azOf(id)); lastMove=()=>startRide(id); if(!quiet) autoMove(); }
+    else if(f.kind==="lift"&&liftObj[id]){ const o=liftObj[id]; if(!stay) frameXY([o.a,o.b],quiet?0:1100,0,azOf(id)); lastMove=()=>startRide(id); if(!quiet) autoMove(); }
     else { lastMove=null; const ids=[...showSet].filter(c=>courseObj[c]);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),quiet?0:1100,0,azOf(id)); }
       else home(); }
@@ -10482,12 +10482,12 @@ void main(){ float b=vD.x*.5, s=0.;
   function snowApply(v){ snowU.value=v; pwSyncKind(); vis3d(); }
   function edSnowShow(){ trailIcons.write(edSnowBtn,edPhoto?"☀ 写真":"❄ 冬"); edSnowBtn.setAttribute("aria-pressed",String(!edPhoto)); edSnowBtn.title=edPhoto?"地面は 航空写真（押すと 冬の 見た目）":"冬の 見た目（押すと 地面を 航空写真に）"; }
   edSnowBtn.onclick=()=>{ edPhoto=!edPhoto; store.set("edPhoto",edPhoto); edSnowShow(); snowApply(edPhoto?0:1); edSnowBtn.blur(); };
-  function edStart(id,tool){ if(FR.on) frStop(true);
+  function edStart(id,tool){ if(FR.on) frStop(true); xpSet(false); xp.lift=null; xp.lit.clear(); xpNames(); xpShow();
     if(!COURSE_IDS.has(id)&&!isMy(id)) id=COURSES[0].id; edBuild();
     ed.on=true; if(!PAGE.full3d&&(innerWidth<760||innerHeight<500)){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; edToolsFit(); controls.tapZoom=false;
     anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null;
     Object.values(liftObj).forEach(o=>o.set(false));
-    Object.values(courseObj).forEach(o=>{ o.grp.visible=true; o.set(.35); }); edGroup.visible=true; edOpen(id); edTool("course"); // 雪・木・リフトの道具は やめた（保存した 雪・木・リフトは そのまま 出る）
+    Object.values(courseObj).forEach(o=>{ o.dim=false; o.grp.visible=true; o.set(.35); }); edGroup.visible=true; edOpen(id); edTool("course"); // 雪・木・リフトの道具は やめた（保存した 雪・木・リフトは そのまま 出る）
   }
   function edEnd(){
     if(!ed.on) return; edKeep(); ed.on=false; box.classList.remove("editing","edrow2"); $(".stage-map .map").classList.remove("editing3d"); edBox.hidden=true; edMeta.hidden=true; delSure(false); if(ed.autoFull){ ed.autoFull=false; if(PAGE.full3d) setFull3d(false); } edTrees=false; snowApply(snowKeep);
@@ -10812,7 +10812,7 @@ void main(){ float b=vD.x*.5, s=0.;
     else if(k==="blds"||k==="jumps"||k==="park"){ const q=k==="blds"?k:"park"; if(ed.on&&env.dirty[q]) return; if(k==="jumps"&&PAGE.ENV3D.park) return; // パークの データが あれば 前の ジャンプ台だけの データは 使わない
       if(q==="blds") bldEdit=null; else jmpEdit=null; env.dirty[q]=false; env.hist[q]=[]; if(obj.sel&&obj.sel.k===q) obj.sel=null; objRebuild(q,true); } }
   $("#drawBtn").onclick=()=>{ const f=PAGE.selected&&findItem(PAGE.selected); edStart(f&&f.kind==="course"&&(COURSE_IDS.has(PAGE.selected)||isMy(PAGE.selected))?PAGE.selected:"centerB"); };
-  function refreshCourse(id){ const c=course3d(id); if(!c) return; buildCourse(c); if(COURSE_IDS.has(id)) buildSigns(); needDraw=true; afLater();
+  function refreshCourse(id){ const c=course3d(id); if(!c) return; buildCourse(c); xpL.n=0; if(!ed.on) xpShow(); if(COURSE_IDS.has(id)) buildSigns(); needDraw=true; afLater();
     if(ed.on){ if(courseObj[id]){ courseObj[id].grp.visible=ed.id!==id; courseObj[id].set(.35); } if(ed.id===id&&!ed.dirty) edOpen(id,true); edOptions(); } }
   // 大きさ
   function edToolsFit(){ const bar=edBox.querySelector(".ed-tools"); if(!bar||edBox.hidden) return; bar.classList.remove("tight"); if(toolBtns.some(b=>b.scrollWidth>b.clientWidth+1)) bar.classList.add("tight"); } // 道具の 字が 切れる ときは 絵文字を かくす
@@ -10929,9 +10929,9 @@ void main(){ float b=vD.x*.5, s=0.;
     if(Math.abs(camera.fov-fovGoal)>.05){ camera.fov+=(fovGoal-camera.fov)*(1-Math.exp(-dt*7)); if(Math.abs(camera.fov-fovGoal)<.08) camera.fov=fovGoal; projUpd(); needDraw=true; } const hideL=!!(follow&&(anim||FR.on)); if(lab.classList.contains("hide")!==hideL) lab.classList.toggle("hide",hideL); /* 札は、目線のあいだだけ かくす */ update(now,dt); SND.tick(dt); runBarTick(); { const so=FR.on||spOn, sm=FR.on?1:spOn?2:0; if(sndBtn.hidden===so) sndBtn.hidden=!so; if(sm!==sndM){ sndM=sm; if(sm) sndLabel(); } } controls.update(dt);
     const moved=!camera.position.equals(pc)||!controls.target.equals(pt), busy=moved||!!tw||!!anim||FR.on, near=!reduce&&camera.position.distanceTo(controls.target)<2000;
     updateDetail(now);
-    xAdvance();
+    xAdvance(); xpTick();
     if(maskDirty){ maskTex.needsUpdate=true; maskDirty=false; needDraw=true; }
-    { const sk=!ed.on&&(FR.on||!!(follow&&anim&&anim.kind==="ski")), rv=ed.on||routeMode!==2; if(courseRoot.visible!==rv){ courseRoot.visible=rv; needDraw=true; } routeLook(eyeWas,sk); } // すべって いる 間は 雪の 上に 細い ガイドの 線だけ（ルートが 🚫 なしの ときは 何も 出さない）
+    { const sk=!ed.on&&(FR.on||!!(follow&&anim&&anim.kind==="ski")), rv=ed.on||(routeMode!==2||xp.on||!!xp.lift)&&!(xp.lift&&(FR.on||follow||RPL.on)); if(courseRoot.visible!==rv){ courseRoot.visible=rv; needDraw=true; } routeLook(eyeWas,sk); } // すべって いる 間は 雪の 上に 細い ガイドの 線だけ（ルートが 🚫 なしの ときは 何も 出さない）
     if(!(busy||needDraw||(near&&now-lastR>50))){ prevBusy=false; return; }
     if(busy&&prevBusy)tuneQuality(now,now-lastR);
     else slowN=slowT=0;
@@ -10989,7 +10989,7 @@ void main(){ float b=vD.x*.5, s=0.;
     kn:(x,z)=>knollAt(x/M+W2,z/M+H2)*EX, // 4号の 盛り上がり（見た目の 高さ）
     gy:(x,z,jp)=>{ const rc=new THREE.Raycaster(new THREE.Vector3(x,hAt(x,z)+60,z),new THREE.Vector3(0,-1,0)), h=rc.intersectObjects(jp?[jumpG]:chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)),!!jp)[0]; return h?h.point.y:null; }, // 描いて いる 雪面（jp：ジャンプ台）の 高さ
     scr:(x,y,up)=>{ const rc=renderer.domElement.getBoundingClientRect(), v=P3(x,y,up||0).project(camera); return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]; }, tsel:()=>tSel&&Object.assign({},tSel,{pos:tPos(tSel)}), fine:()=>edFine.hidden?[]:[...edFine.querySelectorAll("[data-f]")].filter(b=>!b.hidden).map(b=>b.dataset.f), afNear:(x,y)=>{ let b=-1, bd=1e9; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-x)**2+(AF.y[i]-y)**2; if(d<bd){ bd=d; b=i; } } return b<0?null:{i:b,x:AF.x[b],y:AF.y[b],s:AF.s[b]}; }, afGone:i=>AF.gone[i],
-    home0:()=>home(0), camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
+    home0:()=>home(0), xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
     ed:()=>({snow:snowU.value,look:look3d,edTrees,show3d:show3d(),plantVis:plantIM.visible,bldVis:!!(bldMesh&&bldMesh.visible),jumpVis:jumpG.visible,chunksVis:AF.chunks.filter(c=>c.im.visible).length,ext:EXTon,tf:[tfU.value,TFD,TFW],sharp:extTry&&!sharpL.length&&!sharpN,warm:warmed,xc:XC.map(c=>c.s).join(""),xcDet:XC.filter(c=>c.det).length,xt:XT.n||0,xtB:XT.n?XT.ch.filter(t=>t.im).length:0,xtV:XT.n?XT.ch.filter(t=>t.im&&t.im.visible).length:0,nearN:SGS.reduce((s,S)=>s+S.ims.reduce((t,im)=>t+im.count,0),0),edSnow:$("#edSnow").textContent,a:JSON.parse(JSON.stringify((bldEdit||PAGE.ENV3D.blds||{a:[]}).a||[])),j:JSON.parse(JSON.stringify(parkList())),park:pkCur.map(p=>[p.t,p.zs]),full:PAGE.full3d,help:!$("#edHelp").classList.contains("fade"),afOb:AF.ob?AF.ob.reduce((s,v)=>s+v,0):0,gone:AF.gone?AF.gone.reduce((s,v)=>s+v,0):0,orig:!$("#edOrig").hidden&&$("#edOrig").textContent,on:ed.on,tool:ed.tool,blds:bldCur.length,added:(bldEdit||PAGE.ENV3D.blds||{a:[]}).a.length,del:(bldEdit||PAGE.ENV3D.blds||{d:[]}).d.length,jumps:jmpCur.length,jh:jmpCur.map(j=>+j.h.toFixed(2)),jL:jmpCur.map(j=>j.J.L),trees:treeArr.length/3,dirty:Object.keys(env.dirty).filter(k=>env.dirty[k]).join(","),sel:obj.sel,undo:!$("#edUndo").disabled,n:edObjN.textContent}),
     chairs:id=>{ const o=liftObj[id], out=[]; chairs.forEach(c=>{ if(c.o!==o) return; const s=sOf(c); if(s>3&&s<o.upLen-2&&c.riders.length){ const P=new THREE.Vector3(), T=new THREE.Vector3(); atS(o,s,P,T); out.push({p:P.toArray(),t:T.normalize().toArray(),kinds:c.riders.map(r=>r.kind)}); } }); return out; },
     fixtures:id=>{ const m=trailPosts.getObjectByName(id); return courseObj[id]&&{posts:0,signs:0,...m?.userData,visible:!!m&&m.visible&&trailPosts.visible,points:courseObj[id].sp}; },
@@ -11691,6 +11691,7 @@ void main(){ float b=vD.x*.5, s=0.;
     else if(k==="left") orbitTo(1,-Math.PI/6,null); else if(k==="right") orbitTo(1,Math.PI/6,null);
     else if(k==="tilt") orbitTo(1,0,s.phi>.45?.06:.98,650); });
   compass.onclick=()=>{ const s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)); orbitTo(1,-wrapA(s.theta),null,650); };
+  const hintXp=()=>matchMedia("(pointer: coarse)").matches?"1本指でなぞる　2本指で地図を動かす":"コースに重ねると名前　クリックで選ぶ";
   const hintTx=e=>matchMedia("(pointer: coarse)").matches?(e?"上下になぞって見回す":"1本指で移動　2本指で拡大・回転"):(e?"ドラッグで見回す":"ドラッグで移動　ホイールで拡大");
   $("#m3dHint").firstElementChild.textContent=hintTx(false);
   const LOOKS=[["snow","❄ 雪","雪の 冬の 見た目"],["photo","☀ 写真","航空写真 そのまま（木・ジブ なし）"],["photoT","🌲 写真＋木","航空写真に 木・ジブ・ジャンプ台・建物"]];
@@ -11725,8 +11726,80 @@ void main(){ float b=vD.x*.5, s=0.;
     else home(ms); }
   $("#runEnd").onclick=()=>{ stopRun(); selFrame(900); };
   // カードを 閉じた：光る 線・動く 人を 消す（地図は その まま）
-  function unselect(){ if(ed.on||FR.on||RPL.on) return; Object.values(courseObj).forEach(o=>{ o.set(1); o.grp.visible=false; }); Object.values(liftObj).forEach(o=>o.set(false));
+  function unselect(){ if(ed.on||FR.on||RPL.on) return; xp.lit.clear(); xp.lift=null; xpNames(); xpShow(); Object.values(liftObj).forEach(o=>o.set(false));
     LABELS.forEach(L=>{ if(L.lift) L.d.classList.remove("on"); }); stopRun(); selP=null; lastMove=null; replayFn=null; needDraw=true; }
+  // ===== なぞって 調べる・リフトを さわる（v857）=====
+  //  なぞる … 全部の コースを うすく 出し、指（マウス）の 下の コースだけ 光らせて 名前を 出す。はなすと その コースを えらぶ（カメラは 動かさない）。2本指は いつもどおり 地図を 動かす
+  //  リフト … 番号の 丸か 線を 押すと、そこから 滑れる コース（index.html の serves）を ぜんぶ 光らせる
+  //  軽さ：調べるのは 1コマに 1回まで。光る コースが かわった ときだけ 描きなおす。帯や 線は はじめに 使う ときに 1コマ 6ミリ秒ずつ 作る
+  const xpTip=$("#xpTip"), xp={on:false,hot:null,lift:null,lit:new Map(),q:[],at:null,labs:[],go:0}, xpL={n:0,p:new THREE.Vector3(),r:new THREE.Quaternion(),w:0,h:0,L:[]}, xpV=new THREE.Vector3(), xpW=new THREE.Vector3();
+  const s3Of=o=>o.s3||(o.s3=o.sp.filter((p,i)=>i%2===0||i===o.sp.length-1).map(p=>P3(p[0],p[1],4)));
+  // どの コースを どう 見せるか：えらんだ コース（xp.lit）・指の 下の コース（xp.hot）は はっきり、なぞる 間の ほかの コースは うすく
+  function xpShow(){ const hot=xp.hot, lo=!xp.on?1:hot||xp.lit.size?.34:.46; for(const id in courseObj){ const o=courseObj[id], v=hot?(id===hot?1:0):xp.lit.get(id)||0; o.hot=id===hot; o.dim=!v; o.many=!hot&&v>0&&(xp.on||!!xp.lift);
+      if(xp.on&&!v&&!o.vis&&!xp.q.includes(id)) xp.q.push(id);
+      o.grp.visible=v>0||xp.on&&o.vis; o.set(v||lo); }
+    routeKey=""; needDraw=true; }
+  function xpHot(id){ if(id===xp.hot) return; xp.hot=id; xpShow(); if(!id){ xpTip.hidden=true; return; }
+    const c=courseObj[id].c, i=xpTip.children; i[0].className="lvdot "+(LVSH[c.lv]||"c"); i[0].style.setProperty("--c",LVC[c.lv]||"var(--acc)"); i[1].textContent=(findItem(id)||{item:c}).item.name; i[2].textContent=c.route||!c.len?"":c.len.toLocaleString()+"m"; xpTip._w=0; }
+  function xpTipAt(x,y,touch){ if(!xp.hot) return; xpTip.hidden=false; if(!xpTip._w){ xpTip._w=xpTip.offsetWidth; xpTip._h=xpTip.offsetHeight; } const w=xpTip._w, h=xpTip._h, up=touch?46:16; let X=x-w/2, Y=y-up-h; // 指に かくれない ように 上へ。上の はしでは 横へ
+    if(Y<46){ Y=Math.max(46,y-h/2-8); X=x+(x<vw/2?1:-1)*(w/2+(touch?44:18))-w/2; } X=Math.max(6,Math.min(vw-w-6,X)); xpTip.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; }
+  // 画面での 線（カメラが 動いた ときだけ 作りなおす）
+  function xpLines(){ const Q=xpL; if(Q.n&&Q.p.equals(camera.position)&&Q.r.equals(camera.quaternion)&&Q.w===vw&&Q.h===vh&&Q.o===liftObj.lift1) return Q.L; Q.n=1; Q.o=liftObj.lift1; Q.p.copy(camera.position); Q.r.copy(camera.quaternion); Q.w=vw; Q.h=vh; camera.updateMatrixWorld();
+    const flat=S=>{ const A=new Float32Array(S.length*2); S.forEach((q,i)=>{ xpV.copy(q).project(camera); A[i*2]=xpV.z<1?(xpV.x+1)/2*vw:NaN; A[i*2+1]=(1-xpV.y)/2*vh; }); return A; };
+    Q.L=Object.keys(courseObj).map(id=>{ const S=s3Of(courseObj[id]); return {id,S,A:flat(S)}; }); Object.keys(liftObj).forEach(id=>{ const o=liftObj[id], S=o.s3||(o.s3=o.curve.getPoints(24)); Q.L.push({id,lift:true,S,A:flat(S)}); }); return Q.L; }
+  function xpNear(l,x,y){ const {S,A}=l; let d=1e9, k=0, t=0; for(let i=2;i<A.length;i+=2){ const x1=A[i-2], y1=A[i-1], dx=A[i]-x1, dy=A[i+1]-y1; if(x1!==x1||dx!==dx) continue; const u=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1))), e=Math.hypot(x1+dx*u-x,y1+dy*u-y); if(e<d){ d=e; k=i/2; t=u; } }
+    return d<1e9?{d,q:new THREE.Vector3().lerpVectors(S[k-1],S[k],t)}:null; }
+  const xpSeen=q=>{ xpW.copy(q).sub(camera.position); const l=xpW.length(); ray.set(camera.position,xpW.normalize()); const g=groundRay(ray); return !g||g.distanceTo(camera.position)>l-25-l*.012; }; // 山の 向こうに かくれて いない か
+  // 画面の (x,y) に いちばん 近い コース。帯の 中なら 線から 遠くても その コース。いま 光って いる コースは 少し 有利に（ちらちら しない）
+  function xpCourse(x,y,R,only){ const r=renderer.domElement.getBoundingClientRect(), g=pickGround(x+r.left,y+r.top), C=[]; for(const l of xpLines()){ if(l.lift||only&&!only.has(l.id)) continue; const o=courseObj[l.id], n=xpNear(l,x,y), sub=o.c.custom||o.c.route?5:0; let s=n?n.d:1e9, sure=false; // 重なって いる 所は 公式の コースを 先に
+      if(g){ let b=1e9, k=0; const sp=o.sp; for(let i=0;i<sp.length;i++){ const e=(sp[i][0]-g[0])**2+(sp[i][1]-g[1])**2; if(e<b){ b=e; k=i; } } if(Math.sqrt(b)*M<=Math.max(o.pw.L[k],o.pw.R[k])+3){ sure=true; s=Math.min(s,R)*.5; } }
+      if(s<=R+(l.id===xp.hot?12:0)) C.push({id:l.id,s:s+sub-(l.id===xp.hot?7:0),d:s,q:n&&n.q,sure}); }
+    C.sort((a,b)=>a.s-b.s); return C.find(c=>c.sure||xpSeen(c.q))||null; }
+  function xpLift(x,y,touch){ let B=null; for(const L of LABELS){ if(!L.lift) continue; xpV.copy(L.p).project(camera); if(xpV.z>1) continue; const d=Math.hypot((xpV.x+1)/2*vw-x,(1-xpV.y)/2*vh-6-y); if(d<=(touch?22:12)&&(!B||d<B.d)) B={id:L.lift,d,badge:true}; } if(B) return B; // 番号の 丸
+    for(const l of xpLines()){ if(!l.lift) continue; const n=xpNear(l,x,y); if(n&&n.d<=(touch?15:8)&&(!B||n.d<B.d)&&xpSeen(n.q)) B={id:l.id,d:n.d}; } return B; } // 線
+  const xpBar=()=>["#areaSw","#menuBtn",".map-locate","#m3dNav","#m3dCompass"].map(q=>{ const e=box.querySelector(q)||$(q), a=e&&e.getBoundingClientRect(), r=box.getBoundingClientRect(); return a&&a.width?[a.left-r.left,a.top-r.top,a.right-r.left,a.bottom-r.top]:null; }).filter(Boolean); // 地図の 上の ボタンの 場所
+  const xpFree=()=>!ed.on&&!FR.on&&!RPL.on&&!follow&&!frTapOn&&!frPkOn&&!studio.open;
+  function xpSet(on){ on=!!on&&xpFree(); if(on===xp.on) return; xp.on=on; xp.hot=null; xp.at=null; xp.q.length=0; xpTip.hidden=true; if(on&&(anim||seq)) stopRun(); if(!on&&!ed.on) controls.paint=false; xpShow(); $("#xpBtn").setAttribute("aria-pressed",String(on)); box.classList.toggle("tracing",on);
+    hintEl.firstElementChild.textContent=on?hintXp():hintTx(false); hintEl.classList.add("gone"); if(on){ const n=store.get("xpTip",0)|0; if(n<3){ store.set("xpTip",n+1); hintShow(6000); } } }
+  // リフトを えらんだ あと：光った コースが 画面の 外なら、いまの 向きの まま ぜんぶ 入る 所まで 下がる（見えて いる ときは 動かさない）
+  function xpFit(){ if(!xp.lift||!liftObj[xp.lift]) return; const [b]=insetPx(), bar=xpBar(), out=l=>{ let n=0; for(let i=0;i<l.A.length;i+=2){ const x=l.A[i], y=l.A[i+1]; if(!(x>4&&x<vw-12&&y>30&&y<vh-b)||bar.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])) n++; } return n/(l.A.length/2); };
+    if(!xpLines().some(l=>(l.id===xp.lift||xp.lit.has(l.id))&&out(l)>.12)) return; xpFrame([].concat(...xpLines().filter(l=>l.id===xp.lift||xp.lit.has(l.id)).map(l=>l.S)),Math.atan2(camera.position.z-controls.target.z,camera.position.x-controls.target.x),b); }
+  function xpFrame(P,az,b){ const cam=new THREE.PerspectiveCamera(FOV0,camera.aspect,5,30000), pol=.98, L=58, R=vw-52, T=56, B=Math.max(T+60,vh-b-14), c=P.reduce((s,p)=>s.add(p),new THREE.Vector3()).divideScalar(P.length), v=new THREE.Vector3(); let D=2600;
+    const at=(x,y)=>{ v.set(x/vw*2-1,1-y/vh*2,.5).unproject(cam).sub(cam.position); const k=(c.y-cam.position.y)/v.y; return v.multiplyScalar(k).add(cam.position).clone(); };
+    for(let i=0;i<7;i++){ c.y=P3(c.x/M+W2,c.z/M+H2,0).y; cam.position.set(c.x+D*Math.sin(pol)*Math.cos(az),c.y+D*Math.cos(pol),c.z+D*Math.sin(pol)*Math.sin(az)); cam.lookAt(c); cam.updateMatrixWorld(); let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
+      for(const p of P){ v.copy(p).project(cam); if(v.z>1) continue; const x=(v.x+1)/2*vw, y=(1-v.y)/2*vh; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); } if(x1<x0){ D*=1.6; continue; }
+      const q=at((x0+x1)/2,Math.min(vh*2,Math.max(vh*.02,(y0+y1)/2))).sub(at((L+R)/2,(T+B)/2)); if(q.length()<9e3){ c.x+=q.x; c.z+=q.z; } D=Math.min(5800,Math.max(600,D*Math.max(.6,Math.min(1.7,Math.max((x1-x0)/(R-L),(y1-y0)/(B-T)))))); }
+    flyTo(c,D,az,pol,1000); }
+  // 光って いる コースの 名前（リフトを えらんだ とき）
+  function xpNames(){ xp.labs.forEach(L=>L.d.remove()); xp.labs=[]; if(!xp.lift) return; xp.bw=0; for(const id of xp.lit.keys()){ const o=courseObj[id]; if(!o) continue; const f=findItem(id), it=f?f.item:o.c, d=mk("","lit"), i=document.createElement("i"); i.className="lvdot "+(LVSH[it.lv]||"c"); i.style.setProperty("--c",LVC[it.lv]||"var(--acc)"); d.append(i,it.short||it.name); xp.labs.push({id,d,S:s3Of(o),k:null}); } }
+  const XPK=[[.5,.6,.4,.7,.3,.8,.2,.9,.1].map(k=>[k,0]),[1,1.3].flatMap(m=>[.5,.6,.4,.7,.3,.8,.2,.9,.1].flatMap(k=>[[k,m],[k,-m]]))]; // はじめは 線の 上、場所が ない ものは 線の 右・左
+  function xpPlace(w,h){ if(!xp.labs.length) return; if(xp.hot||!courseRoot.visible){ xp.labs.forEach(L=>{ L.d.style.opacity="0"; L.r=null; }); return; } if(xp.bw!==w||xp.bh!==h){ xp.bw=w; xp.bh=h; xp.bar=xpBar(); }
+    const [b]=insetPx(), used=xp.bar.slice(), bg=LABELS.find(L=>L.lift===xp.lift), to=q=>{ xpV.copy(q).project(camera); return [(xpV.x+1)/2*w,(1-xpV.y)/2*h]; }; if(bg){ const [x,y]=to(bg.p); used.push([x-11,y-20,x+11,y+2]); }
+    for(const K of XPK) for(const L of xp.labs){ if(K===XPK[0]){ L.r=null; if(!L.w){ L.w=L.d.offsetWidth; L.h=L.d.offsetHeight; } } if(L.r) continue;
+      for(const k of K.includes(L.k)?[L.k,...K]:K){ let [x,y]=to(L.S[Math.round((L.S.length-1)*k[0])]); x+=k[1]*(L.w/2+12); const r=[x-L.w/2-2,y-L.h/2-1,x+L.w/2+2,y+L.h/2+1]; if(xpV.z>=1||r[0]<2||r[2]>w-2||r[1]<4||r[3]>h-b-2||used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])) continue;
+        used.push(r); L.r=r; L.k=k; L.d.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; break; } }
+    xp.labs.forEach(L=>{ L.d.style.opacity=L.r?"":"0"; }); }
+  // 1コマに 1回（loop から）
+  function xpTick(){ if(xp.on&&!xpFree()) xpSet(false);
+    if(xp.q.length){ const t=performance.now(); do{ const o=courseObj[xp.q.shift()]; if(o&&xp.on){ o.make(); o.grp.visible=true; } }while(xp.q.length&&performance.now()-t<6); needDraw=true; }
+    if(xp.at&&xp.on){ const p=xp.at; xp.at=null; const c=xpCourse(p.x,p.y,p.touch?28:16); xpHot(c&&c.id); xpTipAt(p.x,p.y,p.touch); } }
+  // 指・マウス
+  const xpIds=new Set(); let xpD=null, xpWait=null, xpT=null;
+  const xpXY=e=>{ const r=renderer.domElement.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top,touch:e.pointerType!=="mouse"}; }, xpOff=()=>{ xp.at=null; xpHot(null); };
+  const xpLater=(ms,fn)=>{ clearTimeout(xp.go); xpWait=fn.undo||null; xp.go=setTimeout(()=>{ xpWait=null; if(xpFree()) fn(); },ms); };
+  box.addEventListener("pointerdown",e=>{ if(e.target!==renderer.domElement) return; if(e.isPrimary) xpIds.clear(); xpIds.add(e.pointerId); clearTimeout(xp.go); if(xpWait){ xpWait(); xpWait=null; } if(!xpFree()){ xpD=null; return; }
+    if(xpIds.size>1||e.button>0){ xpD=null; if(xp.on) xpOff(); return; } const p=xpXY(e); xpD={id:e.pointerId,x:p.x,y:p.y,t:e.timeStamp,mv:false,slide:controls.sliding()}; controls.paint=xp.on&&p.touch; if(xp.on) xp.at=p; },true);
+  box.addEventListener("pointermove",e=>{ if(e.target!==renderer.domElement){ if(xp.hot&&!xpD) xpOff(); return; } if(!xp.on&&!xpD) return; const p=xpXY(e); if(xpD&&e.pointerId===xpD.id&&!xpD.mv&&Math.hypot(p.x-xpD.x,p.y-xpD.y)>9) xpD.mv=true;
+    if(!xp.on||p.touch&&(!xpD||xpD.id!==e.pointerId)) return; if(!p.touch&&e.buttons){ if(!xpD||xpD.mv) xpOff(); return; } xp.at=p; },true);
+  box.addEventListener("pointerleave",e=>{ if(xp.on&&e.pointerType==="mouse") xpOff(); });
+  const xpUp=e=>{ xpIds.delete(e.pointerId); const D=xpD; if(!D||D.id!==e.pointerId) return; xpD=null; if(!ed.on) controls.paint=false; if(e.type!=="pointerup"||!xpFree()){ if(xp.on) xpOff(); return; }
+    const p=xpXY(e), tap=!D.mv&&!D.slide&&e.timeStamp-D.t<900, two=tap&&xpT&&e.timeStamp-xpT.t<(p.touch?330:450)&&Math.hypot(p.x-xpT.x,p.y-xpT.y)<34; xpT=tap&&!two?{t:e.timeStamp,x:p.x,y:p.y}:null; if(two){ if(xp.on) xpOff(); return; } // 2回目の タップ＝その場所へ 近づく だけ
+    const L=tap?xpLift(p.x,p.y,p.touch):null;
+    if(xp.on&&(p.touch||tap)){ xp.at=null; const c=xpCourse(p.x,p.y,p.touch?28:16); xpHot(null); if(L&&(!c||L.d<c.d||L.badge&&L.d<13)){ xpGoLift(L); return; } if(c) tapPick(c.id); return; }
+    if(!tap) return; if(L){ xpGoLift(L); return; }
+    if(xp.lift){ const l=xp.labs.find(l=>l.r&&p.x>l.r[0]-6&&p.x<l.r[2]+6&&p.y>l.r[1]-8&&p.y<l.r[3]+8), c=l||xpCourse(p.x,p.y,p.touch?24:14,xp.lit); if(c) xpLater(l||!p.touch?0:330,()=>tapPick(c.id)); } }; // 2回 タップ（その場所へ 近づく）の 1回目では えらばない
+  function xpGoLift(L){ const o=liftObj[L.id]; if(L.badge){ tapPick(L.id); xpLater(340,()=>xpFit()); return; } o.set(2); needDraw=true; const f=()=>{ tapPick(L.id); xpFit(); }; f.undo=()=>{ o.set(L.id===PAGE.selected); needDraw=true; }; xpLater(330,f); }
+  window.addEventListener("pointerup",xpUp); window.addEventListener("pointercancel",xpUp);
   // 東鉢／スカイバレイの 全体へ
   function areaView(a,ms){ if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),ms==null?1100:ms,0,azSV()); return; } } home(ms); }
@@ -11735,7 +11808,7 @@ void main(){ float b=vD.x*.5, s=0.;
   for(const el of document.querySelectorAll(".snow-light,.snow-sun,.snow-detail,.snow-camera"))el.onchange=setMountain;
   built=true; syncMountain();theme(); resize(); home(0); if(!PAGE.posterOn) introPose(); preShade(); setTimeout(seenGo,8000); // 地図を 開かない まま（ほかの 画面へ 行った）でも、山は 作って おく
   return { ready:outerReady, first:Promise.all(firstP), bd:()=>bdOn, sharp:finish, warm, start(){ if(running) return; resting=false; resize(); if(!shown){ shown=true; bdKey=""; if(!intro) home(0); } running=true; if(!FR.on&&!PAGE.selected)hintShow(5500); needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } } }, stop(){ running=false; SND.stop(); if(RPV.on) rpvCancel(true); },
-    select, unselect, areaView, pov:povGo, watch:watchGo, freeRun(k,{view,board,hideGuide}={}){
+    select, unselect, areaView, trace:()=>xpSet(!xp.on), pov:povGo, watch:watchGo, freeRun(k,{view,board,hideGuide}={}){
       if(!k) return frPkOpen();
       // 試走リンクでガイドを消しても、保存してあるルート表示の設定は維持する。
       if(hideGuide&&!FR.on){ routeMode=2; routeBtnShow(); needDraw=true; }
