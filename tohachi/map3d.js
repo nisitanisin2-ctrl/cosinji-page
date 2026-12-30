@@ -5774,7 +5774,9 @@ void main(){ float b=vD.x*.5, s=0.;
   function frameXY(list,ms,minD,az){ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9; list.forEach(([x,y])=>{ x1=Math.min(x1,x); y1=Math.min(y1,y); x2=Math.max(x2,x); y2=Math.max(y2,y); });
     const cx=(x1+x2)/2, cy=(y1+y2)/2, ext=Math.max(x2-x1,y2-y1)*M, [b,vh]=insetPx(), A=az==null?AZ:az, D=Math.min(5800,Math.max(minD||420,fitDist(ext,1-b/vh)));
     flyTo(aimAt(P3(cx,cy,0),D,A,.98),D,A,.98,ms); }
-  function home(ms){ follow=false; frameXY([[415,170],[800,380]],ms,1600); }
+  // v856：たて長の 枠（スマホ）は、ゲレンデ（東鉢の 4本と スカイバレイの 上の 3本の リフト）が 枠 いっぱいに 入る 所から（index.html の posterFit と 同じ きょり）
+  const homeD=a=>Math.max(1824,1720/a-426);
+  function home(ms){ follow=false; const a=camera.aspect; if(a>=1){ frameXY([[415,170],[800,380]],ms,1600); return; } const D=homeD(a); flyTo(aimAt(P3(686.2,254.6,0),D,AZ,.98),D,AZ,.98,ms); }
 
   // 動き：コースを滑る／リフトに乗る
   let anim=null, follow=false, lastMove=null, seq=null, replayFn=null, selT=0, seqT=0, selId=null;
@@ -10482,7 +10484,7 @@ void main(){ float b=vD.x*.5, s=0.;
   edSnowBtn.onclick=()=>{ edPhoto=!edPhoto; store.set("edPhoto",edPhoto); edSnowShow(); snowApply(edPhoto?0:1); edSnowBtn.blur(); };
   function edStart(id,tool){ if(FR.on) frStop(true);
     if(!COURSE_IDS.has(id)&&!isMy(id)) id=COURSES[0].id; edBuild();
-    ed.on=true; if(!PAGE.full3d&&innerWidth<760){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; edToolsFit(); controls.tapZoom=false;
+    ed.on=true; if(!PAGE.full3d&&(innerWidth<760||innerHeight<500)){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; edToolsFit(); controls.tapZoom=false;
     anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null;
     Object.values(liftObj).forEach(o=>o.set(false));
     Object.values(courseObj).forEach(o=>{ o.grp.visible=true; o.set(.35); }); edGroup.visible=true; edOpen(id); edTool("course"); // 雪・木・リフトの道具は やめた（保存した 雪・木・リフトは そのまま 出る）
@@ -10940,7 +10942,7 @@ void main(){ float b=vD.x*.5, s=0.;
     hereVis();
     if(pwDepth.value)pwDraw();else pwDug.value.z=0;
     if(eyeOn&&!rideChair){ const nr=fpMode()?Math.max(.2,Math.min(1,.85*eyeSnow())):1; if(Math.abs(camera.near-nr)>.02){ camera.near=nr; projUpd(); } } // 体の 目線：画面の 下の はしの 雪が near より 手前に こない ように（1m→0.2m。v783：目の 高さを 決めうちに して いて、深い ターンで 目が 雪に 近づくと 手前の 雪が 切れて 水色に 見えて いた）
-    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.92&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-180-2031/Math.min(1,a))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
+    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.6&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-(a<1?homeD(a):2211))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
     lastR=now; sky.position.copy(camera.position); if(rideChair&&ownRide.on) renderRide(); else if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); if(seen) setTimeout(seenGo,60); }
   const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
   function fpLayers(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } } // 人と 光だけ 2つめの 層にも

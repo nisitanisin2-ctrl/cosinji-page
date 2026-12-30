@@ -59,9 +59,9 @@ let bad = 0; const errs = [], w = ms => new Promise(r => setTimeout(r, ms));
     await o.ride(); await w(2200); await o.p.evaluate(() => __rp.live()); s = await o.until(q => q.rp); o.check('リプレイが 始まる', s.rp); await o.lose(); s = await o.until(q => q.ask); const T0 = (await o.st()).T; await w(400); o.check('リプレイも 画面 いっぱいの まま 止まる', s.ask && s.full && (await o.st()).T === T0);
     await o.at(.5, .15); s = await o.until(q => q.fs && !q.ask); o.check('1回 さわると もどる', s.fs && s.rp); };
   const map = async o => {
-    await o.tap('#mapFull'); let s = await o.until(q => q.fs); o.check('地図の 全画面', s.fs && s.full); await o.lose(); s = await o.until(q => !q.full); o.check('自分で もどった ときは 小さい 地図に（前と 同じ）', !s.full && !s.fs);
-    await o.tap('#mapFull'); await o.until(q => q.fs); await o.away(); await w(300); s = await o.st(); o.check('アプリを 切りかえた ときは 画面 いっぱいの まま', s.full && !s.fs && !s.ask); await o.at(.5, .5); s = await o.until(q => q.fs); o.check('地図に さわると 全画面に もどる', s.fs && s.full);
-    await o.away(); await w(300); await o.tap('#mapFull'); await w(700); s = await o.st(); o.check('「縮小」は きちんと 小さく なる', !s.full && !s.fs);
+    await o.tap('#fsBtn'); let s = await o.until(q => q.fs); o.check('地図の 全画面', s.fs && s.full); await o.lose(); s = await o.until(q => !q.full); o.check('自分で もどった ときは 小さい 地図に（前と 同じ）', !s.full && !s.fs);
+    await o.tap('#fsBtn'); await o.until(q => q.fs); await o.away(); await w(300); s = await o.st(); o.check('アプリを 切りかえた ときは 画面 いっぱいの まま', s.full && !s.fs && !s.ask); await o.at(.5, .5); s = await o.until(q => q.fs); o.check('地図に さわると 全画面に もどる', s.fs && s.full);
+    await o.away(); await w(300); await o.tap('#fsBtn'); await w(700); s = await o.st(); o.check('「縮小」は きちんと 小さく なる', !s.full && !s.fs);
     // 滑走を見る
     await o.p.evaluate(() => document.querySelector('#lvList button[data-id], .stage-side #lvList .chip').click()); await o.p.locator('.stage-map button:has-text("滑走を見る")').first().tap(); s = await o.until(q => q.btn); o.check('滑走を見る：小さい 画面では「全画面」ボタンが 出る', s.btn && !s.full);
     await o.tap('#frFull'); s = await o.until(q => q.fs && !q.btn); o.check('押すと 全画面・ボタンは 消える', s.fs && s.full && !s.btn); await o.lose(); s = await o.until(q => q.btn && !q.full); o.check('外れたら また 1回で', s.btn); await o.tap('#frFull'); s = await o.until(q => q.fs); o.check('もどる', s.fs && s.full); };
