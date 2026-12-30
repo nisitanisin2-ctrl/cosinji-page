@@ -1131,7 +1131,7 @@ small{ font-size:max(.75rem, .83em); }
 .mst-x:hover{ background:var(--panel2); }
 .mst-x svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
 
-/* 地図の 上：左上＝方位と 東鉢／スカイバレイ、右上＝メニュー、右＝拡大・縮小・回す、その 下＝いまここ */
+/* 地図の 上：左上＝方位と 東鉢／スカイバレイ、右上＝メニュー、右＝全画面・拡大・縮小（回すのは 2本指・右ドラッグ。ボタンは v859 で なくした）、その 下＝いまここ */
 #map .m3d-compass{ left:10px; top:10px; width:34px; height:34px; border:0; background:var(--mb); box-shadow:var(--msd); }
 #map .m3d-compass::before{ top:3px; margin-left:-3px; border-width:0 3px 6px; }
 #map .m3d-compass i{ margin-top:5px; font-size:.75rem; color:var(--mt); }
@@ -1145,7 +1145,7 @@ small{ font-size:max(.75rem, .83em); }
 #map .m3d-nav{ position:absolute; z-index:4; right:10px; top:56px; display:flex; flex-direction:column; padding:0; border:0; border-radius:10px; background:var(--mb); box-shadow:var(--msd); overflow:hidden; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .m3d-nav .nav-g{ display:flex; flex-direction:column; }
 #map .m3d-nav button{ width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; border-radius:0; background:transparent; color:var(--mt); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-#map .m3d-nav .nav-g button + button, #map .m3d-nav .nav-g + .nav-g, #map .m3d-nav .fsbtn + .nav-g{ border-top:1px solid var(--ml); }
+#map .m3d-nav .nav-g button + button, #map .m3d-nav .fsbtn + .nav-g{ border-top:1px solid var(--ml); }
 #map .m3d-nav button:hover{ background:#F1F5F9; }
 #map .m3d-nav button:active{ background:#E2E8F0; }
 #map .m3d-nav svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; filter:none; }
@@ -1153,7 +1153,6 @@ small{ font-size:max(.75rem, .83em); }
 #map .map3d.editing .m3d-nav{ top:164px; }
 #map .map3d.editing.edrow2 .m3d-nav{ top:218px; }
 #map .map3d.editing.edrow3 .m3d-nav{ top:266px; }
-#map .map.pov3d .m3d-nav .nav-g + .nav-g{ display:none; } /* 目線の 間は ＋－だけ */
 .m3d-gps{ position:absolute; z-index:4; right:10px; top:202px; display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:var(--mb); color:var(--ma); box-shadow:var(--msd); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .m3d-gps::before{ content:""; position:absolute; inset:-5px; border-radius:50%; }
 .m3d-gps .tx{ display:none; }
@@ -2189,8 +2188,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #map #rideTools .tx{font-size:10px}
  #map #rideTools :is(.speedbtn,.fr-x):not([hidden]){height:43px}
  #map #frCtl button[data-c]:not([hidden]){height:38px}
- #map .map.full:not(.pov3d) .m3d-nav{flex-direction:row}
- #map .map.full:not(.pov3d) .m3d-nav .nav-g{border:none}
+ #map .map.full.editing3d .m3d-nav{flex-direction:row}
+ #map .map.full.editing3d .m3d-nav .nav-g{border:none}
 }
 @media(max-height:480px) and (max-width:600px){
  #map .map.free3d:not(.rp) #rideTools{grid-template-columns:repeat(5,minmax(0,1fr));width:min(260px,calc(100% - 105px))}
@@ -2217,9 +2216,6 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #map .stage-side #lvList .lv-sub{margin-block:8px 5px}
 }
 @media(max-height:480px) and (orientation:landscape){
- #map .map.full:not(.pov3d):not(.editing3d) #m3dNav{flex-direction:row;top:54px}
- #map .map.full:not(.pov3d):not(.editing3d) #m3dNav .nav-g{flex-direction:row}
- #map .map.full:not(.pov3d):not(.editing3d) #m3dNav button{height:36px;border:0;border-left:1px solid var(--ml)}
  #map .map.full:not(.pov3d):not(.editing3d) .map-locate{flex-direction:row;top:54px}
 }
 @media(max-height:355px) and (orientation:landscape){
@@ -2300,7 +2296,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map #menuBtn{right:calc(8px + var(--er));top:calc(8px + var(--et));height:34px}
 #map .m3d-nav{right:calc(8px + var(--er));top:calc(50px + var(--et))}
 #map .m3d-nav button{width:36px;height:34px}
-#map .map:not(.free3d):not(.editing3d):not(.pov3d) .m3d-nav .fsbtn,#map .map.full.pov3d:not(.free3d):not(.editing3d) .m3d-nav .fsbtn{display:grid;width:36px;height:34px}
+#map .map:not(.free3d):not(.editing3d) .m3d-nav .fsbtn{display:grid;width:36px;height:34px} /* v859：全画面は いつも ＋－の 上（滑走を見る の 間も） */
 #map .map-locate{left:calc(8px + var(--el));top:calc(50px + var(--et));border-radius:11px}
 #map .map-locate button{width:42px;height:42px;gap:2px;font-size:10px}
 #map #m3dHint{left:calc(8px + var(--el));bottom:13px;max-width:calc(100% - 150px)}
@@ -2322,9 +2318,6 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .map.full .mst-more{display:none}
 #map .mc-act span{white-space:nowrap}
 @media(min-height:601px){ /* リフト（ボタン 3つ）：名前も ボタンも 切れない 幅に。入らない ときは 2段 */
- #map .mc-card:has(.mc-acts:not(.one,.two)){max-width:780px}
- #map .mc-card:has(.mc-acts:not(.one,.two)) #mstSel{flex-basis:390px}
- #map .mc-acts:not(.one,.two){flex-basis:340px}
 }
 #map #mcX{width:32px;height:32px;margin:0;background:transparent;color:#122f46}
 #map .mc-acts{position:static;gap:6px}
@@ -2383,12 +2376,9 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #map .mc-acts{flex-basis:250px}
  #map .mst-more,#map #mcMeta{display:none} /* 右の 一覧に 出て いる */
  #map .mc-act{font-size:12.5px}
- #map .mc-acts:not(.one,.two) .mc-act{gap:4px;padding:0 3px}
- #map .mc-acts:not(.one,.two) .mc-act svg{width:13px;height:13px}
 }
-@media(orientation:landscape) and (max-height:600px) and (max-width:620px){#map .mc-acts:not(.one,.two) .mc-act svg{display:none}}
 @media(max-height:480px) and (orientation:landscape){
- #map .map.full:not(.pov3d):not(.editing3d) :is(#m3dNav,.map-locate){top:calc(50px + var(--et))}
+ #map .map.full:not(.pov3d):not(.editing3d) .map-locate{top:calc(50px + var(--et))}
  #map .map.full .row #lvList{height:39px;margin-top:4px}
  #map .map.full .row #lvList .lv-chips{grid-template-rows:36px}
  #map .map.full .row #lvList .lv-sub{display:none}
@@ -2684,7 +2674,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
         </div>
 
         <button type="button" class="m3d-compass" id="m3dCompass" aria-label="北を上にする" title="北を上にする"><i>N</i></button>
-        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" class="fsbtn" id="fsBtn" aria-label="全画面で見る" title="全画面で見る"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg></button><span class="nav-g"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span><span class="nav-g"><button type="button" data-nav="left" aria-label="左に回す" title="左に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-nav="right" aria-label="右に回す" title="右に回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button></span></div>
+        <div class="m3d-nav" id="m3dNav" role="group" aria-label="地図の操作"><button type="button" class="fsbtn" id="fsBtn" aria-label="全画面で見る" title="全画面で見る"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg></button><span class="nav-g"><button type="button" data-nav="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-nav="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span></div>
         <div class="map-locate">
           <button type="button" id="mapReset" title="ゲレンデ全体を表示"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>全体</button>
           <button type="button" class="m3d-gps" id="gpsBtn" aria-pressed="false" aria-label="現在地を地図に表示" title="いまここ（いる 所）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg><span class="tx">現在地</span></button>
@@ -3154,7 +3144,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <section class="ht-sec" id="ht-move" aria-labelledby="ht-move-h">
       <h3 id="ht-move-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-hand"/></svg> 地図を動かす</h3>
       <div class="ht-row">
-        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>全体</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg>現在地</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg>メニュー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg>全画面</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上で <b>東鉢</b> と <b>スカイバレイ</b> を切り替えます。指でなぞって見たい場所へ移動します。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>＋ −</b> で拡大・縮小、<b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-undo"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-redo"/></svg></b> で左右に回転。方位の赤い矢印は北を指します。押すと北が上になります。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>迷ったら <b>全体</b> でゲレンデ全体に戻れます。現地で自分の位置を調べるには <button type="button" class="ht-link" data-ht="gps">現在地</button> を使います。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>地図を大きく見るには <b>全画面</b>、雪景色や航空写真の切り替えは <button type="button" class="ht-link" data-ht="btn">メニュー</button> を開きます。</span></li></ol></div>
+        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>全体</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg>現在地</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg>メニュー</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg>全画面</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上で <b>東鉢</b> と <b>スカイバレイ</b> を切り替えます。指でなぞって見たい場所へ移動します。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>＋ −</b> で拡大・縮小、2本指でひねる（マウスは右ドラッグ）と回転。方位の赤い矢印は北を指します。押すと北が上になります。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>迷ったら <b>全体</b> でゲレンデ全体に戻れます。現地で自分の位置を調べるには <button type="button" class="ht-link" data-ht="gps">現在地</button> を使います。</span></li><li><span class="ht-n" aria-hidden="true">4</span><span>地図を大きく見るには <b>全画面</b>、雪景色や航空写真の切り替えは <button type="button" class="ht-link" data-ht="btn">メニュー</button> を開きます。</span></li></ol></div>
       <div class="ht-tw"><table class="ht-tbl">
         <thead><tr><th scope="col"></th><th scope="col"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-phone"/></svg> スマホ・タブレット</th><th scope="col"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mouse"/></svg> パソコン</th></tr></thead>
         <tbody>
@@ -3174,7 +3164,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <p>一覧の下に詳しい説明とヒント、スタンプが出ます。<b>送る</b> でこのコースのリンクを共有できます。</p>
       <ul class="ht-ul">
         <li><b>初級・中級・上級</b> では、東鉢と スカイバレイ側の コースが 出ます。<b>おすすめ</b> は、ホームの「あなたの レベル」に 合う コースです。制覇した コースには <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-check"/></svg></b>。</li>
-        <li><b>道・リフト</b> には、道（初心者コース・らくらくルート など）・<b>リフト</b>・<b>エリア</b> が あります。リフトでは <b>乗車を見る</b>・<b>目線で乗る</b>・<b>上から滑る</b>。</li>
+        <li><b>道・リフト</b> には、道（初心者コース・らくらくルート など）・<b>リフト</b>・<b>エリア</b> が あります。リフトでは <b>目線で乗る</b>・<b>上から滑る</b>。</li>
         <li>地図の左の <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg> なぞる</b> を押すと、全部のコースが薄く出ます。1本指でなぞると、指の下のコースが光って名前が出て、離すとそのコースを選べます。地図は2本指で動かします。もう一度押すと終わります。</li>
         <li>地図の <b>リフト</b>（番号の丸か線）を押すと、そこから滑れるコースが全部光ります。光ったコースを押すと、そのコースを選べます。</li>
         <li><b>じぶんの コース</b>は、<button type="button" class="ht-link" data-ht="edit"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-edit"/></svg> エディター</button> で 作った コースです。</li>
@@ -3803,7 +3793,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=327f65d6"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=1e970eb6"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4074,10 +4064,10 @@ function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kin
   $("#mcName").textContent=it.name;
   $("#mcMeta").textContent=c?(c.route||!c.len?tagOf(c):`${c.custom?"約":""}${c.len.toLocaleString()}m・最大${c.max}°`):L?`${L.len.toLocaleString()}m・${L.seats||2}人乗り`:(a&&a.lv)||"";
   $("#mcCard").hidden=false;
-  const acts=$("#mcActs"), W=L?["乗車を見る","目線で乗る","上から滑る"]:["滑走を見る","","自分で滑る"]; // v745：コースの「目線で すべる」は なくした（すべる人を 見る が その 動き）
-  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="watch">${IC3.play}<span>${W[0]}</span></button>${L?`<button type="button" class="mc-act" data-act="pov">${IC3.eye}<span>${W[1]}</span></button>`:""}<button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[2]}</span></button>`
+  const acts=$("#mcActs"), W=L?["pov",IC3.eye,"目線で乗る","上から滑る"]:["watch",IC3.play,"滑走を見る","自分で滑る"]; // v745：コースの「目線で すべる」は なくした（すべる人を 見る が その 動き）。v859：リフトの「乗車を見る」も なくした（えらぶと 乗る 人は ひとりでに 動く）
+  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="${W[0]}">${W[1]}<span>${W[2]}</span></button><button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[3]}</span></button>`
     :a&&a.goMap?`<button type="button" class="mc-act pri" data-act="go"><span>${esc(a.goLabel)}</span></button>`:"";
-  acts.classList.toggle("one",!(c||L)); acts.classList.toggle("two",!!c); acts.hidden=!acts.innerHTML; actsInset();
+  acts.classList.toggle("one",!(c||L)); acts.classList.toggle("two",!!(c||L)); acts.hidden=!acts.innerHTML; actsInset();
   // くわしく：名前・送る・タグ・ひとこと・長さと 斜度・ヒント・スタンプ
   const T=[]; // [文字, 色つき（レベル）, 色]
   if(c){ T.push([tagOf(c),1,LVC[c.lv]]); if(!c.route&&c.len){ T.push([(c.custom?"約":"")+c.len.toLocaleString()+"m"]); if(c.avg) T.push(["平均 "+c.avg+"°"]); T.push(["最大 "+c.max+"°"]); } }
@@ -4133,7 +4123,7 @@ $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"
   if(k==="go"){ const a=f&&f.item; if(a&&a.goMap) select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false); return; }
   // 3D の 読みこみが まだの とき：押した ことが わかる ように（できたら 始まる）
   if(b.getAttribute("aria-busy")==="true") return; const wait=!T3D||!$("#m3dMsg").hidden; if(wait){ b.setAttribute("aria-busy","true"); toast("3Dマップを読み込んでいます。準備ができたら始まります"); }
-  load3D().finally(()=>b.removeAttribute("aria-busy")).then(T=>{ if(selected!==id) return; if(k==="watch") (f&&f.kind==="course"?T.watch():T.replay()); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
+  load3D().finally(()=>b.removeAttribute("aria-busy")).then(T=>{ if(selected!==id) return; if(k==="watch") T.watch(); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
 // 設定の ボタン（情報 → 設定）
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
