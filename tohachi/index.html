@@ -2269,15 +2269,17 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 
 /* ===== v856：3Dマップの 枠を 大きく =====
-   スマホ：地図は 画面の 端から 端まで。上の 帯は なくして（使い方は メニュー、全画面と フリーランは 地図の 上、えらんだ コースは 地図の 下の カード）、レベルと コースは 地図の 下に 低く。
+   スマホ：地図は 画面の 幅 いっぱい（まわりに 8px。角は 丸く、影で 少し 浮かせる）。上の 帯は なくして（使い方は メニュー、全画面と フリーランは 地図の 上、えらんだ コースは 地図の 下の カード）、レベルと コースは 地図の 下に 低く。
    広い 画面・横持ち：地図は 左に 画面の 高さ いっぱい、右の 列で えらぶ */
 #map{padding:0;--et:0px;--el:0px;--er:0px}
 #map .map.full{--et:max(env(safe-area-inset-top,0px),var(--edge,0px));--el:env(safe-area-inset-left,0px);--er:env(safe-area-inset-right,0px)}
 #map .stage{gap:0}
-#map .stage-map{position:relative;top:auto;padding:0;margin:0}
+#map .stage-map{position:relative;top:auto;padding:8px 8px 0;margin:0}
 #map .stage-map::after{display:none}
-#map .map{border-radius:0;box-shadow:none}
-#map .map3d{border-radius:0;height:max(260px,calc(100vh - var(--head) - var(--tabh) - 138px));height:max(260px,calc(100svh - var(--head) - var(--tabh) - 138px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
+#map .map:not(.full){border-radius:18px;box-shadow:0 1px 3px rgba(14,26,43,.2),0 3px 9px rgba(14,26,43,.16),0 12px 22px -8px rgba(14,26,43,.5)}
+#map .map:not(.full) :is(.map3d,.m3d-canvas){border-radius:18px}
+#map .map.full,#map .map.full .map3d{border-radius:0;box-shadow:none}
+#map .map3d{height:max(260px,calc(100vh - var(--head) - var(--tabh) - 151px));height:max(260px,calc(100svh - var(--head) - var(--tabh) - 151px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
 #scr-map>.wrap{padding:0}
 #map .stage-side>:not(.lvdock,.sr){margin-inline:16px}
 #map .detail{margin-top:10px}
@@ -2314,7 +2316,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .mc-act{height:41px;box-shadow:none;background:#e4eff8}
 #map .mc-card:has(.mc-acts[hidden]){padding-bottom:3px}
 /* レベルと コース（低い 2段。横に 動かす） */
-#map .lvdock.row{box-sizing:border-box;padding:7px 10px 0}
+#map .lvdock.row{box-sizing:border-box;padding:12px 10px 0}
 #map .map.full .lvdock.row{flex:none;padding:7px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:var(--bg)}
 #map .row .course-head{display:none}
 #map .row #lvTabs{padding:3px;gap:2px;border-radius:12px;background:var(--panel2)}
@@ -2335,18 +2337,17 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 /* 広い 画面と スマホの 横持ち：地図は 左、えらぶのは 右 */
 @media(min-width:900px),(orientation:landscape) and (max-height:600px) and (min-width:560px){
  #map .stage{grid-template-columns:minmax(0,1fr) clamp(228px,29vw,380px);gap:14px}
- #map .stage-map{position:sticky;top:calc(var(--head) + env(safe-area-inset-top,0px))}
+ #map .stage-map{position:sticky;top:calc(var(--head) + env(safe-area-inset-top,0px));padding:8px 0 10px 8px}
  #map .stage-side{padding:8px max(12px,env(safe-area-inset-right,0px)) 0 0}
  #map .stage-side>:not(.lvdock,.sr){margin-inline:0}
  #map .stage-side .course-head{margin:2px 2px 8px}
- #map .map3d{height:max(200px,calc(100vh - var(--head) - var(--tabh)));height:max(200px,calc(100svh - var(--head) - var(--tabh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
+ #map .map3d{height:max(200px,calc(100vh - var(--head) - var(--tabh) - 18px));height:max(200px,calc(100svh - var(--head) - var(--tabh) - 18px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
 }
 @media(min-width:900px) and (min-height:601px){
  #scr-map>.wrap{max-width:1720px;padding:12px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
  #map .stage{gap:18px}
- #map .stage-map{top:calc(var(--head) + env(safe-area-inset-top,0px) + 12px)}
+ #map .stage-map{top:calc(var(--head) + env(safe-area-inset-top,0px) + 12px);padding:0}
  #map .stage-side{padding:0}
- #map .map:not(.full) :is(.map3d,.m3d-canvas){border-radius:16px}
  #map .map3d{height:min(1100px,calc(100vh - var(--head) - var(--tabh) - 26px));height:min(1100px,calc(100svh - var(--head) - var(--tabh) - 26px))}
 }
 @media(max-width:449px){ /* 名前の 下に 長さと 斜度 */
