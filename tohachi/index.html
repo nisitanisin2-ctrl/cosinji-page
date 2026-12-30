@@ -91,6 +91,7 @@ section{ padding-block:72px 8px; }
 .mk-first{ color:var(--lv0); } .mk-beg{ color:var(--lv1); } .mk-mid{ color:var(--lv2); } .mk-adv{ color:var(--lv3); } .mk-family{ color:var(--kids); }
 
 /* ===== ヘッダー ===== */
+body{ padding-top:env(safe-area-inset-top, 0px); } /* 見出しの 帯は この 分 下に 止まる。ページの はじめが 帯の うしろに かくれない ように（ホーム画面から 開いた iPhone で、いちばん 上の ボタンが 押せなかった） */
 body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:60; background:var(--bg); }
 header.top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:50; background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:saturate(1.4) blur(12px); -webkit-backdrop-filter:saturate(1.4) blur(12px); border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 header.top .wrap{ display:flex; align-items:center; gap:12px; height:var(--head); }
@@ -2148,7 +2149,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 /* 滑っている 間は、よく 使う 操作を 手前に まとめる */
 #map #rideTools .fr-top,#map #rideTools .pb-sep{display:none}
 #map .map.free3d:not(.rp) #rideTools{
- position:absolute;z-index:7;top:calc(9px + env(safe-area-inset-top));left:calc(9px + env(safe-area-inset-left));
+ position:absolute;z-index:7;top:calc(9px + max(env(safe-area-inset-top),var(--edge,0px)));left:calc(9px + env(safe-area-inset-left));
  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
  width:min(288px,calc(100% - 116px - env(safe-area-inset-left) - env(safe-area-inset-right)));pointer-events:none
 }
@@ -2220,11 +2221,11 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 @media(min-width:740px){
  #map .map.free3d:not(.rp) #rideTools{width:min(564px,calc(100% - 154px - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-columns:repeat(10,minmax(0,1fr))}
- #map #frHelp{top:calc(82px + env(safe-area-inset-top))}
+ #map #frHelp{top:calc(82px + env(safe-area-inset-top) + var(--edge,0px))}
 }
 @media(max-height:480px){
  #map #frMini{width:85px;height:85px}
- #map #frHelp{top:calc(72px + env(safe-area-inset-top));font-size:11px;padding:5px 10px}
+ #map #frHelp{top:calc(72px + env(safe-area-inset-top) + var(--edge,0px));font-size:11px;padding:5px 10px}
  #map .map.free3d:not(.rp) #rideTools{grid-template-columns:repeat(10,minmax(0,1fr));width:min(540px,calc(100% - 115px - env(safe-area-inset-left) - env(safe-area-inset-right)));gap:3px}
  #map #rideTools .tx{font-size:10px}
  #map #rideTools :is(.speedbtn,.fr-x):not([hidden]){height:43px}
@@ -2236,7 +2237,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 @media(max-height:480px) and (max-width:600px){
  #map .map.free3d:not(.rp) #rideTools{grid-template-columns:repeat(5,minmax(0,1fr));width:min(260px,calc(100% - 105px))}
- #map .map.free3d:not(.frfold) #frHelp{top:calc(106px + env(safe-area-inset-top))}
+ #map .map.free3d:not(.frfold) #frHelp{top:calc(106px + env(safe-area-inset-top) + var(--edge,0px))}
 }
 /* 短い 画面で 文字と 地図の 操作が ぶつからない ように する */
 #map .map.full:not(.pov3d):not(.hasacts) #m3dNav #fsBtn{display:none}
@@ -3741,7 +3742,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=d29acbb6"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=88020ff7"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4067,7 +4068,9 @@ function closeCard(silent){ const was=selected; selected=null; curShow=[]; if(T3
 $("#mcX").onclick=()=>closeCard();
 $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b||!selected) return; const id=selected, f=findItem(id), k=b.dataset.act;
   if(k==="go"){ const a=f&&f.item; if(a&&a.goMap) select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false); return; }
-  load3D().then(T=>{ if(selected!==id) return; if(k==="watch") (f&&f.kind==="course"?T.watch():T.replay()); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
+  // 3D の 読みこみが まだの とき：押した ことが わかる ように（できたら 始まる）
+  if(b.getAttribute("aria-busy")==="true") return; const wait=!T3D||!$("#m3dMsg").hidden; if(wait){ b.setAttribute("aria-busy","true"); toast("3Dマップを読み込んでいます。準備ができたら始まります"); }
+  load3D().finally(()=>b.removeAttribute("aria-busy")).then(T=>{ if(selected!==id) return; if(k==="watch") (f&&f.kind==="course"?T.watch():T.replay()); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
 // 設定の ボタン（情報 → 設定）
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
@@ -4246,6 +4249,14 @@ document.addEventListener("fullscreenchange",()=>{ const fe=document.fullscreenE
   const cv=e=>fsLost&&!fs3d.run()&&!!e.target.classList&&e.target.classList.contains("m3d-canvas");
   addEventListener("touchend",e=>{ if(!e.touches.length&&cv(e)) fsBack(); },{capture:true,passive:true}); addEventListener("click",e=>{ if(cv(e)) fsBack(); },true); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&full3d&&!document.fullscreenElement) setFull3d(false); });
+//  円を 押した ままでも、ほかの 指で 地図の ボタンが 押せる ように：2本目からの 指の タップを、スマホは「クリック」に して くれない。同じ ボタンの 上で はなしたら、押した ことに する（ジャンプ・ブレーキは 自分で 指を 見て いる）
+{ const M=$(".stage-map .map"), dn=new Map(); let own=null, ownT=0;
+  M.addEventListener("pointerdown",e=>{ if(e.pointerType!=="touch"||e.isPrimary) return; const b=e.target.closest&&e.target.closest("button"); if(b&&!b.disabled&&!b.closest(".fr-actions")) dn.set(e.pointerId,[b,e.clientX,e.clientY]); },true);
+  addEventListener("pointercancel",e=>dn.delete(e.pointerId),true);
+  addEventListener("pointerup",e=>{ const d=dn.get(e.pointerId); if(!d) return; dn.delete(e.pointerId); if(Math.hypot(e.clientX-d[1],e.clientY-d[2])>24||!d[0].isConnected) return; own=d[0]; ownT=performance.now(); own.click(); },true);
+  addEventListener("click",e=>{ if(e.isTrusted&&own&&own.contains(e.target)&&performance.now()-ownT<500){ own=null; e.preventDefault(); e.stopImmediatePropagation(); } },true); } // 「クリック」も 来る スマホなら 2回に しない
+//  よこ向きの iPhone の Safari：上の 帯が かくれて いる とき、画面の いちばん 上を さわると 帯が 出る だけで、ボタンに 届かない → すべって いる 間の 上の ボタンを 少し 下げる
+if(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone){ const f=()=>document.documentElement.style.setProperty("--edge",innerWidth>innerHeight&&innerHeight>=Math.min(screen.width,screen.height)-12?"26px":"0px"); f(); addEventListener("resize",f); }
 // ===== 3Dマップの 使い方：地図の ? ・地図の 下の リンク・#howto3d で 開く。✕・Esc・もどる で 閉じる =====
 //  全画面（本物の 全画面）の ときは、その 中に 入れて 見えるように する。開いて いる 間は 後ろの ページを 動かさない
 const HT=(()=>{ const ov=$("#howto3d"), body=$("#htBody"), toc=$("#htToc"), home=ov.parentNode; let back=null, pushed=false, spyQ=0;

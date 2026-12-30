@@ -24,6 +24,9 @@ const { chromium } = require('playwright'), DIR = path.join(__dirname, '..', 'to
   ok('まわりの スキー場（氷ノ山など）は、地図と 細かい 写真の あとから ひとりでに 足される', await ext(a.g) && at('map3d.js') >= 0 && at('map3d.js') < at('img/sat3d_s.jpg') && at('img/sat3d_s.jpg') < at('img/sat3d.jpg') && at('img/sat3d.jpg') < at('img/ext/ext_h.png'), S([at('map3d.js'), at('img/sat3d_s.jpg'), at('img/sat3d.jpg'), at('img/ext/ext_h.png')]));
   ok('「軽量」と「本格」の 切り替えは ない', await a.g.evaluate(() => !document.querySelector('[data-m3dkind]') && !/地図の種類/.test(document.body.textContent)));
   const seam = await a.g.evaluate(() => __m3d.xseam()); ok('地形の つぎ目に すき間・うら返しが ない', seam.bad === 0 && seam.flip === 0, S(seam).slice(0, 200)); const pose = await a.g.evaluate(() => __m3d.camAt());
+  // 建物が 1軒ずつ ちゃんと 立って いる（v854 では、写真に 合わせた 建物を 1軒 作った ところで 組み立てが 終わり、ぜんぶ 消えて いた）
+  { const b = await a.g.evaluate(() => { const V = [], v = []; let n = 0; window.__bld.children.forEach(m => { const p = m.geometry.attributes.position; n += p.count; for (let i = 0; i < p.count; i += 3) V.push([p.getX(i), p.getZ(i)]); }); const L = __m3d.ed().a; for (const [x, y] of L) { const [X, Z] = __m3d.xy(x, y); if (V.filter(q => Math.hypot(q[0] - X, q[1] - Z) < 14).length < 12) v.push([x, y]); } return { all: L.length, none: v, n }; });
+    ok('建物が ぜんぶ 立って いる（フライングフォックス・ふもとの 宿など）', b.all >= 30 && !b.none.length && b.n > 20000, `${b.all}軒・頂点 ${b.n}${b.none.length ? '・ない ' + S(b.none) : ''}`); }
   ok('地図が 出た あとで 細かい 写真に 入れかわる', ['sat3d', 'road3d', 'cafe3d', 'near3d', 'mid3d'].every(n => a.req.includes(`img/${n}.jpg`)));
   // ながめる ときは 木を 遠くまで。すべる ときは 前と 同じ 遠さ（重く しない）
   const tf = () => a.g.waitForFunction(() => __m3d.ed().tf[0] === __m3d.ed().tf[2], null, { timeout: 20000 }).then(() => true, () => false); ok('ながめる ときは 林の 木が 遠くまで 出る', await tf());

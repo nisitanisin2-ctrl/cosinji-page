@@ -3929,7 +3929,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
       list=cells.get(key);
       const c=P3(x,y,0), F=frameAt(c.x,0,c.z,-a), ca=Math.cos(-a), sa=Math.sin(-a), hs=((x*7.13+y*3.31)%1+1)%1;
       let gmin=1e9, gmax=-1e9; for(const [u,v] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ const lx=u*L/2, lz=v*W/2, wx=c.x+lx*ca+lz*sa, wz=c.z-lx*sa+lz*ca, h=hAt(wx,wz); gmin=Math.min(gmin,h); gmax=Math.max(gmax,h); }
-      const st=bldStyle(x,y); if(st){ const n0=list.map(l=>l.length); BSTY[st](bldKit(F,L,W,gmin,gmax,list,lc,parseInt(rc.slice(1),16)||0x8a5a48)); let t=gmax+3; list.forEach((l,j)=>{ for(let i=n0[j];i<l.length;i++){ const A=l[i].attributes.position.array; for(let v=1;v<A.length;v+=3) if(A[v]>t) t=A[v]; } }); tops[bi]=t; return; } // 写真に 合わせた 建物
+      const st=bldStyle(x,y); if(st){ const n0=list.map(l=>l.length); BSTY[st](bldKit(F,L,W,gmin,gmax,list,lc,parseInt(rc.slice(1),16)||0x8a5a48)); let t=gmax+3; list.forEach((l,j)=>{ for(let i=n0[j];i<l.length;i++){ const A=l[i].attributes.position.array; for(let v=1;v<A.length;v+=3) if(A[v]>t) t=A[v]; } }); tops[bi]=t; continue; } // 写真に 合わせた 建物（この 建物だけ おわり。return に すると、のこりの 建物も ぜんぶ 出なく なる）
       const area=L*W, H=area>300?7.4:(area>110?5.8:3.4), base=gmin-.6, eave=gmax+H, wc=WALLS[Math.floor(hs*WALLS.length)], rh=W/2*Math.tan(PITCH); tops[bi]=eave+rh+.4;
       add(BX,[0,(base+eave)/2,0],[L,eave-base,W],null,wc,F);
       const nw=Math.max(1,Math.floor(L/3.2)); for(let k=0;k<(H>5?2:1);k++) for(const sd of [-1,1]) for(let w=0;w<nw;w++){ const wx=(w+.5)/nw*L-L/2; add(BX,[wx,gmax+1.6+k*2.7,sd*(W/2+.04)],[1.5,1.25,.07],null,DARK,F); } // まど
@@ -5777,14 +5777,16 @@ void main(){ float b=vD.x*.5, s=0.;
   function home(ms){ follow=false; frameXY([[415,170],[800,380]],ms,1600); }
 
   // 動き：コースを滑る／リフトに乗る
-  let anim=null, follow=false, lastMove=null, seq=null, replayFn=null;
+  let anim=null, follow=false, lastMove=null, seq=null, replayFn=null, selT=0, seqT=0, selId=null;
+  // コースや リフトを えらんだ とき：カメラが ついたら 早送りで 動かす。その前に ほかの 動き（滑走を見る・おすすめルートなど）が 始まって いたら、じゃまを しない（前は はじめから やり直しに なった）
+  const autoMove=()=>{ clearTimeout(selT); selT=setTimeout(()=>{ if(lastMove&&!anim&&!seq&&!follow&&!FR.on) lastMove(); },reduce?0:Math.max(1150,flyEnd-performance.now()+50)); };
   // いくつかの動きを続けて（リフト → コース など）。カメラは ぜんぶが入る所へ
-  function playSeq(legs){ if(FR.on) frStop(true); const pts=[];
+  function playSeq(legs){ if(FR.on) frStop(true); clearTimeout(selT); clearTimeout(seqT); const pts=[];
     legs.forEach(l=>{ if(l.lift&&liftObj[l.lift]) pts.push(liftObj[l.lift].a,liftObj[l.lift].b); (l.ski||[]).forEach(id=>{ if(courseObj[id]) pts.push(...courseObj[id].sp); }); });
     anim=null; stopRide(); endFollow(); skier.visible=rider.visible=false; replayFn=()=>playSeq(legs);
     Object.entries(liftObj).forEach(([lid,o])=>o.set(legs.some(l=>l.lift===lid)));
     if(pts.length) frameXY(pts,1100); seq={legs:legs.slice(),i:0}; needDraw=true;
-    setTimeout(nextSeq,reduce?0:Math.max(0,flyEnd-performance.now()+80)); }
+    seqT=setTimeout(nextSeq,reduce?0:Math.max(0,flyEnd-performance.now()+80)); }
   function nextSeq(){ if(!seq||anim) return; const l=seq.legs[seq.i++];
     if(!l){ seq=null; Object.entries(liftObj).forEach(([lid,o])=>o.set(lid===PAGE.selected)); needDraw=true; return; }
     if(l.lift) startRide(l.lift); else startSki(l.ski); }
@@ -10391,11 +10393,11 @@ void main(){ float b=vD.x*.5, s=0.;
     Object.entries(courseObj).forEach(([cid,o])=>{ o.grp.visible=showSet.has(cid); o.set(cid===id||!run.includes(cid)?1:.6); });
     Object.entries(liftObj).forEach(([lid,o])=>o.set(lid===id));
     LABELS.forEach(L=>{ if(L.lift) L.d.classList.toggle("on",L.lift===id); });
-    anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null; replayFn=null;
+    clearTimeout(selT); selId=id; anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null; replayFn=null;
     if(f.kind==="course"&&courseObj[id]){ const o=courseObj[id], allSp=[].concat(...run.map(c=>courseObj[c]?courseObj[c].sp:[]));
       frameXY(allSp.length?allSp:o.sp, quiet?0:1100, 0, azOf(id)); const mi=Math.floor(o.sp.length/2), mid=o.sp[mi], mid2=o.sp[Math.min(o.sp.length-1,mi+4)]; selP=P3(mid[0],mid[1],4); selP2=P3(mid2[0],mid2[1],4); selLab.textContent=f.item.name; selLab._w=0;
-      lastMove=()=>startSki(run.filter(c=>courseObj[c])); if(!quiet) setTimeout(()=>{ if(lastMove) lastMove(); },reduce?0:Math.max(1150,flyEnd-performance.now()+50)); }
-    else if(f.kind==="lift"&&liftObj[id]){ const o=liftObj[id]; frameXY([o.a,o.b],quiet?0:1100,0,azOf(id)); lastMove=()=>startRide(id); if(!quiet) setTimeout(()=>lastMove&&lastMove(),reduce?0:Math.max(1150,flyEnd-performance.now()+50)); }
+      lastMove=()=>startSki(run.filter(c=>courseObj[c])); if(!quiet) autoMove(); }
+    else if(f.kind==="lift"&&liftObj[id]){ const o=liftObj[id]; frameXY([o.a,o.b],quiet?0:1100,0,azOf(id)); lastMove=()=>startRide(id); if(!quiet) autoMove(); }
     else { lastMove=null; const ids=[...showSet].filter(c=>courseObj[c]);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),quiet?0:1100,0,azOf(id)); }
       else home(); }
@@ -11699,7 +11701,9 @@ void main(){ float b=vD.x*.5, s=0.;
     snowLabel(); vis3d(); }); // エディターの 間は 地面は エディターの まま（終わると この 見た目）
   snowLabel();
   // v745：すべる人を 見る（コース）＝ 目線で すべると 同じ（ついて いく・ガイド線・速さの ボタン）。はじめの 見る 位置は 👀 目線の 次（🎥 近く）。覚えない（🎥 で えらぶと 覚える）
-  function watchGo(){ if(replayFn){ replayFn(); return; } if(!lastMove||FR.on) return; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
+  //  いつも いま えらんで いる コースを 近くで 見る（前は「おすすめルート」を 動かした あとに 押すと、ルートを はじめから くり返す だけで、押せない ように 見えた）
+  function watchGo(){ if(FR.on) return; const id=PAGE.selected; if(id&&(id!==selId||!lastMove)) select(id,null,true); if(!lastMove) return;
+    clearTimeout(selT); replayFn=seq=null; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
   // 目線で すべる。もう 目線なら 終わる
   function povGo(){ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
     if(!lastMove){ toast("コースかリフトを選ぶと、その目線で見られます"); return; }
