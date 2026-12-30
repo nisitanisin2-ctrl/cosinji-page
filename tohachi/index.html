@@ -2618,7 +2618,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
   <div class="st-row"><span id="stGear2L">種目</span><div class="st-seg" id="stGear2" role="group" aria-labelledby="stGear2L"><button type="button" data-v="0" aria-pressed="false">スキー</button><button type="button" data-v="1" aria-pressed="false">ボード</button></div></div>
   <div class="st-row"><span id="stSexL">キャラクター</span><div class="st-seg" id="stSex" role="group" aria-labelledby="stSexL"><button type="button" data-v="0" aria-pressed="false">男性</button><button type="button" data-v="1" aria-pressed="false">女性</button></div></div>
   <label class="st-row"><span>上着の形</span><select id="stWearJ"><option value="0">標準</option><option value="4">ショート（腰まで）</option><option value="1">スリム（フードなし）</option><option value="2">ルーズ（少しゆったり）</option><option value="3">ダウン（フードなし・短め）</option><option value="5">マウンテン（縦ポケット）</option><option value="6">マウンテン 2色（下が黒）</option></select></label>
-  <label class="st-row"><span>ズボンの形</span><select id="stWearP"><option value="0">標準</option><option value="1">スリム（細め）</option><option value="2">ワイド（太め）</option><option value="3">カーゴ（ポケット・ひざ切替）</option></select></label>
+  <label class="st-row"><span>パンツの形</span><select id="stWearP"><option value="0">標準</option><option value="1">スリム（細め）</option><option value="2">ワイド（太め）</option><option value="3">カーゴ（ポケット・ひざ切替）</option></select></label>
   <div class="st-row"><span>色</span></div>
   <div class="st-parts" id="stPart" role="group" aria-label="色を変える所"></div>
   <div id="stSws"></div>
@@ -3087,7 +3087,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
       <div class="set-list rc-list" id="rcList" role="tabpanel" aria-labelledby="rcTabSki"></div>
     </div>
     <div class="btnrow"><button type="button" class="btn ghost" id="rcReset">もとの 色に もどす</button></div>
-    <p class="dsg-note">ひざは ズボン、ひじは 服と 同じ 色に なります（スノボの 肩は 紺の まま です）。いま すべって いる 人にも すぐ つきます。3Dマップの「すべりの設定」→「ウェア」でも、見本の 人を 見ながら かえられます。</p>
+    <p class="dsg-note">ひざは パンツ、ひじは 服と 同じ 色に なります（スノボの 肩は 紺の まま です）。いま すべって いる 人にも すぐ つきます。3Dマップの「すべりの設定」→「ウェア」でも、見本の 人を 見ながら かえられます。</p>
   </section>
   <section class="pwaset" id="pwaSet" aria-labelledby="pwaH">
     <p class="dsg-h" id="pwaH"><b>ホーム画面に 置く・電波が なくても 見る</b>：一度 開いた ページと 写真は この 端末に 保存され、電波の 弱い ゲレンデでも 見られます。3Dマップは 一度 開くと 保存されます。</p>
@@ -3193,7 +3193,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg></span></dt><dd><b>道具</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-swap"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> スノーボード</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-speed"/></svg></span></dt><dd><b>速さ</b>　ゆっくり → ふつう → はやい</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは基本・技術選・レース・ボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b>・<b>ウェア</b>（上着・ズボンの形と、服・ゴーグル・板などの色）の5つの見出しで変えられます。変更はこの端末に保存されます。
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg></span></dt><dd><b>設定</b>　「すべりの設定」を開きます。見本を見ながら、<b>板と雪</b>・<b>操作</b>・<b>景色</b>・<b>フォーム</b>・<b>ウェア</b>（上着・パンツの形と、服・ゴーグル・板などの色）の5つの見出しで変えられます。変更はこの端末に保存されます。
               <details class="ht-fine"><summary>フォームの詳しい調整</summary>
                 <p>よく使うつまみが先に並びます。<b>もっと細かく</b> を開くと、腕やターンの場面ごとの動きも変えられます。形は滑り方ごとに保存されます。</p>
                 <p><b>体の沈み込み</b> は、滑り全体の低さを1本で決めるつまみです。軽くすると脚が伸びて上体が起き、深くするとターンで腰が落ちて、上体・腕・足の幅・切り替えの動きも合わせて大きくなります。真ん中がその滑り方の基本の形です。</p>
@@ -3703,7 +3703,7 @@ const RC3D={def:{ski:{helmet:"#3b3e44",goggle:"#2196e8",strap:"#232529",jacket:"
   set(g,k,v){ if(!this.def[g]||!(k in this.def[g])||!this.ok(v)) return; const s=store.get("rider3d",null)||{}; (s[g]=s[g]&&typeof s[g]==="object"?s[g]:{})[k]=v.toLowerCase(); store.set("rider3d",s); },
   reset(g){ const s=store.get("rider3d",null)||{}; delete s[g]; store.set("rider3d",s); },
   // 部分 [しるし, 名前, 短い 名前]。色は いつも 先頭が もとの 色。レンズは ミラーの 色
-  parts:g=>[["helmet","ヘルメット"],["goggle","ゴーグルの レンズ","ゴーグル"],["strap","ゴーグルの わく・ベルト","わく・ベルト"],["jacket","服（上着・ひじ）","服"],["pants","ズボン（ひざ）","ズボン"],["boots","ブーツ（くつ）","ブーツ"],["gear",g==="ski"?"板（スキー）":"板（ボード）","板"]],
+  parts:g=>[["helmet","ヘルメット"],["goggle","ゴーグルの レンズ","ゴーグル"],["strap","ゴーグルの わく・ベルト","わく・ベルト"],["jacket","服（上着・ひじ）","服"],["pants","パンツ（ひざ）","パンツ"],["boots","ブーツ（くつ）","ブーツ"],["gear",g==="ski"?"板（スキー）":"板（ボード）","板"]],
   pal:[["#f1f0ec","白"],["#2b2d31","黒"],["#7e828a","グレー"],["#c64a42","赤"],["#e06a2c","オレンジ"],["#d8a33c","からし色"],["#1f8a5b","緑"],["#2f6fdb","青"],["#1d2a48","紺"]],
   lens:[["#2196e8","青"],["#14b3a0","青みどり"],["#3aa845","緑"],["#e6b01c","金"],["#ff7a2e","オレンジ"],["#e23744","赤"],["#e2559f","ピンク"],["#7a55e2","むらさき"],["#b4c0cb","銀"],["#2b2f36","黒"]],
   // v826：「ほかの 色」で 作った 色（新しい 順に 12色まで。鍵 rider3dMine）。スキー・スノボの どの 部分でも えらべる。はじめは いま 使って いる 作った 色から
@@ -3793,7 +3793,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a14b4b74"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=2c43738b"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
