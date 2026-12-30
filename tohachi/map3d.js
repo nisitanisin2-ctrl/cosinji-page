@@ -11741,7 +11741,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(k==="in") orbitTo(.55,0,null); else if(k==="out") orbitTo(1.8,0,null);
     else if(k==="tilt") orbitTo(1,0,s.phi>.45?.06:.98,650); });
   compass.onclick=()=>{ const s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)); orbitTo(1,-wrapA(s.theta),null,650); };
-  const hintXp=()=>matchMedia("(pointer: coarse)").matches?"1本指でなぞる　2本指で地図を動かす":"コースに重ねると名前　クリックで選ぶ";
+  const hintXp=()=>matchMedia("(pointer: coarse)").matches?"なぞるとコース名が出る\n離すと選択　地図は2本指":"重ねるとコース名が出る\nクリックで選択";
   const hintTx=e=>matchMedia("(pointer: coarse)").matches?(e?"上下になぞって見回す":"1本指で移動　2本指で拡大・回転"):(e?"ドラッグで見回す":"ドラッグで移動　ホイールで拡大");
   $("#m3dHint").firstElementChild.textContent=hintTx(false);
   const LOOKS=[["snow","❄ 雪","雪の 冬の 見た目"],["photo","☀ 写真","航空写真 そのまま（木・ジブ なし）"],["photoT","🌲 写真＋木","航空写真に 木・ジブ・ジャンプ台・建物"]];
@@ -11810,7 +11810,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const xpBar=()=>["#areaSw","#menuBtn",".map-locate","#m3dNav","#m3dCompass"].map(q=>{ const e=box.querySelector(q)||$(q), a=e&&e.getBoundingClientRect(), r=box.getBoundingClientRect(); return a&&a.width?[a.left-r.left,a.top-r.top,a.right-r.left,a.bottom-r.top]:null; }).filter(Boolean); // 地図の 上の ボタンの 場所
   const xpFree=()=>!ed.on&&!FR.on&&!RPL.on&&!follow&&!frTapOn&&!frPkOn&&!studio.open;
   function xpSet(on){ on=!!on&&xpFree(); if(on===xp.on) return; xp.on=on; xp.hot=null; xp.at=null; xp.q.length=0; xpTip.hidden=true; if(on&&(anim||seq)) stopRun(); if(!on&&!ed.on) controls.paint=false; xpShow(); $("#xpBtn").setAttribute("aria-pressed",String(on)); box.classList.toggle("tracing",on);
-    hintEl.firstElementChild.textContent=on?hintXp():hintTx(false); hintEl.classList.add("gone"); if(on){ const n=store.get("xpTip",0)|0; if(n<3){ store.set("xpTip",n+1); hintShow(6000); } } }
+    hintEl.firstElementChild.textContent=on?hintXp():hintTx(false); hintEl.classList.add("gone"); if(on){ const n=store.get("xpTip2",0)|0; if(n<3){ store.set("xpTip2",n+1); hintShow(6000); } } }
   // リフトを えらんだ あと：光った コースが 画面の 外なら、いまの 向きの まま ぜんぶ 入る 所まで 下がる（見えて いる ときは 動かさない）
   function xpFit(){ if(!xp.lift||!liftObj[xp.lift]) return; const [b]=insetPx(), bar=xpBar(), out=l=>{ let n=0; for(let i=0;i<l.A.length;i+=2){ const x=l.A[i], y=l.A[i+1]; if(!(x>4&&x<vw-12&&y>30&&y<vh-b)||bar.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])) n++; } return n/(l.A.length/2); };
     if(!xpLines().some(l=>(l.id===xp.lift||xp.lit.has(l.id))&&out(l)>.07)) return; xpFrame([].concat(...xpLines().filter(l=>l.id===xp.lift||xp.lit.has(l.id)).map(l=>l.S)),Math.atan2(camera.position.z-controls.target.z,camera.position.x-controls.target.x),b); }
