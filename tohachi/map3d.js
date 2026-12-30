@@ -821,7 +821,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     const cover=Math.min(Math.max(0,up-pwCover()),.05*p)*(1-q.up);
     riderM.position.y+=Math.max(up-cover-gLift,-Math.min(.62*p,gLift));
     riderM.updateMatrixWorld(true);
-    pwSpray(rP,dt);
+    pwSpray(rP,dt); pwHands(rP,dt);
   }
   // 雪の みぞの しるし（−.5〜.5、0 が 雪面）
   // 滑り跡の 高さ（その 場所の 雪の 深さ ＝ 1。みぞの 中が −）。シェーダーの pwHigh と 同じ 形。4点の 間を なめらかに つなぐ
@@ -5511,9 +5511,9 @@ void main(){ float b=vD.x*.5, s=0.;
   // 雪が 軽いほど 粉が 舞い、重いほど 低い 波に なる。粒の 上限は 画質ごとに 決めて おく（1秒に 出す 数）
   const pwFluff=[1.18,1.09,1,.62];
   const pwRates=[
-    {wave:34,dust:22,grain:900,tip:8,wake:10,size:1.2},
-    {wave:84,dust:54,grain:2700,tip:18,wake:20,size:1},
-    {wave:100,dust:64,grain:4600,tip:30,wake:32,size:.94}
+    {wave:34,dust:22,grain:900,tip:8,wake:10,size:1.2,hand:14},
+    {wave:84,dust:54,grain:2700,tip:18,wake:20,size:1,hand:36},
+    {wave:100,dust:64,grain:4600,tip:30,wake:32,size:.94,hand:46}
   ];
   function pwSpray(P,dt){
     if(dt<=0) return; const p=P.powder||0, v=P.v||0, fr=FR.on||RPL.on; PWS.dt=dt;
@@ -5590,6 +5590,21 @@ void main(){ float b=vD.x*.5, s=0.;
       }
     }
   }
+  // v860：手が 新雪に つかえた ときの 雪煙。深い ターンでは 内がわの 手が 雪の 面より 20cm ほど 下まで 入る。手袋の 下が 面に ふれたら 出はじめ、
+  //  ふれた ときに いちばん 強く（pwHd＝ならした 深さ との 差）、なでて いる 間は 細く つづく。雪は 手に 引かれて 前へ、体の 外・上へ。1コマで 進んだ ぶんに ちらして 出す（速くても とぎれない）
+  const pwHd=[0,0], pwHa=[0,0]; let pwHn=0;
+  function pwHands(P,dt){
+    if(dt<=0) return; const p=P.powder||0, v=P.v||0, G=(gear===1?RIG.B:RIG.SB).glove, rx=riderM.position.x, rz=riderM.position.z;
+    if(p<.05||v<1.5){ pwHd[0]=pwHd[1]=0; return; }
+    let h=0, lit=false; const rate=pwRates[snowDetail.value], fluff=P.pw?pwFluff[P.pw.kind]:1, R=Math.random, sp=sst(1.5,10,v)*sst(.05,.3,p);
+    for(let k=0;k<2;k++){ const e=G[k].matrixWorld.elements, x=e[12], z=e[14], g=hMesh(x,z)+pwAt(x,z), c=pwAt(x,z)>.05?sst(-.07,.07,g-e[13]):0; // c：0 さわって いない〜1 手袋が すっかり 雪の 中
+      const hit=Math.max(0,c-pwHd[k]); pwHd[k]+=(c-pwHd[k])*(1-Math.exp(-dt*5)); if(c<=0){ pwHa[k]=0; continue; }
+      const E=Math.min(1.5,sp*c*(.6+1.6*hit)); pwHa[k]+=E*rate.hand*dt; const n=pwHa[k]|0; pwHa[k]-=n; pwHn+=n; const few=Math.min(26,rate.grain/110); if(!n) continue;
+      if(!lit){ lit=true; if(!pwFx) pwFxInit(); pwLight(rx,rz); if(FR.on||RPL.on) h=FR.h; else { pwA.set(0,0,1).applyQuaternion(riderM.quaternion); h=Math.atan2(pwA.x,pwA.z); } }
+      const fx=Math.sin(h), fz=Math.cos(h), sd=(x-rx)*fz-(z-rz)*fx<0?-1:1, ox=fz*sd, oz=-fx*sd; // 体から 見て 手の ある がわ
+      for(let i=0;i<n;i++){ const b=v*dt*R(), X=x-fx*b+(R()-.5)*.08, Z=z-fz*b+(R()-.5)*.08, Y=hMesh(X,Z)+pwAt(X,Z), sf=v*(.22+.36*R()), so=.6+(.5+.13*v)*R(), su=(1+.15*v)*(.5+.8*R())*(.6+.45*E)*fluff;
+        pwEmit(i&1?2:1,X,Y+.03,Z,ox*so+fx*sf,su,oz*so+fz*sf,(.6+.6*R())*fluff,(.15+.1*R())*rate.size,(.5+.5*R())*rate.size*(.65+.35*E),.9,Y);
+        for(let j=0;j<few;j++){ const q=R(), u=v*dt*R(); pgEmit(x-fx*u+(R()-.5)*.1,Y+.01+.06*R(),z-fz*u+(R()-.5)*.1,ox*so*(.4+1.3*q)+fx*sf*(.5+.9*R())+(R()-.5)*.7,su*(.35+1.1*R()),oz*so*(.4+1.3*q)+fz*sf*(.5+.9*R())+(R()-.5)*.7,q<.22); } } } }
   // 新雪では 記録にも 残る 板の 向きと 沈みから 雪けむりを 出す。後ろに 乗る だけなら 出さない。
   function frBrakeSpray(P,dt,fx,fz,eye){
     // 入力より少し遅れて、実際に横を向いた板が雪を押す。再生にも残る角度を使う。
@@ -9906,7 +9921,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(FR.pipe){ const O=FR.pipe, q=P.wq||rpQ1.copy(riderM.quaternion), pp=FR.air?null:pipeAt(FR.x,FR.z); trkV.set(0,1,0).applyQuaternion(q);
       const w=FR.air?Math.atan2(O.ax*trkV.z-O.az*trkV.x,trkV.y):pp&&!pp.out?Math.atan(pp.gv):0; P.wq=q.premultiply(rpQ0.setFromAxisAngle(trkA.set(O.ax,0,O.az),-w)); }
     RIG.update(d,P); riderM.updateMatrixWorld(true);
-    if(P.powder&&d>0)pwSpray(P,d);
+    if(P.powder&&d>0){ pwSpray(P,d); pwHands(P,d); }
     riderShadow(riderM.position.x,riderM.position.z,A(19)); // 影（向きは 記録した まま）
     rpTracks(fl); if(d>0) rpFx(fl,d); RPL.pf=fl; RPL.v0=FR.v; }
   // v782：板を 押す 力：つづけて 見て いる 間は そのまま 進め、とんだ とき・止めた ときは 1.6秒 前から 計算しなおす
@@ -11051,7 +11066,7 @@ void main(){ float b=vD.x*.5, s=0.;
     face:(x,z)=>{ const o=[0,0,0]; hMeshN(x,z,o); const p=xPatch(x/M+W2,z/M+H2); o[3]=p&&p.mesh?p.level:0; return o; }, // 描いた 地面の 高さ・坂 2つ・外の 山の 細かさ（0＝まんなか、または 細かい 高さを まだ 読んで いない）
     pwsh:()=>{ const S=pwSheet; if(!S) return null; const a=S.mesh.geometry.attributes; return {x:S.x,z:S.z,n:S.mix.length,any:S.any,P:a.position.array,N:a.normal.array,Y:a.layer.array,L:a.lit.array}; }, // 足もとの 雪の 皮
     contact:()=>{ const p=RPL.on?RPL.P:rP; return {load:p.contact,grain:p.grain,rib:p.rib,knee:p.knee,chest:p.chest,brace:p.brace,landing:p.landing,unweight:p.unweight,mark:trackLoad(p),spray:spPts2,velocity:spVel2}; },
-    trk0:()=>frTrackReset(), spr:dt=>{ sprayTick(dt); ykTick(dt); pwFxTick(dt); }, pwq:()=>{ const kn=[0,0,0,0]; for(let o=0;o<PWN*PWZ;o+=PWZ) if(pwQ[o+6]<pwQ[o+7]) kn[pwQ[o+18]]++; if(pgB) for(let i=0,a=pgB.array;i<pgN;i++){ const t=pgT-a[i*PGZ+3]; if(t>=0&&t<Math.abs(a[i*PGZ+7])) kn[0]++; } return {n:kn[0]+kn[1]+kn[2]+kn[3],kn,out:PWS.out,w:PWS.w,st:PWS.st,ramp:PWS.ramp,inst:pwFx?pwFx.geometry.instanceCount:-1,pg:pgN}; }, pw:(x,z)=>pwAt(x,z), pwdraw:()=>{ if(pwDepth.value) pwDraw(); }, pwc:(x,z)=>{ const d=pwAt(x,z), t0=pwCutAt(x,z), nf=pwSheet?pwSheet.near.z*(1-sst(.45,pwSheet.near.w,Math.hypot(x-pwSheet.near.x,z-pwSheet.near.y))):0, t=t0<0?t0*(1-nf):t0; return {d,t,t0,h:hMesh(x,z),top:hMesh(x,z)+d+d*t,press:rP.pw?.press,up:rP.pw?.up,front:rP.pw?.front,rear:rP.pw?.rear,kind:pwKind,r:rP.powder?pwRise(rP.v,rP.powder):0,gl:gLift,sd:rP.pw?.sink||0,sv:pwSheet?pwSheet.mesh.visible:null,sx:pwSheet?pwSheet.x:null,sz:pwSheet?pwSheet.z:null,q:pwSheet?pwSheet.quality:null}; }, // しらべ用：その 場所の みぞ（t）と 見える 雪面（top）
+    trk0:()=>frTrackReset(), spr:dt=>{ sprayTick(dt); ykTick(dt); pwFxTick(dt); }, pwq:()=>{ const kn=[0,0,0,0]; for(let o=0;o<PWN*PWZ;o+=PWZ) if(pwQ[o+6]<pwQ[o+7]) kn[pwQ[o+18]]++; if(pgB) for(let i=0,a=pgB.array;i<pgN;i++){ const t=pgT-a[i*PGZ+3]; if(t>=0&&t<Math.abs(a[i*PGZ+7])) kn[0]++; } return {n:kn[0]+kn[1]+kn[2]+kn[3],kn,hand:pwHn,out:PWS.out,w:PWS.w,st:PWS.st,ramp:PWS.ramp,inst:pwFx?pwFx.geometry.instanceCount:-1,pg:pgN}; }, pw:(x,z)=>pwAt(x,z), pwdraw:()=>{ if(pwDepth.value) pwDraw(); }, pwc:(x,z)=>{ const d=pwAt(x,z), t0=pwCutAt(x,z), nf=pwSheet?pwSheet.near.z*(1-sst(.45,pwSheet.near.w,Math.hypot(x-pwSheet.near.x,z-pwSheet.near.y))):0, t=t0<0?t0*(1-nf):t0; return {d,t,t0,h:hMesh(x,z),top:hMesh(x,z)+d+d*t,press:rP.pw?.press,up:rP.pw?.up,front:rP.pw?.front,rear:rP.pw?.rear,kind:pwKind,r:rP.powder?pwRise(rP.v,rP.powder):0,gl:gLift,sd:rP.pw?.sink||0,sv:pwSheet?pwSheet.mesh.visible:null,sx:pwSheet?pwSheet.x:null,sz:pwSheet?pwSheet.z:null,q:pwSheet?pwSheet.quality:null}; }, // しらべ用：その 場所の みぞ（t）と 見える 雪面（top）
     pwr:h=>{ const r=[], c=Math.cos(h), sn=Math.sin(h), p=riderM.position; for(let o=0;o<PWN*PWZ;o+=PWZ){ if(pwQ[o+6]>=pwQ[o+7]) continue; const dx=pwQ[o]-p.x, dz=pwQ[o+2]-p.z; r.push([pwQ[o+18],+pwQ[o+6].toFixed(2),+(dx*sn+dz*c).toFixed(2),+(dx*c-dz*sn).toFixed(2),+(pwQ[o+1]-pwQ[o+15]).toFixed(2)]); } return r; }, pwk:()=>({lx:PWS.lx,ts:PWS.ts,sh:PWS.sh,n:pwNw.toArray()}),
     // 人の すがたを じかに 決める（P：かがみ・かたむき・ブレーキ など。sit：すわる）。normal：雪の 面に そろえる
     pose:o=>{ const x=o.x, z=o.z, y=hAt(x,z)+(o.dy||0); riderM.visible=true; riderM.position.set(x,y,z);
@@ -11726,7 +11741,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(k==="in") orbitTo(.55,0,null); else if(k==="out") orbitTo(1.8,0,null);
     else if(k==="tilt") orbitTo(1,0,s.phi>.45?.06:.98,650); });
   compass.onclick=()=>{ const s=new THREE.Spherical().setFromVector3(v3.copy(camera.position).sub(controls.target)); orbitTo(1,-wrapA(s.theta),null,650); };
-  const hintXp=()=>matchMedia("(pointer: coarse)").matches?"1本指でなぞる　2本指で地図を動かす":"コースに重ねると名前　クリックで選ぶ";
+  const hintXp=()=>matchMedia("(pointer: coarse)").matches?"なぞるとコース名が出る\n離すと選択　地図は2本指":"重ねるとコース名が出る\nクリックで選択";
   const hintTx=e=>matchMedia("(pointer: coarse)").matches?(e?"上下になぞって見回す":"1本指で移動　2本指で拡大・回転"):(e?"ドラッグで見回す":"ドラッグで移動　ホイールで拡大");
   $("#m3dHint").firstElementChild.textContent=hintTx(false);
   const LOOKS=[["snow","❄ 雪","雪の 冬の 見た目"],["photo","☀ 写真","航空写真 そのまま（木・ジブ なし）"],["photoT","🌲 写真＋木","航空写真に 木・ジブ・ジャンプ台・建物"]];
@@ -11795,7 +11810,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const xpBar=()=>["#areaSw","#menuBtn",".map-locate","#m3dNav","#m3dCompass"].map(q=>{ const e=box.querySelector(q)||$(q), a=e&&e.getBoundingClientRect(), r=box.getBoundingClientRect(); return a&&a.width?[a.left-r.left,a.top-r.top,a.right-r.left,a.bottom-r.top]:null; }).filter(Boolean); // 地図の 上の ボタンの 場所
   const xpFree=()=>!ed.on&&!FR.on&&!RPL.on&&!follow&&!frTapOn&&!frPkOn&&!studio.open;
   function xpSet(on){ on=!!on&&xpFree(); if(on===xp.on) return; xp.on=on; xp.hot=null; xp.at=null; xp.q.length=0; xpTip.hidden=true; if(on&&(anim||seq)) stopRun(); if(!on&&!ed.on) controls.paint=false; xpShow(); $("#xpBtn").setAttribute("aria-pressed",String(on)); box.classList.toggle("tracing",on);
-    hintEl.firstElementChild.textContent=on?hintXp():hintTx(false); hintEl.classList.add("gone"); if(on){ const n=store.get("xpTip",0)|0; if(n<3){ store.set("xpTip",n+1); hintShow(6000); } } }
+    hintEl.firstElementChild.textContent=on?hintXp():hintTx(false); hintEl.classList.add("gone"); if(on){ const n=store.get("xpTip2",0)|0; if(n<3){ store.set("xpTip2",n+1); hintShow(6000); } } }
   // リフトを えらんだ あと：光った コースが 画面の 外なら、いまの 向きの まま ぜんぶ 入る 所まで 下がる（見えて いる ときは 動かさない）
   function xpFit(){ if(!xp.lift||!liftObj[xp.lift]) return; const [b]=insetPx(), bar=xpBar(), out=l=>{ let n=0; for(let i=0;i<l.A.length;i+=2){ const x=l.A[i], y=l.A[i+1]; if(!(x>4&&x<vw-12&&y>30&&y<vh-b)||bar.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])) n++; } return n/(l.A.length/2); };
     if(!xpLines().some(l=>(l.id===xp.lift||xp.lit.has(l.id))&&out(l)>.07)) return; xpFrame([].concat(...xpLines().filter(l=>l.id===xp.lift||xp.lit.has(l.id)).map(l=>l.S)),Math.atan2(camera.position.z-controls.target.z,camera.position.x-controls.target.x),b); }
