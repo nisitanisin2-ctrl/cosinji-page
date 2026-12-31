@@ -5801,9 +5801,10 @@ void main(){ float b=vD.x*.5, s=0.;
   function frameXY(list,ms,minD,az){ let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9; list.forEach(([x,y])=>{ x1=Math.min(x1,x); y1=Math.min(y1,y); x2=Math.max(x2,x); y2=Math.max(y2,y); });
     const cx=(x1+x2)/2, cy=(y1+y2)/2, ext=Math.max(x2-x1,y2-y1)*M, [b,vh]=insetPx(), A=az==null?AZ:az, D=Math.min(5800,Math.max(minD||420,fitDist(ext,1-b/vh)));
     flyTo(aimAt(P3(cx,cy,0),D,A,.98),D,A,.98,ms); }
-  // v856：たて長の 枠（スマホ）は、ゲレンデ（東鉢の 4本と スカイバレイの 上の 3本の リフト）が 枠 いっぱいに 入る 所から（index.html の posterFit と 同じ きょり）
-  const homeD=a=>Math.max(1824,1720/a-426);
-  function home(ms){ follow=false; const a=camera.aspect; if(a>=1){ frameXY([[415,170],[800,380]],ms,1600); return; } const D=homeD(a); flyTo(aimAt(P3(686.2,254.6,0),D,AZ,.98),D,AZ,.98,ms); }
+  // 全体の ながめ。v862：利用者の 画面の 角度に 合わせた（リフトの 端 13か所から 逆算）。山頂から ふもとまで 縦に 入る 所から、細長い 枠では スカイバレイの 乗り場まで 横に 入る 所まで 下がる。
+  //  きょりを かえたら index.html の posterFit と はじめの 絵（img/start3d.webp・start3dv.webp）も そろえる
+  const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
+  function home(ms){ follow=false; const D=homeD(camera.aspect); flyTo(aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol),D,HV.az,HV.pol,ms); }
 
   // v862：はじめて 地図を 開いた とき 1回だけの 空撮（3秒 以内）。ふもとの 低い 所から 斜面に そって 山頂の 方へ 上がり、そのまま 引いて いつもの 全体の ながめで 終わる。
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
@@ -10988,7 +10989,7 @@ void main(){ float b=vD.x*.5, s=0.;
       renderer.setPixelRatio(pr);resize();
     }else{
       camIdx=el.selectedIndex;store.set("povCam",camIdx);camLabel();baseOK=false;
-      lookPitch=lookYaw=0;folZ=1;chTw=null;
+      lookPitch=lookYaw=0;folZ=folHome();chTw=null;
     }
     syncMountain();if(studio.open)stLight();needDraw=true;
   }
@@ -11033,7 +11034,7 @@ void main(){ float b=vD.x*.5, s=0.;
     if(pwDepth.value)pwDraw();else pwDug.value.z=0;
     if(eyeOn&&!rideChair){ const nr=fpMode()?Math.max(.2,Math.min(1,.85*eyeSnow())):1; if(Math.abs(camera.near-nr)>.02){ camera.near=nr; projUpd(); } } // 体の 目線：画面の 下の はしの 雪が near より 手前に こない ように（1m→0.2m。v783：目の 高さを 決めうちに して いて、深い ターンで 目が 雪に 近づくと 手前の 雪が 切れて 水色に 見えて いた）
     else if(!rideChair&&!FR.on){ const nr=spOn?1:5; if(camera.near!==nr){ camera.near=nr; projUpd(); } } // v859：滑走を見る を 外から 見る ときも フリーランと 同じ 1m から 描く（5m の ままだと、＋で 近づいた とき 手前の 雪が 直線で 切れた）
-    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.6&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-(a<1?homeD(a):2211))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
+    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.6&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-homeD(a))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
     lastR=now; sky.position.copy(camera.position); if(rideChair&&ownRide.on) renderRide(); else if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); if(seen) setTimeout(seenGo,60); }
   const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
   function fpLayers(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } } // 人と 光だけ 2つめの 層にも
@@ -11153,6 +11154,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const frontBtn=$("#frontBtn"); frontBtn.onclick=()=>{ lookHome=true; if(RPL.on) rpAdjReset(); }; // リプレイでは 動かした カメラ（角度・きょり・見える はば）も もとに
   // 速さのボタン（目線で滑っているあいだだけ出る）
   let folZ=1; // すべって いる 間の 倍率（1より 小さい＝近づく。目線は 見える はばを せまく）
+  const folHome=()=>anim&&anim.kind==="ski"&&CAMS[camIdx][0]==="near"?.5184:1; // 「滑走を見る」の はじめの 倍率。近くは ＋を 2回 押した 大きさ（1.9倍）から（v862。利用者の 画面の 大きさ）
   const CAMS=[["eye","👀 目線",.75],["near","🎥 近く",.8],["far","🚁 遠く",1],["diorama","🏔 ジオラマ",1]], povSaved=()=>Math.max(0,Math.min(3,store.get("povCam",3)|0)); let camIdx=povSaved(); // はじめは ジオラマ（v862）。見る位置と、そのときの速さ
   let eyeWas=false, chWas=false, fovGoal=FOV0;
   const wideFov=(deg,mx)=>{ const a=camera.aspect; return Math.min(mx,Math.max(FOV0,2*Math.atan(Math.tan(deg*Math.PI/180)/Math.min(1,a))*180/Math.PI)); };
@@ -11173,7 +11175,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const spBtn=$("#speedBtn"), spLabel=()=>{ icoLab(spBtn,SPEEDS[spIdx][1]); }; spLabel();
   spBtn.onclick=()=>{ spIdx=(spIdx+1)%SPEEDS.length; store.set("skiSpeed",spIdx); spLabel(); };
   const camBtn=$("#camBtn"), camLabel=()=>{ icoLab(camBtn,CAMS[camIdx][1]);syncMountain(); }; camLabel();
-  camBtn.onclick=()=>{ baseOK=false;camIdx=(camIdx+1)%CAMS.length; store.set("povCam",camIdx); camLabel(); folZ=1; needDraw=true; }; // 見る 位置を かえたら 倍率は もとに
+  camBtn.onclick=()=>{ baseOK=false;camIdx=(camIdx+1)%CAMS.length; store.set("povCam",camIdx); camLabel(); folZ=folHome(); needDraw=true; }; // 見る 位置を かえたら 倍率は もとに
   box.addEventListener("wheel",e=>{ const m=Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004);
     if(follow&&CAMS[camIdx][0]==="eye"&&(FR.on?!FR.lift:anim&&anim.kind==="ski")){ e.preventDefault(); fpZoomBy(m); return; } // 目線：見える はば（フリーランでも）
     if(chOn()){ e.preventDefault(); const A=chCur(), dv=e.shiftKey?(e.deltaY||e.deltaX):e.deltaY, k=Math.exp(Math.max(-60,Math.min(60,dv))*.004); chTw=null; if(e.shiftKey) chSetW(A.w*k); else chSetZ(A.z*k); chSave(); return; } // 追いかけ（フリーラン・リプレイ）：ホイール＝人までの きょり、Shift＋ホイール＝見える はば
@@ -11800,7 +11802,7 @@ void main(){ float b=vD.x*.5, s=0.;
   // 目線で すべる。もう 目線なら 終わる
   function povGo(){ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
     if(!lastMove){ toast("コースかリフトを選ぶと、その目線で見られます"); return; }
-    follow=true; folZ=1; lookYaw=lookPitch=0; lookHome=false; baseOK=false; lastMove();
+    follow=true; lookYaw=lookPitch=0; lookHome=false; baseOK=false; lastMove(); folZ=folHome();
     const n=store.get("lookTip",0)|0; if(n<2){ store.set("lookTip",n+1); setTimeout(()=>{ if(follow) toast(frCoarse?"1本指で見回す　「終了」で地図へ":"ドラッグで見回す　「終了」で地図へ"); },900); } }
   // v727：目線の 間は 左上に ✕（終わる）、左下に 小さな 名前の 札（すすみぐあいの 帯は 出さない）
   const runBar=$("#runBar"), runName=$("#runName"), runDot=$("#runDot"), runEnd=$("#runEnd"); let runId=0;
