@@ -18,6 +18,15 @@ const WAIT = 3000, SLOW = 1500, SOON = 500, STOP = 40e3, WEAK = 30 * 60e3;   // 
 const PREV = '?prev', MARK = SCOPE.href + '?weak';   // PREV＝1つ 前の ページ、MARK＝さいごに 遅かった 時刻（どちらも PAGES の 中）
 let weakNow = false;                                 // いま 電波が 弱い
 const late = new Map();                              // 控えを 出した あとも まだ 待って いる ページ（key → 止める 道具）
+// v875：裏での とりなおし（控えを もう 出した 絵）。返事が 来ないまま 6本 たまると、同じ サーバーへの つなぎ口が ふさがって、電波が もどっても 新しい ページを 取りに 行けない。
+//  だから、つぎに ページを 開く ときと、電波が 弱いと わかった ときは、裏の 分を やめて 口を あける（また つぎの 機会に 取る）
+const back = new Set(), stopBack = () => { for (const c of back) c.abort(); back.clear(); };
+const inBack = (req, c, then) => { const ctl = new AbortController(), net = fetch(req, { signal: ctl.signal }); back.add(ctl);
+  return { ctl, net, done: net.then(async res => { if (res && res.ok) { await c.put(req, res.clone()); if (then) await then(); } }).then(() => back.delete(ctl), () => back.delete(ctl)) }; };
+//  控えの ない 絵や プログラムは、返事が まだ 1つも 来て いない ものの うち、もう 閉じた ページの 分と 3秒より 長く 待って いる 分だけ やめる（届きはじめた ものは さいごまで 取る）
+const wait = new Map();   // 止める 道具 → { id：たのんだ ページ, t：時刻 }
+const ask = (req, e) => { const ctl = new AbortController(), end = () => wait.delete(ctl); wait.set(ctl, { id: e.clientId, t: Date.now() }); const net = fetch(req, { signal: ctl.signal }); net.then(end, end); return net; };
+const stopWait = async () => { for (const [ctl, o] of [...wait]) if (Date.now() - o.t > 3000 || !o.id || !await self.clients.get(o.id)) if (wait.delete(ctl)) ctl.abort(); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const quiet = p => p.then(() => {}, () => {});
 const plain = r => r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;   // 別の 住所へ 送られた 返事は、そのままだと ページに 使えない
@@ -63,6 +72,7 @@ async function savedPage(key) {
 
 async function networkFirst(req, u, e) {
   const key = pageKey(u), ctl = new AbortController(); let st = '';   // st＝返事の ようす（''＝まだ・ok＝さいごまで 届いた・ng＝つながらない）
+  if (req.mode === 'navigate') { stopBack(); e.waitUntil(quiet(stopWait())); }
   if (late.has(key)) { late.get(key).abort(); late.delete(key); }   // 前に 開いた ときの 返事を 待ったままだと、つぎが その うしろに ならんで、電波が もどっても 進まない
   const net = fetch(u.href, { cache: 'no-cache', credentials: 'same-origin', signal: ctl.signal }).then(plain);
   // とちゅうで 止まる ことが あるので、さいごまで 届いてから わたす
@@ -71,7 +81,7 @@ async function networkFirst(req, u, e) {
   const c = await caches.open(PAGES), hit = await savedPage(key) || (req.mode === 'navigate' ? await savedPage(SCOPE.href) : null);
   if (!hit) return net;   // はじめての ときは 待つ（届いた 所から 出す）
   const m = await c.match(MARK), weak = !!m && Date.now() - await m.text() < WEAK;
-  e.waitUntil(sleep(SLOW).then(() => { weakNow = !st; return st === 'ok' ? c.delete(MARK) : st ? 0 : c.put(MARK, new Response(String(Date.now()))); }).catch(() => {}));
+  e.waitUntil(sleep(SLOW).then(() => { weakNow = !st; if (weakNow) stopBack(); return st === 'ok' ? c.delete(MARK) : st ? 0 : c.put(MARK, new Response(String(Date.now()))); }).catch(() => {}));
   const res = await Promise.race([full.then(r => r.status < 500 ? r : null, () => null), sleep(weak ? SOON : WAIT)]);
   if (!res && !st) { weakNow = true; late.set(key, ctl); e.waitUntil(Promise.race([quiet(full), sleep(STOP)]).then(() => { ctl.abort(); if (late.get(key) === ctl) late.delete(key); })); }
   return res || hit;
@@ -79,22 +89,21 @@ async function networkFirst(req, u, e) {
 async function cacheFirst(name, req, e, own) {
   const c = await caches.open(name), hit = await c.match(req);
   if (hit) return hit;
-  const net = fetch(req).then(res => { if (res && res.ok) { const keep = res.clone(); e.waitUntil(quiet(c.put(req, keep).then(() => own && pruneOld(c, new URL(req.url))))); } return res; });
   // 新しい しるしの 絵が なかなか 来ない ときは、同じ 絵の 前の ものを 出す（大きさは ページが たしかめる。プログラムは しない）
   const old = own && !/\.js$/.test(new URL(req.url).pathname) ? await c.match(req, { ignoreSearch: true }) : null;
-  if (!old) return net;
-  e.waitUntil(quiet(net));
-  return await Promise.race([net.then(r => r.ok ? r : null, () => null), sleep(weakNow ? SOON : WAIT)]) || old;
+  if (!old) return (own ? ask(req, e) : fetch(req)).then(res => { if (res && res.ok) { const keep = res.clone(); e.waitUntil(quiet(c.put(req, keep).then(() => own && pruneOld(c, new URL(req.url))))); } return res; });
+  const b = inBack(req, c, () => pruneOld(c, new URL(req.url))); e.waitUntil(b.done);
+  const got = await Promise.race([b.net.then(r => r.ok ? r : null, () => null), sleep(weakNow ? SOON : WAIT)]);
+  if (got) back.delete(b.ctl);   // 画面に わたした 分は、とちゅうで やめない
+  return got || old;
 }
 async function pruneOld(c, u) {   // 同じ ファイルの 古い しるしを 消す
   for (const k of await c.keys(u.href, { ignoreSearch: true })) if (new URL(k.url).search !== u.search) await c.delete(k);
 }
 async function staleWhileRevalidate(name, req, e) {
   const c = await caches.open(name), hit = await c.match(req);
-  if (hit && weakNow) return hit;
-  const net = fetch(req).then(res => { if (res && res.ok) e.waitUntil(quiet(c.put(req, res.clone()))); return res; });
-  if (hit) { e.waitUntil(quiet(net)); return hit; }
-  return net;
+  if (hit) { if (!weakNow) e.waitUntil(inBack(req, c).done); return hit; }
+  return ask(req, e).then(res => { if (res && res.ok) e.waitUntil(quiet(c.put(req, res.clone()))); return res; });
 }
 
 self.addEventListener('fetch', e => {
