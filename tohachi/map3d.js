@@ -5791,7 +5791,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function home(ms){ follow=false; const a=camera.aspect; if(a>=1){ frameXY([[415,170],[800,380]],ms,1600); return; } const D=homeD(a); flyTo(aimAt(P3(686.2,254.6,0),D,AZ,.98),D,AZ,.98,ms); }
 
   // v862：はじめて 地図を 開いた とき 1回だけの 空撮（3秒 以内）。ふもとの 低い 所から 斜面に そって 山頂の 方へ 上がり、そのまま 引いて いつもの 全体の ながめで 終わる。
-  //  さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
+  //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
   const FLY={fade:.16,s:2.7,k:.56}; let fly=null; const homeC=new THREE.Vector3(1e9,0,0);
   function flyOK(){ return running&&!warming&&!reduce&&!store.get("flyIn",0)&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&camera.position.distanceTo(homeC)<5&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
   function flyIn(){ if(!flyOK()) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone"); store.set("flyIn",1);
@@ -5801,7 +5801,7 @@ void main(){ float b=vD.x*.5, s=0.;
     needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,A,B,H}; }); }
   function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
   function flyStep(dt){ if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected) return flyStop();
-    const F=fly; F.t+=dt; needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(F.t>=FLY.s) return flyStop(0);
+    const F=fly, n=performance.now(); F.t+=F.l?Math.min(.25,(n-F.l)/1000):dt; F.l=n; needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(F.t>=FLY.s) return flyStop(0);
     F.el.style.opacity=Math.max(0,1-F.t/.4); const u=F.t/FLY.s, k=FLY.k, a=u<k, w=a?k:1-k, e=a?u/k:(u-k)/w, e2=e*e, e3=e2*e, h0=2*e3-3*e2+1, h1=1-h0, g0=e3-2*e2+e, g1=e3-e2;
     const P=F.A.map((A,i)=>{ const B=F.B[i], H=F.H[i], s=i===0||i===2, m0=s?1.7*(B-A):.5*(B-A), mB=s?0:(H-A); return a?h0*A+h1*B+g0*m0+g1*mB*k:h0*B+h1*H+g0*mB*w; }); // 前後は まん中で 折りかえし、高さと 向きは 止まらずに つづく
     const g=hAny(P[0],P[2])+45; camera.position.set(P[0],Math.max(g,P[1]),P[2]); const l=Math.exp(P[5]), c=Math.cos(P[3]); controls.target.set(Math.cos(P[4])*c,Math.sin(P[3]),Math.sin(P[4])*c).multiplyScalar(l).add(camera.position); }
