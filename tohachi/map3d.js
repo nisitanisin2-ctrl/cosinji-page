@@ -528,6 +528,29 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     pwUserApply(X0,Y0,X1+1,Y1+1); pwUshow(); return [X0,Y0,X1+1,Y1+1]; }
   // 建物・パークを 変えた あと：ドラッグ中は 何度も 呼ばれるので、止まってから 1回だけ 作りなおす
   const pwLater=()=>{ if(!pwReady) return; clearTimeout(pwT); pwT=setTimeout(()=>{ pwBuild(); needDraw=true; },350); };
+  // 斜めの コースに 出る 約2m ごとの 階段を、地図を 作る ときに ならす。
+  // 縦横の 二項フィルタ（標準偏差 約3.4m）。途中の 値は、あとで 上書きする pwAuto を 借りる。
+  // 最後に 勾配を 戻し、雪の 立ち上がりは せまい ままに する。地面と 雪の 層、板も 同じ 線を 使う。
+  function pwRoundPiste(left,right){
+    const blur=(a,k,d)=>(924*a[k]+792*(a[k-d]+a[k+d])+495*(a[k-2*d]+a[k+2*d])
+      +220*(a[k-3*d]+a[k+3*d])+66*(a[k-4*d]+a[k+4*d])+12*(a[k-5*d]+a[k+5*d])+a[k-6*d]+a[k+6*d])/4096;
+    // 圧雪の 外 3マス ＋ ならす 6マスまで。遠くの 森や 山は 計算しない。
+    const x0=new Uint16Array(pwH),x1=new Uint16Array(pwH);
+    pwAuto.set(pwField);
+    for(let j=0;j<pwH;j++){
+      let lo=pwW,hi=0;
+      for(let y=Math.max(0,j-9);y<=Math.min(pwH-1,j+9);y++){lo=Math.min(lo,left[y]);hi=Math.max(hi,right[y])}
+      x0[j]=Math.max(6,lo-9);x1[j]=Math.min(pwW-6,hi+10);
+      for(let k=j*pwW+x0[j],end=j*pwW+x1[j];k<end;k++)pwAuto[k]=blur(pwField,k,1)+.5;
+    }
+    for(let j=6;j<pwH-6;j++){
+      for(let k=j*pwW+x0[j],end=j*pwW+x1[j];k<end;k++){
+        // ぼかす 前と 同じく、約 55cm で 圧雪から 新雪の 深さまで 上がる。
+        const v=(blur(pwAuto,k,pwW)-127.5)*2.36+128;
+        pwField[k]=Math.max(0,Math.min(255,v));
+      }
+    }
+  }
   function pwBuild(){
     const cv=document.createElement("canvas");cv.width=pwW;cv.height=pwH;
     const ctx=cv.getContext("2d",{willReadFrequently:true}); // 読み出す ための キャンバス（GPU から もどす 待ちが ない）
@@ -544,14 +567,18 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     }
     const pixels=ctx.getImageData(0,0,pwW,pwH).data;
     pwField.fill(255);
+    const left=new Uint16Array(pwH).fill(pwW),right=new Uint16Array(pwH);
     for(let j=1;j<pwH-1;j++)for(let i=1;i<pwW-1;i++){
       const k=j*pwW+i,x=(i-20)*.5,y=(j-20)*.5;
       if(!pixels[4*k+3]&&!onPiste(x,y))continue;
+      if(i<left[j])left[j]=i;
+      right[j]=i;
       for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){
         const r=a*a+b*b;if(r>10)continue;
         const n=k+b*pwW+a;pwField[n]=Math.min(pwField[n],r<=2?0:r<=5?70:178);
       }
     }
+    pwRoundPiste(left,right); // 駅・建物の 除雪と 手で ぬった 範囲は この あとで 反映
     pwClear();
     pwAuto.set(pwField); if(pwPA) pwUserApply(0,0,pwW,pwH); // エディターで ぬった 所が 勝つ
     if(pwSheet)pwSheet.x=Infinity;
@@ -1616,21 +1643,22 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
               h=mix(h,clamp(thickness/D,0.,1.),realLayer);
               on*=1.-clamp(hole+heap,0.,1.);
             #endif
-            float depthGain=.3+.7*smoothstep(.04,.46,D);
+            // 30cm でも 斜め上から 根元と 側面を 読み取れる ように する。
+            float depthGain=.3+.7*smoothstep(.035,.37,D);
             float sunIn=uBankSun.w*clamp(vLit.x*(1.-tShd),0.,1.), back=dot(dir,uBankSun.xy);
             // 根元の 接地影と、圧雪面に 落ちる 日影。雪が 深いほど 長く、外ほど ぼかす。
-            float toe=(1.-smoothstep(.06,.27,h))*smoothstep(-.075-.21*D-.32*px,.018,s+.52*drift);
+            float toe=(1.-smoothstep(.06,.32,h))*smoothstep(-.085-.23*D-.32*px,.018,s+.48*drift);
             float reach=D*max(0.,back)*uBankSun.z;
             float bankShade=sunIn*smoothstep(0.,.28,reach)*smoothstep(-reach-.12-px,-.35*reach,d)*(1.-smoothstep(.08,.67,h));
             // 側面は 下ほど 空の 光が 減る。上端は 光を 拾って 丸く 白く なり、上面に なじむ。
             vec4 lumps=texture2D(uRelief,(vWxz+dir*D*h)*1.23);
             float folds=closeUp*(.40*(crumb.b-.5)+.27*(lumps.b-.5)+.17*dot(roll.rg-.5,dir));
             float rise=clamp(h+(drift+folds)*3.2*h*(1.-h),0.,1.);
-            float face=smoothstep(.02,.20,rise)*(1.-smoothstep(.50,.83,rise));
+            float face=smoothstep(.025,.23,rise)*(1.-smoothstep(.53,.88,rise));
             float lip=smoothstep(.59,.87,rise)*(1.-smoothstep(.68*width,1.32*width+.24,d));
-            float occlusion=depthGain*(.425*toe+.19*bankShade+face*(.19+.084*sunIn*back+.29*drift));
+            float occlusion=depthGain*(.425*toe+.19*bankShade+face*(.216+.066*sunIn*back+.26*drift));
             float scatter=dot((crumb.rg-.5)*.17+(lumps.rg-.5)*.155,dir+.45*uBankSun.xy)*closeUp;
-            float light=depthGain*(.216*lip+(face+.45*toe+.37*lip)*(scatter+folds*.31));
+            float light=depthGain*(.164*lip+(face+.45*toe+.37*lip)*(scatter+folds*.31));
             #ifndef POWDER_SURFACE
               // 圧雪面の 根元だけに 小さな 雪の かけら。遠くの 白い 点滅を 防ぐ。
               float pile=smoothstep(-.1-D,-.025,d)*(1.-smoothstep(0.,.11,d))*(1.-smoothstep(9.,22.,dist));
