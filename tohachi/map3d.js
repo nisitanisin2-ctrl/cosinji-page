@@ -5,7 +5,7 @@
    中身を かえたら node tests/tohachi-imgver.js --write で しるしを 書きなおす */
 window.tohachi3D=function(PAGE){
 "use strict";
-const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D}=PAGE;
+const {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,inPreview}=PAGE;
 // 地図のように動かす：
 //  1本指・左ドラッグ＝移動（地面をつかんで動かす。はなすと少しすべる）
 //  2本指＝ピンチで拡大・縮小、ひねって回転（どちらも指の間を中心に）、2本指をそろえて上下＝傾き
@@ -5905,11 +5905,11 @@ void main(){ float b=vD.x*.5, s=0.;
   const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
   function home(ms){ follow=false; const D=homeD(camera.aspect); flyTo(aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol),D,HV.az,HV.pol,ms); }
 
-  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（5秒 以内）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
+  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（5秒 以内）。v863：アーティファクトの 中では、見て たしかめられる ように ページを 開くたびに 1回。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
   //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がって、一気に 遠くへ 離れ、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望）。a・b＝山頂に 着く 時・いちばん 離れる 時（秒）
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
   const FLY={fade:.14,s:4.6,a:2.9,b:3.9,far:1.3,via:[645,215]}; let fly=null; const homeC=new THREE.Vector3(1e9,0,0);
-  function flyOK(){ return running&&!warming&&!reduce&&!store.get("flyIn",0)&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&camera.position.distanceTo(homeC)<5&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
+  function flyOK(){ return running&&!warming&&!reduce&&(inPreview||!store.get("flyIn",0))&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&camera.position.distanceTo(homeC)<5&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
   function flyIn(){ if(!flyOK()) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone"); store.set("flyIn",1);
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,h,up)=>{ const p=P3(x,y,0); p.y=h.y+up; return p; }, pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
