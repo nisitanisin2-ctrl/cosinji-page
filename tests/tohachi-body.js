@@ -19,7 +19,7 @@ catch (_) { try { ({ chromium } = require('playwright')); } catch (__) { console
 
 const STYLE = { 基本: 2, 技術選: 3, レース: 7, ボーゲン: 11 };   // 滑り方の 番号（armNo）
 // 場面：slope＝坂の 急さ（°。画面の 山は 本当の 1.35倍 急なので、48° が 本当の 40° くらい）・v＝はじめの 速さ（m/秒）・T＝片がわの ターンの 秒（0＝まっすぐ）・sec＝秒・snow＝新雪（cm）
-//   bump・wave＝でこぼこの 高さと 間かく（m）、gully＝＋は 沢・−は 尾根（横へ 1m で 何m 上がるか）、up＝その 先で 登りに かわる 所（m）、fy＝前（＋）・うしろ（−）、jump・trick・down＝とぶ・技・転ぶ 秒
+//   bump・wave＝でこぼこの 高さと 間かく（m）、gully＝＋は 沢・−は 尾根（横へ 1m で 何m 上がるか）、up＝その 先で 登りに かわる 所（m）、fy＝前（＋）・うしろ（−）、jump・trick・down＝とぶ・技・転ぶ 秒（支柱に 当たる ふつうの 転び。木の 転びは v874〜 みじかく、tohachi-treerun.js で 見る）
 const all = ['基本', '技術選', 'レース', 'ボーゲン'], SCENES = {
   form: { ゆるい坂: { on: all, slope: 16, v: 11, T: 1.3, sec: 6 }, 急な坂: { on: all, slope: 30, v: 14, T: 1.2, sec: 6 }, でこぼこ: { on: all, slope: 22, v: 12, T: 1.1, bump: .35, wave: 11, sec: 5 }, 新雪: { on: all, snow: 40, slope: 28, v: 11, T: 1.3, sec: 6 },
     まっすぐ: { on: ['基本'], slope: 18, v: 12, T: 0, sec: 3 }, 出だし: { on: ['基本'], slope: 3, v: 0, T: 0, sec: 5 }, しゃがむ: { on: ['基本'], slope: 20, v: 14, T: 1.2, fy: 1, sec: 4 }, 止まる: { on: ['基本'], slope: 20, v: 14, T: 0, fy: -1, sec: 4 }, とぶ: { on: ['基本'], slope: 24, v: 15, T: 1.2, jump: [1, 3.2], trick: 3.45, sec: 5.5 }, 転ぶ: { on: ['基本'], slope: 20, v: 12, T: 1.2, down: 1.2, sec: 5 } },
@@ -64,7 +64,7 @@ function ride(o) {   // 1コマごとに [20の 向き（x,y,z）…, x, z, 向�
   const log = [], at = (a, t) => [].concat(a || []).some(q => Math.abs(q - t) < .005); let sg = 1, lt = -(o.T || 1) / 2, sx = 0;
   for (let i = 1; i <= Math.round(o.sec * 60); i++) { const t = i / 60, dw = wrap(fall(F.x, F.z) - F.h);
     if (o.T) { if (t - lt > o.T - 1e-6 || (t - lt > .35 && Math.abs(dw) > 1.4 && Math.sign(dw) === sg)) { sg = -sg; lt = t; } sx += (sg * .95 - sx) * (1 - Math.exp(-22 / 60)); }                               // 谷から はなれすぎたら はやめに 押しかえる
-    F.sx = Math.abs(sx) < .02 ? 0 : sx; F.sy = o.fy || 0; if (at(o.jump, t)) G.jump(1); if (at(o.trick, t)) G.trick(); if (at(o.down, t)) G.crash(['tree', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]); if (!o.down) F.crash = null; step(); log.push(read()); if (o.cloth) clo.push(cloth()); }
+    F.sx = Math.abs(sx) < .02 ? 0 : sx; F.sy = o.fy || 0; if (at(o.jump, t)) G.jump(1); if (at(o.trick, t)) G.trick(); if (at(o.down, t)) G.crash(['pole', F.x + Math.sin(F.h) * 1.2, F.z + Math.cos(F.h) * 1.2, .3]); if (!o.down) F.crash = null; step(); log.push(read()); if (o.cloth) clo.push(cloth()); }
   const res = { log, cloth: clo }; if (o.rec) { const P = window.__rp, C = P.fromRec(); res.rep = []; if (C && P.open(C) !== false) { P.seek(0); P.RPL.play = true; for (let i = 0; i < o.sec * 60 && P.RPL.T < C.dur - .05; i++) { step(); const r = read(); r[r.length - 1] = P.RPL.T + C.t0; res.rep.push(r); } P.close(); } }
   window.__pl = null; return res;
 }
