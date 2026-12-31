@@ -128,9 +128,24 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
       await tap('.pl-bar [data-place=list]');
     }
     await place('cat-food');
-    for (const id of ['fox', 'sv1', 'sv3']) assert.equal(await page.locator('.pl-dialog [data-place=info-' + id + ']').count(), 1);
+    for (const id of ['fox', 'silver', 'chisato', 'mamapapa', 'sv1', 'sv3']) assert.equal(await page.locator('.pl-dialog [data-place=info-' + id + ']').count(), 1);
+    for (const [id, phone, label] of [['chisato', '079-667-8029', 'ちさと山荘'], ['mamapapa', '079-667-8243', '4号乗り場が目印']]) {
+      await place('info-' + id);
+      assert.equal(await page.locator('.pl-dialog a[href^="tel:"]').getAttribute('href'), 'tel:' + phone);
+      await place('map-' + id);
+      const pin = '.pl-pin.pl-food:first-child[data-place="info-' + id + '"]';
+      await visible(pin);
+      assert.equal(await page.innerText(pin), label);
+      assert.equal(await page.locator('.pl-pin.pl-spot').count(), id === 'chisato' ? 1 : 0);
+      assert.equal(await page.locator('.pl-bar [aria-pressed=true]').getAttribute('data-place'), id === 'chisato' ? 'look-snow' : 'look-photo');
+      await tap('.pl-bar [data-place=list]');
+    }
     await place('close');
     await tap('.pl-bar [data-place=off]');
+    await page.goto(origin + '/tohachi/?dbg3d&meals#food', { waitUntil: 'domcontentloaded' });
+    await visible('.pl-dialog[open] [data-place=cat-food][aria-pressed=true]');
+    assert.deepEqual(await page.locator('.pl-group-list h3').allTextContents(), ['東鉢の食事処', 'スカイバレイの食事処']);
+    assert.equal(await page.evaluate(() => window.calls), 0);
     assert.deepEqual(errors, []);
     console.log('✓ センターDの難所、施設と航空写真の切り替え、トイレの3D表示と食事の一覧');
   } finally { await browser.close(); srv.close(); }
