@@ -63,6 +63,22 @@ function folds([x, y]) {
 
 // 新雪の 地図の 値（0 圧雪〜1 新雪。.42 が 盛り上がりの 境目の 線）
 const val = () => { const M = __m3d, f = M.pwfa(), W = 1940, o = M.xy(0, 0), m = M.xy(1, 0)[0] - o[0]; window.__val = (x, z) => { const u = (x - o[0]) / m * 2 + 20, v = (z - o[1]) / m * 2 + 20, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > W - 2 || j > 998) return 1; const n = j * W + i, a = u - i, b = v - j; return ((1 - b) * ((1 - a) * f[n] + a * f[n + 1]) + b * ((1 - a) * f[n + W] + a * f[n + W + 1])) / 255; }; };
+// センターDの 斜めの 直線。南へ 1m ずつ、ふちが 前後の 中点から どれだけ 折れるかを 調べる。
+// 単に 広く ぼかしても 合格しない ように、深さが 0→100% に なる はばも 調べる。
+function centerDBank() {
+  const toe = [], width = [];
+  for (let z = 105; z <= 155; z++) {
+    const at = level => {
+      let a = 686 + (z - 110) * .5 - 6, b = a + 12; // 西が 新雪、東が 圧雪
+      if (__val(a, z) < level || __val(b, z) > level) return NaN;
+      for (let i = 0; i < 13; i++) { const x = (a + b) / 2; if (__val(x, z) < level) b = x; else a = x; }
+      return (a + b) / 2;
+    };
+    const x = at(.42); toe.push(x); width.push(x - at(.56));
+  }
+  const bends = toe.slice(1, -1).map((x, i) => Math.abs(x - (toe[i] + toe[i + 2]) / 2));
+  return { bend: Math.max(...bends), min: Math.min(...width), max: Math.max(...width) };
+}
 // ⑥の 場所：地図から、圧雪との 境目を 決まった 順に n か所 えらぶ（m）
 function edges(n) {
   const M = __m3d, fld = M.pwfa(), W = 1940, H = 1000, o = M.xy(0, 0), m = M.xy(1, 0)[0] - o[0], at = (i, j) => [o[0] + (i - 20) / 2 * m, o[1] + (j - 20) / 2 * m], out = []; let sd = 7;
@@ -109,7 +125,7 @@ async function gaps() {
   const spots = { まんなか: [30, 204], カフェテリア: [560, 200], 下山道: [720, 60], 氷ノ山: [...OUT, 1] }, box = { まんなか: [30, 200, 60, 230], カフェテリア: [500, 190, 530, 220], 盛り上がり: [532, 222, 537, 227], 下山道: [710, 40, 740, 70], ワカバ: [645, 145, 670, 170], ハーフパイプ: [592, 94, 630, 118] };
   const seg = { カフェテリアの西: [496, 184, 496, 376], カフェテリアの東: [800, 184, 800, 376], カフェテリアの北: [496, 184, 700, 184], カフェテリアの南: [496, 376, 800, 376], 下山道の西: [700, 32, 700, 140], 下山道の北: [700, 32, 916, 32], 下山道の南: [800, 174, 916, 174], ワカバの西: [640, 140, 640, 184], ハーフパイプの西: [590, 92, 590, 120], ハーフパイプの東: [632, 92, 632, 120], ハーフパイプの北: [590, 92, 632, 92] };
   const draw = async (at, view) => { const p = await open({ draw: true }), e = p.page.evaluate.bind(p.page); await e(tools); await e(stand, at); const r = await e(crease, [at[0], at[1], ...view]); await p.close(); return r; };
-  const step = q => async () => { const p = await T.open({ snow: [15, 40, 50][q], ls: { ...LS, mountainDetail: q } }), e = p.page.evaluate.bind(p.page); await e(tools); await e(val); const L = await e(edges, 25), r = await e(foot, L); await p.close(); return { q, at: L.length, ...r }; };
+  const step = q => async () => { const p = await T.open({ snow: [15, 40, 50][q], ls: { ...LS, mountainDetail: q } }), e = p.page.evaluate.bind(p.page); await e(tools); await e(val); const bank = await e(centerDBank), L = await e(edges, 25), r = await e(foot, L); await p.close(); return { q, bank, at: L.length, ...r }; };
   const [near, far, a, b, hole, ...feet] = await B.many([
     async () => { const p = await open(), e = p.page.evaluate.bind(p.page), r = { sheet: {} }; await e(tools); for (const [k, at] of Object.entries(spots)) { await e(stand, at); r.sheet[k] = await e(sheet); } r.walk = await e(walk, box); r.seam = await e(seams, seg); r.h = await e(L => L.map(([x, y]) => { const q = __m3d.xy(x + .3, y + .2); return Math.round(__m3d.face(q[0], q[1])[0] * 100); }), HGT); await p.close(); return r; },
     async () => { const p = await open(), e = p.page.evaluate.bind(p.page); await e(tools); const lv = await e(stand, [...OUT, 1]), r = { lv, fold: await e(folds, OUT), walk: await e(walk, { 氷ノ山: [OUT[0] - 12, OUT[1] - 12, OUT[0] + 12, OUT[1] + 12] }) }; await p.close(); return r; },
@@ -131,6 +147,8 @@ async function gaps() {
   ok('外の 山の かたまりの 間に すき間・うら返しが ない', !far.fold.bad && !far.fold.flip);
   { const w = Math.max(...HGT.map(([, , h], i) => Math.abs(h - near.h[i]))); ok('まんなか（コースの ある 所）の 高さは もとの まま', w <= 2, `${HGT.length}か所で ちがい ${w}cm`); }
   { const k = q => ['軽量・15cm', '標準・40cm', '高画質・50cm'][q.q]; if (V) for (const q of feet) console.log('   ', k(q), S(q));
+    ok('センターDの 新雪の ふちに 階段が ない（前は 52cm）', feet.every(({ bank }) => bank.bend < .1), `いちばん 大きくて ${f(100 * Math.max(...feet.map(q => q.bank.bend)))}cm`);
+    ok('ふちを ならしても 雪の 立ち上がりは せまい', feet.every(({ bank }) => bank.min > .25 && bank.max < .95));
     ok('盛り上がりの 足もとが 地面から うかない（前は いちばん 大きい 所で 64〜77cm）', feet.every(q => q.at === 25 && q.n > 2e4 && q.up[1] < 0 && q.up[2] < 10), feet.map(q => `${k(q)} 99% ${f(q.up[1])}cm・いちばん 大きくて ${f(q.up[2])}cm`).join('／'));
     ok('足もとは 境目の 線の 上（圧雪の 滑り跡を かくさない）', feet.every(q => q.off[1] < .04), feet.map(q => `${k(q)} ${f(q.off[1], 3)}`).join('・')); }
   if (V) { const fs = require('fs'), d = process.argv[process.argv.indexOf('--v') + 1]; if (d) hole.url.forEach((u, i) => fs.writeFileSync(`${d}/foot${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); }
