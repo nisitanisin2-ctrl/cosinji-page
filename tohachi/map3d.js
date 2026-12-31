@@ -1097,6 +1097,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
         if(P)for(const k of P)tree(treeArr[3*k],treeArr[3*k+1],treeArr[3*k+2]);
       }
     if(XT.n)xtEach(cx,cz,r,k=>{tree(XT.x[k],XT.y[k],XT.s[k])});
+    brEach(cx,cz,r,i=>{const t=brTrunk(i);tree(t[0],t[1],.4*BR.s[i])});
   }
   function pwWell(x,z){
     const S=pwSheet,u=(x-S.x)*3+144,v=(z-S.z)*3+144;
@@ -1522,7 +1523,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform sampler2D uSunSh;\nuniform vec4 uSunBox;\nuniform vec2 uSunN;\nuniform float uSunW;\nfloat sunLx(float b,vec2 p){ if(uSunW>.5) return b; vec2 g=(p-uSunBox.xy)*uSunBox.z; if(g.x<0.||g.y<0.||g.x>uSunN.x-1.||g.y>uSunN.y-1.) return 1.; return texture2D(uSunSh,(g+.5)/uSunN).r; }\nuniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vLit.x=sunLx(lit.x,transformed.xz); vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform sampler2D uClods;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n" + `
+    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform sampler2D uClods;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform vec4 uTBox;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n" + `
     // こぼれた 雪。模様（snowClods）を 地面に 固定して 読む。many が 多い 所ほど たくさん 出る。
     // xy＝面の 向き、z＝日が 当たらない 側に 落ちる 影、w＝粒の 見える 割合。size＝模様の 大きさの 倍率。
     vec4 snowClod(vec2 p,float many,vec2 ax,vec2 ay,float size){
@@ -1562,7 +1563,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       float open=max(smoothstep(.09,.24,l)*(1.-smoothstep(.06,.16,gr)),fl*.85)*(1.-sea);
       float lcF=0.;
       if(uLandOn>.5){ vec2 q2=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); float fz=texture2D(uLand,q2*uLmap).r, ed=min(min(vWxz.x-uFad.x,uFad.z-vWxz.x),min(vWxz.y-uFad.y,uFad.w-vWxz.y)), wl=smoothstep(30.,300.,ed), lc=smoothstep(.34,.66,fz+(brush.b-.5)*.55);
-        open=mix(open,max((1.-lc)*(1.-sea),open*.7),wl); lcF=lc*wl; tShd=texture2D(uTSh,q2*uLmap).r*uTShOn*uSnow; }
+        open=mix(open,max((1.-lc)*(1.-sea),open*.7),wl); lcF=lc*wl; tShd=texture2D(uTSh,uTBox.z>0.?(vWxz-uTBox.xy)*uTBox.zw:q2*uLmap).r*uTShOn*uSnow; }
       if(uMaskOn>.5){ vec2 q=vec2((vWxz.x-uOwn.x)/(uOwn.z-uOwn.x),(vWxz.y-uOwn.y)/(uOwn.w-uOwn.y)); open=max(open,texture2D(uMask,vec2((q.x*(uMsz.x-1.)+.5)/uMsz.x,1.-(q.y*(uMsz.y-1.)+.5)/uMsz.y)).a*(1.-sea)); }
       // ゲレンデ（圧雪）：明るく なめらか。圧雪車の レーン（6.72m）と 細かい すじ。ゲレンデの外は 少し青く、新雪の むら
       float pst=lanes.r*(1.-sea);
@@ -1780,7 +1781,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
   const FORT=FOR?FOR.slice():null, landTex=FOR?new THREE.DataTexture(FORT,FW,FH,THREE.RedFormat):null; // 雪の色わけ用（ゲレンデで木を立てなかった所は 雪に）
   if(landTex){ landTex.minFilter=landTex.magFilter=THREE.LinearFilter; landTex.needsUpdate=true; } // 林と 雪の さかいを なめらかに
   const CANT=new Uint8Array(FW*FH), canTex=canU.value=new THREE.DataTexture(CANT,FW,FH,THREE.RedFormat); canTex.minFilter=canTex.magFilter=THREE.LinearFilter; canTex.needsUpdate=true; // 木の こみぐあい（遠くから 見た 林の 濃さ）
-  const innerU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(IX0,IZ0,IX1,IZ1)},uFad:{value:new THREE.Vector4(IX0,IZ0,IX1,IZ1)},uBlend:{value:170},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:maskTex},uMaskOn:{value:1},uMsz:{value:new THREE.Vector2(gw,gh)},uLand:{value:landTex||blankTex},uLandOn:{value:landTex?1:0},uLmap:{value:new THREE.Vector2(918/920,478/480)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
+  const innerU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(IX0,IZ0,IX1,IZ1)},uFad:{value:new THREE.Vector4(IX0,IZ0,IX1,IZ1)},uBlend:{value:170},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:maskTex},uMaskOn:{value:1},uMsz:{value:new THREE.Vector2(gw,gh)},uLand:{value:landTex||blankTex},uLandOn:{value:landTex?1:0},uLmap:{value:new THREE.Vector2(918/920,478/480)},uTSh:{value:blankTex},uTShOn:{value:0},uTBox:{value:new THREE.Vector4()},uPiste:{value:blankTex},uPisteOn:{value:0}};
   const baseMat=winterMat(tex,innerU);
   // 走行判定と同じ対角線で三角形を分割。東端の延長は周辺の山につなぐ。
   // 高密度の雪面は頂点・法線を全区画で共有し、区画ごとに索引だけを切り替える。
@@ -2012,7 +2013,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     camera.updateMatrixWorld(); mPVD.multiplyMatrices(camera.projectionMatrix,mInvD.copy(camera.matrixWorld).invert()); frusD.setFromProjectionMatrix(mPVD);
     const ALL=XC.length&&extBase&&extBase.visible?chunks.concat(XC):chunks; // まわりの かたまりも（写真が 出てから）
     for(const c of ALL){ c.d=c.box.distanceToPoint(camera.position); c.vis=frusD.intersectsBox(c.box); if(c.det&&c.d>DROP) dropDetail(c); }
-    if(ALL!==chunks) xcLod(); if(XT.n) xtUpd(frusD);
+    if(ALL!==chunks) xcLod(); if(XT.n) xtUpd(frusD); if(EXTon) brWake();
     if(EXTon&&!xtReq){ const p=FR.on?FR:controls.target, mx=p.x/M+W2, my=p.z/M+H2, m=25; if(mx<m||my<m||mx>G.w-2-m||my>G.h-2-m) xtLoad(); } // 東鉢の はし（約100m）まで 来たら
     const cp=camera.position;
     for(const c of AF.chunks){ const d=c.box.isEmpty()?1e9:c.box.distanceToPoint(cp), v=show3d()&&d<tfU.value&&frusD.intersectsBox(c.box);
@@ -2109,6 +2110,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       }
     }
     cv.width=cv.height=1;
+    brAdd(c,H,w); // ツリーランの 起伏（v869）
     c.heights=H;c.width=w;
   }
   async function xRequest(c){
@@ -2380,7 +2382,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     return [r(0,w-1).map(i=>v(i,0)),r(0,h-1).map(j=>v(w-1,j)),r(w-1,0).map(i=>v(i,h-1)),r(h-1,0).map(j=>v(0,j))]; }
   // かたまりを 作る・林と 木を 読む・名前
   function extBuild(LN,nearTex){ const R=new THREE.Vector4(BB.x0,BB.z0,BB.x1,BB.z1);
-    const U={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:R},uFad:{value:R.clone()},uBlend:{value:1},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
+    const U={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:R},uFad:{value:R.clone()},uBlend:{value:1},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uTBox:{value:new THREE.Vector4()},uPiste:{value:blankTex},uPisteOn:{value:0}};
     extBase=winterMat(nearTex,U); extBase.visible=false; // 近くの 写真が 出たら 見せる
     for(let b=0;b<xcRows.length-1;b++) for(let a=0;a<xcCols.length-1;a++){ if((b===2||b===3)&&a>=3) continue; // まんなかは のぞく
       const x0=xcCols[a], x1=xcCols[a+1], y0=xcRows[b], y1=xcRows[b+1], c={x0,y0,x1,y1,i0:(x0-BXo.x)/2,i1:(x1-BXo.x)/2,j0:(y0-BXo.y)/2,j1:(y1-BXo.y)/2,L:LN,g:{},s:0,url:`img/ext/d17/${a}_${b}.jpg`,base:extBase,U,det:null,loading:false,failed:false,d:1e9,vis:false};
@@ -2391,7 +2393,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       c.box=new THREE.Box3(new THREE.Vector3((x0-W2)*M,(lo-hmin)*EX,(y0-H2)*M),new THREE.Vector3((x1-W2)*M,(hi-hmin)*EX,(y1-H2)*M));
       c.mesh=new THREE.Mesh(new THREE.BufferGeometry(),extBase); scene.add(c.mesh); xcSet(c,8); XC.push(c); }
     imgQ("img/ext/ext_f.png",BXo.w*2-2,BXo.h*2-2).then(async im=>{ if(!im) return; const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
-      await breath(); const F=new Uint8Array(W*H); for(let i=0;i<W*H;i++) F[i]=d[i*4]; XF=F; await breath();
+      await breath(); const F=new Uint8Array(W*H); for(let i=0;i<W*H;i++) F[i]=d[i*4]; await breath(); brClear(F,W); XF=F; await breath();
       const D=devLoad(), RG=new Uint8Array(W*H*2); for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const k=j*W+i; RG[k*2]=XF[k]; RG[k*2+1]=D[j*DEV.w+i]; } // 赤：林、緑：家・道路・集落（同じ 1 単位の 目）
       await breath(); const t=new THREE.DataTexture(RG,W,H,THREE.RGFormat); t.unpackAlignment=1; t.minFilter=t.magFilter=THREE.LinearFilter; t.needsUpdate=true; DEV.rg=t; devTop(pwDepth.value*100>=TOP_CM); U.uLand.value=t; U.uLandOn.value=2; miniBgX=null; needDraw=true; }); // 林と 雪の 色わけ
     [["ハチ北",300,-230],["ハチ高原",-120,250],["氷ノ山国際",-150,1000]].forEach(([t,x,y])=>LABELS.push({d:mk(t,"area"),p:P3(x,y,45)}));
@@ -2401,7 +2403,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
   // 木：地図 1px に 1本まで（R＝大きさ、G・B＝マスの 中の 位置）。16px の マスごとに ならべる。8×8 マスごとの かたまりは 近づいたら 作る
   let xtReq=false; // 広げた所の 木の データは、東鉢の はしに 近づいた ときに はじめて 読みこむ（東鉢だけなら 読まない）
   function xtLoad(){ if(xtReq||XT.n||!EXTon) return; xtReq=true; imgQ("img/ext/ext_t.png",BXo.w*2-2,BXo.h*2-2).then(im=>{ if(im) xtInit(im); else setTimeout(()=>{ xtReq=false; },30000); }); }
-  function xtInit(im){ const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data;
+  function xtInit(im){ const W=BXo.w*2-2, H=BXo.h*2-2, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0); const d=x.getImageData(0,0,W,H).data; brCut(d,W); // ツリーランの 中は 杉を なくす
     const NCX=Math.ceil(W/16), NCY=Math.ceil(H/16), cs=new Uint32Array(NCX*NCY+1); let n=0;
     for(let j=0;j<H;j++) for(let i=0;i<W;i++) if(d[(j*W+i)*4]){ cs[(j>>4)*NCX+(i>>4)+1]++; n++; }
     for(let k=1;k<cs.length;k++) cs[k]+=cs[k-1];
@@ -2440,9 +2442,9 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     const ldTex=(src,fn)=>{ const t=texL(src,()=>madeP.then(()=>{ fn(); needDraw=true; texDone(); }),()=>madeP.then(texDone)); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; return t; };
     const nearTex=ldTex("img/near3d_s.jpg",()=>{ innerU.uParOn.value=1; nearMat.visible=true; sideMesh.visible=false; if(extBase){ extBase.visible=true; detT=0; } }), midTex=ldTex("img/mid3d_s.jpg",()=>{ nearU.uParOn.value=1; midMat.visible=true; }), farTex=ldTex("img/far3d.jpg",()=>{ midU.uParOn.value=1; farMat.visible=true; });
     innerU.uParTex.value=nearTex; innerU.uPar.value.set(LN.x0,LN.z0,LN.w,LN.h);
-    const nearU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uFad:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uBlend:{value:900},uPar:{value:new THREE.Vector4(LM.x0,LM.z0,LM.w,LM.h)},uParTex:{value:midTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
-    const midU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LM.x0,LM.z0,LM.x0+LM.w,LM.z0+LM.h)},uFad:{value:new THREE.Vector4(LM.x0,LM.z0,LM.x0+LM.w,LM.z0+LM.h)},uBlend:{value:1500},uPar:{value:new THREE.Vector4(LF.x0,LF.z0,LF.w,LF.h)},uParTex:{value:farTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
-    const farU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LF.x0,LF.z0,LF.x0+LF.w,LF.z0+LF.h)},uFad:{value:new THREE.Vector4(LF.x0,LF.z0,LF.x0+LF.w,LF.z0+LF.h)},uBlend:{value:1},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uPiste:{value:blankTex},uPisteOn:{value:0}};
+    const nearU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uFad:{value:new THREE.Vector4(LN.x0,LN.z0,LN.x0+LN.w,LN.z0+LN.h)},uBlend:{value:900},uPar:{value:new THREE.Vector4(LM.x0,LM.z0,LM.w,LM.h)},uParTex:{value:midTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uTBox:{value:new THREE.Vector4()},uPiste:{value:blankTex},uPisteOn:{value:0}};
+    const midU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LM.x0,LM.z0,LM.x0+LM.w,LM.z0+LM.h)},uFad:{value:new THREE.Vector4(LM.x0,LM.z0,LM.x0+LM.w,LM.z0+LM.h)},uBlend:{value:1500},uPar:{value:new THREE.Vector4(LF.x0,LF.z0,LF.w,LF.h)},uParTex:{value:farTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uTBox:{value:new THREE.Vector4()},uPiste:{value:blankTex},uPisteOn:{value:0}};
+    const farU={uSnow:snowU,uEX:{value:EX},uHmin:{value:hmin},uOwn:{value:new THREE.Vector4(LF.x0,LF.z0,LF.x0+LF.w,LF.z0+LF.h)},uFad:{value:new THREE.Vector4(LF.x0,LF.z0,LF.x0+LF.w,LF.z0+LF.h)},uBlend:{value:1},uPar:{value:new THREE.Vector4(0,0,1,1)},uParTex:{value:blankTex},uParOn:{value:0},uMask:{value:blankTex},uMaskOn:{value:0},uMsz:{value:new THREE.Vector2(1,1)},uLand:{value:blankTex},uLandOn:{value:0},uLmap:{value:new THREE.Vector2(1,1)},uTSh:{value:blankTex},uTShOn:{value:0},uTBox:{value:new THREE.Vector4()},uPiste:{value:blankTex},uPisteOn:{value:0}};
     const nearMat=winterMat(nearTex,nearU), midMat=winterMat(midTex,midU), farMat=winterMat(farTex,farU); nearMat.visible=midMat.visible=farMat.visible=false;
     // 近くの 山（ext＝まわりの スキー場まで 広げた あとの 形）。広げる ときは 作りなおす
     let nearKids=[];
@@ -4695,7 +4697,7 @@ void main(){ float b=vD.x*.5, s=0.;
     // v854：はじめは 写した ものを そのまま つかい、ふつうの 絵への 入れかえ（読みもどす 間 待たされる）は 地図が 出た あとで
     sgFarU.uImp.value=rt.texture; sgFarKeep=()=>{ sgFarKeep=null; renderer.readRenderTargetPixels(rt,0,0,W,H,px); rt.dispose();
       const t=sgFarU.uImp.value=new THREE.DataTexture(px,W,H); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.needsUpdate=true; needDraw=true; }; }
-  renderer.domElement.addEventListener("webglcontextrestored",()=>{ needDraw=true; }); // 描画が 途切れて もどった ときは、さわらなくても 描き直す
+  renderer.domElement.addEventListener("webglcontextrestored",()=>{ if(BR.n) brAtlas(); needDraw=true; }); // 描画が 途切れて もどった ときは、さわらなくても 描き直す
   // 1本の木の置き方（向き・はば・高さは 場所から決める）。地面より 0.7m 下から
   const _sq=new THREE.Quaternion(), _ss=new THREE.Vector3(), sgH1=(x,y)=>((x*7.13+y*3.31)%1+1)%1, sgH2=(x,y)=>((x*1.71+y*5.37)%1+1)%1;
   function sgMatrix(x,y,sc,m){ _sq.setFromAxisAngle(UPV,(x*12.9898+y*78.233)%6.2832); const w=sc*(.85+.3*sgH2(x,y)); _ss.set(w,sc*(.85+.35*sgH1(x,y)),w); return m.compose(P3(x,y,-.7),_sq,_ss); }
@@ -4967,6 +4969,284 @@ void main(){ float b=vD.x*.5, s=0.;
   }
   // 「滑走を見る」では、コースの どこまで 木に 近づくかで、一本ずつ 形を 決めておく。
   // カメラの 切りかえや 画質の 自動調整で、同じ 木の 枝が 増えたり 減ったり しない。
+  // ===== 広葉樹（v869。氷ノ山の ツリーラン）：葉の 落ちた 木。幹も 枝も、カメラを 向く 細い 帯（三角形 2つ ずつ）で 描き、丸みと 上に のった 雪は 画素ごとに 計算する =====
+  //  近く（約 50m まで）＝本物の 枝ぶり、その先＝はじめに 1回だけ 写した 絵（8方向 × 2つの 高さ）。どちらも 同じ 向きで 見えるので、入れかわっても 形が かわらない
+  //  しゅるい：0 まっすぐ・1 根もとが まがった 木・2 株立ち・3 カンバ（白っぽい 幹）・4 ひくい 所から 広がる 木・5 雪から 出た しば（低い 枝）
+  const BRK=6, BRT=5, BRN={value:new THREE.Vector2(50,34)}; // BRN＝くわしい 形で 見せる 遠さ（m）：木・しば
+  // [高さ, 根もとの 半径, 枝の 本数, 枝の 開き, 枝の 出はじめ, 上へ のびる 力]
+  const BRP=[[12.5,.155,17,.62,.27,.34],[10.5,.135,17,.76,.20,.30],[10.8,.09,8,.55,.28,.38],[12.8,.105,18,.52,.27,.30],[9.6,.185,12,.92,.12,.28],[2.1,.017,0,.6,.2,.12]];
+  function brGeo(kind,seed){ const R=rng(seed), P=[], T=[], A=[], B=[], I=[], [H,R0,NB,OPEN,CB,UP]=BRP[kind], rr=(a,b)=>a+(b-a)*R();
+    const nrm=v=>{ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }, add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    // 1本の 枝：点 pts と 太さ rad の 帯。lv＝0 幹・1 大枝・2 枝・3 小枝、v0＝もようの はじまり、jn＝もとの 木に つながる 枝（つけ根を まるく とけこませる：bark の −1）
+    const strip=(pts,rad,lv,jn)=>{ const s=P.length/3, v0=R()*40; let v=v0; for(let i=0;i<pts.length;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], t=nrm(add(b,a,-1)); if(i) v+=Math.hypot(...add(pts[i],pts[i-1],-1));
+        for(const e of [-1,1]){ P.push(...pts[i]); T.push(...t); A.push(e,rad[i],v,lv); B.push(!i&&jn?-1:kind===3?1:0); } if(i){ const q=s+i*2; I.push(q-2,q-1,q, q-1,q+1,q); } } };
+    // 親の 向き d から 角 an だけ 開いた 向き（ro＝まわりの 向き）
+    const fork=(d,an,ro)=>{ const x=nrm(Math.abs(d[1])<.95?cross(d,[0,1,0]):cross(d,[1,0,0])), y=cross(d,x), c=Math.cos(an), s=Math.sin(an); return nrm([0,1,2].map(i=>d[i]*c+(x[i]*Math.cos(ro)+y[i]*Math.sin(ro))*s)); };
+    const grow=(p,d,L,r0,r1,lv,n,wig,up,jn,cap)=>{ const pts=[p], rad=[r0], ds=[d]; for(let i=1;i<=n;i++){ d=nrm([d[0]+wig*(R()-.5),d[1]+wig*(R()-.5)+up/n,d[2]+wig*(R()-.5)]); p=add(p,d,L/n); pts.push(p); ds.push(d); rad.push(r0+(r1-r0)*Math.pow(i/n,.8)); }
+      if(cap) strip([...pts,add(p,d,r1*1.1),add(p,d,r1*2)],[...rad,r1*.66,r1*.12],lv,jn); else strip(pts,rad,lv,jn); return {pts,rad,ds,n,L}; };
+    const at=(b,t)=>{ const x=t*b.n, i=Math.min(b.n-1,Math.floor(x)), f=x-i; return {p:add(b.pts[i],add(b.pts[i+1],b.pts[i],-1),f),d:b.ds[Math.min(b.n,i+1)],r:b.rad[i]+(b.rad[i+1]-b.rad[i])*f}; };
+    // 小枝：枝の 先から 両がわへ 扇の ように
+    const twigs=(b,n,k)=>{ const ro=R()*6.283; for(let i=0;i<n;i++){ const t=.12+.88*(i+.6*R())/n, a=at(b,t), L=b.L*rr(.3,.62)*(1.2-.62*t)*k; grow(a.p,fork(a.d,rr(.35,.8),ro+(i%2)*3.14+rr(-.6,.6)),L,Math.min(.0068,a.r*.72),.0026,3,L>.62?2:1,.3,.16); } };
+    const limb=(p,d,L,r)=>{ const b=grow(p,d,L,r,Math.max(.006,r*.22),1,5,.42,UP*.9,true), n=Math.max(3,Math.round(L*2.1)); let ro=R()*6.283;
+      for(let i=0;i<n;i++){ const t=.2+.78*(i+rr(.1,.9))/n, a=at(b,t), l=L*rr(.32,.52)*(1.2-.75*t); ro+=2.4; const c=grow(a.p,fork(a.d,rr(.5,.9),ro),l,Math.min(a.r*.62,.02),.0055,2,3,.4,UP*.6); twigs(c,Math.max(4,Math.round(l*4.6)),1); }
+      twigs(b,5,.4); };
+    const stem=(p,d,h,r,nb,cb,jn)=>{ const b=grow(p,d,h,r,.012,0,kind===3?9:8,kind===4?.34:kind===3?.13:.2,kind===4?.5:.42,jn); let ro=R()*6.283;
+      for(let i=0;i<nb;i++){ const t=cb+(.97-cb)*Math.pow((i+rr(.05,.95))/nb,.82), a=at(b,t); ro+=2.4+rr(-.5,.5); limb(a.p,fork(a.d,OPEN*rr(.75,1.25)*(1.15-.35*t),ro),h*rr(.24,.40)*(1.18-.86*t)+.35,Math.min(a.r*.66,.055)); } twigs(b,6,.09); return b; };
+    if(kind===5){ const n=9; for(let i=0;i<n;i++){ const an=i*2.4+R(), lean=rr(.25,.95), d=nrm([Math.sin(an)*lean,1,Math.cos(an)*lean]), L=H*rr(.55,1), b=grow([Math.sin(an)*rr(.02,.22),-.35,Math.cos(an)*rr(.02,.22)],d,L,R0*rr(.6,1),.004,2,4,.34,.12); twigs(b,Math.round(L*3.6),.62); } }
+    else if(kind===2){ const n=4; for(let i=0;i<n;i++){ const an=i*1.75+R()*.7, lean=rr(.16,.42), q=[Math.sin(an)*.2,-1.1,Math.cos(an)*.2]; stem(q,nrm([Math.sin(an)*lean,1,Math.cos(an)*lean]),(H+1.1)*rr(.72,1),R0*rr(.7,1.1),NB,CB); } }
+    else if(kind===1){ // 雪の 重みで 根もとが 谷（+z）へ まがり、そこから 立ち上がる。枝は まがりの 先から
+      const pts=[[0,-1.1,-.35],[0,-.2,-.12],[0,.45,.28],[0,1.0,.85],[0,1.75,1.4],[0,2.7,1.8]], rad=[1.12,1.05,1,.93,.86,.8].map(k=>k*R0); strip(pts,rad,0); const h=H-2.7;
+      const b=stem(pts[5],nrm([rr(-.1,.1),.95,.3]),h,R0*.8,NB,.1); void b; limb([0,1.75,1.4],nrm([.7,.6,.5]),2.6,.035); }
+    else if(kind===4){ const d=nrm([rr(-.12,.12),1,.12]), b=grow([0,-1.1,0],d,3.2,R0*1.1,R0*.86,0,4,.12,.1,false,true), t=at(b,.94), n=3; for(let i=0;i<n;i++){ const ro=i*2.1+R(); stem(t.p,fork(t.d,rr(.32,.62),ro),H*rr(.6,.78),R0*rr(.5,.66),Math.round(NB*.62),.12,true); } limb(at(b,.82).p,fork([0,1,0],1.15,R()*6.28),3,.04); }
+    else stem([0,-1.1,0],nrm([rr(-.06,.06),1,rr(-.02,.1)]),H+1.1,R0*1.08,NB,CB);
+    const g=new THREE.BufferGeometry(), F=(v,k)=>new THREE.Float32BufferAttribute(v,k); g.setAttribute("position",F(P,3)); g.setAttribute("tang",F(T,3)); g.setAttribute("rib",F(A,4)); g.setAttribute("bark",F(B,1)); g.setIndex(I);
+    let w=0, h=0; for(let i=0;i<P.length;i+=3){ w=Math.max(w,Math.hypot(P[i],P[i+2])); h=Math.max(h,P[i+1]); } g.userData={w,h}; return g; }
+  // 帯の 計算（近くの 木と、絵に 写す ときで 共通）。px＝その 遠さの 1画素の 大きさ（m）。細い 小枝は 1画素より 細く しないで、かわりに うすく する
+  const brRib=`attribute vec3 tang; attribute vec4 rib; attribute float bark;
+varying vec4 vRb; varying vec3 vSd, vFc; varying vec4 vEx;
+vec3 brPut(vec3 p, vec3 T, vec3 V, float sc, float px, float snow){
+  vec3 S=normalize(cross(T,V)+vec3(1e-5,0.,0.));
+  float r=rib.y*sc, cap=snow*min(.012+.62*r,.085)*smoothstep(.12,.75,abs(S.y)), W=max(r+cap,.62*px)+.55*px;
+  vRb=vec4(rib.x*W,r,rib.z,px); vSd=S; vFc=normalize(cross(S,T)); vEx=vec4(cap,rib.w,bark,snow);
+  return p+S*(rib.x*W); }`;
+  // 画素：かたち a（0〜1）・雪 sn・木はだの 色 bk・面の 向き n
+  const brSkin=`uniform sampler2D uRelief; varying vec4 vRb; varying vec3 vSd, vFc; varying vec4 vEx;
+void brInk(float seed, out float a, out float sn, out vec3 bk, out vec3 n){
+  float up=vRb.x*(vSd.y<0.?-1.:1.), r=vRb.y, px=vRb.w, v=vRb.z, thin=smoothstep(.03,.008,r);
+  float l1=sin(v*3.1+seed*9.)+sin(v*7.7+seed*31.)*.6, lump=mix(smoothstep(-1.5,.7,l1),smoothstep(-1.9,-.1,l1),thin), cap=vEx.x*(.25+.75*lump);
+  a=clamp((r+cap-up)/px+.5,0.,1.)*clamp((up+r)/px+.5,0.,1.);
+  float q=clamp(vRb.x/r,-1.,1.); a*=smoothstep(0.,.15,vEx.z+1.-.09*q*q); n=vSd*q+vFc*sqrt(1.-q*q);
+  vec4 g1=texture2D(uRelief,vec2(q*r*.42+seed,v*.115)), g2=texture2D(uRelief,vec2(q*r*1.7+seed*3.,v*.55));
+  float big=smoothstep(1.4,.4,vEx.y);
+  bk=mix(vec3(.070,.058,.054),vec3(.150,.130,.121),smoothstep(.3,.75,g1.b)); bk*=.45+1.1*g2.b; bk=mix(bk,vec3(.235,.235,.215),big*smoothstep(.58,.74,texture2D(uRelief,vec2(q*r*.9+seed*5.,v*.31)).b)*.5);
+  vec3 bi=mix(vec3(.60,.55,.49),vec3(.40,.33,.28),smoothstep(.55,.8,g1.b)); bi*=1.-.62*smoothstep(.62,.70,texture2D(uRelief,vec2(q*r*.3+seed,v*1.9)).b); bk=mix(bk,bi,max(0.,vEx.z)*smoothstep(.016,.04,r));
+  float s=smoothstep(.34,.52,n.y+(lump-.62)*.42+(g2.b-.5)*.30);
+  s=max(s,big*.92*smoothstep(.50,.72,dot(n,vec3(-.52,.24,-.82))+(g1.b-.5)*1.5)); // 風上（北西）の 幹に はりついた 雪
+  sn=max(s,smoothstep(-.5,.5,(up-r)/px))*vEx.w; }`;
+  // 光（近くの 木と 遠くの 絵で 同じ 式）：n＝面の 向き、sn＝雪、bk＝木はだ
+  const brLight=`uniform vec3 uSunC,uSky,uGnd,uSunD;
+vec3 brLit(vec3 bk, float sn, float dSun, float ny, float lx){
+  vec3 c=mix(bk,vec3(.88,.91,.96),sn);
+  float d=clamp(mix(dSun*.86+.14,dSun*.62+.38,sn),0.,1.);
+  return c*(mix(uGnd,uSky,clamp(.56+.36*ny+.16*sn,0.,1.))+uSunC*d*.92)*lx; }`;
+  const brFade=`uniform vec4 uSgBody,uSgAxis;
+void brSee(vec3 at, float pass){ // 人より 手前の 木は、人の まわりだけ すかす
+  if(uSgBody.z>0.&&pass>0.&&at.z<max(uSgBody.z,uSgAxis.w)){
+    vec2 q=at.xy/at.z-uSgBody.xy; float k=clamp(dot(q,uSgAxis.xy)*uSgAxis.z,0.,1.);
+    if((1.-smoothstep(.78,1.94,length(q-k*uSgAxis.xy)/uSgBody.w))*pass>fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))) discard; } }`;
+  const BRU={uTF:tfU,uBRN:BRN,uSnowT:snowU,uSunD:skyU.uSunDir,uSgRun:sgU.uSgRun,uSgBody:sgU.uSgBody,uSgAxis:sgU.uSgAxis,uSunC:sgFarU.uSunC,uSky:sgFarU.uSky,uGnd:sgFarU.uGnd,uRelief:snowRelief,uYkN:sgU.uYkN,uYk:sgU.uYk,uYkD:sgU.uYkD,uPwD:pwDepth,uPx:{value:.001},uAtlas:{value:null},uCell:{value:brFit()},fogColor:sgFarU.fogColor,fogNear:sgFarU.fogNear,fogFar:sgFarU.fogFar};
+  const brHash=`float hs=fract(sin(dot(ip.xz*.01,vec2(12.9898,78.233)))*43758.5453);`;
+  function brNearMat(bush){ return new THREE.ShaderMaterial({uniforms:BRU,fog:true,side:THREE.DoubleSide,...SOFT,
+    vertexShader:`uniform vec2 uBRN; uniform vec4 uSgRun; uniform float uPx,uSnowT; uniform int uYkN; uniform vec4 uYk[4],uYkD[4];
+varying vec3 vAt; varying vec3 vIn; varying vec2 vFt;
+${brRib}
+#include <fog_pars_vertex>
+void main(){
+  vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.); ${brHash} float dd=distance(ip.xyz,cameraPosition), sc=length(instanceMatrix[1].xyz);
+  float kp=${bush?"1.-smoothstep(uBRN.y*.72,uBRN.y,dd)":"step(dd,uBRN.x*(.88+.24*hs))"};
+  if(kp<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }
+  float snow=uSnowT; vec3 p=(instanceMatrix*vec4(position,1.)).xyz, T=normalize(mat3(instanceMatrix)*tang);
+  ${bush?"p.y-=2.3*sc*(1.-smoothstep(1.8,5.,dd)); // 目の すぐ 前では 雪に しずむ（ふみこえて いく 感じ）":""}
+  // ぶつかった 木は しなって ゆれ、枝の 雪が 落ちる（杉と 同じ しくみ）
+  if(uYkN>0) for(int i=0;i<4;i++){ if(i>=uYkN) break; vec2 ye=ip.xz-uYk[i].xy; if(dot(ye,ye)<.04){ float t=uYk[i].z, h=max(0.,position.y)/11., a=uYkD[i].z, n=fract(sin(dot(position,vec3(12.99,78.23,37.72)))*43758.55);
+    float l=mix(uYkD[i].w,uYk[i].w,smoothstep(0.,.42,t-(.05+.4*h+.3*n))); snow*=1.-smoothstep(.15,.85,l*1.5-.5*n);
+    p.xz+=uYkD[i].xy*(a*h*h*1.9*exp(-1.5*t)*sin(9.*t)); p+=a*.10*rib.w*exp(-2.2*t)*sin(16.*t+6.*n)*step(.001,t); } }
+  vec3 V=cameraPosition-p; float far=length(V);
+  vec3 q=brPut(p,T,V/far,sc,far*uPx,snow);
+  vFt=vec2(position.y*sc,rib.y*sc); vIn=vec3(hs,1.,smoothstep(1.,2.4,dot(uSgRun.xy-ip.xz,uSgRun.zw)));
+  #ifdef USE_INSTANCING_COLOR
+  vIn.y=instanceColor.r;
+  #endif
+  vec4 mvPosition=viewMatrix*vec4(q,1.); gl_Position=projectionMatrix*mvPosition; vAt=vec3(mvPosition.xy,-mvPosition.z);
+  #include <fog_vertex>
+}`,
+    fragmentShader:`uniform float uPwD; varying vec3 vAt; varying vec3 vIn; varying vec2 vFt;
+${brSkin}
+${brLight}
+${brFade}
+#include <fog_pars_fragment>
+void main(){ float a,sn; vec3 bk,n; brInk(vIn.x,a,sn,bk,n); if(a<.06) discard; brSee(vAt,vIn.z);
+  { float e=vFt.x-uPwD-.10-.35*vFt.y*(sin(vRb.x*23.+vIn.x*40.)+sin(vRb.x*61.+vIn.x*90.)*.5+1.2); sn=max(sn,smoothstep(.12,-.06,e)*smoothstep(.02,.06,vFt.y)*vEx.w);
+    if(vEx.y<.5){ float q=clamp(vRb.x/vRb.y,-1.,1.); a*=smoothstep(-.07,.07,vFt.x-uPwD*.6+.9*vFt.y*sqrt(1.-q*q)+.05*sin(vRb.x*37.+vIn.x*70.)); if(a<.06) discard; } } // 幹の 根もとに ついた 雪。下の はしは まるく、雪に とけこむ
+  gl_FragColor=vec4(brLit(bk*(.86+.3*fract(vIn.x*7.3)),sn,dot(n,uSunD),n.y,vIn.y),a);
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`}); }
+  // 遠くの 木の 絵：よこ 8（4方向 × 高さ 2つ）・たて BRT しゅるい。反対がわから 見た 形は、左右を 返した 絵と 同じ。R＝木はだの 明るさ、G＝雪、B＝面の 左右の 向き（どれも こさ A を かけた 値）
+  const BRE=[12,42].map(d=>d*Math.PI/180);
+  function brFit(){ return Array.from({length:BRT},()=>new THREE.Vector2(6,12)); } // しゅるい ごとの 半分の はば・高さ（m）
+  function brAtlas(){ const N=snowDetail.value===0?160:256, W=N*8, H=N*BRT, rt=new THREE.WebGLRenderTarget(W,H,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:2}), sc=new THREE.Scene(), cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,80);
+    const mat=new THREE.ShaderMaterial({uniforms:{uRelief:snowRelief,uV:{value:new THREE.Vector3()},uPx:{value:1}},side:THREE.DoubleSide,depthTest:false,depthWrite:false,transparent:true,premultipliedAlpha:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,
+      vertexShader:`uniform vec3 uV; uniform float uPx;
+${brRib}
+void main(){ gl_Position=projectionMatrix*viewMatrix*vec4(brPut(position,tang,uV,1.,uPx,1.),1.); }`,
+      fragmentShader:`uniform mat4 uView;
+${brSkin}
+void main(){ float a,sn; vec3 bk,n; brInk(.37,a,sn,bk,n); if(a<.004) discard; gl_FragColor=vec4(vec3(min(1.,dot(bk,vec3(.2126,.7152,.0722))*1.6),sn,clamp((uView*vec4(n,0.)).x*.5+.5,0.,1.))*a,a); }`});
+    mat.uniforms.uView={value:cam.matrixWorldInverse};
+    const old=renderer.getRenderTarget(), col=renderer.getClearColor(new THREE.Color()), al=renderer.getClearAlpha(), ac=renderer.autoClear; renderer.setRenderTarget(rt); renderer.setClearColor(0,0); renderer.clear(); renderer.autoClear=false;
+    for(let k=0;k<BRT;k++){ const src=brGeoOf(k), {w,h}=src.userData, hw=w*.96, hh=(h+.6)/2, g=src.clone(), P=src.attributes.position.array, IX=src.index.array, m=new THREE.Mesh(g,mat); m.frustumCulled=false; sc.add(m); BRU.uCell.value[k].set(hw,hh);
+      for(let e=0;e<2;e++) for(let a=0;a<4;a++){ const th=a*Math.PI/4, ce=Math.cos(BRE[e]), V=mat.uniforms.uV.value.set(Math.sin(th)*ce,Math.sin(BRE[e]),Math.cos(th)*ce);
+        cam.left=-hw; cam.right=hw; cam.top=hh; cam.bottom=-hh; cam.position.set(V.x*40,hh-.6+V.y*40,V.z*40); cam.up.set(0,1,0); cam.lookAt(0,hh-.6,0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); mat.uniforms.uPx.value=Math.max(2*hw,2*hh)/N;
+        // 奥の 枝から 順に 重ねる（すける ふちが きれいに 出る）
+        const n=IX.length/6, d=new Float32Array(n), o=Array.from({length:n},(_,i)=>i); for(let i=0;i<n;i++){ const p=IX[i*6]*3, q=IX[i*6+4]*3; d[i]=(P[p]+P[q])*V.x+(P[p+1]+P[q+1])*V.y+(P[p+2]+P[q+2])*V.z; } o.sort((x,y)=>d[x]-d[y]); const J=g.index.array; o.forEach((s,i)=>{ for(let t=0;t<6;t++) J[i*6+t]=IX[s*6+t]; }); g.index.needsUpdate=true;
+        rt.viewport.set((e*4+a)*N,k*N,N,N); renderer.setRenderTarget(rt); renderer.render(sc,cam); }
+      sc.remove(m); g.dispose(); }
+    rt.viewport.set(0,0,W,H); renderer.setRenderTarget(old); renderer.setClearColor(col,al); renderer.autoClear=ac; mat.dispose(); const was=BRU.uAtlas.value; BRU.uAtlas.value=rt.texture; if(was) was.renderTarget?.dispose?.(); return rt; }
+  function brFarGeo(k){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3)); g.setIndex([0,1,2,0,2,3]); return g; }
+  // 板：木の しゅるいは instanceColor の 緑、明るさは 赤
+  function brFarMat(){ return new THREE.ShaderMaterial({uniforms:BRU,fog:true,...SOFT,
+    vertexShader:`uniform float uTF; uniform vec2 uBRN; uniform vec3 uSunD; uniform vec4 uSgRun; uniform vec2 uCell[${BRT}];
+uniform float uPx; varying vec4 vUv; varying vec4 vMx; varying vec3 vL; varying vec3 vAt; varying vec2 vP;
+#include <fog_pars_vertex>
+void main(){
+  vec4 ip=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.); ${brHash} float dd=distance(ip.xyz,cameraPosition);
+  float kp=step(uBRN.x*(.88+.24*hs),dd)*smoothstep(uTF,uTF*.62,dd); if(kp<=0.){ gl_Position=vec4(2.,2.,2.,1.); return; }
+  float w=length(instanceMatrix[0].xyz), h=length(instanceMatrix[1].xyz), lx=1., kd=0.;
+  #ifdef USE_INSTANCING_COLOR
+  lx=instanceColor.r; kd=floor(instanceColor.g*8.+.5);
+  #endif
+  vec2 hf=uCell[int(kd)]; vec3 c=ip.xyz+vec3(0.,(hf.y-.6)*h,0.), n=normalize(cameraPosition-c), r=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.)), u=cross(n,r);
+  // 木に 対して どちらから 見て いるか：45度 ごとの 絵の うち 近い 2まいを なめらかに つなぐ。うしろ半分は 左右を 返す
+  vec3 ax=instanceMatrix[0].xyz/w, az=instanceMatrix[2].xyz/w; float t=atan(dot(n,ax),dot(n,az))/.7853982+8., k0=floor(t), f=smoothstep(.34,.66,t-k0), k1=k0+1.;
+  vec2 kk=mod(vec2(k0,k1),8.), fl=1.-2.*step(4.,kk), cl=mod(kk,4.); float e=step(.46,n.y+(fract(hs*57.31)-.5)*.1);
+  vec3 p=c+(r*position.x*hf.x*w+mix(vec3(0.,1.,0.),u,.6)*position.y*hf.y*h)*kp;
+  vec2 q=vec2(position.x*.494,(kd+.5+position.y*.494)/${BRT}.); vUv=vec4((e*4.+cl.x+.5+q.x*fl.x)/8.,q.y,(e*4.+cl.y+.5+q.x*fl.y)/8.,f); vMx=vec4(fl,step(2.5,kd)*step(kd,3.5),0.);
+  vL=vec3(dot(uSunD,r),dot(uSunD,n),dot(uSunD,u)); vP=vec2(smoothstep(1.,2.4,dot(uSgRun.xy-ip.xz,uSgRun.zw)),clamp(log2(${snowDetail.value===0?160:256}.*dd*uPx/(2.*hf.y*h)),0.,5.)); vMx.w=lx*(.86+.3*fract(hs*7.3));
+  vec4 mvPosition=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mvPosition; vAt=vec3(mvPosition.xy,-mvPosition.z);
+  #include <fog_vertex>
+}`,
+    fragmentShader:`uniform sampler2D uAtlas; uniform float uSnowT; varying vec4 vUv; varying vec4 vMx; varying vec3 vL; varying vec3 vAt; varying vec2 vP;
+${brLight}
+${brFade}
+#include <fog_pars_fragment>
+void main(){
+  vec4 a=texture2D(uAtlas,vUv.xy), b=texture2D(uAtlas,vUv.zy); a.b=mix(a.a-a.b,a.b,step(0.,vMx.x)); b.b=mix(b.a-b.b,b.b,step(0.,vMx.y)); vec4 t=mix(a,b,vUv.w); float ga=1.25+.55*vP.y; if(t.a*ga<.12) discard; brSee(vAt,vP.x);
+  t.rgb/=t.a; float x=t.b*2.-1., sn=t.g*uSnowT; vec3 bk=mix(vec3(1.12,.96,.88),vec3(1.05,.99,.90),vMx.z)*t.r/1.6;
+  gl_FragColor=vec4(brLit(bk,sn,x*vL.x+(1.-.5*x*x)*vL.y*.7+sn*vL.z*.55,.1+.5*sn,vMx.w),min(1.,t.a*ga));
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`}); }
+  // ===== 氷ノ山の ツリーラン（v869）：山頂の すぐ 北から、尾根 → 北の 急な 斜面（約 30度）・西の 斜面 → 沢 → 下の 平らな くぼ地まで。約 1.1km、標高差 530m =====
+  //  この はんい だけ 杉を やめて 広葉樹に。木は 決まった 種から 作る（読みこむ データは ない）。はじめて 近くへ 行った ときに 作るので、最初の 地図は 重く ならない
+  //  BRL＝木の ない すじ（自然の 下りの 線から 取った 地図の 座標）：[はば（m）, 点…]。すじは 途中で 細く なったり 曲がったり する
+  const BRZ={x:-632,y:954,w:172,h:340,E:null,L:null,U:null,D:[]}, BRP0=[-522,1290,-488,1268,-483,1236,-477,1192,-473,1150,-478,1106,-482,1066,-484,1030,-486,998,-500,966,-536,966,-578,990,-606,1030,-614,1080,-614,1130,-606,1172,-592,1208,-576,1242,-550,1272];
+  const BRL=[[5.2,-505,1268,-505,1262,-501,1249,-500,1236,-500,1222,-501,1208,-503,1194,-507,1180,-512,1168,-515,1158,-517,1149,-516,1140,-514,1131,-514,1122,-516,1113,-520,1104,-525,1097,-530,1089,-533,1080,-534,1071,-534,1062,-535,1053,-529,1046,-524,1038,-519,1030,-516,1021,-513,1013,-514,1004,-520,997,-524,988],
+    [5.4,-505,1262,-511,1255,-519,1250,-526,1244,-532,1237,-536,1229,-540,1221,-544,1212,-548,1204,-553,1196,-557,1188,-563,1181,-569,1174,-574,1166,-578,1158,-580,1149,-580,1140,-580,1130,-580,1121,-580,1112,-581,1103,-580,1093,-578,1084,-576,1075,-574,1066,-573,1057,-574,1048,-574,1039,-572,1030,-570,1021,-565,1013,-558,1007,-551,1001,-543,996,-535,992],
+    [3.4,-503,1194,-512,1184,-522,1174,-532,1162,-541,1156,-549,1149,-555,1141,-561,1133,-566,1124,-573,1117,-580,1112],
+    [3.4,-503,1194,-502,1178,-506,1162,-507,1153,-508,1144,-509,1134,-511,1125,-514,1117,-518,1108,-523,1101,-528,1093],
+    [3,-536,1229,-545,1230,-556,1222,-566,1208,-572,1192,-577,1178,-578,1158],
+    [2.8,-514,1122,-504,1112,-498,1098,-499,1084,-505,1070,-512,1058,-518,1046,-524,1038]];
+  // なめらかな むら（0〜1）
+  function brN(x,y){ const i=Math.floor(x), j=Math.floor(y), f=x-i, g=y-j, u=f*f*(3-2*f), v=g*g*(3-2*g), h=(a,b)=>{ const s=Math.sin(a*127.1+b*311.7)*43758.5453; return s-Math.floor(s); };
+    return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v; }
+  // はんいの 表（地図 1px ごと）：E＝ふちからの 近さ（＋ 中・− 外。px）、L＝すじの ふちからの 遠さ（m。− すじの 中）
+  function brField(){ const Z=BRZ; if(Z.E) return Z; const {x:X0,y:Y0,w,h}=Z, E=new Float32Array(w*h), L=new Float32Array(w*h).fill(60), Q=BRP0, n=Q.length;
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const x=X0+i, y=Y0+j; let d=1e9, s=-1; for(let a=0,b=n-2;a<n;b=a,a+=2){ const ax=Q[a], ay=Q[a+1], ex=Q[b]-ax, ey=Q[b+1]-ay, px=x-ax, py=y-ay, t=Math.max(0,Math.min(1,(px*ex+py*ey)/(ex*ex+ey*ey))); d=Math.min(d,(px-t*ex)**2+(py-t*ey)**2);
+          if((ay>y)!==(Q[b+1]>y)&&x<(Q[b]-ax)*(y-ay)/(Q[b+1]-ay)+ax) s=-s; } E[j*w+i]=s*Math.sqrt(d)+(brN(x/13,y/13)-.5)*13+(brN(x/5,y/5)-.5)*5; }
+    BRL.forEach((P,k)=>{ let s=0; for(let a=1;a<P.length-3;a+=2){ const c=o=>[P[Math.max(1+o,Math.min(P.length-2+o,a-2+o))],P[a+o],P[a+2+o],P[Math.max(1+o,Math.min(P.length-2+o,a+4+o))]], [ax,bx,cx,dx]=c(0), [ay,by,cy,dy]=c(1), len=Math.hypot(cx-bx,cy-by), m=Math.ceil(len*2), nx=-(cy-by)/len, ny=(cx-bx)/len;
+        for(let i=0;i<m;i++){ const t=i/m, cr=(a,b,c,d)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t); s+=len/m; const wob=(brN(s/9,k*7.3)-.5)*3.4+(brN(s/3.6,k*3.1+9)-.5)*1.4, x=cr(ax,bx,cx,dx)+nx*wob, y=cr(ay,by,cy,dy)+ny*wob, hw=P[0]*(.62+.85*brN(s/7,k*5.7+4)); // すじの まん中と はば
+          for(let v=Math.max(0,Math.floor(y-Y0-8));v<=Math.min(h-1,y-Y0+8);v++) for(let u=Math.max(0,Math.floor(x-X0-8));u<=Math.min(w-1,x-X0+8);u++){ const d=Math.hypot(X0+u-x,Y0+v-y)*M-hw, q=v*w+u; if(d<L[q]) L[q]=d; } } } });
+    Z.E=E; Z.L=L; return Z; }
+  const brRead=(A,x,y,out)=>{ const Z=BRZ, u=x-Z.x, v=y-Z.y; if(!(u>=0&&v>=0&&u<Z.w-1&&v<Z.h-1)) return out; const i=u|0, j=v|0, a=u-i, b=v-j, k=j*Z.w+i; return (A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+Z.w]*(1-a)+A[k+Z.w+1]*a)*b; };
+  const brIn=(x,y)=>brRead(brField().E,x,y,-99)>0;
+  const brLane=(x,y)=>brRead(brField().L,x,y,60);
+  // 地面の 起伏（この はんい だけ）：うねり・雪だまりの こぶ・小さな 落ちこみ・沢の 底に たまった 雪。0.5px（約 1.95m）ごとの 表に して、細かい 高さに 足す（xGrid）
+  function brRise(){ const Z=brField(); if(Z.U) return Z.U; const W=Z.w*2-1, H=Z.h*2-1, U=new Float32Array(W*H), B=EG.H, gw=EG.gw, R=rng(8691), base=(x,y)=>{ const u=(x-BXo.x)/2, v=(y-BXo.y)/2, i=u|0, j=v|0, a=u-i, b=v-j, k=j*gw+i; return (B[k]*(1-a)+B[k+1]*a)*(1-b)+(B[k+gw]*(1-a)+B[k+gw+1]*a)*b; };
+    // うねり：高さの 線に そって できる ので、上から 見ても 自然な 段に なる。強い 所と 平らな 所が ある
+    for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x=Z.x+i/2, y=Z.y+j/2, h=base(x,y), am=brN(x/8+3,y/8); U[j*W+i]=sst(.3,.75,am)*.62*Math.sin(h*.46+6*brN(x/11,y/11+40))+(brN(x/3.3+70,y/3.3)-.5)*.75; }
+    const put=(x,y,r,f)=>{ const e=r/M+1; for(let j=Math.max(0,Math.ceil((y-e-Z.y)*2));j<=Math.min(H-1,(y+e-Z.y)*2);j++) for(let i=Math.max(0,Math.ceil((x-e-Z.x)*2));i<=Math.min(W-1,(x+e-Z.x)*2);i++){ const dx=(Z.x+i/2-x)*M, dy=(Z.y+j/2-y)*M; U[j*W+i]+=f(dx,dy,Math.hypot(dx,dy)); } };
+    // こぶ（雪を かぶった 岩や 切り株）
+    for(let k=0;k<150;k++){ const x=Z.x+R()*Z.w, y=Z.y+R()*Z.h, r=4.2+R()*3.4, a=.45+.7*R(); if(brIn(x,y)) put(x,y,r,(dx,dy,d)=>d<r?a*(1-(d/r)**2)**2:0); }
+    // 小さな 落ちこみ：手前が 少し ふくらんで、下へ すとんと 落ちる。すじの 上に 約 50m より あけて ならべる（時速 30km くらいから とべる）。よこ 14〜22m
+    for(let t=0;t<2600&&Z.D.length<46;t++){ const x=Z.x+R()*Z.w, y=Z.y+R()*Z.h; if(!brIn(x,y)||brLane(x,y)>.3||y>1252||Z.D.some(q=>Math.hypot(q[0]-x,q[1]-y)<13)) continue; const gx=base(x+3,y)-base(x-3,y), gy=base(x,y+3)-base(x,y-3), g=Math.hypot(gx,gy); if(g/(6*M)<.3) continue; const fx=-gx/g, fy=-gy/g, wd=7+R()*4, a=1.35+.95*R(); Z.D.push([x,y,fx,fy,a]);
+      put(x,y,20,(dx,dy)=>{ const u=dx*fx+dy*fy, v=(dx*fy-dy*fx)/wd, s=v*v<1?(1-v*v)**2:0; return s*a*(u<0?sst(-13,1.5,u)*1.03:1-sst(-.6,4.6,u)); }); }
+    // 沢：とがった 底を 雪で うめて、まるい ハーフパイプの ように する
+    { const P=BRL[1]; for(let a=31;a<P.length-3;a+=2){ const m=Math.ceil(Math.hypot(P[a+2]-P[a],P[a+3]-P[a+1])*2); for(let i=0;i<m;i++){ const x=P[a]+(P[a+2]-P[a])*i/m, y=P[a+1]+(P[a+3]-P[a+1])*i/m, k=sst(31,45,a)*(1-sst(P.length-9,P.length-3,a)); put(x,y,15,(dx,dy,d)=>d<15?k*.50*(1-(d/15)**2)**2*.5:0); } } }
+    // ふちは もとの 山へ なじませる
+    for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const k=j*W+i; U[k]*=sst(0,9,brRead(Z.E,Math.min(Z.x+i/2,Z.x+Z.w-1.01),Math.min(Z.y+j/2,Z.y+Z.h-1.01),-9))*sst(1277,1258,Z.y+j/2); }
+    return Z.U=U; }
+  // 細かい 高さ（かたまり c）に 足す
+  function brAdd(c,H,w){ const Z=BRZ; if(c.rate!==2||c.x1<=Z.x||c.x0>=Z.x+Z.w-1||c.y1<=Z.y||c.y0>=Z.y+Z.h-1) return; const U=brRise(), W=Z.w*2-1, x0=Math.max(c.x0,Z.x), x1=Math.min(c.x1,Z.x+Z.w-1), y0=Math.max(c.y0,Z.y), y1=Math.min(c.y1,Z.y+Z.h-1);
+    for(let y=y0*2;y<=y1*2;y++){ let n=(y-c.y0*2)*w+(x0-c.x0)*2, k=(y-Z.y*2)*W+(x0-Z.x)*2; for(let x=x0*2;x<=x1*2;x++) H[n++]+=U[k++]; } }
+  // いま わかる いちばん 細かい 地面の 高さ（見た目の 高さ）
+  function brGround(x,y){ const c=xPage(x,y), H=c&&c.heights; if(H){ const w=c.width, u=(x-c.x0)*c.rate, v=(y-c.y0)*c.rate, i=Math.min(w-2,u|0), j=Math.min(H.length/w-2,v|0), a=u-i, b=v-j, k=j*w+i; return ((a+b<=1?H[k]*(1-a-b)+H[k+1]*a+H[k+w]*b:H[k+w+1]*(a+b-1)+H[k+1]*(1-b)+H[k+w]*(1-a))-hmin)*EX; }
+    return (elev(x,y)-hmin)*EX; }
+  // ツリーランが できる 前の リプレイ：起伏の ぶんだけ 上げ下げして 雪に のせる（どちらの 雪に そって いるかで 見わける。細かい 高さが まだ ない 所は、起伏の ない 高さが 返る）
+  function brOld(R){ if(R.brOk||!EXTon) return; R.brOk=true; const a=R.a, Z=BRZ, T=[]; let e0=0, e1=0; for(let i=0;i<R.n;i++){ const k=i*RN, x=a[k+1]/M+W2, y=a[k+3]/M+H2; if(!(x>Z.x&&y>Z.y&&x<Z.x+Z.w-1&&y<Z.y+Z.h-1)) continue; const d=brRiseAt(x,y)*EX; if(!d) continue; T.push([k,d]);
+      if(Math.abs(d)>.25){ const c=xPage(x,y), e=a[k+2]-hAt(a[k+1],a[k+3])+(c&&c.heights?d:0); e0+=Math.min(2,Math.abs(e-d)); e1+=Math.min(2,Math.abs(e)); } } if(e1<e0*.5) for(const [k,d] of T){ a[k+2]+=d; a[k+5]+=d; } }
+  const brRiseAt=(x,y)=>{ const U=brRise(), W=BRZ.w*2-1, u=(x-BRZ.x)*2, v=(y-BRZ.y)*2, i=Math.min(W-2,u|0), j=Math.min(BRZ.h*2-3,v|0), a=u-i, b=v-j, k=j*W+i; return (U[k]*(1-a)+U[k+1]*a)*(1-b)+(U[k+W]*(1-a)+U[k+W+1]*a)*b; };
+  const BR={n:0,x:null,y:null,s:null,k:null,ch:[],g:new Map(),near:null,ids:null,busy:false,m:null};
+  const brGs=[], brGeoOf=k=>brGs[k]||(brGs[k]=brGeo(k,[7,19,31,43,58,71][k]));
+  // 木を 植える：むらの ある 間かく（こんだ 所 3m・あいた 所 10m）で、すじの 中には 立てない
+  async function brInit(){ if(BR.busy||BR.n) return; BR.busy=true; let t0=performance.now(), lim=20; const rest=async()=>{ const t=performance.now(); if(t-t0<lim) return; await breath(); t0=performance.now(); lim=Math.max(20,Math.min(120,(t0-t)*.25)); }; // 画面を 止めない ように 20ms ずつ（コマが おそい 機械では 1回を 長く）
+    const Z=brField(), {w,h}=Z; await rest(); brRise(); await rest();
+    const R=rng(869), P=.62, nx=Math.floor((w-3)/P), ny=Math.floor((h-3)/P), O=new Uint32Array(nx*ny), X=[], Y=[], S=[], K=[], C=[], T=[], cell=new Map(), B=EG.H, gw=EG.gw, base=(x,y)=>B[Math.round((y-BXo.y)/2)*gw+Math.round((x-BXo.x)/2)];
+    for(let i=0;i<O.length;i++) O[i]=i; for(let i=O.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)), t=O[i]; O[i]=O[j]; O[j]=t; } await rest();
+    const add=(x,y,k,s,r)=>{ const i=X.length; X.push(x); Y.push(y); K.push(k); S.push(s); T.push(r); C.push((.80+R()*.28)*(.6+.4*litAt((x-W2)*M,(y-H2)*M))); const q=(x>>1)+","+(y>>1), a=cell.get(q); if(a) a.push(i); else cell.set(q,[i]); };
+    const free=(x,y,r)=>{ const e=r/M, n=Math.ceil(e/2); for(let a=(x>>1)-n;a<=(x>>1)+n;a++) for(let b=(y>>1)-n;b<=(y>>1)+n;b++){ const L=cell.get(a+","+b); if(L) for(const i of L) if((X[i]-x)**2+(Y[i]-y)**2<e*e) return false; } return true; };
+    for(let q=0;q<O.length;q++){ if(q%1500===1499) await rest(); const x=Z.x+1+(O[q]%nx+R())*P, y=Z.y+1+(Math.floor(O[q]/nx)+R())*P, e=brRead(Z.E,x,y,-99), r1=R(), r2=R(), r3=R(), r4=R(); if(e<=0) continue;
+      const l=brRead(Z.L,x,y,60), n1=brN(x/8.5+11,y/8.5), n2=brN(x/3.1,y/3.1+23), top=sst(1236,1268,y); if(l<0&&(l>-1.6||r1>.0035)) continue; if(r1<top*.8) continue;
+      const wall=sst(9,24,l), sp=(3.3+7.6*sst(.34,.86,n1)*(.55+.45*n2)+1.6*sst(1.2,0,n2))*(1-.28*wall); if(!free(x,y,sp)) continue;
+      const gx=base(x+4,y)-base(x-4,y), gy=base(x,y+4)-base(x,y-4), sl=Math.hypot(gx,gy)/(8*M), dn=Math.atan2(-gx,-gy), bi=brN(x/12+90,y/12), open=sst(.62,.85,n1);
+      let k=bi>.66&&r2<.62?3:r2<.12+.34*sst(.45,.72,sl)?1:r2<.52?2:r2<.52+.16+.3*open?4:0; const s=(.62+.55*r3+(k===4?.08:0))*(1-.36*top)*(1-.10*wall*(1-n1));
+      add(x,y,k,s,k===1?dn+(r4-.5)*1.1:r4*6.2832); }
+    const n=X.length; // しば（枝の 先が 雪から 出て いる 低い 木）。ぶつからない
+    for(let q=0;q<n*.42;q++){ const x=Z.x+2+R()*(w-5), y=Z.y+2+R()*(h-5), l=brRead(Z.L,x,y,60), r=R(), s=.55+.75*R(); if(brRead(Z.E,x,y,-99)<=0||l<-1.2||(l>10&&r>.5)||y>1262) continue; add(x,y,5,s,R()*6.2832); }
+    await rest(); const N=X.length; Object.assign(BR,{x:Float32Array.from(X),y:Float32Array.from(Y),s:Float32Array.from(S),k:Uint8Array.from(K),r:Float32Array.from(T),c:Float32Array.from(C),m:new Float32Array(N*16)});
+    const CW=43, cs=new Map(); for(let i=0;i<N;i++){ const g=Math.floor(X[i]/16)+","+Math.floor(Y[i]/16), a=BR.g.get(g); if(a) a.push(i); else BR.g.set(g,[i]); const c=Math.floor((X[i]-Z.x)/CW)+","+Math.floor((Y[i]-Z.y)/CW); let t=cs.get(c); if(!t) cs.set(c,t={ids:[],im:null,n:0,fine:null,box:new THREE.Box3()}); t.ids.push(i); }
+    BR.ch=[...cs.values()]; for(const t of BR.ch){ for(let i=t.ids.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)), v=t.ids[i]; t.ids[i]=t.ids[j]; t.ids[j]=v; } brSeat(t); }
+    // 絵と 近くの 入れ物。1しゅるい ずつ、画面を 止めないで
+    for(let k=0;k<BRK;k++){ brGeoOf(k); await rest(); } brAtlas(); await rest();
+    const mn=brNearMat(false), mb=brNearMat(true), mf=brFarMat(), col=(im,n)=>{ im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3); im.frustumCulled=false; im.raycast=()=>{}; scene.add(im); return im; }; BR.fg=brFarGeo();
+    BR.near=Array.from({length:BRK},(_,k)=>{ const im=col(new THREE.InstancedMesh(brGeoOf(k),k===5?mb:mn,BRC[k]),BRC[k]); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.count=0; im.userData.sg="brN"; return im; }); BR.ids=BR.near.map((_,k)=>new Int32Array(BRC[k]).fill(-1));
+    for(const t of BR.ch){ const L=t.trees=t.ids.filter(i=>BR.k[i]<5); t.n=L.length; if(!t.n) continue; const im=t.im=col(new THREE.InstancedMesh(BR.fg,mf,t.n),t.n); im.visible=false; im.userData.sg="brF"; L.forEach((i,q)=>im.instanceColor.setXYZ(q,BR.c[i],BR.k[i]/8,0)); brPutFar(t); }
+    try{ for(const o of [BR.near[0],BR.near[5],BR.ch.find(t=>t.im).im]) renderer.compile(o,camera,scene); }catch(e){}
+    brNearSet(); BR.n=N; BR.busy=false; detT=0; needDraw=true; if(pwSheet) pwSheet.x=Infinity; brShade(); }
+  const BRC=[150,150,170,130,150,150], _bm=new THREE.Matrix4(), _bp=new THREE.Vector3(), _bs=new THREE.Vector3();
+  // かたまりの 木の 置き方：地面の 細かい 高さが 読めたら、もう 一度 合わせる
+  const brFine=t=>t.ids.every(i=>{ const c=xPage(BR.x[i],BR.y[i]); return c&&c.heights; });
+  function brSeat(t){ t.fine=brFine(t); t.box.makeEmpty(); for(const i of t.ids){ const s=BR.s[i]; _bp.set((BR.x[i]-W2)*M,brGround(BR.x[i],BR.y[i]),(BR.y[i]-H2)*M); t.box.expandByPoint(_bp); _bm.compose(_bp,_sq.setFromAxisAngle(UPV,BR.r[i]),_bs.set(s,s,s)).toArray(BR.m,i*16); } t.box.expandByScalar(9); t.box.max.y+=6; }
+  function brPutFar(t){ if(!t.im) return; const A=t.im.instanceMatrix.array; t.trees.forEach((i,q)=>{ for(let j=0;j<16;j++) A[q*16+j]=BR.m[i*16+j]; }); t.im.instanceMatrix.needsUpdate=true; }
+  // 毎こま：近くの 木を 入れ物に つめる（かわった 分だけ GPUへ おくる）・遠くの かたまりを 出す
+  let brT=0;
+  function brUpd(){ if(!BR.n) return; const on=show3d(), cp=camera.position; BRU.uPx.value=LK.value/renderer.getPixelRatio(); if(!on){ for(const im of BR.near) im.count=0; for(const t of BR.ch) if(t.im) t.im.visible=false; return; }
+    if(performance.now()-brT>400){ brT=performance.now(); let m=0; for(const t of BR.ch) if(!t.fine&&brFine(t)){ brSeat(t); brPutFar(t); for(const a of BR.ids) a.fill(-1); if(++m>=6) break; } }
+    const R=BRN.value.x*1.13, px=cp.x/M+W2, py=cp.z/M+H2, r=R/M, cnt=[0,0,0,0,0,0], ch=[1e9,1e9,1e9,1e9,1e9,1e9], R2=R*R, B2=BRN.value.y**2;
+    for(let a=Math.floor((px-r)/16);a<=Math.floor((px+r)/16);a++) for(let b=Math.floor((py-r)/16);b<=Math.floor((py+r)/16);b++){ const L=BR.g.get(a+","+b); if(!L) continue;
+      for(const i of L){ const k=BR.k[i], q=i*16, x=BR.m[q+12], y=BR.m[q+13], z=BR.m[q+14], d=(x-cp.x)**2+(y-cp.y)**2+(z-cp.z)**2; if(d>(k===5?B2:R2)) continue; const s=BR.s[i]; sgBall.center.set(x,y+(k===5?1:6)*s,z); sgBall.radius=(k===5?2.6:8.4)*s; if(!frus.intersectsSphere(sgBall)) continue;
+        const n=cnt[k]; if(n>=BRC[k]) continue; cnt[k]++; const I=BR.ids[k]; if(I[n]===i) continue; I[n]=i; if(n<ch[k]) ch[k]=n; const im=BR.near[k], A=im.instanceMatrix.array; for(let j=0;j<16;j++) A[n*16+j]=BR.m[q+j]; im.instanceColor.setXYZ(n,BR.c[i],k/8,0); } }
+    BR.near.forEach((im,k)=>{ im.count=cnt[k]; if(ch[k]<cnt[k]) for(const a of [im.instanceMatrix,im.instanceColor]){ a.clearUpdateRanges(); a.addUpdateRange(ch[k]*a.itemSize,(cnt[k]-ch[k])*a.itemSize); a.needsUpdate=true; } });
+    for(const t of BR.ch){ if(!t.im) continue; const d=t.box.distanceToPoint(cp), b=t.box, far=Math.hypot(Math.max(Math.abs(cp.x-b.min.x),Math.abs(cp.x-b.max.x)),Math.max(Math.abs(cp.y-b.min.y),Math.abs(cp.y-b.max.y)),Math.max(Math.abs(cp.z-b.min.z),Math.abs(cp.z-b.max.z)));
+      t.im.visible=d<tfU.value&&far>BRN.value.x*.88&&frus.intersectsBox(b); if(t.im.visible){ t.im.renderOrder=.001+d*1e-6; t.im.count=Math.max(1,Math.round(t.n*Math.min(1,Math.max(.4,1-(d/Math.min(1,detailBudget)-160)/900)))); } } } // 手前から 順に 描く（かくれる 所を 塗らない）
+  const brNearSet=(k=detailBudget)=>{ const q=[[26,20],[36,28],[52,40]][snowDetail.value]||[36,28]; BRN.value.set(q[0]*Math.min(1,k),q[1]*Math.min(1,k)); needDraw=true; }; // おそい 機械では 自動で 短く（杉と 同じ 目もり）
+  // ぶつかる 幹：まがった 木は 立ち上がった 所（1.4m 谷がわ）で 見る。とんで いて てっぺんより 上なら 当たらない
+  function brEach(px,py,r,f){ if(!BR.n) return false; for(let a=Math.floor((px-r)/16);a<=Math.floor((px+r)/16);a++) for(let b=Math.floor((py-r)/16);b<=Math.floor((py+r)/16);b++){ const L=BR.g.get(a+","+b); if(L) for(const i of L) if(BR.k[i]<5&&f(i)) return true; } return false; }
+  const brTrunk=i=>{ const s=BR.s[i], o=BR.k[i]===1?.9*s/M:0; return [BR.x[i]+Math.sin(BR.r[i])*o,BR.y[i]+Math.cos(BR.r[i])*o,(BR.k[i]===2?.34:BR.k[i]===4?.22:.17)*s+.24]; };
+  function brHit(px,py,Y){ let q=null; brEach(px,py,4/M,i=>{ const t=brTrunk(i), dx=(t[0]-px)*M, dz=(t[1]-py)*M; if(dx*dx+dz*dz>=t[2]*t[2]||(Y!=null&&Y>BR.m[i*16+13]+BRP[BR.k[i]][0]*BR.s[i]*.92)) return false; q=["tree",(t[0]-W2)*M,(t[1]-H2)*M,t[2],BR.s[i],i]; return true; }); return q; }
+  const brFind=(X,Z)=>{ let q=-1; const px=X/M+W2, py=Z/M+H2; brEach(px,py,1.7/M,i=>{ const t=brTrunk(i), near=(x,y)=>Math.hypot(x-px,y-py)*M<.06; if(!near(BR.x[i],BR.y[i])&&!near(t[0],t[1])) return false; q=i; return true; }); return q; }; // その 所の 木（根もと・幹の どちらでも）
+  // 雪が 落ちはじめる 枝の 上の 1か所（ykSpot と 同じ 約束）：本物の 枝の 点から えらぶ
+  function brSpot(e,lim){ const R=Math.random, g=brGeoOf(e.br-1), P=g.attributes.position.array, A=g.attributes.rib.array, n=P.length/3, h=g.userData.h, c=Math.cos(e.rr), s=Math.sin(e.rr); let i=0, u=1;
+    for(let k=0;k<14;k++){ i=Math.floor(R()*n); u=P[i*3+1]/h; if(A[i*4+3]>=1&&u>.12&&u<=lim) break; } u=Math.max(0,Math.min(1,u)); const x=P[i*3]*c+P[i*3+2]*s, z=P[i*3+2]*c-P[i*3]*s, d=Math.hypot(x,z)||1; ykO[3]=x/d; ykO[4]=z/d; ykO[0]=e.x+x*e.sc; ykO[1]=e.y+P[i*3+1]*e.sc; ykO[2]=e.z+z*e.sc; return u; }
+  // カメラ：うねりや 落ちこみの かげに 人が かくれる ときは、見える 高さまで 上がる（上がるのは はやく、下がるのは ゆっくり）。返すのは 足す 高さ
+  let brCamY=0; function brCam(x,y,z,cx,cy,cz,dt){ let w=0; if(brIn(x/M+W2,z/M+H2)) for(let t=.12;t<.97;t+=.07) w=Math.max(w,y+(hAny(x+(cx-x)*t,z+(cz-z)*t)+.55+1.5*pwDepth.value-y)/t-cy); w=Math.min(26,w); brCamY+=(w-brCamY)*(baseOK?1-Math.exp(-dt*(w>brCamY?9:1.3)):1); return brCamY<.01?0:brCamY; }
+  // 近くへ 来たら 作りはじめる（1.7km）
+  function brWake(){ if(BR.n||BR.busy||!show3d()) return; const Z=BRZ, cp=camera.position, x=cp.x/M+W2, y=cp.z/M+H2, dx=Math.max(Z.x-x,0,x-Z.x-Z.w), dy=Math.max(Z.y-y,0,y-Z.y-Z.h); if(Math.hypot(dx,dy)*M<1700) brInit().catch(e=>{ BR.busy=true; console.warn("ツリーラン",e); }); }
+  // 林の 色わけ・杉の 絵から、この はんいを ぬく（ふちには 杉も 少し のこる）
+  const brBox=(W,f)=>{ const Z=brField(); for(let j=0;j<Z.h;j++) for(let i=0;i<Z.w;i++){ const e=Z.E[j*Z.w+i]; if(e>-1) f((Z.y+j-BXo.y)*W+Z.x+i-BXo.x,e,i,j); } };
+  const brClear=(F,W)=>brBox(W,(k,e)=>{ F[k]=F[k]*(1-.9*sst(-1,5,e)); });
+  const brCut=(d,W)=>brBox(W,(k,e,i,j)=>{ if(e>6||(i*7+j*13)%5) d[k*4]=0; });
+  // 木の かげ：葉が ないので 幹と 大枝の 細い すじ。はんい だけの 表（1こ 約 0.65m）に 少しずつ たして、まわりの 山の 地面に わたす
+  let brGen=0; const BRS=6, brSegs=[];
+  function brSeg(k){ if(brSegs[k]) return brSegs[k]; const g=brGeoOf(k), P=g.attributes.position.array, A=g.attributes.rib.array, I=g.index.array, L=[]; for(let j=0;j<I.length;j+=6){ const a=I[j], b=I[j+2], l=A[a*4+3]; if(P[b*3+1]>0&&(l<=1||(l===2&&j%4===0))) L.push(P[a*3],Math.max(0,P[a*3+1]),P[a*3+2],P[b*3],P[b*3+1],P[b*3+2],A[a*4+1]+A[b*4+1]); } return brSegs[k]=Float32Array.from(L); }
+  function brShade(){ if(!BR.n||!EXTon) return; const gen=++brGen, Z=BRZ, W=Z.w*BRS, H=Z.h*BRS, o=new Uint8Array(W*H), k=BRS/M, U=XC[0].U; let p=0, was=performance.now();
+    const dot=(x,y,v)=>{ const i=x|0, j=y|0, a=x-i, b=y-j; if(i<1||j<1||i>W-3||j>H-3) return; const q=j*W+i, add=(q,w)=>{ o[q]=Math.min(235,o[q]+v*w); }; add(q,(1-a)*(1-b)); add(q+1,a*(1-b)); add(q+W,(1-a)*b); add(q+W+1,a*b); };
+    const one=i=>{ if(BR.k[i]===5) return; const s=BR.s[i], X=BR.x[i], Y=BR.y[i], gx=(brGround(X+.8,Y)-brGround(X-.8,Y))/(1.6*M), gz=(brGround(X,Y+.8)-brGround(X,Y-.8))/(1.6*M), D=Math.max(.25,SHV.y-(gx*SHV.x+gz*SHV.z)), ox=-SHV.x/D, oz=-SHV.z/D, c=Math.cos(BR.r[i]), n=Math.sin(BR.r[i]), bx=(X-Z.x)*BRS-.5, by=(Y-Z.y)*BRS-.5, f=s*k, L=brSeg(BR.k[i]);
+      for(let q=0;q<L.length;q+=7){ const x0=bx+(L[q]*c+L[q+2]*n+ox*L[q+1])*f, y0=by+(L[q+2]*c-L[q]*n+oz*L[q+1])*f, x1=bx+(L[q+3]*c+L[q+5]*n+ox*L[q+4])*f, y1=by+(L[q+5]*c-L[q+3]*n+oz*L[q+4])*f, d=Math.hypot(x1-x0,y1-y0), m=Math.min(60,Math.ceil(d/.7))||1, v=330*L[q+6]*f*d/m; for(let t=0;t<m;t++) dot(x0+(x1-x0)*(t+.5)/m,y0+(y1-y0)*(t+.5)/m,v); } };
+    const step=()=>{ if(gen!==brGen) return; const t0=performance.now(), lim=Math.max(5,Math.min(90,(t0-was)*.2)); while(p<BR.n&&performance.now()-t0<lim) one(p++); was=performance.now(); // 1コマの 2割まで（コマが おそい 機械でも 長びかない）
+      if(p<BR.n){ setTimeout(step,12); return; }
+      const t=new THREE.DataTexture(o,W,H,THREE.RedFormat); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.unpackAlignment=1; t.anisotropy=ANISO; t.needsUpdate=true;
+      const old=U.uTSh.value; U.uTSh.value=t; if(old!==blankTex) old.dispose(); U.uTBox.value.set((Z.x-W2)*M,(Z.y-H2)*M,1/(Z.w*M),1/(Z.h*M)); U.uTShOn.value=1; needDraw=true; }; setTimeout(step,60); }
   let sgWatch=null;
   function sgPlan(W){
     const lite=snowDetail.value===0, close=lite?30:44, middle=lite?82:120;
@@ -5051,7 +5331,7 @@ void main(){ float b=vD.x*.5, s=0.;
     return {W,draw,inRange,dispose(){for(const im of extra){scene.remove(im);im.dispose();}}};
   }
   function setsUpdate(){
-    sgSight();
+    sgSight(); brUpd();
     sgMaskUsed=false;
     if(sgMask)for(const im of sgMask.trees)im.count=0;
     const plan=follow&&!FR.on&&!ed.on&&anim&&anim.kind==="ski"?anim.W:null;
@@ -5076,7 +5356,7 @@ void main(){ float b=vD.x*.5, s=0.;
   // 木の影：日と反対へ のびる しずく形（幹の細い影＋葉の影）。地面の かたむきに合わせる。地図の3倍（1こ 約1.3m）の絵にかいて、地形の色の計算で 日の光を弱める
   const TSK=3, TSW=FW*TSK, TSH=FH*TSK; let tsCv=null, tsTex=null, shT=0, shGen=0;
   if(FOR){ tsTex=new THREE.DataTexture(new Uint8Array(TSW*TSH),TSW,TSH,THREE.RedFormat); tsTex.generateMipmaps=true; tsTex.minFilter=THREE.LinearMipmapLinearFilter; tsTex.magFilter=THREE.LinearFilter; innerU.uTSh.value=tsTex; }
-  function shadowLater(){ clearTimeout(shT); shT=setTimeout(()=>built?drawShadows():shadowLater(),450); }
+  function shadowLater(){ clearTimeout(shT); shT=setTimeout(()=>built?(drawShadows(),brShade()):shadowLater(),450); }
   // 少しずつ（3,000本ずつ）描いて、とちゅうで画面が止まらないように。描きおわってから 地形に わたす
   // 建てた 建物と ジャンプ台の かげ（元からの 建物は 写真に かげが 写っている）
   function objShadows(x,k){ const poly=pts=>{ x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill(); };
@@ -5807,20 +6087,22 @@ void main(){ float b=vD.x*.5, s=0.;
   // いちばん 近い 木（R m まで）：[x,z,大きさ,ぶつかる 半径]
   function ykTree(X,Z,R){ const px=X/M+W2, py=Z/M+H2, rr=R/M; let b=null, bd=rr*rr; const f=(x,y,s)=>{ const d=(x-px)**2+(y-py)**2; if(d<bd){ bd=d; b=[(x-W2)*M,(y-H2)*M,s,frTreeR(x,y,s)]; } };
     for(let a=Math.floor((px-rr)/16);a<=Math.floor((px+rr)/16);a++) for(let c=Math.floor((py-rr)/16);c<=Math.floor((py+rr)/16);c++){ const k=a+","+c, L=AF.n?AF.grid.get(k):null, P=frPlant&&frPlant.get(k); if(L) for(const i of L) if(!AF.gone[i]) f(AF.x[i],AF.y[i],AF.s[i]); if(P) for(const i of P) f(treeArr[i*3],treeArr[i*3+1],treeArr[i*3+2]); }
-    if(XT.n) xtEach(px,py,rr,p=>{ f(XT.x[p],XT.y[p],XT.s[p]); }); return b; }
+    if(XT.n) xtEach(px,py,rr,p=>{ f(XT.x[p],XT.y[p],XT.s[p]); });
+    brEach(px,py,rr,i=>{ const t=brTrunk(i), d=(t[0]-px)**2+(t[1]-py)**2; if(d<bd){ bd=d; b=[(BR.x[i]-W2)*M,(BR.y[i]-H2)*M,BR.s[i],t[2]+(BR.k[i]===1?.9*BR.s[i]:0)]; } }); return b; }
   // ぶつかった 木の 出来事を 1つ。同じ 木に もう一度 なら、残って いる 雪だけが 落ちる
   function ykMake(X,Z,s,v,dx,dz,list){ const x=X/M+W2, y=Z/M+H2, i=list.findIndex(e=>Math.abs(e.x-X)+Math.abs(e.z-Z)<.2), l0=i<0?0:ykLoss(list[i]), l1=1-(1-l0)*(1-(.5+.42*sst(2,11,v))); if(i>=0) list.splice(i,1);
-    const e={x:X,z:Z,t:0,l0,l1,k:l1-l0,dx,dz,a:(reduce?.05:.15)+(reduce?.05:.27)*sst(2,13,v),w:s*(.85+.3*sgH2(x,y)),h:s*(.85+.35*sgH1(x,y)),y:P3(x,y,-.7).y,gc:0,mc:0,g2:0,m2:0,n:0,go:false}; list.push(e); return e; }
-  function ykHit(X,Z,s,v,dx,dz){ if(!(snowU.value>.5)) return; if(!s){ const b=ykTree(X,Z,1); if(!b) return; X=b[0]; Z=b[1]; s=b[2]; } const L=YK.live; ykMake(X,Z,s,v,dx,dz,L); while(L.length>4) L.shift(); YK.buz=0; }
+    const e={x:X,z:Z,t:0,l0,l1,k:l1-l0,dx,dz,a:(reduce?.05:.15)+(reduce?.05:.27)*sst(2,13,v),w:s*(.85+.3*sgH2(x,y)),h:s*(.85+.35*sgH1(x,y)),y:P3(x,y,-.7).y,gc:0,mc:0,g2:0,m2:0,n:0,go:false};
+    const b=brFind(X,Z); if(b>=0){ const k=BR.k[b], q=BR.s[b]; Object.assign(e,{br:k+1,rr:BR.r[b],sc:q,k:e.k*.5,w:2.6*q/(SG.rm*SG.H),h:BRP[k][0]*q/SG.H,y:BR.m[b*16+13]}); } list.push(e); return e; }
+  function ykHit(X,Z,s,v,dx,dz){ if(!(snowU.value>.5)) return; if(!s){ const b=ykTree(X,Z,1); if(!b) return; X=b[0]; Z=b[1]; s=b[2]; } else { const i=brFind(X,Z); if(i>=0){ X=(BR.x[i]-W2)*M; Z=(BR.y[i]-H2)*M; s=BR.s[i]; } } const L=YK.live; ykMake(X,Z,s,v,dx,dz,L); while(L.length>4) L.shift(); YK.buz=0; }
   // 枝の 上の 1か所（ykO に x,y,z・外の 向き）。lim：ここまでの 高さ（0〜1）。下の 枝から じゅんに
-  function ykSpot(e,lim){ const R=Math.random, m=SG.rm*SG.H; let u=0; for(let i=0;i<12;i++){ u=R()*Math.min(.96,lim); if(R()<.12+.88*ykEnv(u)/m) break; } const r=ykEnv(u)*e.w*(.62+.46*R()), an=R()<.3?Math.atan2(-e.dx,-e.dz)+(R()-.5)*2:R()*6.2832;
+  function ykSpot(e,lim){ if(e.br) return brSpot(e,lim); const R=Math.random, m=SG.rm*SG.H; let u=0; for(let i=0;i<12;i++){ u=R()*Math.min(.96,lim); if(R()<.12+.88*ykEnv(u)/m) break; } const r=ykEnv(u)*e.w*(.62+.46*R()), an=R()<.3?Math.atan2(-e.dx,-e.dz)+(R()-.5)*2:R()*6.2832;
     ykO[3]=Math.sin(an); ykO[4]=Math.cos(an); ykO[0]=e.x+ykO[3]*r; ykO[1]=e.y+(SG.cb*SG.H+u*(1-SG.cb)*SG.H)*e.h; ykO[2]=e.z+ykO[4]*r; return u; }
   // 目線：雪が 落ちて くる あいだ、なめらかに 木を 見上げる（40m 先の 点の 高さ m）
   function ykUp(){ if(reduce) return 0; let u=0; for(const e of RPL.on?YK.rep:YK.live) if(e.t<2.1&&e.t>=0) u=Math.max(u,sst(.12,.62,e.t)*(1-sst(1.2,2,e.t))*Math.min(1,.4+2*e.k)); return 38*u; }
   // 目線：見て いる ほうの、すぐ 前の 1か所（ykO に x,z）。枝の 下から 出ない
   function ykFront(e,far){ const R=Math.random, f=camera.getWorldDirection(ykP), l=Math.hypot(f.x,f.z)||1, fx=f.x/l, fz=f.z/l, m=SG.rm*SG.H*e.w*1.2; for(let i=0;i<4;i++){ const d=.55+far*Math.sqrt(R()), w=(R()-.5)*1.15*d; ykO[0]=camera.position.x+fx*d-fz*w; ykO[2]=camera.position.z+fz*d+fx*w; if(Math.hypot(ykO[0]-e.x,ykO[2]-e.z)<m) break; } const a=Math.atan2(ykO[0]-e.x,ykO[2]-e.z); ykO[3]=Math.sin(a); ykO[4]=Math.cos(a); }
   // 枝ぶり（円すい）の 中に もぐって いる 深さ（m）。ykO に 外の 向き。落ちる 雪は 下の 枝に あたり、外へ すべって こぼれて いく
-  function ykCone(x,y,z){ const L=RPL.on?YK.rep:YK.live; for(const e of L){ const dx=x-e.x, dz=z-e.z, d=Math.hypot(dx,dz); if(d>4) continue; const u=((y-e.y)/e.h-SG.cb*SG.H)/((1-SG.cb)*SG.H); if(u<-.02||u>=1) continue; const c=ykEnv(Math.max(0,u))*e.w-d; if(c>0){ ykO[3]=dx/(d||1); ykO[4]=dz/(d||1); return c; } } return 0; }
+  function ykCone(x,y,z){ const L=RPL.on?YK.rep:YK.live; for(const e of L){ const dx=x-e.x, dz=z-e.z, d=Math.hypot(dx,dz); if(d>4||e.br) continue; const u=((y-e.y)/e.h-SG.cb*SG.H)/((1-SG.cb)*SG.H); if(u<-.02||u>=1) continue; const c=ykEnv(Math.max(0,u))*e.w-d; if(c>0){ ykO[3]=dx/(d||1); ykO[4]=dz/(d||1); return c; } } return 0; }
   const ykLit=(x,z,k,m)=>{ pwLight(x,z); PWS.ts=CAMS[camIdx][0]==="eye"&&!m?Math.max(.8,PWS.ts):PWS.ts*k; }; // 上から 落ちて くる 雪は 地面より 日が 当たる。目線では 木の かげの 雪（白い 雪の 上でも 見える）
   function ykGrain(x,y,z,vx,vy,vz,life,size,k,fall){ const a=pgB.array, o=pgHead*PGZ, t=pgT; pgHead=(pgHead+1)%PGN; pgN=Math.min(PGN,pgN+1); pgNew++;
     a[o]=x; a[o+1]=y; a[o+2]=z; a[o+3]=t; a[o+4]=vx; a[o+5]=vy; a[o+6]=vz; a[o+7]=-life; a[o+8]=size; a[o+9]=k; a[o+10]=fall; a[o+11]=Math.round(PWS.lx*15)*16+Math.round(Math.max(0,Math.min(1,PWS.ts))*15)+Math.random()*.996; if(t+life>pgEnd) pgEnd=t+life; }
@@ -5828,7 +6110,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function ykPuff(x,y,z,r,up,g){ const R=Math.random, few=[3,7,10][snowDetail.value]; if(r>.045) pwEmit(1,x,y,z,(R()-.5)*1.2,up*(.5+.5*R()),(R()-.5)*1.2,.8+.7*R(),.12+r,.45+3.2*r*(.8+.5*R()),.62,g);
     for(let i=0;i<few;i++){ const an=R()*6.2832, v=(.5+2.2*R())*(.5+2*r); ykGrain(x+(R()-.5)*r,y+(R()-.5)*r,z+(R()-.5)*r,Math.sin(an)*v,up*(.3+1.6*R()),Math.cos(an)*v,.5+.9*R(),.009+.013*R(),1.6+1.6*R(),.9+2.2*R()); } }
   function ykStart(e){ ykWarm(); if(!YK.im) return; e.go=true; SND.slide(.3+.7*e.k); const R=Math.random, eye=CAMS[camIdx][0]==="eye", n=Math.round(YKN[snowDetail.value]*Math.min(1,1.1*Math.pow(e.k,.75))); let m=0;
-    for(const o of YK.L){ if(m>=n) break; if(o.st===1||o.st===2) continue; m++; const u=ykSpot(e,1); o.st=1; o.e=e; o.t=.05+.5*(.19+.81*u)+.34*R(); o.x=ykO[0]; o.y=ykO[1]; o.z=ykO[2]; const v=.2+.8*R(); o.vx=ykO[3]*v; o.vz=ykO[4]*v; o.vy=-.3-R(); o.r=(.028+.122*Math.pow(R(),2.1))*Math.min(1.2,e.w); o.tr=R()*.08; o.k=[.75+.5*R(),.7+.45*R(),.75+.5*R()]; o.sq=1; o.rest=5+5*R(); o.f=eye&&m%2===0; if(o.f){ o.t=.12+1.25*R(); o.b=-1e9; }
+    for(const o of YK.L){ if(m>=n) break; if(o.st===1||o.st===2) continue; m++; const u=ykSpot(e,1); o.st=1; o.e=e; o.t=.05+.5*(.19+.81*u)+.34*R(); o.x=ykO[0]; o.y=ykO[1]; o.z=ykO[2]; const v=.2+.8*R(); o.vx=ykO[3]*v; o.vz=ykO[4]*v; o.vy=-.3-R(); o.r=(.028+.122*Math.pow(R(),2.1))*Math.min(1.2,e.w)*(e.br?.55:1); o.tr=R()*.08; o.k=[.75+.5*R(),.7+.45*R(),.75+.5*R()]; o.sq=1; o.rest=5+5*R(); o.f=eye&&m%2===0; if(o.f){ o.t=.12+1.25*R(); o.b=-1e9; }
       o.q.setFromAxisAngle(ykP.set(R()-.5,R()-.5,R()-.5).normalize(),R()*6.28); o.ax.set(R()-.5,R()-.5,R()-.5).normalize(); o.w=(R()-.5)*9; o.b=u>.22&&R()<.75?o.y-(.25+.6*R())*u*(1-SG.cb)*SG.H*e.h:-1e9; if(o.f) o.b=-1e9; } }
   function ykClear(){ for(const o of YK.L) o.st=0; if(YK.im){ YK.im.count=0; YK.im.visible=false; } YK.mv=false; }
   // 記録から：転びはじめた 所の すぐ 先の 木（木の ほか に ぶつかった・トリックで 転んだ ときは、近くに 木が ないので 出ない）
@@ -8597,6 +8879,7 @@ void main(){ float b=vD.x*.5, s=0.;
       const L=AF.n?AF.grid.get(key):null; if(L) for(const i of L) if(!AF.gone[i]&&(q=frTree(AF.x[i],AF.y[i],AF.s[i],px,py,Y))) return q;
       const P=frPlant&&frPlant.get(key); if(P) for(const i of P) if(q=frTree(treeArr[i*3],treeArr[i*3+1],treeArr[i*3+2],px,py,Y)) return q; }
     if(XT.n&&xtEach(px,py,rr,p=>q=frTree(XT.x[p],XT.y[p],XT.s[p],px,py,Y))) return q; // まわりの スキー場の 木
+    if(q=brHit(px,py,Y)) return q; // ツリーランの 広葉樹
     for(const o of lifts) if(o.tw) for(const t of o.tw){ const dx=X-t[0], dz=Z-t[1]; if(dx*dx+dz*dz<1.1&&!(Y>t[2])) return ["pole",t[0],t[1],1.05]; }
     for(const b of summitWalls){
       const dx=X-b[0], dz=Z-b[1];
@@ -8633,7 +8916,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const cut=(k,d,r)=>{ if(d<0) hl[k]=Math.min(hl[k],-d-r); else hr[k]=Math.min(hr[k],d-r); };
     for(let k=0;k<n;k++){ const px=x[k]/M+W2, py=z[k]/M+H2, rr=22/M, tx=nz[k], tz=-nx[k], f=(X,Y,s)=>{ const dx=(X-W2)*M-x[k], dz=(Y-H2)*M-z[k]; if(Math.abs(dx*tx+dz*tz)<2.4){ const d=dx*nx[k]+dz*nz[k]; if(Math.abs(d)<22) cut(k,d,frTreeR(X,Y,s)+1.1); } };
       for(let a=Math.floor((px-rr)/16);a<=Math.floor((px+rr)/16);a++) for(let c=Math.floor((py-rr)/16);c<=Math.floor((py+rr)/16);c++){ const q=a+","+c, L=AF.n?AF.grid.get(q):null, P=frPlant&&frPlant.get(q); if(L) for(const i of L) if(!AF.gone[i]) f(AF.x[i],AF.y[i],AF.s[i]); if(P) for(const i of P) f(treeArr[i*3],treeArr[i*3+1],treeArr[i*3+2]); }
-      if(XT.n) xtEach(px,py,rr,p=>{ f(XT.x[p],XT.y[p],XT.s[p]); });
+      if(XT.n) xtEach(px,py,rr,p=>{ f(XT.x[p],XT.y[p],XT.s[p]); }); brEach(px,py,rr,i=>{ const q=brTrunk(i); f(q[0],q[1],BR.s[i]*.6); });
       for(const l of lifts) if(l.tw) for(const t of l.tw){ const dx=t[0]-x[k], dz=t[1]-z[k]; if(Math.abs(dx*tx+dz*tz)<3){ const d=dx*nx[k]+dz*nz[k]; if(Math.abs(d)<22) cut(k,d,2.2); } }
       // v848：まん中の 線が 建物の 上を 通る 所（スカイバレー）は、広く あいて いる がわだけを 通る
       if(k%2===0&&frHit(x[k],z[k])){ let B=null; for(const s of [-1,1]){ const w=s<0?hl[k]:hr[k], at=r=>frHit(x[k]+nx[k]*s*r,z[k]+nz[k]*s*r); let a=.5; while(a<w&&at(a)) a+=.5; let b=a; while(b<w&&!at(b)) b+=.5; if(b-a>5&&(!B||b-a>B[2]-B[1])) B=[s,a,b]; }
@@ -8991,8 +9274,8 @@ void main(){ float b=vD.x*.5, s=0.;
     // 新雪では 体が 軽く なる 側も 残す。速さを へらす のは 押された ときだけ。
     return Math.max(signed?-1:0,Math.min(2,bend*speed*speed/(FRG*Math.pow(1+slope*slope,1.5))));
   }
-  // v816：4号の 盛り上がりの 中は 細かく なめらかな 本当の 形なので、ならす 幅を 半分に（ほかは 粗い 網の 角で とび出さない ように 広い まま）。時速 約40km から ふわっと うく
-  function frHS(x,z,fx,fz,u){ let h=0; const D=knollBox(x/M+W2,z/M+H2)?1.3:LKD; for(let k=0;k<7;k++){ const d=u+(k-3)*D; h+=LKW[k]*hAt(x+fx*d,z+fz*d); } return h; }
+  // v816：4号の 盛り上がりの 中は 細かく なめらかな 本当の 形なので、ならす 幅を 半分に（v869 の ツリーランの 落ちこみも。ほかは 粗い 網の 角で とび出さない ように 広い まま）。時速 約40km から ふわっと うく
+  function frHS(x,z,fx,fz,u){ let h=0; const X=x/M+W2, Y=z/M+H2, D=knollBox(X,Y)||brIn(X,Y)?1.3:LKD; for(let k=0;k<7;k++){ const d=u+(k-3)*D; h+=LKW[k]*hAt(x+fx*d,z+fz*d); } return h; }
   function frLaunch(x,z,fx,fz,vh,g,dt,ox,oz){
     if(vh<4||dt<=0) return false;
     // 網の一面の傾きだけで跳ね上がらないよう、進入側の接線にも制限する。
@@ -9427,6 +9710,7 @@ void main(){ float b=vD.x*.5, s=0.;
       if(!baseOK){ baseC.copy(frW); baseT.copy(frL); baseOK=true; } else { baseC.lerp(frW,1-Math.exp(-dt*(mini?8:nr?5.5:3.5)*sr)); baseT.lerp(frL,1-Math.exp(-dt*(mini?14:nr?7:4)*sr)); }
       camera.position.copy(baseC); controls.target.copy(baseT); chOrbit(chQ.set(FR.x,Math.max(FR.y,g)+.9+floatY,FR.z),A.t+(mini?DIO.t:0)); // 指で 回した 横（はなすと もどる）と 上下の 角度（その まま）
       const gc=hCam(camera.position.x,camera.position.z)+1.4; if(camera.position.y<gc) camera.position.y=gc;
+      if(!P) camera.position.y+=brCam(FR.x,Math.max(FR.y,g)+1.1,FR.z,camera.position.x,camera.position.y,camera.position.z,dt); // ツリーラン：うねりの かげに かくれない
       if(!P&&!mini)frameUphill();
     }
   }
@@ -9559,7 +9843,7 @@ void main(){ float b=vD.x*.5, s=0.;
     for(const id in courseObj){ const sp=courseObj[id].sp; if(!sp) continue;
       for(let k=0;k<sp.length-1;k++){ const ax=sp[k][0], ay=sp[k][1], dx=sp[k+1][0]-ax, dy=sp[k+1][1]-ay, l2=dx*dx+dy*dy||1e-9, t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2)), ex=px-ax-t*dx, ey=py-ay-t*dy, e=ex*ex+ey*ey; if(e<b2){ b2=e; best=id; } } }
     if(best){ const f=findItem(best); if(f) return frPlS="⛷ "+f.item.name; }
-    if(EXTon&&(px<0||py<0||px>G.w||py>G.h)){ const a=xArea(px,py); return frPlS=xForestAt(px,py)>.5?"🌲 林の中（木に 注意）":a?"🏔 "+a+"の あたり":"🏔 山の中"; }
+    if(EXTon&&(px<0||py<0||px>G.w||py>G.h)){ const a=xArea(px,py); return frPlS=brIn(px,py)?"🌲 氷ノ山 ツリーラン":xForestAt(px,py)>.5?"🌲 林の中（木に 注意）":a?"🏔 "+a+"の あたり":"🏔 山の中"; }
     return frPlS=forestAt(px,py)>.5?"🌲 林の中（木に 注意）":"コースの外"; }
   const XAREA=[["ハチ北",300,-230,340],["ハチ高原",-110,260,250],["氷ノ山国際",-120,900,330],["氷ノ山",-494,1292,220]]; // 名前・地図の 座標・はんい
   function xArea(x,y){ let b=null, bd=1; for(const a of XAREA){ const d=Math.hypot(x-a[1],y-a[2])/a[3]; if(d<bd){ bd=d; b=a[0]; } } return b; }
@@ -9738,7 +10022,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const frIn=(x,z)=>x>BB.x0+12&&z>BB.z0+12&&x<roadLimit(z)-12&&z<BB.z1-12; // すべれる 地形の 中（まわりの スキー場も）
   // まわりの スキー場・山の スタート地点（地図の 座標。リフトは ないので、上から すべりおりる だけ）
   //  林で ない 所が 下へ 長く つづく 所（地形と 写真から）。4つめの 数は スタートの 向き（なければ 下りの 向き）
-  const XSPOT={hachikita:["ハチ北の 上",76,-2],hachikogen:["ハチ高原の 上",-6,168],kokusai:["氷ノ山国際の 上",-286,1012],hyonosen:["氷ノ山の 山頂",-494,1292,1.3]};
+  const XSPOT={hachikita:["ハチ北の 上",76,-2],hachikogen:["ハチ高原の 上",-6,168],kokusai:["氷ノ山国際の 上",-286,1012],hyonosen:["氷ノ山の 山頂",-494,1292,1.3],treerun:["氷ノ山 ツリーラン",-505,1262]};
   function frSpot(x,z,h){ const ok=(x,z)=>frIn(x,z)&&!frHit(x,z)&&!frStation(x,z)&&!frHit(x+2,z)&&!frHit(x-2,z)&&!frHit(x,z+2)&&!frHit(x,z-2); let q=ok(x,z)?[x,z]:null; // 木・乗り場の 中なら 近くの あいた 所へ
     for(let r=3;r<=45&&!q;r+=3) for(let i=0;i<24&&!q;i++){ const a=i/24*Math.PI*2, X=x+Math.sin(a)*r, Z=z+Math.cos(a)*r; if(ok(X,Z)) q=[X,Z]; }
     if(!q) q=[x,z]; if(h==null||!Number.isFinite(h)){ const fl=frFall(q[0],q[1],10); h=Math.atan2(fl[0],fl[1]); } return {x:q[0],z:q[1],h}; }
@@ -9763,7 +10047,7 @@ void main(){ float b=vD.x*.5, s=0.;
       const spots=sec("❄ 新雪を試す");
       const edge=frFromSt("side");
       if(pwAt(edge.x,edge.z)>.6*pwDepth.value)add(spots,"side",frNm("side"));
-      for(const id of ["hyonosen","kokusai","hachikita","hachikogen"]) add(spots,"spot:"+id,XSPOT[id][0]);
+      for(const id of ["hyonosen","treerun","kokusai","hachikita","hachikogen"]) add(spots,"spot:"+id,XSPOT[id][0]);
     }
     const r0=sec("📍 スタート地点を指定"); add(r0,"tap","地図で選ぶ"); if(frFromSt("last")) add(r0,"last","↩ 前回の場所");
     const r1=sec("🚡 リフト降り場"); LIFTS3D.forEach(L=>{ if(liftObj[L.id]) add(r1,"lift:"+L.id,L.chip||L.name||`${L.n}号リフト`); });
@@ -10151,6 +10435,7 @@ void main(){ float b=vD.x*.5, s=0.;
         if(L)for(const k of L)if(!AF.gone[k]&&blocks(AF.x[k],AF.y[k],AF.s[k]))return false;
         if(P)for(const k of P)if(blocks(treeArr[3*k],treeArr[3*k+1],treeArr[3*k+2]))return false;
       }
+    if(brEach(cx,cz,Math.max(rx,rz),i=>{ const q=brTrunk(i), ax=(q[0]-W2)*M-x, az=(q[1]-H2)*M-z, t=(ax*dx+az*dz)/d2; return t>0&&t<=1.05&&(ax-t*dx)**2+(az-t*dz)**2<(q[2]+.2)**2&&y+.64+t*dy<BR.m[i*16+13]+8*BR.s[i]; }))return false;
     return !XT.n||!xtEach(cx,cz,Math.max(rx,rz),k=>blocks(XT.x[k],XT.y[k],XT.s[k]));
   }
   function rpTvSpot(){
@@ -10200,7 +10485,7 @@ void main(){ float b=vD.x*.5, s=0.;
     return {F:Object.assign({},FR,{crash:c(FR.crash),jib:c(FR.jib),sk:c(FR.sk),pv:c(FR.pv),pa:c(FR.pa),ramp:c(FR.ramp),prs:c(FR.prs),hist:FR.hist.map(p=>p.slice()),tl:Array.isArray(FR.tl)?FR.tl.slice():null}),K:Object.assign({},TRK),skS:frSkS,py:frPy,tp:frTP.slice(),th:frTHead,tc:frTG.drawRange.count,point:frPoint,tpr:frTPrev&&frTPrev.map(r=>r.slice()),tv:frTMesh.visible,cpP:frCpP,cpd:frCpd}; }
   function frRestore(S){ Object.assign(FR,S.F); FR.sx=FR.sy=0; Object.assign(TRK,S.K); frSkS=S.skS; frPy=S.py; frTP.set(S.tp); frTHead=S.th;frTG.setDrawRange(0,S.tc);frPoint=S.point; frTPrev=S.tpr; frTA.clearUpdateRanges(); frTA.needsUpdate=true; frTAll=true; frTMesh.visible=S.tv; frCpP=S.cpP; frCpd=S.cpd;
     baseOK=false; lookYaw=lookPitch=0; lookHome=false; frStick.hidden=!!FR.sk; frSkip.hidden=!FR.sk; frCtlShow(); frMini.hidden=false; miniT=0; frPlT=0; frWhereS=""; needDraw=true; }
-  function rpOpen(R,o){ if(RPL.on||!R||R.n<2) return false; o=o||{}; if(FR.on&&(FR.lift||frPkOn)) return false; frTapEnd(true); if(ed.on) edEnd();
+  function rpOpen(R,o){ if(RPL.on||!R||R.n<2) return false; o=o||{}; brOld(R); if(FR.on&&(FR.lift||frPkOn)) return false; frTapEnd(true); if(ed.on) edEnd();
     RPL.live=FR.on; RPL.g0={gear,arm:armIdx,bd:bdIdx,cam:camIdx}; RPL.snap=null; RPL.view=null;
     if(RPL.live) RPL.snap=frSnap();
     else { RPL.view={p:camera.position.clone(),t:controls.target.clone()}; RPL.boot=true; frStart({x:R.a[1],z:R.a[3],h:R.a[11]},true); if(!FR.on){ RPL.boot=false; RPL.g0=null; return false; } if(rpPkFull){ FR.wasFull=false; rpPkFull=false; } } // 一覧の ために 全画面に した ときは 閉じたら もどす
@@ -11060,7 +11345,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function updateBudget(value){
     detailBudget=reliefBudget.value=value;
     const lite=snowDetail.value===0;
-    sgU.uLR.value.set((lite?75:SG.near)*value,(lite?140:SG.mid)*value);
+    sgU.uLR.value.set((lite?75:SG.near)*value,(lite?140:SG.mid)*value); brNearSet(value);
     detT=-1e8;needDraw=true;
   }
   function tuneQuality(now,elapsed){
@@ -11090,9 +11375,9 @@ void main(){ float b=vD.x*.5, s=0.;
     if(el.classList.contains("snow-light")){
       lightMode=el.selectedIndex;store.set("mountainLight",lightMode);theme();
     }else if(el.classList.contains("snow-sun")){
-      sunK=el.selectedIndex;store.set("sunDir",sunK);theme();liftShadows();drawShadows();
+      sunK=el.selectedIndex;store.set("sunDir",sunK);theme();liftShadows();drawShadows();brShade();
     }else if(el.classList.contains("snow-detail")){
-      snowDetail.value=el.selectedIndex;store.set("mountainDetail",snowDetail.value);
+      snowDetail.value=el.selectedIndex;store.set("mountainDetail",snowDetail.value);brNearSet();
       pr=prCeil=Math.min(devicePixelRatio||1,[1,1.5,2][snowDetail.value]);
       slowT=slowN=recoverAfter=0;prUpT=-1e9;prT=performance.now();updateBudget(1);
       renderer.setPixelRatio(pr);resize();
@@ -11182,6 +11467,7 @@ void main(){ float b=vD.x*.5, s=0.;
       for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; if(d2(AF.x[i],AF.y[i])<r2) n++; }
       for(let i=0;i+2<treeArr.length;i+=3) if(d2(treeArr[i],treeArr[i+1])<r2) np++;
       out[id]=[n,np]; } return out; },cs:id=>{ const o=courseObj[id]; return o&&[P3(...o.sp[0],0).toArray(),P3(...o.sp[Math.min(o.sp.length-1,12)],0).toArray()]; },end:()=>{ if(anim&&anim.kind==="ski") anim.k=.985; }, seek:k=>{ if(anim&&anim.kind==="ski") anim.k=k; }, ro:()=>anim&&{ro:anim.ro||0,air:!!anim.rAir,k:anim.k}, jumps:a=>{ jmpEdit={p:a.map(b=>b.length>4?b.slice():[...b,0])}; jmpBuild(); },
+    br:()=>({BR,Z:BRZ,P:BRP,N:BRN,U:BRU,lanes:BRL,inside:brIn,lane:brLane,trunk:brTrunk,hit:brHit,ground:brGround,rise:()=>BRZ.U,sh:()=>XC[0].U.uTShOn.value,rise1:brRiseAt,xt:()=>XT,fine:(x,y)=>!!xPage(x,y)?.heights}), // ツリーラン（tests/tohachi-treerun.js）
     np:{NP,snow:()=>({n:ntG.drawRange.count/frIndices,P:ntP,row:cutRow,size:cutSize,max:NTN,mesh:ntM,own:spL.subarray(0,SPN2).filter(v=>v<1).length,npc:spL.subarray(SPN2).filter(v=>v<1).length}),anim:()=>anim,watch:id=>{ camIdx=1; follow=true; seq=null; startSki([id]); return anim.W; },step:(dt,n)=>{ for(let i=0;i<n;i++) npcStep(dt); return NP.L; },courses:()=>npcCourses(true),spawn:npcSpawn,at:npcAt,band:(id,s)=>{ const o=courseObj[id], sp=o.sp; let c=0; for(let i=1;i<sp.length;i++){ const l=Math.hypot(sp[i][0]-sp[i-1][0],sp[i][1]-sp[i-1][1])*M; if(c+l>=s||i===sp.length-1){ const t=Math.min(1,(s-c)/l); return [o.pw.L[i-1]+(o.pw.L[i]-o.pw.L[i-1])*t,o.pw.R[i-1]+(o.pw.R[i]-o.pw.R[i-1])*t]; } c+=l; } },hit:(x,z)=>!!frHit(x,z),ims:()=>npIM&&npIM.map(m=>m.count),tri:()=>npIM&&npIM.map(m=>m.geometry.index.count/3),gy:hMesh},
     // 人と いすの 大きさ（tests/tohachi-size.js）。gap＝板の いちばん 低い 角と 雪、own＝自分が 乗る いす（ワイヤーは 高さ 100）
     sz:ride=>{ const sc=(a,i=0)=>[0,4,8].map(k=>Math.hypot(a[i+k],a[i+k+1],a[i+k+2])), all=L=>L.flatMap(m=>Array.from({length:m.count},(_,i)=>sc(m.instanceMatrix.array,i*16))); riderM.updateMatrixWorld(true); const w=(gear===1?RIG.B:RIG.SB).headG.getWorldPosition(new THREE.Vector3()), o={sc:sc(riderM.matrixWorld.elements),head:w.distanceTo(riderM.position),gauge:GAUGE,tree:SG.H,gap:1e9}; o.local=riderM.worldToLocal(w).length();
