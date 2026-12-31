@@ -2453,6 +2453,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 .v-grid small,.v-row small{display:block;line-height:1.45;font-size:.76rem;font-weight:500;color:var(--sub);margin-top:3px}
 .v-grid .trail-icon,.v-row .trail-icon{border-radius:12px;padding:8px;width:40px;height:40px;background:#e0f2ff;color:#0065a2}
 .v-grid [data-visit=back] .trail-icon,.v-row[data-visit=back] .trail-icon{background:#ffebdd;color:#b44313}
+.v-grid [data-visit=rent] .trail-icon{background:#ffecd6;color:#8a4200}
 .v-grid [data-visit=rest] .trail-icon,.v-grid [data-visit=food] .trail-icon{background:#dbf5ef;color:#056956}
 .v-ways button{color:var(--acc2);padding:11px 4px;min-height:48px}
 .v-more{margin-top:13px;gap:0;border-radius:15px;overflow:hidden}
@@ -2494,7 +2495,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .gps-card{max-height:calc(100% - var(--mcb,48px) - 59px);overflow:auto;overscroll-behavior:contain}
 #map .gps-card .gps-w{white-space:normal;line-height:1.35;text-align:left}
 #map .gps-lift{white-space:normal;line-height:1.42}
-@media(min-width:720px){.v-panel .v-grid{grid-template-columns:repeat(3,1fr)}.v-panel .v-more{grid-template-columns:repeat(4,1fr)}.v-panel .v-more>*{border-top:none;border-left:1px solid var(--line);justify-content:center}.v-banner{padding:25px}}
+@media(min-width:720px){.v-panel .v-grid{grid-template-columns:repeat(4,1fr)}.v-panel .v-more{grid-template-columns:repeat(4,1fr)}.v-panel .v-more>*{border-top:none;border-left:1px solid var(--line);justify-content:center}.v-banner{padding:25px}}
 @media(max-width:480px){.v-grid{gap:9px}.v-grid button{padding:11px 8px;gap:8px;min-height:71px}.v-grid .trail-icon{width:34px;height:34px;padding:6px;border-radius:10px}.v-grid b{font-size:.9rem}.v-grid small{font-size:.69rem}.v-ways button{font-size:.86rem}.v-banner{padding:16px 13px}.v-more button,.v-more a{padding:12px 10px;font-size:.8rem}.v-body{padding:13px}}
 @media(max-width:370px){.v-grid button{padding:9px 6px;gap:5px}.v-grid b{font-size:.81rem}.v-grid small{font-size:.625rem}.v-grid .trail-icon{width:28px;height:28px;padding:4px}.v-more button,.v-more a{font-size:.73rem;padding:10px 6px}.v-banner h2{font-size:1rem}.v-banner small{font-size:.7rem}.v-ways button,.v-mode button{font-size:.79rem}.v-dialog .v-grid small{display:none}.v-dialog .v-grid b{font-size:.78rem}}
 @media(max-height:610px){#map .map:not(.free3d):not(.editing3d) .map-locate{flex-direction:row}#map .gps-card{max-width:380px;left:auto;max-height:calc(100% - var(--mcb,48px) - 51px)}}
@@ -2554,14 +2555,22 @@ html:has(#rgDialog[open]){overflow:hidden}
 
 /* places */
 /* 現地ガイドの施設リストと、地形上の施設マーカー */
-.pl-tabs{display:flex;gap:2px;border-radius:12px;background:var(--panel2);padding:3px}
+.pl-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-radius:12px;background:var(--panel2);padding:3px}
 .pl-tabs button{flex:auto;min-height:44px;border-radius:9px;background:none;color:var(--sub2);border:0;font:inherit;font-weight:750;font-size:clamp(.74rem,3.6vw,.9rem);padding:3px}
 .pl-tabs [aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .pl-symbol{display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;width:21px;height:21px}
 .pl-item .pl-symbol{width:39px;height:39px;padding:8px;color:#005b95;background:#dcf0ff;border-radius:12px}
+.pl-item.pl-rent .pl-symbol{color:#8a4200;background:#ffecd6}
+.pl-dialog .pl-whole{width:100%;margin-top:10px;border:0;border-radius:12px;font:inherit;font-weight:750;font-size:.95rem}
+#map .pl-pin.pl-dot{min-width:26px;width:26px;height:26px;padding:0;border-radius:50%}
+#map .pl-pin.pl-dot span,#map .pl-pin.pl-name svg{display:none}
+#map .pl-pin.pl-name{height:32px;padding:0 9px;font-size:.75rem;white-space:nowrap}
+#map .pl-pin.pl-dot svg{width:15px;height:15px;stroke-width:3}
+.mp-all{margin-bottom:16px}
+.mp-all .v-actions .v-primary{background:var(--acc);color:var(--on-acc)}
 .pl-item.pl-food .pl-symbol,.pl-item.pl-rest .pl-symbol{color:#006552;background:#d5f6ed}
 .pl-item.pl-aid .pl-symbol{color:#a92337;background:#ffe5ec}
-#restPlaces,#foodPlaces{grid-column:1/-1}
+#restPlaces,#foodPlaces,.v-actions [data-places]:only-child{grid-column:1/-1}
 .pl-dialog .pl-group-list{padding:0}
 .pl-dialog .pl-group{display:flex;align-items:center;gap:10px;color:var(--acc2);font-size:.9rem;margin:14px 0 0}
 .pl-group:after{content:"";flex:1;height:1px;background:var(--line2)}
@@ -2655,6 +2664,8 @@ html:has(#rgDialog[open]){overflow:hidden}
 <symbol viewBox="0 0 24 24" id="th-route"><path d="M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 0h8a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h8m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
 <symbol viewBox="0 0 24 24" id="th-rest"><path d="M7 1.8a1.8 1.8 0 1 1-.01 0M17 1.8a1.8 1.8 0 1 1-.01 0M2 14l2-6h6l2 6M5 13v9M9 13v9M14 13l2-5h2l3 9h-8l1-4M17 17v5"/></symbol>
 <symbol viewBox="0 0 24 24" id="th-food"><path d="M3 3v5a4 4 0 0 0 8 0V3M7 3v19M20 3v19m0-8h-5c0-6 2-11 5-11"/></symbol>
+<symbol viewBox="0 0 24 24" id="th-rent"><path d="M6 21V7q0-4 3-4M13 21V7q0-4 3-4M4 14h4m3 0h4M19 9v12m-2-3h4M18 7h2"/></symbol>
+<symbol viewBox="0 0 24 24" id="th-park"><path d="M7 21V3h7a6 6 0 0 1 0 12H7"/></symbol>
 <symbol viewBox="0 0 24 24" id="th-flag"><path d="M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/></symbol>
 <symbol viewBox="0 0 24 24" id="th-mountain"><path d="M2 19 10 4l5 9 3-5 4 11ZM7 10l3 2 2.8-2.6M15 13l1.7 3"/></symbol>
 <symbol viewBox="0 0 24 24" id="th-slope"><path d="M3 19h18V5ZM13 19q0-4-2-6"/></symbol>
@@ -2757,7 +2768,7 @@ html:has(#rgDialog[open]){overflow:hidden}
   <button type="button" class="qa" data-go="plan"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4m8-4v4m-8 8 2.5 2.5L16 13"/></svg><span class="qt"><b>1日のプラン</b><small>レベル別に選ぶ</small></span></button>
   <button type="button" class="qa" data-go="cost"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v4a2 2 0 0 0 0 4v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a2 2 0 0 0 0-4ZM9 8l3 4 3-4m-3 4v4m-2.5-2.5h5"/></svg><span class="qt"><b>料金を計算</b><small>券・レンタル代</small></span></button>
   <button type="button" class="qa" data-go="access"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM14.7 10a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0"/></svg><span class="qt"><b>アクセス</b><small>ICからの道順</small></span></button>
-  <button type="button" class="qa" data-go="marukoya-parking"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4ZM9 17V7h4a3 3 0 1 1 0 6H9"/></svg><span class="qt"><b>駐車場</b><small>まるこやの設備・料金</small></span></button>
+  <button type="button" class="qa" data-go="marukoya-parking"><svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4ZM9 17V7h4a3 3 0 1 1 0 6H9"/></svg><span class="qt"><b>駐車場</b><small>場所・料金・まるこや</small></span></button>
 </nav>
 <!-- ============ LEVEL（レベルと おすすめ）============ -->
 <section id="level" class="reveal">
@@ -3025,7 +3036,7 @@ html:has(#rgDialog[open]){overflow:hidden}
     <div class="steps3" id="stepRoute">
       <button class="stepbtn" data-step="1"><span class="stepno s0">STEP 1</span><b>3号リフトで足ならし</b><span>3号を降りたら<b>左側</b>（オレンジの道）から滑り、3号リフトの<b>裏側</b>から乗り場へ戻る。何本かくり返して足を慣らそう。</span></button>
       <button class="stepbtn" data-step="2"><span class="stepno s1">STEP 2</span><b>センターDで ふもとへ（初級）</b><span>1号リフトを降りてカフェテリアの方へ回り、3号の乗り場の横から1号の乗り場まで。急な所は<b>大きく回り込んで</b>よけ、最後は<b>大回り</b>でゆっくり。</span></button>
-      <button class="stepbtn" data-step="3"><span class="stepno s3">STEP 3</span><b>慣れてきたら センターB（中級）</b><span>1号リフトを降りて左側へ。幅200mの広い斜面でターンを大きく。途中の急な所はゆっくり、下の合流する所は周りの人に注意。</span></button>
+      <button class="stepbtn" data-step="3"><span class="stepno s1">STEP 3</span><b>慣れてきたら センターB（初級）</b><span>1号リフトを降りて、2号の乗り場の横へ。幅200mの広い斜面でターンを大きく。下まで来たら、センターC・センターDと続けて ふもとへ。</span></button>
       <button class="stepbtn" data-step="4"><span class="stepno s3">STEP 4</span><b>上達したら 東尾根（中級）</b><span>2号リフトで山頂へ。眺め最高の1,800mロングコース。</span></button>
     </div>
     <p class="note">ふもとからは4号リフトでカフェテリアへ行くと、3号リフトはすぐそこ（1号リフトを降りて、カフェテリアの方へ下りても行けます）。大回りのコツは上の「速度調整」で確認できます。無理は禁物！</p>
@@ -3214,6 +3225,8 @@ html:has(#rgDialog[open]){overflow:hidden}
   </div>
 </section>
 <section id="marukoya-parking" class="reveal" aria-labelledby="mp-title">
+  <div class="card mp-all"><h2>東鉢の駐車場</h2><p>ゲレンデのまわりに10か所。料金は<span data-fact="parking:parking">平日 1,000円／土日祝 1,500円</span>です。</p>
+    <div class="v-actions"><button type="button" data-places="park" class="v-primary">駐車場を探す</button><button type="button" data-places="rent">レンタルを探す</button></div></div>
   <div class="mp-guide">
     <div class="mp-view">
       <span>MARUKOYA PARKING</span>
@@ -3246,6 +3259,9 @@ html:has(#rgDialog[open]){overflow:hidden}
     <details class="acc" open><summary>ランチ</summary><div class="accb"><p>「<b>シルバーホルン</b>」は1号リフト乗り場の少し上。テーブルサービスのお店で、営業は<span data-fact="tilde:silverhorn">9:00〜17:00</span>。ハンバーグランチ・ビーフシチューランチ・カレー・パスタ・ショコラケーキ、生クリームたっぷりのココアも人気。<b>ランチは朝イチから閉店まで</b>注文OK。中腹にはカフェテリア「フライングフォックス」も。<span class="src">（公式）</span></p>
       <p>ふもとでは1号側の<b>ちさと山荘</b>と<b>ロッジ鉢</b>、4号側の<b>ママス＆パパス</b>でも食事ができます。当日の営業は各施設にご確認ください。</p>
       <div class="v-actions"><button type="button" id="foodPlaces">食事処の場所・連絡先を見る</button></div>
+    </div></details>
+    <details class="acc"><summary>レンタル</summary><div class="accb"><p>1号リフト側に<b>ロッジ鉢</b>・<b>Rental チロル</b>・<b>ロイヤルはじめ</b>、その少し上に<b>ドリームケンケン</b>、4号リフト側に<b>レンタルちさと</b>があります。</p>
+      <div class="v-actions"><button type="button" data-places="rent">レンタルの場所・連絡先を見る</button></div>
     </div></details>
     <details class="acc"><summary>金曜はレディースデイ</summary><div class="accb"><p>毎週金曜は、女性の<b>1日リフト券が<span data-fact="yen:ladies">1,000円</span>引き</b>。平日に行けるならねらい目です。<span class="src">（公式）</span></p></div></details>
     <details class="acc"><summary>共通券で、尾根の向こうへ</summary><div class="accb"><p>東鉢の山頂から尾根の向こうはスカイバレイ側。山頂ペアリフトまわりの<b>ディア</b>（眺め最高）・<b>フォックス</b>（入口に80mのハーフパイプ）・<b>イーグル</b>（最大32°）・<b>サンダー</b>も、同じリフト券で滑れます。帰りは<b>ディアコースの途中を右に下ると東鉢</b>へ。<span class="src">（スカイバレイ公式）</span></p></div></details>
@@ -3802,8 +3818,8 @@ window.tohachiReturn=(()=>{
 // 施設の目印と写真の見比べ。施設の位置は3Dの建物、公式の周辺施設地図、既存のリフト座標を共用する。
 window.tohachiPlaces=(()=>{
   let app, dialog, map, box, layer, bar, selected, photo, category="all", request=0;
-  const groups={all:"施設",rest:"トイレ・休憩",food:"食事",views:"景色"};
-  const directGroup=()=>location.hash==="#food"?"food":location.hash==="#toilets"?"rest":null;
+  const groups={all:"施設",rest:"トイレ・休憩",food:"食事",rent:"レンタル",park:"駐車場",views:"景色"};
+  const directGroup=()=>({"#food":"food","#toilets":"rest","#rental":"rent","#parking":"park"})[location.hash]||null;
   const street="https://www.google.co.jp/maps/@35.3867904,134.566352,3a,75y,155.15h,98.85t/data=!3m6!1e1!3m4!1s9n5WkpQ8MawhBnApeJ4_1w!2e0!7i13312!8i6656?hl=ja";
   const paths={
     wc:"M3 9h6m-3 0v11m-2-5V9m4 6V9M17 9l-4 7h8l-4-7zm0 7v4M8 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -3812,7 +3828,7 @@ window.tohachiPlaces=(()=>{
     office:"M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5ZM14 8v1m0 3v1m0 3v.1",
     rest:"M4 5h13v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 7h2a3 3 0 0 1 0 6h-2M3 21h17",
     kids:"M12 3l3 6 6.5 1-4.8 4.7 1.1 6.5L12 18l-5.8 3.2 1.1-6.5L2.5 10 9 9Z",
-    rent:"M12 3a2 2 0 0 1 2 2c0 2-2 2-2 4v1L2 17v2h20v-2l-10-7",
+    rent:"M6 21V7q0-4 3-4M13 21V7q0-4 3-4M4 14h4m3 0h4M19 9v12m-2-3h4M18 7h2",
     lodge:"M3 21V6m0 11h18v4M3 14h18v3M6 14v-4h4v4m3 0V8h5q3 0 3 3v3",
     car:"M7 21V3h7a6 6 0 0 1 0 12H7",
     views:"M2 21 11 4l6 11 2-4 4 10H2ZM7 12l4-1 3 1"
@@ -3834,9 +3850,18 @@ window.tohachiPlaces=(()=>{
     {id:"chisato",group:"food",icon:"food",name:"ちさと山荘",label:"ちさと山荘",point:[729.13,381.17],range:209,az:-1.2,pol:.72,
       hint:"東鉢・1号乗り場近く（公式地図②）",text:"1号リフト側の白い建物で、玄関の「ちさと山荘」の看板が目印です。4号側のレンタルちさととは場所が異なります。食事の時間は山荘にご確認ください。",phone:"079-667-8029"},
     {id:"rent",group:"food",icon:"rent",name:"ロッジ鉢",label:"ロッジ鉢",point:[739.25,388.8],range:102,az:-1.36,pol:1,roof:10,focusHeight:3,
-      hint:"東鉢・1号側の食事とレンタル（公式地図③）",text:"大きな屋根と「ロッヂ鉢」の看板が目印。館内で食事ができます。レンタルは公式施設地図のFです。食事の時間や道具の料金は施設にご確認ください。",phone:"079-667-8028",link:["https://tohachi.jp/rental","レンタル案内"]},
+      hint:"東鉢・1号側の食事とレンタル（公式地図③）",text:"大きな屋根と「ロッヂ鉢」の看板が目印。館内で食事ができます。レンタルは公式施設地図のFです。食事の時間や道具の料金は施設にご確認ください。",phone:"079-667-8028",rental:"1号リフト側・食事もできます",link:["https://tohachi.jp/rental","レンタル案内"]},
     {id:"mamapapa",group:"food",icon:"food",name:"ママス＆パパス",label:"ママス＆パパス",point:[779.91,349.55],range:60,az:1.43,pol:1.24,roof:5.6,focusHeight:2,
       hint:"東鉢・4号乗り場近く（公式地図④）",text:"但馬アルペンロード沿いのペンションの食事処です。赤茶色の木の外壁と、道路側のデッキが目印です。食事の時間は施設にご確認ください。",phone:"079-667-8243"},
+    // レンタル（公式のレンタル案内・施設地図と、利用者が知らせた Google マップの位置）
+    {id:"kenken",group:"rent",icon:"rent",name:"ドリームケンケン",label:"ドリームケンケン",point:[764.5,368.12],range:120,az:-1.05,pol:.95,roof:7,
+      rental:"1号と4号の間・駐車場あり",hint:"東鉢・1号と4号の間のカーブの内側（公式地図D）",text:"白い三角屋根の建物。スキー・スノーボード・ウェア・小物のほか、キッズ用もあります。駐車場は80台分です。",phone:"079-667-7318",search:"レンタルショップ＆パーキング ドリームケンケン"},
+    {id:"tirol",group:"rent",icon:"rent",name:"Rental チロル",label:"Rental チロル",point:[756,382],range:95,az:-1.2,pol:.95,roof:6,
+      rental:"1号リフト前・日帰り駐車場あり",hint:"東鉢・1号リフト前（公式地図G）",text:"黒い壁の三角屋根の建物で、後ろの大きなロッジが目印。日帰りの駐車場もあります。",phone:"079-667-8420",search:"Rental チロル 養父市"},
+    {id:"chisatoR",group:"rent",icon:"rent",name:"レンタルちさと",label:"レンタルちさと",point:[787,354.7],range:105,az:-.2,pol:.95,roof:5,
+      rental:"4号リフト乗り場のすぐ近く・屋根付き駐車場あり",hint:"東鉢・4号リフト乗り場のすぐ近く（公式地図H）",text:"木の壁の小さな建物。レンタルの予約ができ、スノースクート・スノーモトもあります。道の向かいに屋根付きの駐車場があります。",phone:"079-667-8029",search:"ハイパーボウル東鉢 レンタルちさと"},
+    {id:"hajime",group:"rent",icon:"rent",name:"ロイヤルはじめ",label:"ロイヤルはじめ",point:[722.49,380.13],range:120,az:-1.2,pol:.9,roof:13,
+      rental:"1号リフト乗り場の横",hint:"東鉢・1号リフト乗り場の横（公式地図①）",text:"3階建てのロッジ。スキー・スノーボードのほか、スノースクートもあります。",phone:"079-667-8705",search:"ロイヤルはじめ 養父市別宮"},
     {id:"arc",icon:"lodge",name:"アルカンシェール",label:"アルカンシェール",point:[759.46,359.97],range:71,az:3.29,pol:1.24,roof:8.95,focusHeight:3,
       hint:"東鉢・但馬アルペンロード沿い（公式地図⑩）",text:"1号と4号の間のカーブにある宿です。丸い塔と煙突、白い外壁、緑の屋根が目印です。"},
     {id:"office",icon:"office",name:"リフト事務所",label:"リフト事務所",point:[735.8,377.5],range:116,hint:"東鉢・1号乗り場横／リフト券の相談",text:"券売場や営業については事務所へ。土日祝のスノーボードスクールの受付は1階です。",phone:"079-667-8201"},
@@ -3854,14 +3879,23 @@ window.tohachiPlaces=(()=>{
     {id:"base",group:"views",icon:"views",name:"東鉢ふもとの景色",label:"撮影地点付近",point:[731.27,352.58],az:-1.14,pol:.95,range:285,hint:"チビッコパーク付近から1号方面",text:"公式サイトが案内するストリートビューの撮影地点付近。撮影は2019年2月です。",link:[street,"ストリートビュー"]},
     {id:"border",group:"views",icon:"views",name:"中腹の分岐",label:"カフェテリア",point:[630.98,229.8],range:595,az:1.37,hint:"カフェテリアからスカイバレイ方面",text:"3号乗り場と4号降り場の間が目印。スカイバレイへ向かう前に、帰りのリフト時刻も確認しましょう。"}
   ];
+  // 駐車場：公式のパーキングガイドの P を、航空写真の 広場に 合わせた 目安の 位置（地図の px）。利用者が「無い」と 知らせた 7か所は 入れない
+  [["1号リフト横",746,374.5,1],["チロル前",752.5,386,1],["ケンケンとチロルの間",757.5,374.5,1],["ドリームケンケン",768.5,375.5,1],["ロッジ鉢の向かい",743.5,395,1],["ちさと山荘の裏",726.5,390,1],["ロイヤルはじめ横",716.5,384.5,1],
+   ["アルカンシェールの東",770,358.5,4],["レンタルちさとの向かい",777.5,359.6,4,"屋根付きの所もあります"],["4号リフトの向かい",796,363.7,4]]
+    .forEach(([name,x,y,near,more],i)=>places.push({id:"p"+(i+1),group:"park",icon:"car",lot:true,near,more,name:name+(/ケンケン$/.test(name)?"の駐車場":""),label:name,point:[x,y],range:150,az:near===4?-.2:-1.2,pol:.75}));
+  // まとめて 見る：駐車場・レンタルを ぜんぶ 1つの 画面に 出す
+  for(const [group,aim,span] of [["park",[757,376.5],345],["rent",[751,376.5],310]]) places.push({id:"whole-"+group,group:"whole",of:group,name:groups[group],label:groups[group],point:aim,span,pol:.42});
   const find=id=>places.find(p=>p.id===id);
-  const shown=k=>places.filter(p=>k==="all"?p.group!=="views":p.group===k||(k==="rest"&&p.toilet));
+  // 乗り場までの 直線の 長さ（10m きざみ）
+  const toLift=p=>{ const [n,d]=["1","4"].map(n=>{ const q=app.GEO3D.lifts["lift"+n][0]; return [n,Math.hypot(q[0]-p.point[0],q[1]-p.point[1])*app.GEO3D.mpp]; }).sort((a,b)=>a[1]-b[1])[0]; return `${n}号乗り場から直線で約${Math.max(1,Math.round(d/10))*10}m`; };
+  const lotHint=p=>toLift(p)+(p.more?"・"+p.more:"");
+  const shown=k=>places.filter(p=>k==="all"?!p.lot&&!/^(views|whole)$/.test(p.group):p.group===k||(k==="rest"&&p.toilet)||(k==="rent"&&p.rental)||(k==="park"&&p.id==="car"));
   const iconFor=p=>category==="rest"&&p.toilet?"wc":category==="food"&&p.group==="food"?"food":p.icon;
   function nearest(q){
     if(!app||!q)return null;
     let best=null;
     for(const p of places){
-      if(p.area||p.group==="views")continue;
+      if(p.area||p.lot||/^(views|whole)$/.test(p.group))continue;
       const d=Math.hypot(p.point[0]-q[0],p.point[1]-q[1])*app.GEO3D.mpp;
       if(d<=600&&(!best||d<best.d))best={id:p.id,name:p.name,d};
     }
@@ -3875,12 +3909,16 @@ window.tohachiPlaces=(()=>{
     const row=p=>{
       const icon=iconFor(p);
       const locationHint=category==="food"?p.hint.replace(/^(?:東鉢・?|スカイバレイ・)/,""):p.hint;
-      const hint=category==="rest"&&p.toilet?p.toilet:locationHint+(p.toilet&&p.group==="food"?"・トイレあり":"");
-      return button("info-"+p.id,svg(icon)+`<span><b>${p.name}</b><small>${hint}</small></span>`,"v-row pl-item pl-"+icon);
+      const hint=p.lot?lotHint(p):category==="rent"&&p.rental?p.rental:category==="rest"&&p.toilet?p.toilet:locationHint+(p.toilet&&p.group==="food"?"・トイレあり":"");
+      return button("info-"+p.id,svg(icon)+`<span><b>${category==="park"&&p.id==="car"?"まるこや":p.name}</b><small>${hint}</small></span>`,"v-row pl-item pl-"+icon);
     };
     const section=(heading,items)=>`<section class="pl-group-list"><h3 class="pl-group">${heading}</h3>${items.map(row).join("")}</section>`;
     if(category==="food")return section("東鉢の食事処",list.filter(p=>!p.sv))+
       section("スカイバレイの食事処",list.filter(p=>p.sv));
+    if(category==="rent"||category==="park"){
+      const all=button("map-whole-"+category,"3Dマップでまとめて見る","v-primary v-wide pl-whole");
+      return category==="rent"?all+list.map(row).join(""):all+section("1号リフトの近く",list.filter(p=>p.near===1))+section("4号リフトの近く",list.filter(p=>p.near===4))+section("設備の案内がある駐車場",list.filter(p=>!p.lot));
+    }
     if(category!=="rest")return list.map(row).join("");
     return section("東鉢のトイレ",list.filter(p=>p.toilet&&!p.sv))+
       section("スカイバレイのトイレ",list.filter(p=>p.toilet&&p.sv))+
@@ -3889,18 +3927,18 @@ window.tohachiPlaces=(()=>{
   function open(group="all",id){
     if(!app)return;
     category=Object.prototype.hasOwnProperty.call(groups,group)?group:"all";
-    const site=find(id), title=site?site.name:category==="views"?"景色を見比べる":category==="rest"?groups.rest:category==="food"?"食事処":"ゲレンデの施設";
-    const notes={views:"雪景色と航空写真を同じ向きで切り替えられます。山頂は実景写真も見られます。",all:"地図の印は目安です。営業状況や入口は現地の表示をご確認ください。",food:"お店を選ぶと場所や連絡先を確認できます。食事の提供時間は当日、各施設にご確認ください。",rest:"地図の印は目安です。利用時間や入口は現地の表示をご確認ください。飲食店や宿泊施設のトイレは、施設をご利用の際にスタッフにお尋ねください。"};
+    const site=find(id), title=site?site.name:category==="views"?"景色を見比べる":category==="rest"?groups.rest:category==="food"?"食事処":category==="rent"?"レンタル":category==="park"?"駐車場":"ゲレンデの施設";
+    const fee=app.parkFee, notes={rent:"道具の料金や営業時間は、各店にご確認ください。",park:`料金は${fee}。場所は公式のパーキングガイドと航空写真から合わせた目安です。当日は係員の案内に従ってください。`,views:"雪景色と航空写真を同じ向きで切り替えられます。山頂は実景写真も見られます。",all:"地図の印は目安です。営業状況や入口は現地の表示をご確認ください。",food:"お店を選ぶと場所や連絡先を確認できます。食事の提供時間は当日、各施設にご確認ください。",rest:"地図の印は目安です。利用時間や入口は現地の表示をご確認ください。飲食店や宿泊施設のトイレは、施設をご利用の際にスタッフにお尋ねください。"};
     const note=`<p class="v-note">${notes[category]}</p>`, grouped=category==="rest"||category==="food";
     const img=category==="views"&&(!site||site.id==="top")?'<img class="pl-cover" src="img/hero.webp" alt="東鉢山頂から望むゲレンデとふもとの実景">':"";
     dialog.innerHTML=`<div class="v-bar"><h2 id="plTitle">${title}</h2>${button("close",'<svg class="trail-icon" viewBox="0 0 24 24" aria-label="閉じる"><use href="#th-close"/></svg>',"v-close")}</div><div class="v-body">`+(site?
-      `${img}<div class="v-detail"><strong>${site.hint}</strong>${site.text}</div>
+      `${img}<div class="v-detail"><strong>${site.lot?toLift(site):site.hint}</strong>${site.lot?(site.more?site.more+"。":"")+`料金は${fee}。場所は目安です。当日は係員の案内に従ってください。`:site.text}</div>
       <div class="v-actions">${button("map-"+id,site.group==="views"?"3Dと写真で見比べる":site.area?"目印のリフトを3Dで見る":"3Dで場所を見る","v-primary v-wide")}
       ${id==="car"?button("parking","駐車場の案内"):site.phone?`<a class="v-pill v-wide" href="tel:${site.phone}">電話 ${site.phone}</a>`:""}
-      ${button("cat-"+category,"一覧に戻る")}${site.link?link(...site.link):site.group==="views"?link("https://tohachi.jp/area","公式コース案内"):!site.sv?official():""}</div>`:
+      ${button("cat-"+category,"一覧に戻る")}${site.lot?link("https://www.google.com/maps/dir/?api=1&destination="+app.px2ll(...site.point).map(v=>v.toFixed(6)).join(","),"Google マップで経路"):site.search?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(site.search),"Google マップ"):site.link?link(...site.link):site.group==="views"?link("https://tohachi.jp/area","公式コース案内"):!site.sv?official():""}</div>`:
       `<div class="pl-tabs">${Object.entries(groups).map(([id,g])=>button("cat-"+id,g,"",id===category)).join("")}</div>
        ${img}${grouped?placeList()+note:note+placeList()}
-       <div class="v-actions">${grouped?link("https://tohachi.jp/facility","東鉢の施設地図")+(category==="food"?link(svRestaurant[0],"スカイバレイの食事"):link("https://skyvalley.jp/area","スカイバレイの地図")):official()+link("https://tohachi.jp/rental","レンタル案内")}</div>`)+"</div>";
+       <div class="v-actions">${grouped?link("https://tohachi.jp/facility","東鉢の施設地図")+(category==="food"?link(svRestaurant[0],"スカイバレイの食事"):link("https://skyvalley.jp/area","スカイバレイの地図")):category==="park"?link("https://tohachi.jp/parking","公式パーキング案内")+button("parking","まるこやの案内"):official()+link("https://tohachi.jp/rental","レンタル案内")}</div>`)+"</div>";
     if(!dialog.open){
       (document.fullscreenElement||document.body).append(dialog);
       dialog.showModal();
@@ -3938,10 +3976,13 @@ window.tohachiPlaces=(()=>{
         window.scrollTo({top:0,behavior:"instant"});
         // 目印は固定の矢印ではなく、回転してもリフトの駅に追従する。
         const stations={top:[[1,1],[3,1]],base:[[1,0]],border:[[3,0],[4,1]],wc1:[[1,0]],chisato:[[1,0]],fox:[[3,0],[4,1]]};
-        const signs=(stations[site.id]||[]).map(([n,up])=>({sign:n+"号"+(up?"降り場":"乗り場"),point:app.GEO3D.lifts["lift"+n][up]}));
+        const signs=(stations[site.id]||(site.of==="park"?[]:site.of?[[4,0]]:site.lot||site.rental?[[1,0],[4,0]]:[])).map(([n,up])=>({sign:n+"号"+(up?"降り場":"乗り場"),point:app.GEO3D.lifts["lift"+n][up]}));
         // トイレを探している間、飲食店にもトイレのマークを使う。乗り場で代用した地点は選択時だけ示す。
         const rest=category==="rest"&&site.toilet;
-        const pins=[site,...signs,...shown(category==="food"?"food":"all").filter(p=>p!==site&&!p.area&&(!rest||p.toilet))];
+        const whole=!!site.of, lead=whole?-1:0;
+        // 横長の画面では山を奥に、縦長では集落の並びを縦にして、全部の印を入れる。
+        if(whole){ const W=box.clientWidth,H=box.clientHeight,wide=W>H*1.15,tall=H/Math.max(120,H-155); site.az=wide?.95:-.62; site.range=1.5*site.span*(wide?Math.max(H/(W-170),.45*tall):tall); }
+        const near=[...shown(/^(food|rent|park)$/.test(category)?category:"all").filter(p=>p!==site&&!p.area&&(!rest||p.toilet))], pins=whole?[...near,...signs]:[site,...signs,...near];
         const label=rest&&site.id==="fox"?site.name:site.label;
         const nodes=pins.map((p,i)=>{
           if(p.sign){
@@ -3954,10 +3995,10 @@ window.tohachiPlaces=(()=>{
           b.type="button"; b.className="pl-pin pl-"+icon;
           b.dataset.place="info-"+p.id;
           b.setAttribute("aria-label",p.name+(icon==="wc"&&!p.name.includes("トイレ")?"のトイレ":"")+"の案内");
-          b.innerHTML=svg(icon)+(i?"":`<span>${label}</span>`);
+          b.innerHTML=svg(icon)+(i===lead?`<span>${label}</span>`:site.of==="rent"?`<span>${p.label}</span>`:"");
           return b;
         });
-        const span=Math.min(96,Math.max(56,(label.length*13+46)/2)), spot=(site.roof||iconFor(site)==="wc"||site.group==="food")&&!site.area, taken=[];
+        const span=Math.min(96,Math.max(56,(label.length*13+46)/2)), spot=(site.roof||site.lot||iconFor(site)==="wc"||site.group==="food")&&!site.area&&!whole, taken=[], half=p=>p.label.length*6+11;
         let stem=0;
         if(spot)nodes[0].classList.add("pl-spot");
         const draw=(pts,w,h)=>{
@@ -3970,17 +4011,20 @@ window.tohachiPlaces=(()=>{
           }
           taken.length=0;
           for(let i=0;i<pts.length;i++){
-            const x=Math.round(pts[i].x),y=Math.round(pts[i].y),a=pins[i].sign?39:i?22:span,el=nodes[i];
-            const hide=x<a+3||x>w-a-3||y<93+(i?0:stem)||y>h-62||(i&&y<220&&(x<a+(h<400&&y<180?96:54)||x>w-a-47))||taken.some(k=>Math.abs(k.x-x)<a+k.a+3&&y<k.y+48&&y>k.y-48-k.stem);
+            const x=Math.round(pts[i].x),y=Math.round(pts[i].y),el=nodes[i],own=i===lead,sign=!!pins[i].sign;
+            let a=sign?39:own?span:site.of==="rent"?half(pins[i]):22,b=site.of==="rent"?34:48,m=a;
+            const blocked=()=>x<m+3||x>w-m-3||y<93+(own?stem:0)||y>h-62||(!own&&y<220&&(x<m+(h<400&&y<180?96:54)||x>w-m-47))||taken.some(k=>Math.abs(k.x-x)<a+k.a+3&&y<k.y+b&&y>k.y-k.b-k.stem);
+            let hide=site.of==="park"&&!sign||blocked();
+            if(whole&&!sign){ const dot=hide; if(dot){m=13;a=8;b=16;hide=blocked();} el.classList.toggle("pl-dot",dot); el.classList.toggle("pl-name",!dot); }
             if(el.hidden!==hide)el.hidden=hide;
             if(hide)continue;
-            taken.push({x,y,a,stem:i?0:stem});
+            taken.push({x,y,a,b,stem:own?stem:0});
             if(el._x!==x||el._y!==y){el._x=x;el._y=y;el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;}
           }
         };
         if(!T.placeFocus(site,pins,draw,clear)){app.toast("滑走や編集を終了してからお試しください");return;}
         selected=site;
-        layer.replaceChildren(...nodes);
+        layer.replaceChildren(...(whole?[document.createElement("i")]:[]),...nodes);
         photo=document.createElement("div"); photo.className="pl-photo"; photo.hidden=true;
         if(site.id==="top")photo.innerHTML='<div><img src="img/hero.webp" alt="東鉢山頂からふもとを望む実景"><b>ふもとの集落 ↓</b><b>リフト沿いの斜面 →</b></div><span>山頂からの実景 · 画角は目安</span>';
         layer.append(photo);
@@ -4014,6 +4058,7 @@ window.tohachiPlaces=(()=>{
     find("wc1").point=app.ll2px(...baseWC);
     document.getElementById("restPlaces").addEventListener("click",()=>open("rest"));
     document.getElementById("foodPlaces").addEventListener("click",()=>open("food"));
+    for(const b of document.querySelectorAll("[data-places]"))b.addEventListener("click",()=>open(b.dataset.places));
     box=document.getElementById("map3d");map=box.closest(".map");
     dialog=document.createElement("dialog");dialog.className="v-dialog pl-dialog";dialog.setAttribute("aria-labelledby","plTitle");
     dialog.addEventListener("close",()=>{ if(directGroup())app.setHash("field"); });
@@ -4030,7 +4075,7 @@ window.tohachiPlaces=(()=>{
   function showById(id){
     const site=find(id);
     if(!site)return;
-    category=site.group||"all";
+    category=site.of||site.group||"all";
     show(site);
   }
   return {init,open,nearest,stop,directGroup,showById};
@@ -4043,8 +4088,8 @@ window.tohachiPlaces=(()=>{
   const notes={
     beginner:["3号リフト乗り場に戻る練習コース","ふもとに戻る道には急な所もあります。"],
     centerD:["東鉢のふもと・レストラン前","林間コース。前半と終盤の急斜面に注意。"],
-    centerC:["センターD方面","3号リフト乗り場から向かう連絡路。この先は急な所に注意。"],
-    centerB:["センターC方面","幅の広い緩斜面。ふもとへはセンターC、Dと続きます。"],
+    centerC:["センターDの途中","カフェテリアの上から林の間を通る道。続きのセンターDには急な所があります。"],
+    centerB:["カフェテリアの上・センターC","幅の広い緩斜面。ふもとへはセンターC、Dと続きます。"],
     champion:["東鉢のふもと・更衣室方面","林間コース。見通しの悪い合流点に注意。"],
     higashione:["カフェテリア付近","スカイバレイとの境を通る長いコースです。"],
     centerA:["2号リフト方面","山頂から急な斜面が続きます。"],
@@ -4260,12 +4305,12 @@ const LVSH={"初級":"c","中級":"s","上級":"d","道":"c"}; // レベルの �
 const lvCls=l=>({"初級":"t-1","中級":"t-2","上級":"t-3","道":"t-0"}[l]||"t-k");
 const tagOf=c=>c.tag||(c.route?"マップの道":c.lv);
 const COURSES=[
-  {id:"centerB", name:"センターBコース", short:"センターB", lv:"中級", len:700, avg:12, max:15,   d:SEG.B, run:SEG.runB, w:12,
-   txt:"1号リフトを降りて左側から下る、コース幅が最大200mの広い斜面。ビギナーから楽しめる万能型コース。1号リフトにそって、ふもとの乗り場まで続けて下りられます。", tip:"広い所で、ターンを大きく。リフトぞいには急な所（約23°）もあるので、不安なときはカフェテリアの方を回るセンターDへ。", src:"長さ・斜度は公式の数字"},
+  {id:"centerB", name:"センターBコース", short:"センターB", lv:"初級", len:700, avg:12, max:15,   d:SEG.B, run:SEG.runB, w:12,
+   txt:"2号リフト乗り場の横から、カフェテリアの上まで下る広い斜面。1号リフトを降りてすぐの所から滑れます。コース幅は最大200mで、ビギナーから楽しめる万能型コース。下まで来たら、センターC・センターDと続けて ふもとまで下りられます。", tip:"広い所で、ターンを大きく。続きのセンターDには急な所があるので、ふもとへ下りるときは大回りでゆっくり。", src:"公式マップ・長さと斜度は公式の数字"},
   {id:"centerD", name:"センターDコース", short:"センターD", lv:"初級", len:1100, avg:17, max:22,  d:SEG.D, w:6,
    txt:"1号リフトを降りてカフェテリアの方へ回り、林の中を ふもとの1号リフト乗り場まで下る初心者向けの林間コース。力を抜いてリラックスクルージング！ レストランやパトロールセンターなどがコースの終点にあります。", tip:"林の中に急な所が2か所。1つめは線のように大きく回り込んでよけ、ふもとの手前は大回り（ターンを大きく）でゆっくり。", src:"長さ・斜度は公式の数字"},
-  {id:"centerC", name:"センターC", short:"センターC", lv:"中級", route:true,   d:SEG.C, run:SEG.runC, w:5, small:true,
-   txt:"カフェテリア（4号リフトの降り場）から、4号リフトにそって下る道。途中でチャンピオンコースと合流して、ふもとの4号リフト乗り場に出ます。途中で1号リフトの方へ分かれる道は、センターDにつながっています。", tip:"合流する所では、チャンピオンコースから来る人に注意。", src:"公式マップ"},
+  {id:"centerC", name:"センターCコース", short:"センターC", lv:"初級", tag:"初級", route:true,   d:SEG.C, run:SEG.runC, w:5, small:true, avg:12,
+   txt:"センターBの下（カフェテリアの上）から林の間を抜けて、1号リフトの方へ向かう短いコース。そのままセンターDにつながり、ふもとの1号リフト乗り場まで下りられます。", tip:"センターDを滑ってくる人と合わさるので、まわりをよく見て。その先のセンターDの急な所は、大回りでゆっくり。", note:"長さ・斜度：公式の数字はありません（マップのコース）", src:"公式マップ"},
   {id:"beginner", name:"初心者コース", short:"初心者コース", lv:"道", route:true,  d:SEG.O, w:5, small:true,
    txt:"3号リフトを降りたら左側から滑り、3号リフトの裏側から乗り場へ戻ってくるオレンジの道。広くてゆるやかなので、何本もくり返して足を慣らすのにぴったり。", tip:"ふもとからは4号リフトでカフェテリアへ（1号リフトを降りて、カフェテリアの方へ下りても行けます）。3号リフトは8:40〜16:20。", src:"公式マップ"},
   {id:"champion", name:"チャンピオンコース", short:"チャンピオン", lv:"中級", len:600, avg:10, max:20,  d:SEG.H, w:6,
@@ -4288,7 +4333,7 @@ const AREAS={
    list:[["ディアコース","中級","710m","眺めは最高。山頂から尾根づたい。途中を右に下ると東鉢へ。"],["フォックスコース","中級","580m","入口に80mのハーフパイプ。ゆるめで幅広の片斜面。"],["イーグルコース","上級","620m","最大32°。手ごわいコブと急斜面。滑り出してすぐ右に迂回コースあり。"],["サンダーコース","上級","560m","ギャップの連続で始まり、後半はなだらか。ゴールド検定バーン。"]]},
 };
 const LIFTS=[
-  {id:"lift1", n:1, name:"かつら1号ペアリフト", len:879, vert:210, hours:liftHours("lift1"), pts:[[188.5, 345.0], [172.5, 280.0], [161.0, 227.5], [150.0, 185.0], [145.0, 150.0], [136.5, 115.0]], badge:[180.0, 354.0], serves:["centerB","centerD"],
+  {id:"lift1", n:1, name:"かつら1号ペアリフト", len:879, vert:210, hours:liftHours("lift1"), pts:[[188.5, 345.0], [172.5, 280.0], [161.0, 227.5], [150.0, 185.0], [145.0, 150.0], [136.5, 115.0]], badge:[180.0, 354.0], serves:["centerB","centerC","centerD"],
    txt:"ふもと（駐車場の近く）から中腹へ上がる、いちばん長いリフト。降りた先にセンターB・センターDのスタートと2号リフト乗り場があります。乗り場の横のリフト事務所1階がスクールの受付です。"},
   {id:"lift2", n:2, name:"かつら2号ペアリフト", len:530, vert:144, hours:liftHours("lift2"), pts:[[146.5, 119.0], [134.0, 102.5], [125.0, 93.5], [116.0, 87.0], [108.0, 80.0], [101.5, 70.0], [95.0, 57.5], [89.0, 40.0], [84.0, 23.5]], badge:[76.0, 24.0], serves:["centerA","higashioneshita","higashione"],
    txt:"中腹から山頂へ。センターA・東尾根下・東尾根は、ここを降りた山頂からスタートします。朝は9:00からなので、ほかより少しおそめ。"},
@@ -4344,9 +4389,9 @@ const SV_AREAS={
 const LEVELS=[
   {id:"first", e:"○", n:"はじめて", s:"★☆☆☆", d:"雪の上に立つのも初めて", rec:["beginner","centerD","kids"],
    steps:["スクールを確認。スノボは土日祝に東鉢（1号リフト横の事務所1階で受付）。スキーや平日のレッスンは公式サイトで確認を。","ふもとの平らな所で、板をつけて歩く・転ぶ・起きるを練習。「ハの字（スキー）」「横すべり（スノボ）」で止まれるように。","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻る。何本かくり返して足ならし。","帰りは3号の乗り場から1号の方へ向かう道を滑る。次の急な所は大きく回り込んでよける。","ふもとへ戻る途中にも急な所があります。心配な場合はリフトに乗る前にスクールや係員に相談してください。"]},
-  {id:"beg", e:"●", n:"初級", s:"★★☆☆", d:"止まる・曲がるはできる", rec:["beginner","centerD"], svrec:["sv_wakaba"],
-   steps:["4号→3号リフトへ。3号を降りたら左側から滑り、裏側から乗り場へ戻るループで足ならし。","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで。","1号リフトで中腹へ。カフェテリアの方を回って下る林間のセンターDで ふもとまで。急な所は大回りで ゆっくり。","ランチはシルバーホルン（1号乗り場の少し上）。ランチは朝から注文できます。","慣れたら中級へ。幅200mのセンターBや、平均10°の林間「チャンピオンコース」で ふもとまで。"]},
-  {id:"mid", e:"■", n:"中級", s:"★★★☆", d:"中級コースなら自由に滑れる", rec:["higashione","centerB","champion","openbahn","skyvalley"], svrec:["sv_dia","sv_bear","sv_fox","sv_back"],
+  {id:"beg", e:"●", n:"初級", s:"★★☆☆", d:"止まる・曲がるはできる", rec:["beginner","centerB","centerD"], svrec:["sv_wakaba"],
+   steps:["4号→3号リフトへ。3号を降りたら左側から滑り、裏側から乗り場へ戻るループで足ならし。","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで。","1号リフトで中腹へ。カフェテリアの方を回って下る林間のセンターDで ふもとまで。急な所は大回りで ゆっくり。","ランチはシルバーホルン（1号乗り場の少し上）。ランチは朝から注文できます。","慣れたら、1号リフトから幅200mのセンターBへ。自信がついたら、中級の林間「チャンピオンコース」で ふもとまで。"]},
+  {id:"mid", e:"■", n:"中級", s:"★★★☆", d:"中級コースなら自由に滑れる", rec:["higashione","champion","openbahn","skyvalley"], svrec:["sv_dia","sv_bear","sv_fox","sv_back"],
    steps:["1号リフトで中腹へ。広いセンターBで足ならし。","2号リフト（9:00から）で山頂へ。超ワイドなオープンバーンで足慣らし。","東尾根コースでスカイバレイとの境を下る。雪質と眺めがいちばん。","東尾根の下からは、チャンピオンコースの林間で ふもとまでロングラン。","共通券で、尾根の向こうのディアコースへ。途中を右に下ると東鉢に戻れる。"]},
   {id:"adv", e:"◆", n:"上級", s:"★★★★", d:"急斜面がすき", rec:["higashioneshita","centerA","openbahn","higashione","skyvalley"], svrec:["sv_eagle","sv_thunder","sv_back"],
    steps:["1号→2号リフト（9:00から）で山頂へ。降雪の次の朝はオープンバーンの新雪を。","東尾根下コース（最大43°）。トップ付近から急斜面。上からラインを読んでから。","東尾根コース1,800mのロングで、大きなターンを思いきり。","センターAコース（平均30°）。整備がよいので、スピードを出しても滑りやすい。","共通券で、尾根の向こうのイーグル（最大32°・コブ）も。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る。"]},
@@ -4355,7 +4400,7 @@ const LEVELS=[
 ];
 const PLANS={
   first:[["8:00","🚗",`到着。駐車場（平日${yenJ(FACTS.parking.wd)}・土日祝${yenJ(FACTS.parking.hd)}）に止めて、レンタルを借りて着がえ`],["9:30","🎓","スノボは土日祝のスクール受付（1号リフト横の事務所1階）。スキーや平日のレッスンは公式サイトで確認"],["10:30","🏂","レッスン（10:30〜12:00）。立つ・止まる・リフトの乗り方"],["12:00","🍛","ランチ。シルバーホルンのハンバーグランチやビーフシチューランチ"],["13:00","🔁","4号リフトでカフェテリアへ。3号リフトを降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["14:30","🌲","帰りは3号の乗り場から1号の方へ。次の急な所は大きく回り込んでよけ、最後の急な所は大回りでゆっくり"],["15:30","🏁","早めに終了。疲れた時がいちばん危ない"]],
-  beg:[["8:30","🚡",`4号リフト（${liftOpen("lift4")}〜）でカフェテリアへ。3号リフト（${liftOpen("lift3")}〜）へ`],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトで中腹へ。カフェテリアの方を回って下る林間のセンターDで ふもとまで（急な所は大回りで）"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら中級へ。幅200mのセンターBや、平均10°の林間チャンピオンコース"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
+  beg:[["8:30","🚡",`4号リフト（${liftOpen("lift4")}〜）でカフェテリアへ。3号リフト（${liftOpen("lift3")}〜）へ`],["8:45","🔁","3号を降りたら左側から滑り、3号の裏側から乗り場へ戻るループで足ならし"],["10:00","🌲","3号の乗り場から1号の方へ。次の急な所は大きく回り込み、最後の急な所は大回りで"],["10:45","🚡","1号リフトで中腹へ。カフェテリアの方を回って下る林間のセンターDで ふもとまで（急な所は大回りで）"],["12:00","🍛","ランチ（シルバーホルンは朝から閉店までランチOK）"],["13:30","🌲","慣れたら、幅200mのセンターBへ。自信がついたら、中級の林間チャンピオンコースも"],["15:30","🏁","早めに終了。ケガなく帰るまでがスキー"]],
   mid:[["8:30","🚡","1号リフトで中腹へ。広いセンターBで足ならし"],["9:00","🏔",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。超ワイドなオープンバーン`],["9:30","➡️","東尾根コース1,800m。スカイバレイとの境、眺めがいちばん"],["10:30","🌲","東尾根の下からチャンピオンコースへ。林間を ふもとまでロングラン"],["12:00","🍛","ランチ"],["13:00","🗺","共通券で、尾根の向こうのディアコースへ。途中を右に下って東鉢へ戻る"],["15:30","🏁",`チャンピオンコースの林間を流して終了（${liftClose("lift2")===liftClose("lift3")?`2号・3号は${liftClose("lift2")}`:`2号は${liftClose("lift2")}・3号は${liftClose("lift3")}`}まで）`]],
   adv:[["8:30","🚡",`1号リフト（${liftOpen("lift1")}〜）で中腹へ`],["9:00","❄",`2号リフト（${liftOpen("lift2")}〜）で山頂へ。降雪の次の朝はオープンバーンの新雪を`],["9:30","🔴","東尾根下コース（最大43°）。トップ付近から急斜面"],["10:30","➡️","東尾根コース1,800m。ロングでカービング"],["11:15","🔴","センターAコース（平均30°）。整備がよく、スピードを出しても滑りやすい"],["12:00","🍛","ランチ"],["13:00","🦅","共通券で、尾根の向こうのイーグル（最大32°・コブ）やサンダーも。山頂ペアリフトで上がり、ディアコースの途中から東鉢へ戻る"],["15:30","🏁",`東尾根のロングでカービングして〆（2号は${liftClose("lift2")}まで）`]],
   family:[["8:00","🚗","早めに到着。チビッコパークは駐車場のすぐ近く"],["9:00","⛄",`チビッコパークで雪遊び。2歳以上は1日${yenJ(FACTS.kids)}（小学生未満はリフト無料）`],["10:30","🎿","大人は交代で、1号リフト→センターBを1本ずつ"],["11:30","🍛","混む前にランチ"],["12:30","🚻","無料更衣室・パウダールームで休憩。子どもは冷えやすいので早めに"],["14:30","🏁","早めに帰る。雪道は明るいうちに"]],
@@ -4438,7 +4483,7 @@ function findItem(id){
 
 /* ---------- 3D 地形図（国土地理院：数値標高モデル5mメッシュ・全国最新写真・標準地図の索道） ----------
    リフト：地理院地図の索道の線（5mメッシュでの標高差は公式とほぼ同じ）。コース：航空写真のゲレンデの形と公式の説明から合わせた おおよその位置 */
-const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[545,252.8],[589.7,280],[612.6,297],[628.7,301.9],[641.4,302],[648.1,304],[655.2,305.2],[664.3,311.3],[667.8,314.2],[677.6,325.4],[680.4,328.1],[690.2,332.9],[704.9,341.4],[720.6,359.9],[724.6,366.4],[731.8,371.3]],"centerC":[[616.6, 234.8], [617.8, 238.3], [623.0, 242.8], [631.0, 249.4], [636.8, 254.8], [642.0, 256.7], [650.0, 256.2], [661.0, 255.9], [670.0, 260.6], [681.0, 267.7], [692.0, 274.0], [702.0, 280.2], [709.7, 286.5], [720.2, 301.2], [727.8, 312.8], [740.6, 323.9], [745.5, 327.2], [753.4, 329.5], [772.3, 331.6], [782.3, 335.8], [789.7, 340.6], [794.7, 347.9]],"centerD":[[545.2, 249.0], [561.0, 243.5], [577.0, 238.0], [589.0, 233.4], [600.0, 227.5], [610.0, 219.0], [615.3, 213.0], [619.5, 206.0], [623.0, 203.0], [630.0, 201.0], [635.0, 201.5], [638.5, 204.0], [640.6, 209.0], [642.4, 214.0], [644.8, 221.0], [644.8, 227.0], [642.2, 235.0], [639.7, 241.0], [637.8, 247.0], [636.8, 254.8], [637.6, 262.0], [639.8, 268.0], [643.0, 274.0], [646.5, 281.0], [647.8, 285.7], [646.6, 292.0], [644.9, 297.8], [645.5, 300.3], [647.5, 300.7], [652.6, 296.3], [655.6, 293.8], [657.0, 293.4], [657.8, 294.7], [656.4, 299.8], [655.9, 303.6], [657.5, 307.0], [664.0, 313.0], [673.4, 320.2], [681.4, 329.3], [689.0, 333.2], [696.0, 336.2], [701.0, 339.0], [706.0, 345.0], [715.6, 352.1], [722.0, 363.8], [730.8, 371.1]],"champion":[[620.7, 228.8], [629.2, 220], [650.6, 222.4], [672.9, 243.6], [692.9, 270.8], [705.2, 280.4], [711.4, 286.8], [717, 293.8], [721.9, 301.1], [725.5, 306.6], [727.5, 311.3], [736.4, 320.9], [744.9, 326.7], [755.3, 332.6], [773.9, 331.4], [787.7, 338.9], [794.7, 347.3]],"beginner":[[501.1, 223.5], [507.5, 210.0], [526.1, 202.4], [541.5, 208.6], [550.0, 224.6], [555.5, 229.4], [564.0, 233.8], [573.2, 232.4], [585.0, 226.0], [595.0, 221.8], [605.0, 214.0], [611.0, 206.8], [618.0, 201.2], [627.0, 199.8], [633.3, 200.3], [637.2, 203.8], [639.4, 211.0], [636.0, 217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[481.36,146.04],[490.22,140.78],[499.08,135.52],[507.94,130.26],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[580.3,102.9],[601.5,99.2],[618.9,93.5],[628.7,89.6],[641.9,92.2],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[673.4,144.1],[684.8,139.6],[694.6,138],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[630.6, 224.0], [635.0, 221.0], [641.5, 215.0], [646.6, 208.0], [652.0, 201.7], [658.2, 195.1], [665.2, 188.2]],"sv_wakaba":[[659.2,186.5],[662.4,183.9],[666.4,181.25],[671.0,179.15],[675.5,176.5],[680.7,171.0],[684.4,166.1],[687.6,162.1],[690.7,161.4],[694.5,162.4],[698.2,161.0],[702.2,158.7],[706.8,156.4],[709.7,155.1],[711.5,151.7],[713.2,147.4],[715.7,142.7],[718.6,137.8],[721.1,134.2],[724.2,130.7],[728.4,127.7],[732.7,125.1],[736.2,123.2],[738.5,120.4],[740.0,116.8],[742.1,112.5],[745.2,108.0],[748.2,104.6],[751.2,101.9],[751.7,100.5],[750.8,99.6],[748.0,99.7],[744.8,100.4],[741.6,102.0],[738.1,102.7],[735.2,102.8],[732.9,102.1],[730.4,101.7]],"sv_gezan":[[709.7, 155.1], [715.0, 151.8], [718.0, 148.0], [720.8, 144.8], [724.0, 144.0], [728.0, 147.6], [732.0, 151.2], [739.0, 155.6], [745.0, 159.0], [750.0, 161.0], [754.0, 161.6], [758.0, 160.2], [761.0, 156.8], [764.0, 155.4], [767.0, 155.6], [772.4, 158.4], [779.0, 156.6], [790.0, 156.2], [798.0, 155.0], [803.0, 152.5], [808.0, 147.5], [810.5, 144.8], [816.0, 143.6], [820.0, 141.2], [826.0, 139.6], [832.0, 135.6], [840.0, 133.8], [848.0, 132.9], [853.0, 132.4], [857.0, 129.0], [862.8, 124.5], [864.0, 121.0], [865.0, 117.0], [868.0, 112.4], [869.4, 107.0], [871.0, 103.8], [875.0, 102.4], [880.0, 102.0], [885.0, 103.4], [894.0, 106.6], [901.0, 109.0], [907.0, 110.8], [910.0, 109.8], [913.0, 105.0], [915.6, 103.7], [916.9, 105.3], [916.0, 108.6], [916.6, 111.0], [919.0, 111.8], [923.0, 110.3], [927.8, 106.4], [929.0, 103.3], [928.8, 98.0], [927.5, 96.1], [922.8, 95.0], [919.5, 93.2], [916.2, 88.6], [913.5, 82.0], [911.4, 75.0], [909.0, 67.0], [908.6, 61.5], [908.8, 56.4], [907.0, 55.0], [904.0, 55.8], [902.1, 58.5], [902.5, 64.0], [902.4, 68.0], [900.0, 72.2], [896.8, 73.4], [893.2, 71.7], [891.4, 68.3], [893.0, 66.4], [897.3, 65.5], [898.6, 63.8], [897.5, 60.5], [895.7, 59.2], [893.7, 60.0], [891.0, 62.0], [887.0, 62.7], [880.0, 61.6], [869.0, 60.0], [860.0, 59.0], [855, 58.6], [851, 58.4], [849.6, 57.5], [849.8, 56.1], [851.3, 55.1], [854.4, 54.1], [862.0, 52.0], [869.0, 49.4], [873.0, 47.1], [877.6, 42.0]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
+const GEO3D={"w":920,"h":480,"step":2,"mpp":3.8948,"gw":460,"gh":240,"lifts":{"lift1":[[733.75,368.75],[552.5,252.5]],"lift2":[[555.0,233.0],[426.5,220.25]],"lift3":[[635.0,212.0],[505.0,222.5]],"lift4":[[792.5,350.0],[623.75,237.0]],"svl_sanchou":[[662.0,82.53],[469.66,155.06]],"svl_bear":[[719.66,96.22],[575.78,157.09]],"svl_rabbit":[[728.62,106.25],[663.56,188.06]],"svl_touko":[[879.59,47.06],[738.59,98.47]]},"courses":{"centerA":[[427.5,216.7],[450.8,215.3],[468.1,227],[483.3,245.4],[511.4,241.6],[538.4,238.9],[553.8,236.7]],"higashioneshita":[[432,217],[447.6,213.5],[461.3,216.4],[472.5,215.7],[483.7,215.5],[493.6,221.9],[508.1,235.3],[535.5,238.6],[552.6,236.6]],"higashione":[[430,216],[444.5,205.8],[450.8,197],[456.4,191.5],[463,185.9],[469.6,173.3],[476.5,169.7],[484.7,172.6],[496.6,175.1],[518.1,174.6],[532.9,178.9],[541.5,184.3],[545.2,193],[551.9,201.8],[552.2,214.1],[563.1,236.6],[556.1,239.7]],"centerB":[[549,236],[559.7,236.2],[570.4,236.3],[581,236.5],[591.3,236.7],[600.9,236.9],[608.2,234.5],[613.4,236.1],[616.4,241.3],[617,246.3]],"centerC":[[617,246.3],[622.5,248],[628,249.6],[632.8,252.2],[636,256.5],[637.6,262],[639.8,268],[643,274],[646.5,281],[647.8,286],[646.8,291]],"centerD":[[545.2, 249.0], [561.0, 243.5], [577.0, 238.0], [589.0, 233.4], [600.0, 227.5], [610.0, 219.0], [615.3, 213.0], [619.5, 206.0], [623.0, 203.0], [630.0, 201.0], [635.0, 201.5], [638.5, 204.0], [640.6, 209.0], [642.4, 214.0], [644.8, 221.0], [644.8, 227.0], [642.2, 235.0], [639.7, 241.0], [637.8, 247.0], [636.8, 254.8], [637.6, 262.0], [639.8, 268.0], [643.0, 274.0], [646.5, 281.0], [647.8, 285.7], [646.6, 292.0], [644.9, 297.8], [645.5, 300.3], [647.5, 300.7], [652.6, 296.3], [655.6, 293.8], [657.0, 293.4], [657.8, 294.7], [656.4, 299.8], [655.9, 303.6], [657.5, 307.0], [664.0, 313.0], [673.4, 320.2], [681.4, 329.3], [689.0, 333.2], [696.0, 336.2], [701.0, 339.0], [706.0, 345.0], [715.6, 352.1], [722.0, 363.8], [730.8, 371.1]],"champion":[[620.7, 228.8], [629.2, 220], [650.6, 222.4], [672.9, 243.6], [692.9, 270.8], [705.2, 280.4], [711.4, 286.8], [717, 293.8], [721.9, 301.1], [725.5, 306.6], [727.5, 311.3], [736.4, 320.9], [744.9, 326.7], [755.3, 332.6], [773.9, 331.4], [787.7, 338.9], [794.7, 347.3]],"beginner":[[501.1, 223.5], [507.5, 210.0], [526.1, 202.4], [541.5, 208.6], [550.0, 224.6], [555.5, 229.4], [564.0, 233.8], [573.2, 232.4], [585.0, 226.0], [595.0, 221.8], [605.0, 214.0], [611.0, 206.8], [618.0, 201.2], [627.0, 199.8], [633.3, 200.3], [637.2, 203.8], [639.4, 211.0], [636.0, 217.5]],"kyogiB":[[435.9,213.8],[449.5,214.3],[461.6,216.1],[476,215.8],[497.7,211.6],[525.1,202.7]],"chibikko":[[721.6,335.4],[725.2,341.8],[728.3,344.4],[733.5,350.4],[734.5,355.8],[734.6,361.7]],"sv_dia":[[476,162],[485.2,167.7],[492.7,171.6],[499.7,172.4],[519,172.5],[539.4,168.7],[567.9,168.8],[577.5,162.4]],"sv_back":[[578.6,162.8],[585.9,169.7],[598.5,178.2],[602.8,184.6],[609.1,189.4],[614,195],[617.3,203.2],[621.1,218.1]],"sv_thunder":[[474,158.4],[490.1,157.8],[508.5,152.7],[513,152.1],[526.9,151.7],[537.6,150.6],[558.3,149.3],[594.3,122.2],[608.2,115.4],[612.8,110.4],[619.7,104.4],[637.8,94.8],[666.1,90.8]],"sv_eagle":[[472.5,151.3],[481.36,146.04],[490.22,140.78],[499.08,135.52],[507.94,130.26],[516.8,125],[531.6,118.4],[539.8,114.1],[548.8,108.1],[553.8,103.7],[558.2,102.7],[566,104.2],[580.3,102.9],[601.5,99.2],[618.9,93.5],[628.7,89.6],[641.9,92.2],[659.6,92.3],[671.4,91.8],[688.1,90.4],[707.4,83.3],[720.3,81.1],[728.3,85.4],[729,89.2]],"sv_fox":[[470.9,152.5],[486,136.8],[497,132.3],[510.5,129.2],[518.3,124],[531.3,118.4],[539.5,114.1],[553.6,104.2],[556,103.4],[559.1,103],[564.6,103.7],[568.4,103.6],[605,98.7],[624.6,91.5],[643.7,80.1],[661.4,80.7],[667.6,81.7]],"sv_bear":[[578,162.1],[627.7,156.1],[645.9,152.6],[664.4,152.5],[673.4,144.1],[684.8,139.6],[694.6,138],[710.9,122.2],[717.7,113.8],[729.6,97.7]],"sv_rabbit":[[661.7,183.8],[664.4,179.2],[670.1,171.7],[679.5,159.8],[688.8,148],[703,128.8],[715.8,115.4],[722.8,106.2],[728.3,99.7]],"sv_raku":[[630.6, 224.0], [635.0, 221.0], [641.5, 215.0], [646.6, 208.0], [652.0, 201.7], [658.2, 195.1], [665.2, 188.2]],"sv_wakaba":[[659.2,186.5],[662.4,183.9],[666.4,181.25],[671.0,179.15],[675.5,176.5],[680.7,171.0],[684.4,166.1],[687.6,162.1],[690.7,161.4],[694.5,162.4],[698.2,161.0],[702.2,158.7],[706.8,156.4],[709.7,155.1],[711.5,151.7],[713.2,147.4],[715.7,142.7],[718.6,137.8],[721.1,134.2],[724.2,130.7],[728.4,127.7],[732.7,125.1],[736.2,123.2],[738.5,120.4],[740.0,116.8],[742.1,112.5],[745.2,108.0],[748.2,104.6],[751.2,101.9],[751.7,100.5],[750.8,99.6],[748.0,99.7],[744.8,100.4],[741.6,102.0],[738.1,102.7],[735.2,102.8],[732.9,102.1],[730.4,101.7]],"sv_gezan":[[709.7, 155.1], [715.0, 151.8], [718.0, 148.0], [720.8, 144.8], [724.0, 144.0], [728.0, 147.6], [732.0, 151.2], [739.0, 155.6], [745.0, 159.0], [750.0, 161.0], [754.0, 161.6], [758.0, 160.2], [761.0, 156.8], [764.0, 155.4], [767.0, 155.6], [772.4, 158.4], [779.0, 156.6], [790.0, 156.2], [798.0, 155.0], [803.0, 152.5], [808.0, 147.5], [810.5, 144.8], [816.0, 143.6], [820.0, 141.2], [826.0, 139.6], [832.0, 135.6], [840.0, 133.8], [848.0, 132.9], [853.0, 132.4], [857.0, 129.0], [862.8, 124.5], [864.0, 121.0], [865.0, 117.0], [868.0, 112.4], [869.4, 107.0], [871.0, 103.8], [875.0, 102.4], [880.0, 102.0], [885.0, 103.4], [894.0, 106.6], [901.0, 109.0], [907.0, 110.8], [910.0, 109.8], [913.0, 105.0], [915.6, 103.7], [916.9, 105.3], [916.0, 108.6], [916.6, 111.0], [919.0, 111.8], [923.0, 110.3], [927.8, 106.4], [929.0, 103.3], [928.8, 98.0], [927.5, 96.1], [922.8, 95.0], [919.5, 93.2], [916.2, 88.6], [913.5, 82.0], [911.4, 75.0], [909.0, 67.0], [908.6, 61.5], [908.8, 56.4], [907.0, 55.0], [904.0, 55.8], [902.1, 58.5], [902.5, 64.0], [902.4, 68.0], [900.0, 72.2], [896.8, 73.4], [893.2, 71.7], [891.4, 68.3], [893.0, 66.4], [897.3, 65.5], [898.6, 63.8], [897.5, 60.5], [895.7, 59.2], [893.7, 60.0], [891.0, 62.0], [887.0, 62.7], [880.0, 61.6], [869.0, 60.0], [860.0, 59.0], [855, 58.6], [851, 58.4], [849.6, 57.5], [849.8, 56.1], [851.3, 55.1], [854.4, 54.1], [862.0, 52.0], [869.0, 49.4], [873.0, 47.1], [877.6, 42.0]]},"marks":{"summit":[426.5,220.25],"cafe":[629,228],"base":[748,366],"hachibuse":[31,98],"sv":[585,142],"open":[480,196],"svbase":[882,39]},"towers":{"lift1":[20,83,136,198,260,323,387,445,503,599,625,690,733,783],"lift2":[49,116,188,237,294,375,424],"lift3":[12,46,92,137,180,222,299,348,382,420],"lift4":[38.5,70.6,112.5,168,224.5,267.5,310.6,355,394,433,472,511,550,599,646,695.5,745],"svl_sanchou":[60,142,186,230,275,336,388,429,487,515,563,617,656,688,733,776],"svl_bear":[52,97,172,264,356,447,582],"svl_rabbit":[48,109,193,242,320],"svl_touko":[46,110,186,250,316,356,399,435,474,514]}};
 const C3D={"初級":"#1f9d55","中級":"#2a8fd6","上級":"#d63b3b","道":"#e08a00"};
 // v731：3Dの 人の 色（設定で かえる。スキー・スノボ べつ。map3d の 人に わたす）
 const RC3D={def:{ski:{helmet:"#3b3e44",goggle:"#2196e8",strap:"#232529",jacket:"#c64a42",pants:"#c64a42",boots:"#f1f0ec",gear:"#c8302a"},board:{helmet:"#7e828a",goggle:"#ff7a2e",strap:"#232529",jacket:"#d8a33c",pants:"#4a4e55",boots:"#3a3f47",gear:"#1d2a48"}},
@@ -4537,7 +4582,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,inPreview,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=83bf5922"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=e9506cb0"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -5247,7 +5292,7 @@ function renderTech(){
 const STEPS={
   "1":{sel:"beginner", legs:[{lift:"lift3"},{ski:["beginner"]},{lift:"lift3"},{ski:["beginner"]}]}, // 足ならしのループを2周
   "2":{sel:"centerD", legs:[{lift:"lift1"},{ski:["centerD"]}], caution:true}, // 3号の乗り場の 横を 通って 1号の乗り場へ
-  "3":{sel:"centerB", legs:[{lift:"lift1"},{ski:["centerB"]}]},
+  "3":{sel:"centerB", legs:[{lift:"lift1"},{ski:["centerB","centerC","centerD"]}]},
   "4":{sel:"higashione", legs:[{lift:"lift1"},{lift:"lift2"},{ski:["higashione"]}]},
 };
 $$("#stepRoute .stepbtn").forEach(b=>b.onclick=()=>{
@@ -5396,7 +5441,8 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 // 施設とGPSで共用する緯度・経度 ⇔ 地図のpx（ズーム15、1px＝約3.9m）
 const Z15=256*2**15, X0=7329196, Y0=3311328, R2D=180/Math.PI;
 const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
-const visitApi={load3D,showTab,revealMap,select,closeCard,setArea:a=>{setArea(a);renderLv();},GEO3D,ll2px,setHash,toast,esc,store,findItem,actsInset,go:goTo,
+const px2ll=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(y+Y0)/Z15)))*R2D,(x+X0)/Z15*360-180];
+const visitApi={load3D,showTab,revealMap,select,closeCard,setArea:a=>{setArea(a);renderLv();},GEO3D,ll2px,px2ll,parkFee:`平日${yenJ(FACTS.parking.wd)}・土日祝${yenJ(FACTS.parking.hd)}`,setHash,toast,esc,store,findItem,actsInset,go:goTo,
   getSelected:()=>selected,getTab:()=>curTab,get3D:()=>T3D};
 window.tohachiPlaces?.init(visitApi);
 window.tohachiReturn?.init(visitApi);
@@ -5415,6 +5461,8 @@ const VISIT=(()=>{
     ${tile("lifts","lift","リフトを探す","場所・通常時刻")}
     ${tile("rest","rest","トイレ・休憩","両ゲレンデ・更衣室")}
     ${tile("food","food","食事する","ふもと・中腹")}
+    ${tile("rent","rent","レンタル","5店の場所・電話")}
+    ${tile("park","park","駐車場","10か所の場所")}
     ${tile("back","route","帰り道を見る","駐車場・ふもと")}
   </div>`;
   const more=`<div class="v-more">${button("views","写真で見比べる","photo")}${button("all","施設を探す","pin")}${button("first","東鉢が初めて","mountain")}${button("help","困ったとき","help")}</div>`;
@@ -5464,7 +5512,7 @@ const VISIT=(()=>{
     open("東鉢が初めての方へ",`<p>東鉢のふもとからは、行き先に合わせて1号と4号を使い分けます。</p>
       ${row("pick-lift1","lift","1号から中腹へ","センターB・Dの入口へ。山頂へは2号に乗り継ぎます。")}
       ${row("pick-lift4","lift","4号からカフェテリアへ","初心者コースへは、近くの3号に乗り継ぎます。")}
-      <div class="v-detail"><strong>帰りの斜面も先に確認</strong>3号の初心者コースは中腹を一周します。ふもとへ戻る例では中級のセンターCを通り、センターDにも急な所が2か所あります。スカイバレイの「下山コース」は別のふもとに着きます。</div>
+      <div class="v-detail"><strong>帰りの斜面も先に確認</strong>3号の初心者コースは中腹を一周します。ふもとへ戻る例は、初級のセンターCからセンターDへ。Dには急な所が2か所あります。スカイバレイの「下山コース」は別のふもとに着きます。</div>
       ${actions(button("start","最初の1本","flag","v-primary")+button("back","帰り道を見る","route"))}
       ${row("basic","ski","スキー・スノボが初めて","3Dで止まり方・曲がり方を見る")}
       ${row("quiz","slope","コース選びに迷ったら","4問で自分に合うコースを診断")}${safety}`);
@@ -5473,9 +5521,9 @@ const VISIT=(()=>{
     open("最初の1本を選ぶ",`<p>東鉢のふもとから出発する場合の例です。コースを選ぶと、3Dで斜面を下見できます。</p>
       ${row("basic","ski","まだ自分で止まれない","平らな場所で練習。まずはスクールと3Dレッスンへ。")}
       ${row("pick-beginner","route","止まれる・曲がれる","4号 → 3号 → 初心者コース。中腹でくり返し練習できます。")}
-      ${row("pick-centerB","slope","広い斜面で足慣らし","1号 → センターB（中級）。下の合流に注意。")}
+      ${row("pick-centerB","slope","広い斜面で足慣らし","1号 → センターB（初級）。ふもとへはセンターC・Dと続きます。")}
       ${row("pick-higashione","mountain","山頂から長く滑りたい","1号 → 2号 → 東尾根（中級）。スカイバレイとの境に注意。")}
-      <div class="v-detail"><strong>ふもとへ戻る前に</strong>中腹からセンターC（中級）とセンターD（初級）で戻る場合、Dにも急な所が2か所あります。</div>
+      <div class="v-detail"><strong>ふもとへ戻る前に</strong>中腹からセンターC・センターD（どちらも初級）で戻る場合も、Dに急な所が2か所あります。</div>
       ${actions(button("pick-centerD","Dを下見する","eye")+button("back","帰り道を見る","route"))}${safety}`);
   }
   function help(){
@@ -5497,7 +5545,7 @@ const VISIT=(()=>{
     if(dialog.open)dialog.close();
     if(key==="close")return;
     if(key==="back")return window.tohachiReturn.open();
-    if(["food","rest","all","views"].includes(key)) return window.tohachiPlaces.open(key);
+    if(["food","rest","rent","park","all","views"].includes(key)) return window.tohachiPlaces.open(key);
     if(key==="basic"||key==="quiz")return goTo(key);
     if(key==="map")return showTab("map");
     if(key==="gps"){
@@ -5533,7 +5581,6 @@ renderHome();
 { const btn=$("#gpsBtn"), card=$("#gpsCard"), mapEl=$(".stage-map .map");
   if(btn&&card&&mapEl){
   const MPP=GEO3D.mpp;
-  const px2ll=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(y+Y0)/Z15)))*R2D,(x+X0)/Z15*360-180];
   const kmTo=(a1,o1,a2,o2)=>{ const r=v=>v/R2D, h=Math.sin(r(a2-a1)/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(r(o2-o1)/2)**2; return 12742*Math.asin(Math.min(1,Math.sqrt(h))); };
   const inMap=q=>q[0]>=0&&q[1]>=0&&q[0]<=(q[1]>=48&&q[1]<=158?940:GEO3D.w)&&q[1]<=GEO3D.h;
   // 点 q から 折れ線 P（地図の px）まで：d＝きょり（m）、s＝線の 上の 位置（はじめから m）、L＝線の 長さ（m）

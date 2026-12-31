@@ -161,6 +161,41 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     }
     await tap('.pl-bar [data-place=off]');
     await page.setViewportSize({ width: 390, height: 800 });
+    // 駐車場10か所とレンタル5店：一覧・経路・電話・3Dのまとめ表示
+    await tap('#onSiteBtn');
+    await tap('#vBody [data-visit=park]');
+    await visible('.pl-dialog[open] [data-place=cat-park][aria-pressed=true]');
+    const lots = page.locator('.pl-dialog .pl-group-list [data-place^="info-p"]'), shops = ['rent', 'kenken', 'tirol', 'chisatoR', 'hajime'];
+    assert.equal(await lots.count(), 10);
+    assert.equal(new Set(await lots.locator('b').allTextContents()).size, 10);
+    assert.equal(await page.locator('.pl-dialog [data-place=info-car]').count(), 1);
+    assert.match(await page.innerText('.pl-dialog'), /平日1,000円・土日祝1,500円/);
+    // 案内の経路の行き先が、3Dの印と同じ所（1m以内）で、ふもとの集落の中（どちらかの乗り場から 150m以内）にある
+    for (let i = 1; i <= 10; i++) {
+      await place('info-p' + i);
+      const to = new URL(await page.locator('.pl-dialog a[href*="google.com/maps/dir"]').getAttribute('href')).searchParams.get('destination').split(',').map(Number);
+      const m = await page.evaluate(ll => { const q = __gps.ll2px(...ll); return [[733.75, 368.75], [792.5, 350]].map(b => Math.hypot(q[0] - b[0], q[1] - b[1]) * 3.8948); }, to);   // 1号・4号の乗り場
+      assert.ok(Math.min(...m) < 150, `p${i} ${m}`);
+      assert.match(await page.innerText('.pl-dialog strong'), new RegExp('約' + Math.max(1, Math.round(Math.min(...m) / 10)) * 10 + 'm'));
+      await place('cat-park');
+    }
+    await place('map-whole-park');
+    await page.waitForFunction(() => document.querySelectorAll('.pl-pin.pl-dot:not([hidden])').length >= 9);
+    await page.locator('.pl-pin.pl-dot[data-place=info-p10]').tap();
+    await place('map-p10');
+    await visible('.pl-pin.pl-spot:first-child[data-place=info-p10]');
+    await tap('.pl-bar [data-place=list]');
+    await place('cat-rent');
+    assert.deepEqual((await page.locator('.pl-dialog .pl-item[data-place^=info-]').evaluateAll(a => a.map(x => x.dataset.place.slice(5)))).sort(), [...shops].sort());
+    for (const [id, phone] of [['rent', '079-667-8028'], ['kenken', '079-667-7318'], ['tirol', '079-667-8420'], ['chisatoR', '079-667-8029'], ['hajime', '079-667-8705']]) {
+      await place('info-' + id);
+      assert.equal(await page.locator('.pl-dialog a[href^="tel:"]').getAttribute('href'), 'tel:' + phone);
+      await place('cat-rent');
+    }
+    await place('map-whole-rent');
+    for (const id of shops) await visible(`.pl-pin.pl-rent[data-place=info-${id}], .pl-pin.pl-food[data-place=info-${id}]`);
+    await tap('.pl-bar [data-place=off]');
+    console.log('✓ 駐車場10か所とレンタル5店の一覧・経路・電話、3Dのまとめ表示');
     await page.goto(origin + '/tohachi/?dbg3d&meals#food', { waitUntil: 'domcontentloaded' });
     await visible('.pl-dialog[open] [data-place=cat-food][aria-pressed=true]');
     assert.deepEqual(await page.locator('.pl-group-list h3').allTextContents(), ['東鉢の食事処', 'スカイバレイの食事処']);
