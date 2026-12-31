@@ -5147,7 +5147,7 @@ void main(){ float b=vD.x*.5, s=0.;
     for(let i=0;i<HN;i++){ const a=i/HN*Math.PI*2, cx=Math.cos(a)*r, cy=Math.sin(a)*r, q1=P3(mx+cx*.5,my+cy*.5,1), q2=P3(mx+cx,my+cy,1); A.setXYZ(1+i,q1.x,q1.y,q1.z); A.setXYZ(1+HN+i,q2.x,q2.y,q2.z); E.setXYZ(i,q2.x,q2.y,q2.z); }
     A.needsUpdate=E.needsUpdate=true; hereVis(); needDraw=true; }
   function hereOff(){ HERE.on=false; hereVis(); needDraw=true; }
-  function hereFocus(id,ms){ if(!HERE.on||FR.on) return; if(follow) endFollow(); const A=id?azOf(id):AZ; flyTo(aimAt(P3(HERE.mx,HERE.my,0),640,A,.95),640,A,.95,ms); }
+  function hereFocus(id,ms){ placeOff(); if(!HERE.on||FR.on) return; if(follow) endFollow(); const A=id?azOf(id):AZ; flyTo(aimAt(P3(HERE.mx,HERE.my,0),640,A,.95),640,A,.95,ms); }
   // ===== スキー板・スノーボード・ブーツ・ビンディング（目線の 足もと と、後ろから見る人で 共通）=====
   const GK=(()=>{
     const std=(h,r,m,map)=>new THREE.MeshStandardMaterial({color:new THREE.Color(h),roughness:r,metalness:m||0,map:map||null});
@@ -9703,7 +9703,7 @@ void main(){ float b=vD.x*.5, s=0.;
   addEventListener("keydown",e=>{ if(fsAsk.hidden) return; const k=(e.key||"").toLowerCase(); if(k==="tab"||e.altKey||e.ctrlKey||e.metaKey) return; e.stopImmediatePropagation(); // すべる 操作の キーには わたさない
     if(k==="escape"){ e.preventDefault(); fsEnd(); } else if((k==="enter"||k===" ")&&!fsAsk.contains(e.target)){ e.preventDefault(); fsBack(); } },true);
   // ===== はじめる・終わる =====
-  function frStart(st0,rb){ if(FR.on) return; bdEnd(); laterAll(); if(ed.on) edEnd(); SND.wake(); { const c=povSaved(); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
+  function frStart(st0,rb){ placeOff(); if(FR.on) return; bdEnd(); laterAll(); if(ed.on) edEnd(); SND.wake(); { const c=povSaved(); if(c!==camIdx){ camIdx=c; camLabel(); } } // すべる人を 見る の 🎥 近く は もちこさない
     anim=null; stopRide(); seq=null; tw=null; controls.stop(); clearTimeout(rHide.t); spray.visible=false;
     let st=st0&&st0.x!=null?st0:null; if(!st){ if(PAGE.selected&&courseObj[PAGE.selected]) st=frCourseStart(PAGE.selected); else if(PAGE.selected&&liftObj[PAGE.selected]) st=frTopOf(liftObj[PAGE.selected]); else { const o=liftObj.lift2||lifts[0]; if(o) st=frTopOf(o); } }
     if(!st) return;
@@ -10503,6 +10503,7 @@ void main(){ float b=vD.x*.5, s=0.;
         if(ski&&!mini&&zf<1){ const dl=Math.hypot(look.x-want.x,look.z-want.z), al=(look.y-want.y)/dl, ap=(c.y-want.y)/Math.hypot(c.x-want.x,c.z-want.z); look.y=want.y+dl*(al+(ap-al)*(1-zf)*.9); } // 近づくほど 人を 画面の まん中へ
         if(anim.snap||!baseOK){ baseC.copy(want); baseT.copy(look); baseOK=true; } else { baseC.lerp(want,1-Math.exp(-dt*(mini?8:nr?5:4)*zk)); baseT.lerp(look,1-Math.exp(-dt*(mini?14:nr?7:4)*zk)); } anim.snap=false;
         chaseTurn(pos3,baseC,baseT,(ski?(mini?14:nr?20:42):70)*zf,mini?1.5:Math.max(1.5,5*Math.min(1,zf))); }
+      if(anim.previewEnd!=null&&k>=anim.previewEnd){ stopRun(); selFrame(700); return; }
       if(k>=1){ const wasEye=follow&&vm==="eye";
         if(wasEye&&!reduce&&baseOK){ // ゴール：シュッと横を向いて止まる（雪けむり）。止まったら 少し上から ふりかえる
           const f=new THREE.Vector3(baseT.x-baseC.x,0,baseT.z-baseC.z); if(f.lengthSq()<1e-6) f.set(0,0,1); f.normalize();
@@ -10565,8 +10566,45 @@ void main(){ float b=vD.x*.5, s=0.;
     Object.values(courseObj).forEach(o=>{ if(!o.grp.visible||!courseRoot.visible||o.dim&&xp.on) return; add(s3Of(o)); });
     if(ed.on&&ed.pts.length>1) add(smooth(ed.pts).filter((p,i)=>i%2===0).map(p=>P3(p[0],p[1],4))); }
   function hits(r){ for(const L of lines) for(let i=2;i<L.length;i+=2){ const x1=L[i-2], x2=L[i]; if(x1!==x1||x2!==x2) continue; if(segHit(x1,L[i-1],x2,L[i+1],r)) return true; } return false; }
+  // 施設を選んでいる間だけ、建物と同じ地図座標に印を投影する。写真の比較では普段の表示設定を変更しない。
+  let guidePins=null;
+  function placeLook(kind){
+    if(!guidePins||kind===look3d)return;
+    look3d=kind;
+    snowU.value=kind==="snow"?1:0;
+    setPowder(snowU.value?+store.get("powder12",PW0):0,false);
+    snowLabel(); vis3d();
+  }
+  function placeOff(){
+    if(!guidePins)return;
+    const g=guidePins;
+    placeLook(g.look);
+    guidePins=null;
+    g.close();
+    needDraw=true;
+  }
+  function placeFocus(site,items,draw,close){
+    if(!xpFree())return false;
+    placeOff(); flyStop(); xpSet(false);
+    // 座標の変換は地図を開くときの一度だけ。
+    const pins=items.map(i=>({p:P3(...i.point,2),x:0,y:0}));
+    guidePins={pins,draw,close,look:look3d};
+    const [x,y]=site.aim||site.point, az=site.az??(site.sv?azSV():AZ), pol=site.pol||.76, d=site.range||180;
+    flyTo(P3(x,y,0),d,az,pol,650);
+    placeLook("snow");
+    return true;
+  }
   function placeLabels(){
     const w=vw, h=vh, v=new THREE.Vector3(); const cam=camera.position, M2=5;
+    if(guidePins){
+      const {pins,draw}=guidePins;
+      for(const pin of pins){
+        v.copy(pin.p).project(camera);
+        pin.x=v.z<1?(v.x+1)/2*w:-1000;
+        pin.y=(1-v.y)/2*h;
+      }
+      draw(pins,w,h);
+    }
     screenLines(w,h);
     const show=(d,p,top)=>{ v.copy(p).project(camera); const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
       if(!vis){ d.style.opacity="0"; return; }
@@ -10585,7 +10623,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const fx=controls.target.x-cam.x, fz=controls.target.z-cam.z, th=Math.atan2(-fx,-fz)*180/Math.PI; compass.style.transform=`rotate(${th.toFixed(1)}deg)`;
   }
   // 選ぶ
-  function select(id,showIds,quiet){
+  function select(id,showIds,quiet){ placeOff();
     const f=findItem(id); if(!f) return; if(FR.on&&!ed.on) frStop(true);
     needDraw=true;
     if(ed.on){ if(ed.tool==="lift"&&f.kind==="lift"&&liftObj[id]){ edLiftSel.value=id; liftUI(); liftView(liftObj[id]); }
@@ -10681,7 +10719,7 @@ void main(){ float b=vD.x*.5, s=0.;
   function snowApply(v){ snowU.value=v; pwSyncKind(); vis3d(); }
   function edSnowShow(){ trailIcons.write(edSnowBtn,edPhoto?"☀ 写真":"❄ 冬"); edSnowBtn.setAttribute("aria-pressed",String(!edPhoto)); edSnowBtn.title=edPhoto?"地面は 航空写真（押すと 冬の 見た目）":"冬の 見た目（押すと 地面を 航空写真に）"; }
   edSnowBtn.onclick=()=>{ edPhoto=!edPhoto; store.set("edPhoto",edPhoto); edSnowShow(); snowApply(edPhoto?0:1); edSnowBtn.blur(); };
-  function edStart(id,tool){ if(FR.on) frStop(true); xpSet(false); xp.lift=null; xp.lit.clear(); xpNames(); xpShow();
+  function edStart(id,tool){ placeOff(); if(FR.on) frStop(true); xpSet(false); xp.lift=null; xp.lit.clear(); xpNames(); xpShow();
     if(!COURSE_IDS.has(id)&&!isMy(id)) id=COURSES[0].id; edBuild();
     ed.on=true; if(!PAGE.full3d&&(innerWidth<760||innerHeight<500)){ setFull3d(true); ed.autoFull=true; } snowKeep=snowU.value; edTrees=true; edSnowShow(); snowApply(edPhoto?0:1); if(edPhoto&&!store.get("edPhotoTip",false)){ store.set("edPhotoTip",true); toast("地面を 航空写真に しました（下の「☀ 写真」で 冬にも）"); } box.classList.add("editing"); $(".stage-map .map").classList.add("editing3d"); edBox.hidden=false; edToolsFit(); controls.tapZoom=false;
     anim=null; stopRide(); follow=false; skier.visible=rider.visible=false; selP=null; seq=null;
@@ -11899,7 +11937,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const LOOKS=[["snow","❄ 雪","雪の 冬の 見た目"],["photo","☀ 写真","航空写真 そのまま（木・ジブ なし）"],["photoT","🌲 写真＋木","航空写真に 木・ジブ・ジャンプ台・建物"]];
   const lkBs=$$("#mmLook [data-v]");
   const snowLabel=()=>{ const cur=LOOKS.some(r=>r[0]===look3d)?look3d:"snow"; lkBs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cur))); };
-  lkBs.forEach(b=>b.onclick=()=>{ const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
+  lkBs.forEach(b=>b.onclick=()=>{ placeOff(); const L=LOOKS.find(r=>r[0]===b.dataset.v); if(!L||L[0]===look3d) return; const v=L[0]==="snow"?1:0; look3d=L[0]; store.set("look3d",look3d); store.set("snow3d",v===1);
     if(ed.on) snowKeep=v; else snowU.value=v;
     // v767：写真に すると 新雪は 消すが、えらんだ 深さ（powder12）は 覚えた まま。雪に もどすと その 深さに もどる（前は「なし」に なった）
     const d0=pwDepth.value; setPowder(v?+store.get("powder12",PW0):0,false); if(frPkOn&&pwDepth.value!==d0) frPkBuild(frPkKey);
@@ -11909,6 +11947,39 @@ void main(){ float b=vD.x*.5, s=0.;
   //  いつも いま えらんで いる コースを 近くで 見る（前は「おすすめルート」を 動かした あとに 押すと、ルートを はじめから くり返す だけで、押せない ように 見えた）
   function watchGo(){ if(FR.on) return; const id=PAGE.selected; if(id&&(id!==selId||!lastMove)) select(id,null,true); if(!lastMove) return;
     clearTimeout(selT); seq=null; if(follow) endFollow(); camIdx=1; camLabel(); povGo(); }
+  // 斜度は、描画用の高さを強調する前の地形とコースの中心線から、下見を開いたときだけ求める。
+  function courseProfile(id){
+    const sp=courseObj[id]?.sp;
+    if(!sp||sp.length<2) return null;
+    const A=along(sp), m=A.len*M;
+    if(m<1) return null;
+    const half=Math.min(.1,20/m), height=u=>{ const p=at(A,u); return elev(p.x,p.y); };
+    return Array.from({length:100},(_,i)=>{
+      const u=(i+.5)/100, a=Math.max(0,u-half), b=Math.min(1,u+half);
+      return Math.max(0,Math.atan2(height(a)-height(b),m*(b-a))*180/Math.PI);
+    });
+  }
+  function previewSection(id,u){
+    const sp=courseObj[id]?.sp;
+    if(id!==PAGE.selected||!sp||sp.length<2||!Number.isFinite(u)||FR.on||ed.on||RPL.on) return false;
+    clearTimeout(selT); clearTimeout(seqT);
+    if(reduce){
+      stopRun();
+      const A=along(sp), p=at(A,u);
+      flyTo(P3(p.x,p.y,0),180,azOf(id),.78,0);
+      toast("動きを減らす設定のため、選んだ区間を静止画で表示します");
+      return true;
+    }
+    watchGo();
+    if(!follow||!anim?.W) return false;
+    // 距離の割合を、既存の滑走計画に沿った時刻へ。前後を含む約8秒分（標準速度）を再生。
+    const W=anim.W, point=wLin(W,W.T,u*(W.n-1));
+    const span=Math.min(1,8000/anim.dur*SPEEDS[spIdx][0]*CAMS[camIdx][2]*deck().speed);
+    anim.k=Math.max(0,Math.min(1-span,point-.44*span));
+    anim.previewEnd=anim.k+span;
+    anim.sM=anim.trace=wIdx(W,anim.k);
+    return true;
+  }
   // 目線で すべる。もう 目線なら 終わる
   function povGo(){ if(follow){ endFollow(); controls.repivot(); return; } seq=null;
     if(!lastMove){ toast("コースかリフトを選ぶと、その目線で見られます"); return; }
@@ -12007,7 +12078,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const r=b.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) return; const p=xpXY(e), L=xpLift(p.x,p.y,p.touch); if(L&&L.badge&&L.d<14) xpB={L,t:performance.now()}; },true);
   window.addEventListener("click",e=>{ const B=xpB; xpB=null; if(!B||!e.detail||performance.now()-B.t>1200||!xpFree()) return; e.preventDefault(); e.stopImmediatePropagation(); xpGoLift(B.L); },true);
   // 東鉢／スカイバレイの 全体へ
-  function areaView(a,ms){ if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
+  function areaView(a,ms){ placeOff(); if(ed.on||FR.on) return; if(a==="sv"){ const f=findItem("skyvalley"), ids=((f&&f.item.show)||SV_ORDER).filter(c=>courseObj[c]&&courseObj[c].sp);
       if(ids.length){ frameXY([].concat(...ids.map(c=>courseObj[c].sp)),ms==null?1100:ms,0,azSV()); return; } } home(ms); }
   if(PAGE.ENV3D.trees){ treeArr=PAGE.ENV3D.trees.t.slice(); treesUpd(); eraseLoad(PAGE.ENV3D.trees,afAll); }
   yield; yield*forestSteps(); yield; if(PAGE.ENV3D.snow) loadMask(PAGE.ENV3D.snow.png); if(PAGE.ENV3D.powder) pwUload(PAGE.ENV3D.powder.png);
@@ -12015,7 +12086,7 @@ void main(){ float b=vD.x*.5, s=0.;
   built=true; syncMountain();theme(); resize(); home(0); if(!PAGE.posterOn&&!flyWant()) introPose(); preShade(); setTimeout(seenGo,8000); // 地図を 開かない まま（ほかの 画面へ 行った）でも、山は 作って おく
   return { ready:outerReady, first:Promise.all(firstP), bd:()=>bdOn, sharp:finish, warm, flyNext(){ flyRe=shown; }, start(){ if(running) return; const re=shown&&sharpOn; resting=false; resize(); if(!shown){ shown=true; bdKey=""; if(!intro) home(0); } running=true; if(!FR.on&&!PAGE.selected)hintShow(5500); needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } }
     if(re&&flyCan()){ if(flyRe) home(0); flyIn(); } flyRe=false; /* もう いちど 開いた とき：「3Dマップを見る」からは 全体に もどして、下の ボタンからは 全体の ままの ときだけ */ }, stop(){ running=false; flyStop(0); SND.stop(); if(RPV.on) rpvCancel(true); },
-    select, unselect, areaView, trace:()=>xpSet(!xp.on), pov:povGo, watch:watchGo, freeRun(k,{view,board,hideGuide}={}){
+    select, unselect, areaView, courseProfile, previewSection, trace:()=>xpSet(!xp.on), pov:povGo, watch:watchGo, freeRun(k,{view,board,hideGuide}={}){
       if(!k) return frPkOpen();
       // 試走リンクでガイドを消しても、保存してあるルート表示の設定は維持する。
       if(hideGuide&&!FR.on){ routeMode=2; routeBtnShow(); needDraw=true; }
@@ -12027,7 +12098,7 @@ void main(){ float b=vD.x*.5, s=0.;
         const i=CAMS.findIndex(c=>c[0]===view);
         if(i>=0){ camIdx=i; camLabel(); baseOK=false; }
       }
-    }, home(ms){ if(!FR.on) home(ms); }, theme, playSeq, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
+    }, home(ms){ if(!FR.on) home(ms); }, theme, playSeq, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, placeFocus, placeLook, placeOff, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
 }
 return build3D;
 };

@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// 現地ガイドの導線。実際の位置情報、共有先、外部サイトは使わない。
+// node tests/tohachi-visitor.js
+'use strict';
+const path = require('path'), fs = require('fs'), assert = require('node:assert/strict');
+const { chromium } = require('playwright'), { serve } = require('./tohachi-body');
+(async () => {
+  const root = path.join(__dirname, '..');
+  const srv = await serve(root), origin = 'http://127.0.0.1:' + srv.address().port;
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || undefined,
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  });
+  try {
+    const errors = [];
+    const page = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    page.setDefaultTimeout(60000);
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(u => u.origin !== origin, route => route.abort());
+    // 低速のソフトウェア描画環境でも状態遷移を調べられるよう、GPUへの描画だけ省く。
+    const src = fs.readFileSync(path.join(root, 'tohachi/map3d.js'), 'utf8');
+    await page.route(origin + '/tohachi/map3d.js*', route => route.fulfill({ contentType: 'text/javascript',
+      body: src.replace('powerPreference:"high-performance"});', '$& renderer.compile=()=>new Set();renderer.initTexture=renderer.render=()=>{};') }));
+    await page.addInitScript(() => {
+      window.calls = 0;
+      navigator.geolocation.watchPosition = (_, err) => { window.calls++; window.deny = () => err({ code: 1 }); return 8; };
+      navigator.geolocation.clearWatch = () => {};
+      navigator.share = data => { window.sent = data; return Promise.resolve(); };
+      localStorage.setItem('tohachi_npc', 'false');
+    });
+    const tap = sel => page.locator(sel).tap(), home = id => tap('#vPanel [data-visit="' + id + '"]');
+    const visible = sel => page.locator(sel).waitFor({ state: 'visible' });
+    const close = () => tap('#vDialog .v-close');
+    await page.goto(origin + '/tohachi/?dbg3d', { waitUntil: 'domcontentloaded' });
+    await tap('.quick4 [data-visit=first]');
+    await visible('#vDialog [data-visit=pick-lift4]');
+    await close();
+    await tap('[data-visit=field]');
+    await home('today');
+    assert.equal(await page.locator('.v-table tbody tr').count(), 4);
+    assert.match(await page.innerText('#vBody'), /通常/);
+    await close();
+    await home('back');
+    await page.selectOption('#rgTo', 'marukoya');
+    await tap('#rgSave');
+    await page.selectOption('#rgFrom', 'valley');
+    assert.equal(await page.locator('#rgRoute [data-rg-step]').count(), 3);
+    assert.match(await page.innerText('#rgRoute'), /リフト2本/);
+    await tap('#rgClose');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await visible('#vPanel');
+    await home('back');
+    assert.equal(await page.inputValue('#rgTo'), 'marukoya');
+    await tap('#rgClose');
+    console.log('✓ 初回案内、通常時刻、帰り先と現地モードの保存');
+    assert.equal(await page.evaluate(() => window.calls), 0);
+    await home('gps');
+    await page.evaluate(() => window.deny());
+    await visible('#gpsCard');
+    assert.equal(await page.isVisible('#vShare'), false);
+    await tap('#gpsX');
+    await tap('#gpsBtn');
+    await page.evaluate(() => __gps.pos(...__gps.px2ll(733, 369), 8));
+    await tap('#vShare');
+    assert.equal(await page.evaluate(() => window.sent), undefined);
+    await tap('#vSend');
+    const sent = await page.evaluate(() => window.sent);
+    assert.match(sent.text, /1号リフト乗り場付近/);
+    assert.match(sent.text, /±8m/);
+    assert.match(sent.url, /^https:\/\/www\.google\.com\/maps\/search\/.*query=35[.]/);
+    await close();
+    await page.evaluate(() => __gps.pos(...__gps.px2ll(732, 367), 11, Date.now() - 150000));
+    await tap('#vShare');
+    assert.equal(await page.isDisabled('#vSend'), true);
+    await close();
+    await tap('#gpsX');
+    console.log('✓ GPS拒否時、共有前の確認、古い位置の共有防止');
+    await page.waitForFunction(() => window.__m3d && document.querySelector('#m3dMsg').hidden);
+    await tap('#onSiteBtn');
+    await tap('#vBody [data-visit=start]');
+    await tap('#vBody [data-visit=pick-centerD]');
+    await tap('.slope-open');
+    await visible('.slope-plot');
+    assert.equal(await page.locator('.slope-peaks button').count(), 2);
+    await page.locator('.slope-peaks button').last().tap();
+    await page.waitForFunction(() => __m3d.np.anim()?.previewEnd > .5);
+    await tap('#runEnd');
+    await tap('#mcX');
+    await tap('#onSiteBtn');
+    await tap('#vBody [data-visit=food]');
+    await tap('[data-place=info-fox]');
+    await tap('[data-place=map-fox]');
+    await visible('.pl-active .pl-pin:first-child');
+    await tap('[data-place=look-photo]');
+    assert.equal(await page.getAttribute('[data-place=look-photo]', 'aria-pressed'), 'true');
+    await tap('[data-place=off]');
+    assert.equal(await page.isVisible('.pl-bar'), false);
+    assert.deepEqual(errors, []);
+    console.log('✓ センターDの難所を再生、施設と航空写真を切り替え');
+  } finally { await browser.close(); srv.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
