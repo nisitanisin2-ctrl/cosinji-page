@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 東鉢ガイド（tohachi/）：氷ノ山の ツリーラン（v869〜。山頂の すぐ 北。広葉樹の 林・うねり・落ちこみ・沢）を たしかめる。
-//   v871〜 マップの ほかの 6か所の 林（鉢伏山・ハチ高原 西／東・東鉢 北／南・氷ノ山国際 西）も。v872〜 広葉樹は 転ばずに 左か 右へ はじかれて、よろけてから 立て直す（杉・小屋は 転ぶ）。
+//   v871〜 マップの ほかの 6か所の 林（鉢伏山・ハチ高原 西／東・東鉢 北／南・氷ノ山国際 西）も。v872〜 広葉樹は 転ばずに 左か 右へ はじかれて、よろけてから 立て直す（小屋は 転ぶ）。
+//   v873〜 マップ ぜんぶの 林が、航空写真で 色の こい 緑（杉の 植林）だけ 杉、あとは 広葉樹。v874〜 杉は もっと 強く はじかれて、おそいと 転ぶ 寸前で こらえ、速いと 転んで すぐ 立つ（文字は 出さない）。
 //   node tests/tohachi-treerun.js      … 約2〜3分
 // ①近くへ 行く まで 作らない（最初の 地図を 重く しない）②広葉樹だけで、杉は ない ③上から 下まで、木に ぶつからずに 通れる すじが ある ④すべりごたえ（長さ・標高差・斜度・とべる 落ちこみ）
 // ⑤木は 雪の 上に 立ち、幹に 当たると 横へ はじかれて 枝の 雪が 落ちる ⑥一度に 描く 木に 上限が ある ⑦うしろからの カメラで 人が 斜面に かくれない ⑧まわりの 地形と 前の リプレイは そのまま ⑨山頂と 尾根（v870〜。杉の ない 雪原に 低い ブナが まばら・ササ・こしき岩・小屋 2つ）、を 見る。
@@ -11,7 +12,7 @@ const OLD = [[-494, 1292, 1030.926], [-640, 1100, 787.4], [-460, 1200, 848.826],
 
 // ── ページの 中で うごく ところ ──
 async function arrive() {   // 出発の 場所へ。木と 細かい 高さが そろうまで 待つ。返すのは、行く 前に 何か 作って いたか
-  const n0 = __m3d.br().BR.n + (__m3d.br().BR.busy ? 1 : 0); __m3d.freeze(false); __fr.go('spot:treerun'); const t0 = performance.now();
+  const n0 = (__m3d.br().BR.busy ? 1 : 0) + __m3d.br().BR.ch.length; __m3d.freeze(false); __fr.go('spot:treerun'); const t0 = performance.now();
   while (performance.now() - t0 < 60000) { const b = __m3d.br(); if (b.BR.n && b.sh() && b.BR.ch.every(t => t.fine)) break; await new Promise(r => setTimeout(r, 100)); }
   __m3d.freeze(true); const M = 3.8948, F = __fr.FR; window.__k = { M, X: x => (x - 460) * M, Z: y => (y - 240) * M, x: X => X / M + 460, y: Z => Z / M + 240,
     fall: (X, Z) => { const g = __fr.ground; return Math.atan2(g(X - 8, Z) - g(X + 8, Z), g(X, Z - 8) - g(X, Z + 8)); },
@@ -23,7 +24,7 @@ async function arrive() {   // 出発の 場所へ。木と 細かい 高さが 
 async function woods() {   // 木・すじ・斜度
   const b = __m3d.br(), { BR, Z } = b, N0 = Z.i0, N1 = Z.i1, K = __k, miss = await K.load(-545, 1120, Array.from(BR.x, (x, i) => [x, BR.y[i], i]).filter(q => q[2] >= N0 && q[2] < N1 && b.inside(q[0], q[1]))), o = { miss, n: 0, bush: 0, kind: [0, 0, 0, 0, 0], seat: 0, inLane: 0, out: 0, cedar: 0, cedarAll: 0, e: 0, nn: 0 }, cp = __m3d.camP(), mid = [];
   for (let i = N0; i < N1; i++) { const x = BR.x[i], y = BR.y[i], k = BR.k[i]; { const D = Math.hypot(K.X(x) - cp[0], K.Z(y) - cp[2]), e = Math.abs(BR.m[i * 16 + 13] - __fr.ground(K.X(x), K.Z(y))); if (D < 95) { o.nn++; o.seat = Math.max(o.seat, e); } else if (D < 340) mid.push(e); } if (b.wide(x, y) <= 0 && Math.hypot(x - b.rock[0], y - b.rock[1]) > 8.5) o.out++; if (k > 4) { if (k === 5) o.bush++; else o.sasa = (o.sasa || 0) + 1; continue; } o.n++; o.kind[k]++; if (b.lane(x, y) < -1.7) o.inLane++; }
-  mid.sort((p, q) => p - q); o.mid = mid[Math.floor(mid.length * .98)]; const T = b.xt(); o.cedarAll = T.n; for (let i = 0; i < T.n; i++) { const e = b.wide(T.x[i], T.y[i]); if (e > 8.5) o.cedar++; else if (e > 0) o.e++; }
+  mid.sort((p, q) => p - q); o.mid = mid[Math.floor(mid.length * .98)]; const T = b.xt(); for (let i = 0; i < T.n; i++) { if (T.b[i]) continue; o.cedarAll++; const e = b.wide(T.x[i], T.y[i]); if (e > 8.5) o.cedar++; else if (e > 0) o.e++; }
   // 1m ごとの 表に「幹から 1.5m より 近い 所」を ぬって、上から 下まで 通れる 道を さがす（はば 3m。のぼり返しは しない）
   const W = Math.floor(Z.w * K.M), H = Math.floor(Z.h * K.M), no = new Uint8Array(W * H), hh = new Float32Array(W * H), at = (u, v) => [Z.x + u / K.M, Z.y + v / K.M];
   for (let i = N0; i < N1; i++) { if (BR.k[i] > 4) continue; const t = b.trunk(i), u = (t[0] - Z.x) * K.M, v = (t[1] - Z.y) * K.M, r = 1.5 + t[2]; for (let j = Math.max(0, Math.ceil(v - r)); j <= Math.min(H - 1, v + r); j++) for (let k = Math.max(0, Math.ceil(u - r)); k <= Math.min(W - 1, u + r); k++) if ((k - u) ** 2 + (j - v) ** 2 < r * r) no[j * W + k] = 1; }
@@ -49,8 +50,8 @@ async function around(OLD) { const K = __k, b = __m3d.br(), o = { edge: 0, n: 0,
 function drops() {   // 落ちこみへ、下りの 向きに まっすぐ：[時速, とんだ 数, しらべた 数, いちばん 長い 空中（秒）]
   const K = __k, F = __fr.FR, D = __m3d.br().Z.D; return [5, 13].map(v => { let n = 0, fly = 0, top = 0, down = 0; for (const [x, y, fx, fy] of D) { const X = K.X(x) - fx * 14, Z = K.Z(y) - fy * 14; let free = true; for (let d = 0; d < 26; d += .5) if (__fr.hit(X + fx * d, Z + fy * d)) free = false; if (!free) continue; n++; K.put(X, Z, Math.atan2(fx, fy), v); let t = 0, air = 0; for (; t < 5; t += 1 / 60) { __m3d.step(1 / 60, 1); if (F.crash) { if (air > .2 && F.crash.kind !== 'tree') down++; break; } if (F.air) air += 1 / 60; else if (air) break; if (Math.hypot(F.x - X, F.z - Z) > 40) break; } if (air > .2) fly++; top = Math.max(top, air); } return [v * 3.6, fly, n, top, down]; });
 }
-async function hit(board) {   // 幹へ まっすぐ・少し 左・少し 右：転ばず、左か 右へ はじかれて、よろけて 立て直す。雪が 落ちる。てっぺんの 上では 当たらない。杉は 転ぶ。リプレイでも 同じ
-  const K = __k, F = __fr.FR, b = __m3d.br(), { BR } = b, P = __rp, A = P.REC, o = { n: 0, bump: 0, fall: 0, side: 0, both: [0, 0], turn: [], slow: [], end: [], move: [], yuki: 0, over: 0, by: 0, cedar: [0, 0], bodies: [] }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); let rec = null;
+async function hit(board) {   // 幹へ まっすぐ・少し 左・少し 右：転ばず、左か 右へ はじかれて、よろけて 立て直す。雪が 落ちる。てっぺんの 上では 当たらない。リプレイでも 同じ
+  const K = __k, F = __fr.FR, b = __m3d.br(), { BR } = b, P = __rp, A = P.REC, o = { n: 0, bump: 0, fall: 0, side: 0, both: [0, 0], turn: [], slow: [], end: [], move: [], yuki: 0, over: 0, by: 0, bodies: [] }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); let rec = null;
   const free = (X, Z, h, a, z, w = 0) => { for (let q = a; q < z; q += .4) for (const e of w ? [-w, 0, w] : [0]) if (__fr.hit(X + Math.sin(h) * q + Math.cos(h) * e, Z + Math.cos(h) * q - Math.sin(h) * e)) return false; return true; };
   for (let i = b.Z.i0; i < b.Z.i1 && o.n < 12; i++) { if (BR.k[i] !== o.n % 5 || BR.y[i] > 1235 || BR.y[i] < 1090) continue; const t = b.trunk(i), X = K.X(t[0]), Z = K.Z(t[1]), h = K.fall(X, Z); if (!free(X, Z, h, -13, -1.6) || !free(X, Z, h, 1.6, 9, 1.6)) continue;
     const q = [0, .2, -.2, .32, -.32][o.n % 5]; o.n++; if (o.n === 1) { A.n = 0; A.t = 0; A.acc = 0; A.cut = true; } K.put(X - Math.sin(h) * 9 + Math.cos(h) * q, Z - Math.cos(h) * 9 - Math.sin(h) * q, h, 8); F.bmp = null; for (let s = 0; s < 3 && !F.crash && !F.bmp; s += 1 / 60) { o.v = F.v; __m3d.step(1 / 60, 1); }
@@ -58,10 +59,24 @@ async function hit(board) {   // 幹へ まっすぐ・少し 左・少し 右�
       o.end.push(end); o.move.push(lean); o.in = (o.in || 0) + in_; if (o.n === 1) { while (A.n < 90 && !F.crash) __m3d.step(1 / 60, 1); const R = P.fromRec(); const N = P.RF.length, was = [B0.sd, live.length]; if (R) { P.open(R); let n = 0, sd = 0, ok = true, t = -1; const z = window.__frz; window.__frz = false; P.RPL.play = true; for (let s = 0; s < 240; s++) { __m3d.step(1 / 60, 1); __m3d.spr(1 / 60); if (F.bmp) { n++; if (!sd) sd = F.bmp.sd; if (F.bmp.t < t - .02 && F.bmp.t > .1) ok = false; t = F.bmp.t; } } rec = [was, [sd, n], ok, (__fr.yuki().plan || []).length]; window.__frz = z; P.close(); } } }
     if (F.crash) o.fall++; __m3d.step(1 / 60, 40); if (__fr.yuki().hits.some(e => Math.hypot(e[0] - X, e[1] - Z) < 4)) o.yuki++;
     const top = BR.m[i * 16 + 13] + b.P[BR.k[i]][0] * BR.s[i]; if (!__fr.hit(X, Z, top + 1) && __fr.hit(X, Z, top - 3)) o.over++; if (!__fr.hit(X + Math.cos(h) * 1.1, Z - Math.sin(h) * 1.1)) o.by++; }
-  for (let q = 0; q < 90000 && o.cedar[0] < 5; q++) { const X = -470 + (q * .6180339 % 1) * 900, Z = -200 + (q * .7548777 % 1) * 700, k = __fr.hit(X, Z); if (!k || k[0] !== 'tree' || k[5] != null) continue; const h = K.fall(k[1], k[2]); if (!free(k[1], k[2], h, -8, -1.8)) continue; o.cedar[0]++; F.bmp = null; K.put(k[1] - Math.sin(h) * 6, k[2] - Math.cos(h) * 6, h, 8); for (let s = 0; s < 90 && !F.crash; s++) __m3d.step(1 / 60, 1); if (F.crash) o.cedar[1]++; }
   F.crash = null; o.rec = rec; o.turn.sort((p, q) => p - q); return o;
 }
-async function zone(id) {   // ほかの 林：木・すじ・まわり・よけずに すべっても 転ばない（杉だけは 転ぶ）
+// 杉（v874〜）：[速さ, まん中からの よこ] で まっすぐ 当たる。広葉樹より 強く はじかれ、おそいと 転ぶ 寸前で こらえて、速いと 転んで すぐ 立つ。どちらも 文字は 出ない。リプレイでも 同じ
+function cedar() {
+  const b = __m3d.br(), A = b.AF, M = 3.8948, G = __fr.ground, F = __fr.FR, P = __rp, REC = P.REC, T = [], o = { slow: [], fast: [], say: [], wood: 0, rep: [] }; __m3d.freeze(false); __fr.start(); __m3d.freeze(true);
+  const clear = (x, z, h, a, e, w) => { for (let d = a; d < e; d += .4) for (const s of [-w, 0, w]) if (__fr.hit(x + Math.sin(h) * d + Math.cos(h) * s, z + Math.cos(h) * d - Math.sin(h) * s)) return false; return true; };
+  for (let i = 0; i < A.n && T.length < 16; i += 7) { if (A.b[i] || A.gone[i] || A.s[i] < .7) continue; const x = (A.x[i] - 460) * M, z = (A.y[i] - 240) * M, k = __fr.hit(x + .05, z); if (!k || k[0] !== 'tree' || k[5] != null) continue; const h = Math.atan2(G(x - 8, z) - G(x + 8, z), G(x, z - 8) - G(x, z + 8)); if (Math.abs(G(x + 4, z) - G(x - 4, z)) + Math.abs(G(x, z + 4) - G(x, z - 4)) < 1.6) continue; if (clear(x, z, h, -13, -1.6, .5) && clear(x, z, h, 2, 9, 1.5)) T.push([x, z, h, k[3]]); }
+  const say = new Set(), see = new MutationObserver(l => l.forEach(m => say.add(m.target.textContent))); see.observe(document.body, { subtree: true, childList: true, characterData: true }); const go = (t, L, q, v) => { const [x, z, h] = t; F.crash = F.bmp = null; F.hs = 0; F.air = false; F.hold = false; F.x = x - Math.sin(h) * L + Math.cos(h) * q; F.z = z - Math.cos(h) * L - Math.sin(h) * q; F.y = G(F.x, F.z); F.h = F.ch = h; F.v = v; F.sx = F.sy = 0; };
+  for (const [n, t] of T.entries()) { const fast = n % 2, q = [.1, -.1, .2, -.2][(n >> 1) % 4], [x, z, h, rad] = t; if (n < 2) { REC.n = 0; REC.t = 0; REC.acc = 0; REC.cut = true; } go(t, fast ? 8 : 2.4, q, fast ? 10 : 2); let v0 = 0; for (let s = 0; s < 240 && !F.bmp && !F.crash; s++) { v0 = F.v; __m3d.step(1 / 60, 1); }
+    const x0 = F.x, z0 = F.z, was = { v: v0, m: F.bmp ? F.bmp.m : 0, sd: F.bmp ? F.bmp.sd : 0, lean: 0, fall: 0, in: 0, side: 0, k: Math.sign(q) }, l0 = __m3d.rp().lean; let dead = false, slow = 1, up = 0; for (let s = 0; s < 150; s++) { __m3d.step(1 / 60, 1); if (F.crash) was.fall++; else if (was.fall && !up) up = s / 60; if (F.bmp && s < 30) slow = Math.min(slow, F.v / v0); if (s < 60) was.lean = Math.max(was.lean, Math.abs(__m3d.rp().lean - l0)); if (s === 40) was.side = (F.x - x0) * Math.cos(h) - (F.z - z0) * Math.sin(h); if (Math.hypot(F.x - x, F.z - z) < rad - .02) was.in++; }
+    was.slow = slow; was.up = up; was.end = F.v; was.gone = Math.hypot(F.x - x, F.z - z); o[fast ? 'fast' : 'slow'].push(was); if (__fr.yuki().hits.some(e => Math.hypot(e[0] - x, e[1] - z) < 1)) o.wood++;
+    if (n < 2) { const N = P.RF.length, R = P.fromRec(); let bm = 0, fa = 0, sd = 0; if (R) { P.open(R); const zz = window.__frz; window.__frz = false; P.RPL.play = true; for (let s = 0; s < 300; s++) { __m3d.step(1 / 60, 1); __m3d.spr(1 / 60); if (F.bmp) { bm++; sd = F.bmp.sd; } if (F.crash) fa++; } window.__frz = zz; P.close(); } o.rep.push([bm, fa, sd, was.sd]); } }
+  return new Promise(r => setTimeout(() => { see.disconnect(); o.say = [...say].filter(t => /ぶつか|転[んび]/.test(t)).map(t => t.slice(0, 40)); F.crash = F.bmp = null; r(o); }, 60));
+}
+// マップ ぜんぶの 木の しゅるい（v873〜）：広葉樹の わりあい、色の こい 所は 杉、植えた 広葉樹（大きさの 10の 位）が 読みこんでも のこる、遠くの 絵
+async function forest() { __m3d.freeze(false); __fr.go('spot:hyonosen'); for (const t = performance.now(); performance.now() - t < 60000 && !(__m3d.br().xt3().n > 0 && __m3d.br().BFO.value >= 0);) await new Promise(r => setTimeout(r, 150)); const b = __m3d.br(), A = b.AF, X = b.xt(), o = { a: [0, 0], x: [0, 0], h: [0, 0], v: [0, 0, 0, 0], far: b.BFO.value }; for (let i = 0; i < A.n; i++) { o.a[A.b[i] ? 1 : 0]++; o.v[A.b[i]]++; }
+  for (let i = 0; i < X.n; i++) { o.x[X.b[i] ? 1 : 0]++; if (X.x[i] < -100 && X.y[i] > 700) o.h[X.b[i] ? 1 : 0]++; } const c = b.bfCell(Math.floor(54.3 / 16), Math.floor(384.2 / 16)); o.plant = [0, 0]; if (c) for (let i = c.i0; i < c.i1; i++) if (!b.BR.gone[i] && Math.hypot(b.BR.x[i] - 54.3, b.BR.y[i] - 384.2) < 2.2) { o.plant[0]++; const t = b.trunk(i), k = __fr.hit((t[0] - 460) * 3.8948, (t[1] - 240) * 3.8948); if (k && k[5] != null) o.plant[1]++; } return o; }
+async function zone(id) {   // ほかの 林：木・すじ・まわり・よけずに すべっても 転ばない（杉だけは 転ぶ ことが ある）
   const b = __m3d.br(), { BR } = b, M = 3.8948, X = x => (x - 460) * M, Y = y => (y - 240) * M, G = __fr.ground, F = __fr.FR, Q = b.BZ.find(q => q.id === id), o = { id, n0: BR.n, n: 0, kind: [0, 0, 0, 0, 0], seat: 0, nn: 0, off: 0, core: 0, cedar: 0, lane: 0, lanes: Q.R.length }; __m3d.freeze(false); __fr.go('spot:' + id);
   for (const t0 = performance.now(); performance.now() - t0 < 90000 && !(Q.ok && Q.ch.every(t => t.fine)) && !(Q.ok && performance.now() - t0 > 45000);) await new Promise(r => setTimeout(r, 120)); if (!Q.ok) return o;
   for (let n = 0, was = 0, t = performance.now(); n < 40 && performance.now() - t < 40000;) { await new Promise(r => requestAnimationFrame(r)); let h = 0; for (let i = Q.i0; i < Q.i1; i += 23) h += G(X(BR.x[i]), Y(BR.y[i])); n = h === was ? n + 1 : 0; was = h; }   // 地面の 網が 作りおわる まで
@@ -84,7 +99,8 @@ function replay() {   // 起伏を こえた 記録と、それを 起伏の な
   const T = await B.start(), t0 = Date.now(), open = async (o, ...fn) => { const p = await T.open(o), r = []; r.push(await p.page.evaluate(arrive)); for (const g of fn) r.push(await p.page.evaluate(...[g].flat(1))); await p.close(); return r; };
   const name = () => { __k.put(__k.X(-505), __k.Z(1240), 0, 5); __m3d.step(1 / 60, 30); const t = document.body.innerText; return [__fr.pkKeys().includes('spot:treerun'), t.includes('氷ノ山 ツリーラン')]; };
   const more = async (...ids) => { const p = await T.open({}), r = []; for (const id of ids) r.push(await p.page.evaluate(zone, id)); await p.close(); return r; };
-  const [[go, w], [, d, h, nm], [, c], [, r], [, a], [, m], [, hb], za, zb, zc] = await B.many([() => open({}, woods), () => open({}, drops, [hit, 0], name), () => open({ snow: 30, ls: { povCam: 3, mountainDetail: 1 } }, camera), () => open({}, replay), () => open({}, [around, OLD]), () => open({}, summit), () => open({ ls: { povGear: 1 } }, [hit, 1]), () => more('hachibuse', 'kogenw'), () => more('kogene', 'higashin'), () => more('higashis', 'kokusaiw')]);
+  const plain = async (o, fn) => { const p = await T.open(o); await p.page.waitForFunction(() => __m3d.extOn() && __m3d.ed().sharp, null, { timeout: 90000 }); const r = await p.page.evaluate(fn); await p.close(); return r; }, env = { env3d: { trees: { t: [54.3, 384.2, 31.1], e: [], em: '', at: '' } } };
+  const [ce, cb, fo, [go, w], [, d, h, nm], [, c], [, r], [, a], [, m], [, hb], za, zb, zc] = await B.many([() => plain({}, cedar), () => plain({ ls: { povGear: 1 } }, cedar), () => plain({ ls: env }, forest), () => open({}, woods), () => open({}, drops, [hit, 0], name), () => open({ snow: 30, ls: { povCam: 3, mountainDetail: 1 } }, camera), () => open({}, replay), () => open({}, [around, OLD]), () => open({}, summit), () => open({ ls: { povGear: 1 } }, [hit, 1]), () => more('hachibuse', 'kogenw'), () => more('kogene', 'higashin'), () => more('higashis', 'kokusaiw')]);
 
   console.log('作る とき・場所');
   ok('近くへ 行く まで 何も 作らない（最初の 地図は 前と 同じ 重さ）', go.n0 === 0);
@@ -108,7 +124,10 @@ function replay() {   // 起伏を こえた 記録と、それを 起伏の な
     ok(`${t}：当たった がわの 反対（左か 右）へ、進む 向きが 少し かわる`, q.side === 12 && Math.min(...q.both) >= 3 && q.turn[0] > 3 && q.turn[q.turn.length >> 1] > 8 && q.turn[q.turn.length - 1] < 48 && q.slow.every(v => v > .5 && v < .99), `左 ${q.both[0]}・右 ${q.both[1]}／${f(q.turn[0], 0)}〜${f(q.turn[q.turn.length - 1], 0)}°（まん中 ${f(q.turn[q.turn.length >> 1], 0)}°）・速さは ${f(100 * Math.min(...q.slow), 0)}〜${f(100 * Math.max(...q.slow), 0)}% のこる`);
     ok(`${t}：体が よろけて、1.5秒までに 立て直す`, q.move.every(v => v > .04 && v < 1.2) && q.end.every(v => v > 1.1 && v < 1.6), `体の かたむき ${f(57.3 * Math.min(...q.move), 0)}〜${f(57.3 * Math.max(...q.move), 0)}°・${f(Math.min(...q.end))}〜${f(Math.max(...q.end))}秒`);
     ok(`${t}：リプレイでも 同じ 木で 同じ 方へ よろけて、雪が 落ちる`, !!q.rec && q.rec[0][0] === q.rec[1][0] && q.rec[1][1] >= q.rec[0][1] - 3 && q.rec[2] && q.rec[3] >= 1, q.rec && `${q.rec[0][1]}コマ → ${q.rec[1][1]}コマ・雪 ${q.rec[3]}本`); }
-  ok('杉は 前の まま 転ぶ', h.cedar[0] === 5 && h.cedar[1] === 5, `${h.cedar[1]}／${h.cedar[0]}本`);
+  for (const [t, q] of [['スキー', ce], ['スノーボード', cb]]) { const S = q.slow, Q = q.fast, L = (a, k) => a.map(e => e[k]); ok(`${t}：杉に おそく 当たると、広葉樹より 強く 左か 右へ はじかれて、転ぶ 寸前で こらえる`, S.length === 8 && S.every(e => !e.fall && e.m > .95 && e.lean > .3 && !e.in && Math.sign(e.side) === e.sd && e.slow < .62) && S.filter(e => e.sd === e.k).length >= 6 && [1, -1].every(d => S.some(e => e.sd === d)), `時速 ${f(3.6 * Math.min(...L(S, 'v')), 0)}〜${f(3.6 * Math.max(...L(S, 'v')), 0)}：かたむき ${f(57.3 * Math.min(...L(S, 'lean')), 0)}〜${f(57.3 * Math.max(...L(S, 'lean')), 0)}°・よこへ ${f(Math.min(...S.map(e => Math.abs(e.side))))}〜${f(Math.max(...S.map(e => Math.abs(e.side))))}m・のこる 速さ ${f(100 * Math.max(...L(S, 'slow')), 0)}% まで`);
+    ok(`${t}：杉に 速く 当たると はじかれて 転び、すぐ（1.4秒までに）立って すべり出す`, Q.length === 8 && Q.every(e => e.fall && e.up > .8 && e.up < 1.4 && !e.in && Math.abs(e.side) > .8 && e.end > .8 && e.gone > 1.5) && Q.filter(e => Math.sign(e.side) === e.k).length >= 6 && [1, -1].every(d => Q.some(e => Math.sign(e.side) === d)), `時速 ${f(3.6 * Math.min(...L(Q, 'v')), 0)}〜${f(3.6 * Math.max(...L(Q, 'v')), 0)}：${f(Math.min(...L(Q, 'up')))}〜${f(Math.max(...L(Q, 'up')))}秒で 立つ・よこへ ${f(Math.min(...Q.map(e => Math.abs(e.side))))}〜${f(Math.max(...Q.map(e => Math.abs(e.side))))}m`);
+    ok(`${t}：杉でも 枝の 雪が 落ち、「ぶつかった・転んだ」の 文字は 出ない`, q.wood === 16 && !q.say.length, `雪 ${q.wood}／16・文字 ${q.say.join(' ') || 'なし'}`);
+    ok(`${t}：杉も リプレイで 同じ（おそい＝よろける・速い＝転ぶ）`, q.rep[0][0] > 70 && !q.rep[0][1] && q.rep[0][2] === q.rep[0][3] && q.rep[1][1] > 50 && !q.rep[1][0], JSON.stringify(q.rep)); }
   ok('幹の 1.1m よこは 通れて、てっぺんの 上なら 当たらない', h.by >= 10 && h.over === 12, `よこ ${h.by}・上 ${h.over}`);
   ok('うしろからの カメラで、人が 斜面の かげに かくれ つづけない', c.hid < 6, `${f(c.hid)}%`);
   ok('くわしく 描く 木は 近くだけ（上限が ある）', c.near > 20 && c.near <= 950 && c.far <= 30 && c.range <= 36, `近く ${c.near}本（${f(c.range, 0)}m まで）・遠くの かたまり ${c.far}`);
@@ -117,6 +136,11 @@ function replay() {   // 起伏を こえた 記録と、それを 起伏の な
   for (const z of [...za, ...zb, ...zc]) { ok(`${z.id}：広葉樹が ならび、雪の 上に 立って、コースや 消した 所には 生えない`, z.n > 1500 && z.kind.filter(n => n > z.n * .03).length >= 4 && z.off === 0 && z.nn > 5 && z.seat < .05 && z.pick, `${z.n}本・ずれ ${f(100 * z.seat)}cm`);
     ok(`${z.id}：すじが ${z.lanes}本、はば 3m を たもって 下まで 通れて、ずっと 下り。スキー場の 中の 地形は 前の まま`, z.lanes >= 2 && z.lane === z.lanes && z.cedar === 0 && z.up < .35 && z.drop > 60 && z.core < .001, `標高差 ${f(z.drop, 0)}m・通れる ${z.lane}本・杉 ${z.cedar}・のぼり返し ${f(z.up)}m`);
     ok(`${z.id}：よけずに すべっても、広葉樹では 転ばない`, z.runs === 12 && z.bump >= 4 && z.fall === 0 && z.in === 0, `${z.runs}回：はじかれる ${z.bump}・転ぶ ${z.fall}（杉など ${z.oth}）`); }
+
+  console.log('マップ ぜんぶの 木'); { const pc = q => 100 * q[1] / (q[0] + q[1]);
+    ok('色の こい 植林だけ 杉で、あとは 広葉樹（スキー場の まわりも）', pc(fo.a) > 55 && pc(fo.a) < 80 && pc(fo.x) > 45 && pc(fo.x) < 80 && fo.v[1] > 500 && fo.v[2] > 500 && fo.v[3] > 500, `広葉樹 スキー場 ${f(pc(fo.a), 0)}%（${fo.a[0] + fo.a[1]}本）・まわり ${f(pc(fo.x), 0)}%（${fo.x[0] + fo.x[1]}本）`);
+    ok('氷ノ山は ほとんど 広葉樹', pc(fo.h) > 80, `${f(pc(fo.h), 0)}%`); ok('遠くの 広葉樹の 絵が 読めて いる', fo.far >= 0, fo.far);
+    ok('エディターで おいた 広葉樹は、読みこみなおしても 広葉樹の まま（当たりも）', fo.plant[0] === 3 && fo.plant[1] === 3, JSON.stringify(fo.plant)); }
 
   console.log('山頂と 尾根');
   ok('上ほど 木が まばらで 低い', m.band[0].d > m.band[1].d * 1.15 && m.band[1].d > m.band[2].d * 1.6 && m.band[2].n > 60 && m.band[0].h > m.band[2].h * 1.6 && m.band[2].h > 3 && m.band[2].h < 7, ['1,200m〜', '1,340m〜', '1,455m〜'].map((t, i) => `${t} 1ha に ${f(m.band[i].d, 0)}本・高さ ${f(m.band[i].h)}m`).join(' ／ '));

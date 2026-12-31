@@ -7,21 +7,21 @@
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, S = JSON.stringify, pc = x => Math.round(x * 100), f = x => x.toFixed(1);
 
 // ── ページの 中で うごく ところ ──
-async function kit() {   // さいころを そろえ、画面の くりかえしを 止める。go＝1コマずつ すすめる（すべり・雪煙・木の 雪）、pick＝まっすぐ ぶつかれる 木、hit＝速さ v（m/秒）で ぶつかる
+async function kit() {   // さいころを そろえ、画面の くりかえしを 止める。go＝1コマずつ すすめる（すべり・雪煙・木の 雪）、pick＝まっすぐ ぶつかれる 木、hit＝速さ v（m/秒）で ぶつかる（v874〜 おそいと 転ばずに はじかれ、速いと すぐ 立つ）。stay＝立った あと すべり出さない（ほかの 木に 当たらない ように）
   const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = () => 0; await new Promise(r => raf(() => raf(r)));
   let sd = 7; Math.random = () => { sd = (Math.imul(sd, 1103515245) + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
   const F = __fr.FR, M = __m3d, g = __fr.ground, used = [], fall = (x, z) => { const r = 12, a = g(x + r, z) - g(x - r, z), b = g(x, z + r) - g(x, z - r), l = Math.hypot(a, b) || 1; return [-a / l, -b / l, l / 2 / r]; };
   const K = window.__k = { q: 0, snd: [],
     go(n, dt = 1 / 60) { for (let i = 0; i < n; i++) { M.step(dt, 1); window.__frz = false; M.spr(dt); window.__frz = true; } },
     late(sec) { window.__frz = false; for (let i = 0; i < sec * 10; i++) M.spr(.1); window.__frz = true; },                             // 木の 雪の 時間だけを すすめる
-    pick() { while (K.q < 6000) { const q = ++K.q, X = (q * .6180339 % 1) * 2400 - 1200, Z = (q * .7548777 % 1) * 4800 - 1200, b = __fr.tree(X, Z, 25); if (!b || used.some(u => Math.hypot(u[0] - b[0], u[1] - b[1]) < 30)) continue; const f = fall(b[0], b[1]); if (f[2] < .2 || f[2] > .5) continue;
+    pick() { while (K.q < 6000) { const q = ++K.q, X = (q * .6180339 % 1) * 2400 - 1200, Z = (q * .7548777 % 1) * 4800 - 1200, b = __fr.tree(X, Z, 25); if (!b || (__fr.hit(b[0], b[1]) || [])[5] != null || !__fr.hit(b[0], b[1]) || used.some(u => Math.hypot(u[0] - b[0], u[1] - b[1]) < 30)) continue; const f = fall(b[0], b[1]); if (f[2] < .2 || f[2] > .5) continue;
         const x0 = b[0] - f[0] * 16, z0 = b[1] - f[1] * 16; let free = true; for (let k = 0; k < 15 && free; k++) for (const w of [-1.5, 0, 1.5]) if (__fr.hit(x0 + f[0] * k - f[1] * w, z0 + f[1] * k + f[0] * w)) { free = false; break; } if (free) { used.push(b); return { b, f, x0, z0 }; } } throw new Error('ぶつかれる 木が 見つからない'); },
-    hit(t, v) { for (let i = 0; i < 20; i++) { __fr.tp(t.x0, t.z0, Math.atan2(t.f[0], t.f[1])); F.v = v; F.sx = F.sy = 0; K.go(1); } let n = 0; while (!F.crash && n++ < 900) { F.sx = 0; F.sy = .3; F.v = v; K.go(1); } return F.crash ? F.crash.kind : null; } };
+    hit(t, v) { for (let i = 0; i < 20; i++) { __fr.tp(t.x0, t.z0, Math.atan2(t.f[0], t.f[1])); F.v = v; F.sx = F.sy = 0; K.go(1); } F.bmp = null; let n = 0; F.hold = false; while (!F.crash && !F.bmp && n++ < 900) { F.sx = 0; F.sy = .3; F.v = v; K.go(1); } F.sy = 0; F.hold = !!K.stay; return F.crash ? F.crash.kind : F.bmp ? 'tree' : null; } };
   for (const k of ['slide', 'pat']) __fr.snd[k] = v => K.snd.push([k, v]);
 }
 // 数：ぶつかる 強さ・かたまりの 動き・2回目・もどる・4本まで・写真・おわり
 async function live() {
-  const K = __k, Y = __fr.yuki, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, t = K.pick(), last = () => Y().hits.slice(-1)[0] || [1e9, 0, 0, 0, 0]; o.none = Y(); K.go(80);
+  const K = __k; K.stay = true; const Y = __fr.yuki, wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, t = K.pick(), last = () => Y().hits.slice(-1)[0] || [1e9, 0, 0, 0, 0]; o.none = Y(); K.go(80);
   o.kind = K.hit(t, 9); K.go(2); o.at = Math.hypot(last()[0] - t.b[0], last()[1] - t.b[1]); o.first = last()[4]; o.n = []; for (let i = 0; i < 24; i++) { K.go(15); o.n.push(Y().n); } o.snd = K.snd.slice(); K.go(600); o.gone = Y().n; o.keep = Y().un;
   K.snd.length = 0; o.kind2 = K.hit(t, 9); K.go(2); o.second = last().slice(3); o.un2 = Y().un; o.n2 = 0; for (let i = 0; i < 24; i++) { K.go(15); o.n2 = Math.max(o.n2, Y().n); } o.snd2 = K.snd.filter(s => s[0] === 'slide').map(s => s[1]);
   K.late(60); o.t66 = Y().un; K.late(9); o.t75 = Y().un;                          // 70秒で もとどおり（ここまでに 6秒 たって いる）
