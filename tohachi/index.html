@@ -2561,6 +2561,13 @@ html:has(#rgDialog[open]){overflow:hidden}
 .pl-item .pl-symbol{width:39px;height:39px;padding:8px;color:#005b95;background:#dcf0ff;border-radius:12px}
 .pl-item.pl-food .pl-symbol,.pl-item.pl-rest .pl-symbol{color:#006552;background:#d5f6ed}
 .pl-item.pl-aid .pl-symbol{color:#a92337;background:#ffe5ec}
+#restPlaces{grid-column:1/-1}
+.pl-dialog .pl-group-list{padding:0}
+.pl-dialog .pl-group{display:flex;align-items:center;gap:10px;color:var(--acc2);font-size:.9rem;margin:14px 0 0}
+.pl-group:after{content:"";flex:1;height:1px;background:var(--line2)}
+.pl-dialog .pl-group-list .pl-item{margin-top:6px;padding:9px 11px}
+.pl-dialog .pl-group-list .pl-item b{font-size:.95rem}
+.pl-dialog .pl-group-list .pl-item small{font-size:.79rem;text-wrap:balance}
 .pl-cover{display:block;width:100%;height:clamp(118px,25vh,200px);object-fit:cover;object-position:50% 64%;border-radius:14px;margin-top:10px}
 #map .pl-active :is(#mapRun,#m3dHint,#gpsCard){display:none!important}
 .pl-layer{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none}
@@ -2569,6 +2576,9 @@ html:has(#rgDialog[open]){overflow:hidden}
 #map .pl-pin.pl-aid{color:#af153d;border-color:currentColor}
 #map .pl-pin:first-child{z-index:1;background:#084e77;color:#fff;border-color:#fff;padding:0 12px}
 #map .pl-pin:first-child:after{content:"";position:absolute;bottom:-5px;border-top:6px solid #084e77;border-left:6px solid transparent;border-right:6px solid transparent;left:calc(50% - 6px)}
+#map .pl-pin.pl-spot:first-child{margin-top:-25px}
+#map .pl-pin.pl-spot:first-child:before{content:"";position:absolute;left:calc(50% - 2px);top:100%;width:2px;height:24px;background:#084e77;border:1px solid white;border-radius:3px;box-sizing:content-box}
+#map .pl-pin.pl-spot:first-child:after{bottom:-32px;left:calc(50% - 6px);border:2px solid white;border-radius:50%;width:8px;height:8px;background:#e54026;box-shadow:0 1px 5px #1238;box-sizing:content-box}
 #map .pl-pin[hidden],#map .pl-scene .pl-pin,#map .pl-bar[hidden],#map .pl-photo[hidden]{display:none}
 .pl-bar{display:flex;align-items:center;gap:2px;position:absolute;bottom:calc(7px + var(--eb,0px));left:50%;transform:translateX(-50%);background:var(--panel);border-radius:16px;padding:3px;z-index:5;box-shadow:0 2px 12px #001b3850;max-width:98%}
 #map .pl-bar button{padding:0 8px;height:44px;min-width:38px;border-radius:13px;background:none;color:var(--text);white-space:nowrap}
@@ -3046,9 +3056,10 @@ html:has(#rgDialog[open]){overflow:hidden}
       <h3>ひと休みスポット</h3>
       <ul class="rest">
         <li><b>ふもとのレストラン</b><br>センターDの終点、駐車場のすぐ前。シルバーホルンは1号リフト乗り場の少し上。</li>
-        <li><b>カフェテリア フライングフォックス</b><br>ゲレンデの中腹（3号・4号リフトのあいだ）。滑る途中のひと休みに。</li>
-        <li><b>無料更衣室＆パウダールーム</b><br>着がえやメイク直しに。4号リフトの近く。</li>
+        <li><b>カフェテリア フライングフォックス</b><br>中腹の3号乗り場と4号降り場のあいだ。館内にトイレがあります。</li>
+        <li><b>ふもとのトイレ・更衣室</b><br>1号乗り場の東側、駐車場のそばにトイレがあります。無料更衣室とパウダールームは4号乗り場の近くです。</li>
       </ul>
+      <div class="v-actions"><button type="button" id="restPlaces">両ゲレンデのトイレ・休憩所を見る</button></div>
       <p class="note">わからないことは、気軽にスタッフへ（リフト事務所 079-667-8201）。</p>
     </div>
   </div>
@@ -3784,7 +3795,7 @@ window.tohachiReturn=(()=>{
 // 施設の目印と写真の見比べ。施設の位置は3Dの建物、公式の周辺施設地図、既存のリフト座標を共用する。
 window.tohachiPlaces=(()=>{
   let app, dialog, map, box, layer, bar, selected, photo, category="all", request=0;
-  const groups={all:"施設",rest:"休憩・トイレ",food:"食事",views:"景色"};
+  const groups={all:"施設",rest:"トイレ・休憩",food:"食事",views:"景色"};
   const street="https://www.google.co.jp/maps/@35.3867904,134.566352,3a,75y,155.15h,98.85t/data=!3m6!1e1!3m4!1s9n5WkpQ8MawhBnApeJ4_1w!2e0!7i13312!8i6656?hl=ja";
   const paths={
     wc:"M3 9h6m-3 0v11m-2-5V9m4 6V9M17 9l-4 7h8l-4-7zm0 7v4M8 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -3798,25 +3809,38 @@ window.tohachiPlaces=(()=>{
     views:"M2 21 11 4l6 11 2-4 4 10H2ZM7 12l4-1 3 1"
   };
   const svg=k=>`<svg class="pl-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
-  // 4号周辺と駐車場は建物の座標が未確認。出入口の代わりに、確認できるリフト乗り場を示す。
+  // 1号側は現地のピンをGPSと同じ座標系に変換。4号側の更衣室とまるこやは引き続き乗り場が目印。
+  const baseWC=[35.386161,134.566904];
+  const svRestaurant=["https://skyvalley.jp/restaurant","公式レストハウス案内"];
   const places=[
-    {id:"wc",group:"rest",icon:"wc",name:"公衆トイレ・無料更衣室",label:"4号付近",point:[792.5,350],range:265,area:true,
-      hint:"東鉢ふもと・4号リフト乗り場付近",text:"パウダールーム付き。地図の印は4号乗り場です。入口は公式の周辺施設地図でご確認ください。"},
+    {id:"wc1",group:"rest",icon:"wc",name:"1号側のトイレ",label:"1号側のトイレ",aim:[739.7,369.8],range:166,az:.87,pol:.36,
+      toilet:"1号乗り場の東・駐車場そば",hint:"東鉢ふもと・1号リフト乗り場の東側",text:"1号乗り場から東へ直線で約40m。駐車場のそばにあります。4号側の無料更衣室とは別の場所です。",
+      link:["https://www.google.com/maps/search/?api=1&query="+baseWC.join(","),"Google マップ"]},
+    {id:"fox",group:"food",icon:"food",name:"フライングフォックス",label:"カフェテリア",point:[630.98,229.8],range:256,az:1.95,
+      toilet:"中腹・3号乗り場と4号降り場の間",hint:"東鉢中腹・3号乗り場と4号降り場の間",text:"緑の屋根のカフェテリア内にトイレがあります。スカイバレイとの境に近いので、出発前に行き先の看板を確認しましょう。"},
+    {id:"wc",group:"rest",icon:"wc",name:"公衆トイレ・無料更衣室",label:"4号乗り場が目印",point:[792.5,350],range:155,area:true,
+      toilet:"4号乗り場付近・パウダールームあり",hint:"東鉢ふもと・4号リフト乗り場付近",text:"無料更衣室とパウダールームがあります。3Dの印は目印の4号乗り場です。入口は現地の案内と公式の周辺施設地図でご確認ください。"},
     {id:"shelter",group:"rest",icon:"rest",name:"無料休憩所",label:"無料休憩所",point:[739.5,377.6],range:112,hint:"東鉢ふもと・受付の東側",text:"受付の隣にある灰色の建物が目印です。"},
-    {id:"fox",group:"food",icon:"food",name:"フライングフォックス",label:"カフェテリア",point:[630.98,229.8],range:230,hint:"中腹・3号乗り場と4号降り場の間",text:"緑の屋根のカフェテリア。スカイバレイとの境に近いので、出発前に行き先の看板を確認しましょう。"},
     {id:"silver",group:"food",icon:"food",name:"シルバーホルン",label:"シルバーホルン",point:[719.4,347.9],hint:"東鉢ふもと・1号乗り場の少し上",text:"大きな三角屋根が目印。ハンバーグやカレーをテーブルサービスで楽しめるお店です。",phone:"079-667-7910"},
     {id:"office",icon:"office",name:"リフト事務所",label:"リフト事務所",point:[735.8,377.5],range:116,hint:"東鉢・1号乗り場横／リフト券の相談",text:"券売場や営業については事務所へ。土日祝のスノーボードスクールの受付は1階です。",phone:"079-667-8201"},
     {id:"patrol",icon:"aid",name:"パトロールセンター",label:"パトロール",point:[732.62,375.73],range:116,hint:"東鉢・センターD終点付近",text:"赤い十字が目印。けがをしたときは無理に移動せず、近くの係員にもお知らせください。",phone:"079-667-8201"},
     {id:"kids",icon:"kids",name:"チビッコパーク",label:"チビッコパーク",point:[734.6,358.6],hint:"東鉢ふもと・青いアーチが目印",text:"お子さんと遊べるエリア。動くベルトのサンキッドがあります。"},
     {id:"rent",icon:"rent",name:"レンタル ロッヂ鉢",label:"ロッヂ鉢",point:[739.25,388.8],hint:"東鉢ふもと・公式施設地図の F",text:"ロッヂ鉢の建物が目印。借りられる道具や料金は事前にご確認ください。",link:["https://tohachi.jp/rental","レンタル案内"]},
     {id:"car",group:"rest",icon:"car",name:"駐車場・まるこや",label:"1号付近",point:[733.75,368.75],range:360,area:true,hint:"東鉢ふもと・駐車場ご利用の方にトイレと更衣室",text:"東鉢には複数の駐車場があります。3Dの印はふもとの目印となる1号乗り場です。まるこやの場所は「駐車場の案内」からご確認ください。"},
-    {id:"sv",group:"rest",icon:"rest",name:"スキーセンター",label:"スキーセンター",point:[887.06,37.31],sv:true,hint:"スカイバレイふもと・下山コースの先",text:"東鉢と別のふもとです。東鉢へ戻るときは登降リフトとラビットペアの運行を確認しましょう。"},
+    {id:"sv",group:"rest",icon:"wc",name:"スキーセンター",label:"スキーセンター",point:[887.06,37.31],sv:true,
+      toilet:"ふもとの駐車場横・24時間開放",hint:"スカイバレイふもと・下山コースの先",text:"駐車場横のセンターはシーズン中24時間開放。夜間もトイレと更衣室が使えます。温水洗浄便座・便座除菌クリーナー付き。東鉢へ戻るには登降リフトとラビットペアの運行を確認しましょう。",
+      link:["https://skyvalley.jp/facility","公式フロアマップ"]},
+    {id:"sv1",group:"food",icon:"food",name:"第1レストハウス",label:"第1レストハウス",point:[680.92,148.17],range:247,sv:true,
+      toilet:"ラビットコース沿い・温水洗浄便座あり",hint:"スカイバレイ・ラビットコース沿い",text:"黄緑色の建物で、うどんやラーメンが食べられます。館内にトイレがあり、お湯と温水洗浄便座が使えます。",link:svRestaurant},
+    {id:"sv3",group:"food",icon:"food",name:"第3レストハウス",label:"第3レストハウス",point:[665.03,168.67],range:247,sv:true,
+      toilet:"キッズ前・女性トイレにおむつ交換台",hint:"スカイバレイ・キッズゲレンデ前",text:"水色の建物です。女性トイレ内におむつ交換台があります。玄関横にスクール受付、館内にパトロール本部とAEDがあります。",link:svRestaurant},
     {id:"top",group:"views",icon:"views",name:"東鉢山頂からの眺め",label:"2号乗り場",point:[555,233],aim:[537,229],az:-2.91,pol:1.02,range:490,hint:"実景写真と3Dでふもと方向を比較",text:"山頂から2号リフト沿いに見下ろす方向です。実景と3Dでは撮影位置・画角が少し異なります。"},
     {id:"base",group:"views",icon:"views",name:"東鉢ふもとの景色",label:"撮影地点付近",point:[731.27,352.58],az:-1.14,pol:.95,range:285,hint:"チビッコパーク付近から1号方面",text:"公式サイトが案内するストリートビューの撮影地点付近。撮影は2019年2月です。",link:[street,"ストリートビュー"]},
     {id:"border",group:"views",icon:"views",name:"中腹の分岐",label:"カフェテリア",point:[630.98,229.8],range:595,az:1.37,hint:"カフェテリアからスカイバレイ方面",text:"3号乗り場と4号降り場の間が目印。スカイバレイへ向かう前に、帰りのリフト時刻も確認しましょう。"}
   ];
   const find=id=>places.find(p=>p.id===id);
-  const shown=k=>places.filter(p=>k==="all"?p.group!=="views":p.group===k);
+  const shown=k=>places.filter(p=>k==="all"?p.group!=="views":p.group===k||(k==="rest"&&p.toilet));
+  const iconFor=p=>category==="rest"&&p.toilet?"wc":p.icon;
   function nearest(q){
     if(!app||!q)return null;
     let best=null;
@@ -3830,10 +3854,23 @@ window.tohachiPlaces=(()=>{
   const button=(key,label,cl="",pressed)=>`<button type="button" class="${cl}" data-place="${key}"${pressed==null?"":' aria-pressed="'+pressed+'"'}>${label}</button>`;
   const link=(url,label)=>`<a class="v-pill" href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
   const official=()=>link("https://tohachi.jp/facility","公式施設地図");
+  function placeList(){
+    const list=shown(category);
+    const row=p=>{
+      const icon=iconFor(p);
+      const hint=category==="rest"&&p.toilet?p.toilet:p.hint+(p.toilet&&p.group==="food"?"・トイレあり":"");
+      return button("info-"+p.id,svg(icon)+`<span><b>${p.name}</b><small>${hint}</small></span>`,"v-row pl-item pl-"+icon);
+    };
+    if(category!=="rest")return list.map(row).join("");
+    const section=(heading,items)=>`<section class="pl-group-list"><h3 class="pl-group">${heading}</h3>${items.map(row).join("")}</section>`;
+    return section("東鉢のトイレ",list.filter(p=>p.toilet&&!p.sv))+
+      section("スカイバレイのトイレ",list.filter(p=>p.toilet&&p.sv))+
+      section("東鉢の休憩所・駐車場",list.filter(p=>!p.toilet));
+  }
   function open(group="all",id){
     if(!app)return;
     category=Object.prototype.hasOwnProperty.call(groups,group)?group:"all";
-    const site=find(id), title=site?site.name:category==="views"?"景色を見比べる":"ゲレンデの施設";
+    const site=find(id), title=site?site.name:category==="views"?"景色を見比べる":category==="rest"?groups.rest:"ゲレンデの施設";
     const img=category==="views"&&(!site||site.id==="top")?'<img class="pl-cover" src="img/hero.webp" alt="東鉢山頂から望むゲレンデとふもとの実景">':"";
     dialog.innerHTML=`<div class="v-bar"><h2 id="plTitle">${title}</h2>${button("close",'<svg class="trail-icon" viewBox="0 0 24 24" aria-label="閉じる"><use href="#th-close"/></svg>',"v-close")}</div><div class="v-body">`+(site?
       `${img}<div class="v-detail"><strong>${site.hint}</strong>${site.text}</div>
@@ -3841,9 +3878,10 @@ window.tohachiPlaces=(()=>{
       ${id==="car"?button("parking","駐車場の案内"):site.phone?`<a class="v-pill v-wide" href="tel:${site.phone}">電話 ${site.phone}</a>`:""}
       ${button("cat-"+category,"一覧に戻る")}${site.link?link(...site.link):site.group==="views"?link("https://tohachi.jp/area","公式コース案内"):!site.sv?official():""}</div>`:
       `<div class="pl-tabs">${Object.entries(groups).map(([id,g])=>button("cat-"+id,g,"",id===category)).join("")}</div>
-       ${img}<p class="v-note">${category==="views"?"雪景色と航空写真を同じ向きで切り替えられます。山頂は実景写真も見られます。":"地図の印は目安です。営業状況や入口は現地の表示をご確認ください。"}</p>
-       ${shown(category).map(p=>button("info-"+p.id,svg(p.icon)+`<span><b>${p.name}</b><small>${p.hint}</small></span>`,"v-row pl-item pl-"+p.icon)).join("")}
-       <div class="v-actions">${official()}${link("https://tohachi.jp/rental","レンタル案内")}</div>`)+"</div>";
+       ${img}${category==="rest"?"":`<p class="v-note">${category==="views"?"雪景色と航空写真を同じ向きで切り替えられます。山頂は実景写真も見られます。":"地図の印は目安です。営業状況や入口は現地の表示をご確認ください。"}</p>`}
+       ${placeList()}
+       ${category==="rest"?'<p class="v-note">地図の印は目安です。利用時間や入口は現地の表示をご確認ください。飲食店や宿泊施設のトイレは、施設をご利用の際にスタッフにお尋ねください。</p>':""}
+       <div class="v-actions">${category==="rest"?link("https://tohachi.jp/facility","東鉢の施設地図")+link("https://skyvalley.jp/area","スカイバレイの地図"):official()+link("https://tohachi.jp/rental","レンタル案内")}</div>`)+"</div>";
     if(!dialog.open){
       (document.fullscreenElement||document.body).append(dialog);
       dialog.showModal();
@@ -3880,9 +3918,12 @@ window.tohachiPlaces=(()=>{
         app.setArea(site.sv?"sv":"tohachi");
         window.scrollTo({top:0,behavior:"instant"});
         // 目印は固定の矢印ではなく、回転してもリフトの駅に追従する。
-        const stations={top:[[1,1],[3,1]],base:[[1,0]],border:[[3,0],[4,1]]};
+        const stations={top:[[1,1],[3,1]],base:[[1,0]],border:[[3,0],[4,1]],wc1:[[1,0]],fox:[[3,0],[4,1]]};
         const signs=(stations[site.id]||[]).map(([n,up])=>({sign:n+"号"+(up?"降り場":"乗り場"),point:app.GEO3D.lifts["lift"+n][up]}));
-        const pins=[site,...signs,...shown("all").filter(p=>p!==site&&!p.area)];
+        // トイレを探している間、飲食店にもトイレのマークを使う。乗り場で代用した地点は選択時だけ示す。
+        const rest=category==="rest"&&site.toilet;
+        const pins=[site,...signs,...shown("all").filter(p=>p!==site&&!p.area&&(!rest||p.toilet))];
+        const label=rest&&site.id==="fox"?site.name:site.label;
         const nodes=pins.map((p,i)=>{
           if(p.sign){
             const sign=document.createElement("span");
@@ -3890,21 +3931,23 @@ window.tohachiPlaces=(()=>{
             return sign;
           }
           const b=document.createElement("button");
-          b.type="button"; b.className="pl-pin pl-"+p.icon;
+          const icon=iconFor(p);
+          b.type="button"; b.className="pl-pin pl-"+icon;
           b.dataset.place="info-"+p.id;
-          b.setAttribute("aria-label",p.name+"の案内");
-          b.innerHTML=svg(p.icon)+(i?"":`<span>${p.label}</span>`);
+          b.setAttribute("aria-label",p.name+(icon==="wc"&&!p.name.includes("トイレ")?"のトイレ":"")+"の案内");
+          b.innerHTML=svg(icon)+(i?"":`<span>${label}</span>`);
           return b;
         });
-        const span=Math.min(96,Math.max(56,(site.label.length*13+46)/2)), taken=[];
+        const span=Math.min(96,Math.max(56,(label.length*13+46)/2)), stem=iconFor(site)==="wc"&&!site.area?25:0, taken=[];
+        if(stem)nodes[0].classList.add("pl-spot");
         const draw=(pts,w,h)=>{
           taken.length=0;
           for(let i=0;i<pts.length;i++){
             const x=Math.round(pts[i].x),y=Math.round(pts[i].y),a=pins[i].sign?39:i?22:span,el=nodes[i];
-            const hide=x<a+3||x>w-a-3||y<93||y>h-62||(i&&y<220&&(x<a+54||x>w-a-47))||taken.some(k=>Math.abs(k.x-x)<a+k.a+3&&Math.abs(k.y-y)<48);
+            const hide=x<a+3||x>w-a-3||y<93+(i?0:stem)||y>h-62||(i&&y<220&&(x<a+54||x>w-a-47))||taken.some(k=>Math.abs(k.x-x)<a+k.a+3&&y<k.y+48&&y>k.y-48-k.stem);
             if(el.hidden!==hide)el.hidden=hide;
             if(hide)continue;
-            taken.push({x,y,a});
+            taken.push({x,y,a,stem:i?0:stem});
             if(el._x!==x||el._y!==y){el._x=x;el._y=y;el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;}
           }
         };
@@ -3941,8 +3984,11 @@ window.tohachiPlaces=(()=>{
   }
   function init(api){
     app=api;
+    find("wc1").point=app.ll2px(...baseWC);
+    document.getElementById("restPlaces").addEventListener("click",()=>open("rest"));
     box=document.getElementById("map3d");map=box.closest(".map");
     dialog=document.createElement("dialog");dialog.className="v-dialog pl-dialog";dialog.setAttribute("aria-labelledby","plTitle");
+    dialog.addEventListener("close",()=>{ if(location.hash==="#toilets")app.setHash("field"); });
     layer=document.createElement("div");layer.className="pl-layer";layer.hidden=true;
     bar=document.createElement("div");bar.className="pl-bar";bar.hidden=true;
     box.append(layer,bar);
@@ -4457,7 +4503,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,inPreview,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=8f6f7083"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=bece09df"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -5306,7 +5352,10 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 { let fromHyo=false; try{ if(/from=hyo/.test(location.hash)){ sessionStorage.setItem("tohachi_from_hyo","1"); history.replaceState(history.state,"",location.pathname+location.search); } fromHyo=sessionStorage.getItem("tohachi_from_hyo")==="1"; }catch(e){}
   const b=$("#backHyo"); b.hidden=!fromHyo; b.onclick=()=>{ location.href="../"+(location.protocol==="file:"?"index.html":""); }; }
 /* 現地で使う。保存するのは画面の選択だけ。GPSは「現在地」を押したときに開始する。 */
-const visitApi={load3D,showTab,revealMap,select,closeCard,setArea:a=>{setArea(a);renderLv();},GEO3D,toast,esc,store,findItem,actsInset,go:goTo,
+// 施設とGPSで共用する緯度・経度 ⇔ 地図のpx（ズーム15、1px＝約3.9m）
+const Z15=256*2**15, X0=7329196, Y0=3311328, R2D=180/Math.PI;
+const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
+const visitApi={load3D,showTab,revealMap,select,closeCard,setArea:a=>{setArea(a);renderLv();},GEO3D,ll2px,setHash,toast,esc,store,findItem,actsInset,go:goTo,
   getSelected:()=>selected,getTab:()=>curTab,get3D:()=>T3D};
 window.tohachiPlaces?.init(visitApi);
 window.tohachiReturn?.init(visitApi);
@@ -5323,7 +5372,7 @@ const VISIT=(()=>{
     ${tile("gps","location","現在地を見る","近くのリフト・共有")}
     ${tile("start","flag","最初の1本","レベルから選ぶ")}
     ${tile("lifts","lift","リフトを探す","場所・通常時刻")}
-    ${tile("rest","rest","トイレ・休憩","更衣室・施設")}
+    ${tile("rest","rest","トイレ・休憩","両ゲレンデ・更衣室")}
     ${tile("food","food","食事する","ふもと・中腹")}
     ${tile("back","route","帰り道を見る","駐車場・ふもと")}
   </div>`;
@@ -5336,7 +5385,7 @@ const VISIT=(()=>{
     $$("#vMode button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.visit==="field")===field)));
     if(save){ store.set("fieldMode",field); if(!field){ paintScene(); if(reduce) heroFrame(3500); } }
   }
-  const deepLink=location.hash==="#field";
+  const deepLink=location.hash==="#field"||location.hash==="#toilets";
   mode(deepLink||(!location.hash.match(/^#(level|hero|quick|clist-sec|stamps)/)&&store.get("fieldMode",false)===true),false);
   function open(title,content){
     $("#vTitle").textContent=title; body.innerHTML=content;
@@ -5434,15 +5483,14 @@ const VISIT=(()=>{
     }).catch(()=>{ toast("3Dマップを読み込めませんでした"); });
   } else if(h==="free"){ $("#qaFree").click(); } else if(h==="howto3d"){ showTab("map"); HT.open(); } else if(TAB_IDS.includes(h)) showTab(h); else if(h&&document.getElementById(h)) goTo(h); }
 renderHome();
+if(location.hash==="#toilets")window.tohachiPlaces.open("rest");
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
 
 /* ---------- v726：いまここ（GPS）。3Dマップに 青い 点・いる コース・近い リフト乗り場。コースを 上から 下まで すべると、コース制覇の スタンプを 自動で ----------
    位置は 保存しない。利用者が共有を選んだときだけ、その測位結果を渡す。画面が ついて いる 間だけ 動く */
 { const btn=$("#gpsBtn"), card=$("#gpsCard"), mapEl=$(".stage-map .map");
   if(btn&&card&&mapEl){
-  // 緯度・経度 ⇔ 地図の px（地図の 左上＝ズーム15の 世界の px（7329196, 3311328）。1px＝約3.9m）
-  const Z15=256*2**15, X0=7329196, Y0=3311328, MPP=GEO3D.mpp, R2D=180/Math.PI;
-  const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
+  const MPP=GEO3D.mpp;
   const px2ll=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(y+Y0)/Z15)))*R2D,(x+X0)/Z15*360-180];
   const kmTo=(a1,o1,a2,o2)=>{ const r=v=>v/R2D, h=Math.sin(r(a2-a1)/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(r(o2-o1)/2)**2; return 12742*Math.asin(Math.min(1,Math.sqrt(h))); };
   const inMap=q=>q[0]>=0&&q[1]>=0&&q[0]<=(q[1]>=48&&q[1]<=158?940:GEO3D.w)&&q[1]<=GEO3D.h;

@@ -31,7 +31,28 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     const tap = sel => page.locator(sel).tap(), home = id => tap('#vPanel [data-visit="' + id + '"]');
     const visible = sel => page.locator(sel).waitFor({ state: 'visible' });
     const close = () => tap('#vDialog .v-close');
-    await page.goto(origin + '/tohachi/?dbg3d', { waitUntil: 'domcontentloaded' });
+    const place = key => tap('.pl-dialog [data-place="' + key + '"]');
+    await page.goto(origin + '/tohachi/?dbg3d#toilets', { waitUntil: 'domcontentloaded' });
+    await visible('.pl-dialog[open]');
+    const rest = page.locator('.pl-group-list');
+    assert.deepEqual(await rest.locator('h3').allTextContents(), ['東鉢のトイレ', 'スカイバレイのトイレ', '東鉢の休憩所・駐車場']);
+    assert.match(await rest.nth(0).innerText(), /フライングフォックス/);
+    assert.match(await rest.nth(1).innerText(), /24時間開放/);
+    assert.match(await rest.nth(1).innerText(), /女性トイレにおむつ交換台/);
+    assert.equal(await rest.locator('.pl-wc').count(), 6);
+    await place('info-wc1');
+    const pin = await page.locator('.pl-dialog a').getAttribute('href');
+    assert.equal(new URL(pin).searchParams.get('query'), '35.386161,134.566904');
+    const near = await page.evaluate(() => tohachiPlaces.nearest(__gps.ll2px(35.386161, 134.566904)));
+    assert.equal(near.id, 'wc1');
+    assert.ok(near.d < 1);
+    await place('cat-rest');
+    await place('info-wc');
+    assert.match(await page.innerText('.pl-dialog'), /目印の4号乗り場/);
+    await place('close');
+    assert.equal(await page.evaluate(() => window.calls), 0);
+    console.log('✓ トイレ一覧の直リンク、1号側の座標と4号側の目印、スカイバレイの設備');
+    await tap('[data-visit=guide]');
     await tap('.quick4 [data-visit=first]');
     await visible('#vDialog [data-visit=pick-lift4]');
     await close();
@@ -95,7 +116,22 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     assert.equal(await page.getAttribute('[data-place=look-photo]', 'aria-pressed'), 'true');
     await tap('[data-place=off]');
     assert.equal(await page.isVisible('.pl-bar'), false);
+    await tap('#onSiteBtn');
+    await tap('#vBody [data-visit=rest]');
+    for (const id of ['wc1', 'fox', 'wc', 'sv1', 'sv3', 'sv']) {
+      await place('info-' + id);
+      if (id.startsWith('sv')) assert.match(await page.locator('.pl-dialog a').getAttribute('href'), /^https:\/\/skyvalley\.jp\//);
+      await place('map-' + id);
+      await visible('.pl-pin.pl-wc:first-child[data-place="info-' + id + '"]');
+      assert.equal(await page.locator('.pl-pin.pl-spot').count(), id === 'wc' ? 0 : 1);
+      assert.equal(await page.locator('#areaSw [aria-pressed=true]').getAttribute('data-a'), id.startsWith('sv') ? 'sv' : 'tohachi');
+      await tap('.pl-bar [data-place=list]');
+    }
+    await place('cat-food');
+    for (const id of ['fox', 'sv1', 'sv3']) assert.equal(await page.locator('.pl-dialog [data-place=info-' + id + ']').count(), 1);
+    await place('close');
+    await tap('.pl-bar [data-place=off]');
     assert.deepEqual(errors, []);
-    console.log('✓ センターDの難所を再生、施設と航空写真を切り替え');
+    console.log('✓ センターDの難所、施設と航空写真の切り替え、トイレの3D表示と食事の一覧');
   } finally { await browser.close(); srv.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
