@@ -120,6 +120,19 @@ async function gaps() {
   return { n, hole, url };
 }
 
+// ⑧ ふちに こぼれた 雪の かたまり：大きさが ばらばらで、決まった 間隔で くり返さない（ずらして 重ねた ときの 一致。前の「升目に 1つずつ」は .2〜.28、大きさの ばらつきは .25）
+function clods() {
+  const { data, width: n } = __m3d.clods(), cm = 220 / n, on = i => data[i * 4 + 2] > 12, id = new Int32Array(n * n), L = [];
+  for (let s = 0; s < n * n; s++) { if (!on(s) || id[s]) continue; const st = [s]; id[s] = L.length + 1; let c = 0, X = 0, Y = 0; const sx = s % n, sy = s / n | 0;
+    while (st.length) { const k = st.pop(), x = k % n, y = k / n | 0; c++; X += ((x - sx + n * 1.5) % n) - n / 2; Y += ((y - sy + n * 1.5) % n) - n / 2; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = (y + b + n) % n * n + (x + a + n) % n; if (on(j) && !id[j]) { id[j] = L.length + 1; st.push(j); } } }
+    L.push([sx + X / c, sy + Y / c, Math.sqrt(c / Math.PI) * cm]); }
+  const M = Float32Array.from({ length: n * n }, (_, i) => on(i) ? 1 : 0), m = M.reduce((a, b) => a + b, 0) / n / n; let same = 0; // 10cm〜1.1m ずらして 重なる ぐあい（たて・よこ）
+  for (let d = Math.round(10 / cm); d <= n / 2; d++) { let u = 0, v = 0; for (let i = 0; i < n * n; i++) if (M[i]) { u += M[(i - i % n) + (i + d) % n]; v += M[(i + d * n) % (n * n)]; } same = Math.max(same, u, v); }
+  same = (same / n / n - m * m) / (m - m * m);
+  const cv = A => { const m = A.reduce((a, b) => a + b, 0) / A.length; return Math.sqrt(A.reduce((a, b) => a + (b - m) ** 2, 0) / A.length) / m; };
+  return { n: L.length, same, size: cv(L.map(q => q[2])), small: L.filter(q => q[2] < 2.5).length / L.length };
+}
+
 (async () => {
   const T = await B.start(), t0 = Date.now(), open = o => T.open({ snow: 40, ls: LS, ...o }), P = {};
   const spots = { まんなか: [30, 204], カフェテリア: [560, 200], 下山道: [720, 60], 氷ノ山: [...OUT, 1] }, box = { まんなか: [30, 200, 60, 230], カフェテリア: [500, 190, 530, 220], 盛り上がり: [532, 222, 537, 227], 下山道: [710, 40, 740, 70], ワカバ: [645, 145, 670, 170], ハーフパイプ: [592, 94, 630, 118] };
@@ -128,7 +141,7 @@ async function gaps() {
   const step = q => async () => { const p = await T.open({ snow: [15, 40, 50][q], ls: { ...LS, mountainDetail: q } }), e = p.page.evaluate.bind(p.page); await e(tools); await e(val); const bank = await e(centerDBank), L = await e(edges, 25), r = await e(foot, L); await p.close(); return { q, bank, at: L.length, ...r }; };
   const [near, far, a, b, hole, ...feet] = await B.many([
     async () => { const p = await open(), e = p.page.evaluate.bind(p.page), r = { sheet: {} }; await e(tools); for (const [k, at] of Object.entries(spots)) { await e(stand, at); r.sheet[k] = await e(sheet); } r.walk = await e(walk, box); r.seam = await e(seams, seg); r.h = await e(L => L.map(([x, y]) => { const q = __m3d.xy(x + .3, y + .2); return Math.round(__m3d.face(q[0], q[1])[0] * 100); }), HGT); await p.close(); return r; },
-    async () => { const p = await open(), e = p.page.evaluate.bind(p.page); await e(tools); const lv = await e(stand, [...OUT, 1]), r = { lv, fold: await e(folds, OUT), walk: await e(walk, { 氷ノ山: [OUT[0] - 12, OUT[1] - 12, OUT[0] + 12, OUT[1] + 12] }) }; await p.close(); return r; },
+    async () => { const p = await open(), e = p.page.evaluate.bind(p.page); await e(tools); const clod = await e(clods), lv = await e(stand, [...OUT, 1]), r = { clod, lv, fold: await e(folds, OUT), walk: await e(walk, { 氷ノ山: [OUT[0] - 12, OUT[1] - 12, OUT[0] + 12, OUT[1] + 12] }) }; await p.close(); return r; },
     () => draw([30, 204], [[0, 24, -9], [4, -13]]), () => draw([...OUT, 1], [[0, 24, -9], [6, 6]]),
     async () => { const p = await open({ draw: true, ls: { ...LS, mountainDetail: 1 } }), e = p.page.evaluate.bind(p.page); await e(tools); await e(val); const r = await e(gaps); await p.close(); return r; }, step(0), step(1), step(2)], 3);
 
@@ -153,6 +166,7 @@ async function gaps() {
     ok('足もとは 境目の 線の 上（圧雪の 滑り跡を かくさない）', feet.every(q => q.off[1] < .04), feet.map(q => `${k(q)} ${f(q.off[1], 3)}`).join('・')); }
   if (V) { const fs = require('fs'), d = process.argv[process.argv.indexOf('--v') + 1]; if (d) hole.url.forEach((u, i) => fs.writeFileSync(`${d}/foot${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); }
   ok('低い 所から 見た 絵で、足もとの すき間から 奥が すけない（前は 7割）', hole.n > 1500 && hole.hole < hole.n * .005, `${hole.n}か所で ${hole.hole}`);
+  { const c = far.clod; ok('ふちに こぼれた 雪は 大きさが ばらばら・決まった 間隔で ならばない・小さい ものが 多い', c.n > 200 && c.same < .12 && c.size > .5 && c.small > .7, `${c.n}個・くり返し ${f(c.same, 2)}・大きさの ばらつき ${f(c.size, 2)}・小さい もの ${Math.round(c.small * 100)}%`); }
   ok('ページの エラーが ない', !T.errs.length, T.errs.slice(0, 2).join(' / '));
   await T.stop(); console.log(bad ? `✗ ${bad}件` : `✓ ぜんぶ よし（${((Date.now() - t0) / 1000).toFixed(0)}秒）`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

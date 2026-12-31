@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // 東鉢ガイド（tohachi/）：v823 の ジオラマの カメラ・ウェアの 形・新雪との 境目・氷ノ山の 頂上を たしかめる。
 //   node tests/tohachi-wear.js      … 約60秒
-// ①ジオラマは 近くと 遠くの 間の きょり、真後ろは 本当に 真後ろ ②上着 7つ・ズボン 4つで 形が かわり、覚えて、「標準」に もどすと もとと 同じ 形。男性・女性（v840）も 同じ ③圧雪との 境目は 約 0.5m で 新雪の 深さに なり、またいでも 人が ガクッと しない
+// ①ジオラマ（v862）は 真後ろの 約35mから 低めに 見て、はじめて 開いた ときの 視点。前の「真後ろ」で かえた 角度・きょりは 引きつぐ ②上着 7つ・ズボン 4つで 形が かわり、覚えて、「標準」に もどすと もとと 同じ 形。男性・女性（v840）も 同じ ③圧雪との 境目は 約 0.5m で 新雪の 深さに なり、またいでも 人が ガクッと しない
 // ⑤すそ（v829〜v831）：ブーツの 筒・ハイバックが 布から 出ない、いつも くるぶしを かくす、1コマで 飛ばない、足首の 筒は 殻の 色。上着の すそは たくし上がらず まっすぐ 下がり、体より 外へ 広がらず、ズボンが つきぬけない
 // ④氷ノ山の 頂上は 40cm 以上で 坂まで 新雪が なく、動き出せる（35cm では 前の まま 新雪）
 'use strict';
 const B = require('./tohachi-body'); let bad = 0; const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '' ? '：' + m : ''}`); if (!c) bad++; }, f = (x, n = 1) => x.toFixed(n);
 function camera() {
   const F = __fr.FR, C = __m3d.np.courses().find(c => c.id === 'centerB'), g = C.nx, o = []; __m3d.np.NP.on = false;
-  __fr.tp(C.x[14], C.z[14], Math.atan2(C.nz[14], -g[14])); F.v = 9; for (let i = 0; i < 90; i++) { F.sx = 0; __m3d.step(1 / 30, 1); if (i > 50) { const q = __m3d.camP(), dx = q[0] - F.x, dz = q[2] - F.z, h = Math.hypot(dx, dz); o.push([Math.hypot(dx, dz, q[1] - F.y - .9), Math.abs(Math.atan2(dx * Math.cos(F.ch) - dz * Math.sin(F.ch), -(dx * Math.sin(F.ch) + dz * Math.cos(F.ch)))) * 57.3, h]); } }
-  const M = k => o.map(a => a[k]).sort((a, b) => a - b)[o.length >> 1]; return { d: M(0), side: M(1) };
+  __fr.tp(C.x[14], C.z[14], Math.atan2(C.nz[14], -g[14])); F.v = 9; for (let i = 0; i < 90; i++) { F.sx = 0; __m3d.step(1 / 30, 1); if (i > 50) { const q = __m3d.camP(), dx = q[0] - F.x, dz = q[2] - F.z, h = Math.hypot(dx, dz); o.push([Math.hypot(dx, dz, q[1] - F.y - .9), Math.abs(Math.atan2(dx * Math.cos(F.ch) - dz * Math.sin(F.ch), -(dx * Math.sin(F.ch) + dz * Math.cos(F.ch)))) * 57.3, Math.atan2(q[1] - F.y - .9, h) * 57.3]); } }
+  const M = k => o.map(a => a[k]).sort((a, b) => a - b)[o.length >> 1]; return { d: M(0), side: M(1), up: M(2), name: document.querySelector('#camBtn').textContent.trim().replace('見る位置', ''), pick: [...document.querySelector('.snow-camera').options].map(e => e.text).join() };
 }
 function edge() {
   const M = __m3d, F = __fr.FR, pw = M.pw, W = [], V = []; M.np.NP.on = false;
@@ -61,8 +61,9 @@ function hems(bd) {
 }
 (async () => {
   const T = await B.start(), run = async (o, fn) => { const p = await T.open(o), r = await p.page.evaluate(fn); await p.close(); return r; };
-  const [near, far, dio, back] = await B.many([1, 2, 3, 4].map(c => () => run({ ls: { povCam: c } }, camera)), 3);
-  console.log('ジオラマの カメラ'); ok('きょりは 近くと 遠くの 間', dio.d > near.d * 1.1 && dio.d < far.d * .85 && back.d > near.d * 1.1 && back.d < far.d * .85, `近く ${f(near.d)}m・ジオラマ ${f(dio.d)}m・真後ろ ${f(back.d)}m・遠く ${f(far.d)}m`); ok('真後ろは 真後ろ、ジオラマは ななめ後ろ', back.side < 3 && dio.side > 12, `${f(back.side)}°・${f(dio.side)}°`);
+  const cb = (t, z) => ({ povCam: 4, chaseCam: { near: { t: 0, z: 1, w: 1 }, far: { t: 0, z: 1, w: 1 }, diorama: { t: .2, z: .5, w: 1 }, dioback: { t, z, w: 1 } } }), [near, far, dio, first, old0, old1, old2] = await B.many([{ povCam: 1 }, { povCam: 2 }, { povCam: 3 }, { povCam: null }, cb(0, 1), cb(-.275, 2.6), cb(.1, .8)].map(ls => () => run({ ls }, camera)), 3), same = a => Math.abs(a.d - dio.d) < .2 && Math.abs(a.up - dio.up) < .3 && a.name === 'ジオラマ', say = a => `${a.name} ${f(a.d)}m・${f(a.up)}°`;
+  console.log('ジオラマの カメラ'); ok('ジオラマは 真後ろの 約35m（坂では 約42m）から、低めの 角度で 見る', dio.d > 33 && dio.d < 46 && dio.side < 3 && dio.up > 8 && dio.up < 35, `${say(dio)}・横 ${f(dio.side)}°（近く ${f(near.d)}m・遠く ${f(far.d)}m）`); ok('えらべるのは 目線・近く・遠く・ジオラマの 4つ（「真後ろ」は ない）', dio.pick === '目線,近く,遠く,ジオラマ', dio.pick); ok('はじめて 開いた ときは ジオラマ', same(first), say(first));
+  ok('前の「真後ろ」を つかって いた 人も ジオラマに なり、かえて いなければ 新しい 標準', same(old0) && same(old1), `${say(old0)} ／ ${say(old1)}`); ok('指で かえた 角度・きょりは 引きつぐ', old2.name === 'ジオラマ' && old2.d > 10 && old2.d < 17 && old2.up > dio.up + 10, say(old2));
   const wear = g => async () => { const p = await T.open({ ls: { povGear: g } }), P = p.page; await P.evaluate(() => { document.querySelector('#frExit')?.click(); __m3d.freeze(false); document.querySelector('#studioStart').click(); document.querySelector('#stTabs [data-t=col]').click(); });
     const r = await P.evaluate(() => { const J = document.querySelector('#stWearJ'), Q = document.querySelector('#stWearP'), set = (e, v) => { e.value = v; e.dispatchEvent(new Event('change')); }, o = { n: [J.options.length, Q.options.length], j: [], p: [] }, a = __m3d.wear(); for (let i = 0; i < J.options.length; i++) { set(J, i); o.j.push(__m3d.wear()); } set(J, 0); for (let i = 0; i < Q.options.length; i++) { set(Q, i); o.p.push(__m3d.wear()); } set(Q, 0); o.same = __m3d.wear() === a; const sex = v => document.querySelector(`#stSex [data-v="${v}"]`).click(), hair = () => { const R = __m3d.rig(); return [R.SB, R.B].some(b => b.hair.visible); }; o.sx = [hair()]; sex(1); o.sx.push(hair(), __m3d.wear() !== a); sex(0); o.sx.push(hair(), __m3d.wear() === a); sex(1); set(J, 3); set(Q, 2); o.last = __m3d.wear(); o.ls = localStorage.getItem('tohachi_wear3d'); return o; });
     await P.reload(); await P.waitForFunction(() => window.__m3d && window.__fr, null, { timeout: 60000 }); r.re = await P.evaluate(() => __m3d.wear()) === r.last; await p.close(); return r; };

@@ -35,7 +35,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="東鉢ガイド">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=9489d619";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.crossOrigin="anonymous";l.media="print";l.onload=function(){l.media="all";};l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=9489d619";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
 <style>
 /* デザイン B「リゾートアプリ」（v717〜。v718 から A・C・D にも 切りかえられる。いちばん 下の「デザインの 切りかえ」）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
    右上の 太陽／月の ボタンで 夜の 紺（空色の アクセント）に 切りかえ（えらんだ ほうを 覚える）。3Dマップは どちらでも 昼の 光。
@@ -414,6 +414,7 @@ body.fs3d header.top, body.fs3d .tabbar{ visibility:hidden; }
 .map.is3d .map3d{ display:block; }
 .m3d-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
 .m3d-vig{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(130% 100% at 50% 40%, transparent 58%, rgba(8,24,44,.17)); }
+.m3d-fly{ position:absolute; inset:0; z-index:2; background:#eef4fb; touch-action:none; }
 .m3d-labels{ position:absolute; inset:0; pointer-events:none; overflow:hidden; transition:opacity .3s; }
 .spdln{ position:absolute; inset:0; z-index:1; pointer-events:none; }
 .spdln canvas{ display:block; width:100%; height:100%; }
@@ -2606,7 +2607,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
   <div class="st-row" id="stVibRow" hidden><span id="stVibL">振動<small>板を押しきった時や、転んだ時</small></span><div class="st-seg" id="stVib" role="group" aria-labelledby="stVibL"><button type="button" data-v="0" aria-pressed="false">なし</button><button type="button" data-v="1" aria-pressed="false">あり</button></div></div>
  </div>
  <div class="st-pane" id="stP-look" role="tabpanel" aria-labelledby="stT-look" hidden>
-  <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ（ななめ後ろ）</option><option>ジオラマ（真後ろ）</option></select></label>
+  <label class="st-row"><span>視点</span><select class="snow-camera"><option>目線</option><option>近く</option><option>遠く</option><option>ジオラマ</option></select></label>
   <label class="st-row"><span>空と光</span><select class="snow-light"><option>晴天</option><option>朝焼け</option><option>降雪</option><option>大雪</option><option>夕暮れ</option><option>月夜</option></select></label>
   <label class="st-row"><span>太陽の向き</span><select class="snow-sun"><option>南南西</option><option>東南東</option><option>北北東</option><option>西北西</option></select></label>
   <div class="st-row"><span id="stNpcL">ほかのスキーヤー<small>一般のスキーヤーとボーダーがコースを滑ります</small></span><div class="st-seg" id="stNpc" role="group" aria-labelledby="stNpcL"><button type="button" data-v="0" aria-pressed="false">オフ</button><button type="button" data-v="1" aria-pressed="false">オン</button></div></div>
@@ -3189,7 +3190,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
         <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg>目線</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg>近く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg>遠く</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>ジオラマ</span></div>
         <div>
           <dl class="ht-dl">
-            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg></span></dt><dd><b>見る位置</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線 → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg> 近く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg> 遠く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg> ジオラマ → 真後ろ（ジオラマを真後ろから）</dd>
+            <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg></span></dt><dd><b>見る位置</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線 → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-camera"/></svg> 近く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-far"/></svg> 遠く → <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg> ジオラマ（最初はジオラマ）</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg></span></dt><dd><b>道具</b>：<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-swap"/></svg> <svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> スノーボード</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-speed"/></svg></span></dt><dd><b>速さ</b>　ゆっくり → ふつう → はやい</dd>
             <dt><span class="ht-b"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg></span></dt><dd><b>滑り方</b>　スキーは基本・技術選・レース・ボーゲン、ボードはフリーとスラロームを切り替えます。目線以外の視点で使えます。</dd>
@@ -3728,7 +3729,7 @@ var T3D=null, t3dLoading=null;
 //  URL に「?v=しるし」を つける：絵を 新しくすると URL も かわるので、スマホに のこった 古い 控え（キャッシュ）の 絵を 新しい プログラムで 読まない
 //  （古い 近くの 山の 絵が まざると、山が 西へ 約500m・北へ 約1km ずれ、足りない 所が 0m に なって 壁と 緑の 平らな 所が できた）
 //  表は node tests/tohachi-imgver.js --write で 作りなおす（テストが 合っているか 見る）
-const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"sat3d_s.jpg":["46b4f23f",1178,614],"road3d.jpg":["22302e50",1920,1136],"road3d_s.jpg":["44987f0d",768,454],"cafe3d.jpg":["caf8a982",2432,1536],"cafe3d_s.jpg":["bae1c42e",973,614],"near3d_s.jpg":["bd469ff5",1152,1152],"mid3d_s.jpg":["8fee1732",1024,896],"start3d.webp":["665e2d7e",1290,783],"start3dv.webp":["6cb87981",801,1040],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
+const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["c2cd99cc",920,480],"trees.png":["30d42896",920,480],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"sat3d_s.jpg":["46b4f23f",1178,614],"road3d.jpg":["22302e50",1920,1136],"road3d_s.jpg":["44987f0d",768,454],"cafe3d.jpg":["caf8a982",2432,1536],"cafe3d_s.jpg":["bae1c42e",973,614],"near3d_s.jpg":["bd469ff5",1152,1152],"mid3d_s.jpg":["8fee1732",1024,896],"start3d.webp":["a012825c",1290,783],"start3dv.webp":["a30c9eb0",801,1040],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["c1921963",1558,1728],"ext/ext_t.png":["24d64e8a",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
 function imgV(p){ const k=p.replace(/^img\//,""), e=IMGV[k], v=Array.isArray(e)?e[0]:IMGV[k.replace(/[^/]*$/,"")]; return v?p+"?v="+v:p; }
 // 3D の 絵を 読む：しるしつきの URL で。読めなければ しるしなしで もう1回。大きさも たしかめ（w・h を わたさなければ 表の 大きさ）、
 //  ちがえば 控えを 使わずに 読みなおす（それでも ちがえば null＝その 絵は 使わない。まちがった 高さ・写真で 地形を 作らない）
@@ -3779,7 +3780,7 @@ function has3D(id){ return !!(GEO3D.courses[id]||GEO3D.lifts[id]||["openbahn","k
 const FIRST3D=["near3d_h.png","mid3d_h.png","far3d_h.png","near3d_l.png","mid3d_l.png","far3d_l.png","sat3d_s.jpg","road3d_s.jpg","cafe3d_s.jpg","near3d_s.jpg","mid3d_s.jpg","far3d.jpg"].map(f=>"img/"+f);
 let poster=null, posterOn=false;
 // 絵は 3D の はじめの 画面より 上下に 広く 写して ある（横長 8%・たて長 30%）。細い たて長では カメラが 遠くなる（map3d.js の homeD）ので、その分 小さく して 3D と ぴったり 重ねる
-function posterFit(){ if(!poster) return; const b=$("#map3d"), a=b.clientWidth/b.clientHeight||innerWidth/innerHeight, tall=a<1, u=imgV(tall?"img/start3dv.webp":"img/start3d.webp"); if(poster.dataset.u!==u){ poster.dataset.u=u; poster.src=u; } poster.style.height=(tall?130*1824/Math.max(1824,1720/a-426):108).toFixed(2)+"%"; }
+function posterFit(){ if(!poster) return; const b=$("#map3d"), a=b.clientWidth/b.clientHeight||innerWidth/innerHeight, tall=a<1, u=imgV(tall?"img/start3dv.webp":"img/start3d.webp"); if(poster.dataset.u!==u){ poster.dataset.u=u; poster.src=u; } poster.style.height=((tall?130:108)*2397/Math.max(2397,14+1765/a)).toFixed(2)+"%"; }
 addEventListener("resize",posterFit);
 function poster3D(on){
   if(on){ if(poster||store.get("look3d","snow")!=="snow"||store.get("snow3d",true)===false||store.get("mountainLight",0)||store.get("sunDir",0)) return; const b=$("#map3d"); posterOn=true; poster=new Image(); poster.className="m3d-poster"; poster.alt=""; poster.fetchPriority="high"; b.prepend(poster); b.classList.add("wait3d","has-poster"); poster.onload=posterFit; posterFit(); return; }
@@ -3791,9 +3792,9 @@ function posterEnd(){ const p=poster; poster=null; posterOn=false; $("#map3d").c
 function open3D(){ load3D(); posterFit(); load3D().then(T=>{ T.start(); if(poster) requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(poster){ $("#map3d").prepend(poster); posterFit(); } $("#map3d").classList.remove("wait3d"); if(!T.bd()) posterEnd(); T.ready.then(()=>setTimeout(()=>T.sharp(),500)); })); else T.ready.then(()=>T.sharp()); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,inPreview,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a1e3e0ea"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=3bc5ac79"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4190,7 +4191,7 @@ function goTo(id){
 }
 $$("#tabbar button").forEach(b=>b.onclick=()=>{ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} showTab(b.dataset.tab,b.dataset.tab!==curTab); });
 $$(".tile[data-go], .subnav [data-go], .qa[data-go], .gobtn[data-go]").forEach(b=>b.onclick=()=>goTo(b.dataset.go));
-$$("[data-go3d]").forEach(b=>b.onclick=()=>showTab("map"));
+$$("[data-go3d]").forEach(b=>b.onclick=()=>{ if(T3D) T3D.flyNext(); showTab("map"); });
 $(".brand").onclick=()=>showTab("home");
 $("#sceneSwap").onclick=()=>{
   const photo=$("#hero").classList.toggle("photo");
@@ -4287,7 +4288,9 @@ function setFull3d(on){
   else try{ if(document.fullscreenElement){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); } }catch(e){}
 }
 function fsReq(){ const m=$(".stage-map .map"); // 本物の 全画面を たのむ → できたか
-  try{ if(document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) return m.requestFullscreen().then(()=>true,()=>false); }catch(e){} return Promise.resolve(!!document.fullscreenElement); }
+  const go=()=>{ try{ if(full3d&&document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) return m.requestFullscreen().then(()=>true,()=>false); }catch(e){} return Promise.resolve(!!document.fullscreenElement); };
+  // v867：やめた すぐ あと（まだ 全画面が 終わって いない）に また 押した ときは、終わってから たのむ（前は 画面 いっぱいに 広がるだけだった）
+  return fsOut&&document.fullscreenElement?new Promise(ok=>{ const end=()=>{ clearTimeout(t); document.removeEventListener("fullscreenchange",end); go().then(ok); }, t=setTimeout(end,900); document.addEventListener("fullscreenchange",end); }):go(); }
 function fsBack(){ if(fsWait) return; if(!full3d){ setFull3d(true); return; } if(!fsCan()||document.fullscreenElement){ fsLost=false; return; } // もう一度 全画面に（さわった・押した 中で よぶ）
   const act=!navigator.userActivation||navigator.userActivation.isActive; fsWait=true;
   const end=ok=>{ if(!fsWait) return; clearTimeout(t); fsWait=fsLost=false; if(!ok&&act&&++fsNg>1) toast("この ブラウザでは 全画面に できません"); }, t=setTimeout(()=>end(!!document.fullscreenElement),1500); fsReq().then(end); }
@@ -4771,10 +4774,16 @@ renderHome();
   if(ib) ib.onclick=async()=>{ if(!ask) return; const e=ask; ask=null; try{ await e.prompt(); await e.userChoice; }catch(err){} hint(); };
   addEventListener("offline",()=>{ toast("📴 電波が ありません。保存して ある 内容で 見られます"); state(); });
   addEventListener("online",()=>{ toast("📶 つながりました"); state(); });
-  if(can){ const reg=()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{
+  // v863：はじめて 開いた 日は、控えの 係（sw.js）が 働きだす 前に 3D の プログラム・地形などを 読んで しまう。読み終わった ものの 名前を 教えて、控えに 入れて もらう
+  //  （端末の 中に あるので、もう いちど 落とさない）。これで、つぎに 電波の 弱い ゲレンデで 開いても 3Dマップまで 出る
+  const newbie=can&&!navigator.serviceWorker.controller, told=new Set(); if(newbie) try{ performance.setResourceTimingBufferSize(600); }catch(e){}
+  const tell=r=>{ const dir=new URL("./",location.href).href, a=performance.getEntriesByType("resource").map(x=>x.name).filter(n=>n.startsWith(dir)&&/[?&]v=/.test(n)&&!told.has(n)); if(!r.active||!a.length) return;
+    try{ r.active.postMessage({type:"warm",urls:a}); a.forEach(n=>told.add(n)); setTimeout(state,3000); }catch(e){} };
+  if(can){ let asked=false; const reg=()=>{ if(asked) return; asked=true; navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{
+      if(newbie){ for(const s of [.5,5,12,25,60,120]) setTimeout(()=>tell(r),s*1000); document.addEventListener("visibilitychange",()=>{ if(document.hidden) tell(r); }); }
       const c=navigator.connection; if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||""))) return state(); // 節約中は 先回りしない
-      setTimeout(()=>{ try{ r.active&&r.active.postMessage({type:"warm",urls:urls()}); }catch(e){} setTimeout(state,8000); },5000); return state(); }).catch(()=>state());
-    if(document.readyState==="complete") reg(); else addEventListener("load",reg,{once:true});
+      setTimeout(()=>{ try{ r.active&&r.active.postMessage({type:"warm",urls:urls()}); }catch(e){} setTimeout(state,8000); },5000); return state(); }).catch(()=>state()); };
+    if(document.readyState==="complete") reg(); else { addEventListener("load",reg,{once:true}); setTimeout(reg,8000); } // 電波が 弱くて 読み終わらない ときも
     if(!navigator.onLine) setTimeout(()=>toast("📴 電波が ありません。保存して ある 内容で 表示して います"),1500); }
   state(); hint();
   const ai=document.querySelector('#scr-info .subnav [data-go="about-app"]'); if(ai) ai.addEventListener("click",()=>{ state(); hint(); }); }
