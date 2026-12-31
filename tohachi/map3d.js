@@ -1647,7 +1647,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             float depthGain=.3+.7*smoothstep(.035,.37,D);
             float sunIn=uBankSun.w*clamp(vLit.x*(1.-tShd),0.,1.), back=dot(dir,uBankSun.xy);
             // 根元の 接地影と、圧雪面に 落ちる 日影。雪が 深いほど 長く、外ほど ぼかす。
-            float toe=(1.-smoothstep(.06,.32,h))*smoothstep(-.085-.23*D-.32*px,.018,s+.48*drift);
+            float toe=(1.-smoothstep(.06,.28,h))*smoothstep(-.07-.18*D-.32*px,.018,s+.48*drift);
             float reach=D*max(0.,back)*uBankSun.z;
             float bankShade=sunIn*smoothstep(0.,.28,reach)*smoothstep(-reach-.12-px,-.35*reach,d)*(1.-smoothstep(.08,.67,h));
             // 側面は 下ほど 空の 光が 減る。上端は 光を 拾って 丸く 白く なり、上面に なじむ。
@@ -1656,7 +1656,8 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             float rise=clamp(h+(drift+folds)*3.2*h*(1.-h),0.,1.);
             float face=smoothstep(.025,.23,rise)*(1.-smoothstep(.53,.88,rise));
             float lip=smoothstep(.59,.87,rise)*(1.-smoothstep(.68*width,1.32*width+.24,d));
-            float occlusion=depthGain*(.425*toe+.19*bankShade+face*(.216+.066*sunIn*back+.26*drift));
+            // 圧雪面からの 照り返しで、根元の 細い 影を 残しながら 側面の 青みを 抑える。
+            float occlusion=depthGain*(.345*toe+.16*bankShade+face*(.185+.057*sunIn*back+.22*drift));
             float scatter=dot((crumb.rg-.5)*.17+(lumps.rg-.5)*.155,dir+.45*uBankSun.xy)*closeUp;
             float light=depthGain*(.164*lip+(face+.45*toe+.37*lip)*(scatter+folds*.31));
             #ifndef POWDER_SURFACE
@@ -1668,8 +1669,8 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
                 light+=pile*clod.w*(.025+.20*dot(clod.xy,-uBankSun.xy));
               }
             #endif
-            snow*=1.+on*(.48*light-vec3(.61,.53,.41)*occlusion);
-            detailLight+=on*(light-.68*occlusion);
+            snow*=1.+on*(.48*light-vec3(.48,.46,.43)*occlusion);
+            detailLight+=on*(light-.58*occlusion);
           }
         }
       }
