@@ -2627,7 +2627,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     for(const sx of [-4.6,4.6]){ const q=pAt(sp,i,sx), p=new THREE.Mesh(gatePoleG,gatePoleM); p.position.set(sx,P3(q[0],q[1],0).y-ground.y-.3,0); g.add(p); }
     const bm=new THREE.MeshLambertMaterial({map:t,side:THREE.FrontSide}); for(const r of [0,Math.PI]){ const pl=new THREE.Mesh(new THREE.PlaneGeometry(9.2,2),bm); pl.position.y=4.4; pl.rotation.y=r+Math.PI; g.add(pl); }
     return g; }
-  // 下山コースの谷側だけに立てる目印。ルート線の表示と独立し、支柱と標識を一度に描く。
+  // 下山コースの谷側だけに立てる目印。ルート線の表示と独立し、支柱と標識を一度に描く。v866：大きさは 前の 半分（高さ 約1.1m、看板つき 約1.4m）
   const trailPosts=new THREE.Group(); scene.add(trailPosts);
   let postSheet;
   function trailMaterial(){
@@ -2683,17 +2683,17 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
       const drop=(2*(height(i,-8)-height(i,8))+height(i,-12)-height(i,12))/3;
       if(Math.abs(drop)>.25) side=Math.sign(drop);
       const q=pAt(sp,i,side*edge), base=P3(q[0],q[1]);
-      const top=sign?2.75:2.15, r=sign?.11:.09;
+      const top=sign?1.375:1.075, r=sign?.055:.045;
       const ring=(k,y)=>[base.x+r*Math.cos(k*Math.PI/3),base.y+y,base.z+r*Math.sin(k*Math.PI/3)];
       for(let j=0;j<6;j++) quad(ring(j+1,-.55),ring(j,-.55),ring(j,top),ring(j+1,top),490,3,502,508);
       posts++;
       if(markers) markers.push({i,x:base.x,z:base.z,sign});
       if(!sign) continue;
       // 矢印は進行方向を示す。看板自体は必ず支柱から谷側に出す。
-      const fx=dx/length,fz=dz/length,w=2.05;
-      const point=(t,h)=>[base.x-fz*t-fx*.13,base.y+h,base.z+fx*t-fz*.13];
-      const x=side*(w/2-.42), row=128*(direction+1);
-      quad(point(x-w/2,1.77),point(x+w/2,1.77),point(x+w/2,2.62),point(x-w/2,2.62),2,row+2,308,row+126);
+      const fx=dx/length,fz=dz/length,w=1.025;
+      const point=(t,h)=>[base.x-fz*t-fx*.065,base.y+h,base.z+fx*t-fz*.065];
+      const x=side*(w/2-.21), row=128*(direction+1);
+      quad(point(x-w/2,.885),point(x+w/2,.885),point(x+w/2,1.31),point(x-w/2,1.31),2,row+2,308,row+126);
       signs++; lastSign=at;
     }
     if(!ix.length) return;
@@ -3240,11 +3240,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     put(mHut,BX,F,[hx,hb+2.8,hz],[3.2,.16,3.7],[0,0,sg*.18]);
     const tx=sg*7.2, tb=gLocal(F,tx,hz+.5); put(mToilet,BX,F,[tx,tb+1.15,hz+.5],[1,2.3,1]); put(mWall,BX,F,[tx,tb+2.35,hz+.5],[1.08,.12,1.08]);
     shB.push([x,z,6]); _p.set(hx,0,hz).applyMatrix4(F); shB.push([_p.x,_p.z,3]); }
-  // ワイヤー：半径 2cm の 本当の 太さ。遠くでは 画面の 上で uHalf（px）より 細く しない（消えない）。近くでは 丸い 影と、いすと いっしょに 流れる より目
+  // ワイヤー：半径 2cm の 本当の 太さ。遠くでは 画面の 上で uHalf（px）より 細く しない（消えない）。
+  //  v866：それでも 半径 uMax（m）より 太くは しない。もっと 離れたら 太さの かわりに うすく（vF。4割で 止める＝地図で リフトの 場所が わかる）。えらんだ リフトは 目立つ ように 太め。近くでは 丸い 影と、いすと いっしょに 流れる より目
   const RES={value:new THREE.Vector2(1,1)};
-  const ropeMat=(color,half,op)=>new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:half},uOff:{value:0},uRes:RES},
-    vertexShader:"attribute vec3 nxt;\nattribute vec2 side;\nuniform vec2 uRes;\nuniform float uHalf,uOff;\nvarying vec3 vR;\nvarying float vUp;\nvoid main(){ vec4 a=modelViewMatrix*vec4(position,1.0); vec3 t=normalize((modelViewMatrix*vec4(nxt-position,0.0)).xyz), o=cross(t,normalize(a.xyz)); o/=max(length(o),1e-3); float px=max(-a.z,0.0)*2.0/(projectionMatrix[1][1]*uRes.y), r=max(.021,uHalf*px); a.xyz+=o*side.x*r; vR=vec3(side.x,side.y-uOff,r/max(px,1e-5)); vUp=dot(o,(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz); gl_Position=projectionMatrix*a; }",
-    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nvarying vec3 vR;\nvarying float vUp;\nvoid main(){ float s=clamp(vR.x,-1.,1.), k=smoothstep(1.2,3.5,vR.z), q=vR.y/.043+s*.9, f=fwidth(q); vec3 c=uColor*mix(1.,1.15+.95*vUp*s+.5*(1.-s*s),k); c*=1.-.45*k*smoothstep(.15,.95,sin(6.2832*q))*(1.-smoothstep(.12,.42,f)); gl_FragColor=vec4(c,mix(uOp,1.,k));\n#include <colorspace_fragment>\n}",
+  const ropeMat=(color,half,op)=>new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(color)},uOp:{value:op},uHalf:{value:half},uMax:{value:.14},uOff:{value:0},uRes:RES},
+    vertexShader:"attribute vec3 nxt;\nattribute vec2 side;\nuniform vec2 uRes;\nuniform float uHalf,uMax,uOff;\nvarying vec3 vR;\nvarying float vUp,vF;\nvoid main(){ vec4 a=modelViewMatrix*vec4(position,1.0); vec3 t=normalize((modelViewMatrix*vec4(nxt-position,0.0)).xyz), o=cross(t,normalize(a.xyz)); o/=max(length(o),1e-3); float px=max(-a.z,0.0)*2.0/(projectionMatrix[1][1]*uRes.y), w=max(.021,min(uHalf*px,uMax)), r=max(w,.5*px); vF=max(w/r,.42); a.xyz+=o*side.x*r; vR=vec3(side.x,side.y-uOff,r/max(px,1e-5)); vUp=dot(o,(viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz); gl_Position=projectionMatrix*a; }",
+    fragmentShader:"uniform vec3 uColor;\nuniform float uOp;\nvarying vec3 vR;\nvarying float vUp,vF;\nvoid main(){ float s=clamp(vR.x,-1.,1.), k=smoothstep(1.2,3.5,vR.z), q=vR.y/.043+s*.9, f=fwidth(q); vec3 c=uColor*mix(1.,1.15+.95*vUp*s+.5*(1.-s*s),k); c*=1.-.45*k*smoothstep(.15,.95,sin(6.2832*q))*(1.-smoothstep(.12,.42,f)); gl_FragColor=vec4(c,mix(uOp,1.,k)*vF);\n#include <colorspace_fragment>\n}",
     transparent:true,depthWrite:false,side:THREE.DoubleSide});
   function ropeGeo(P,D){ const m=P.length+1, pos=new Float32Array(m*6), nx=new Float32Array(m*6), sd=new Float32Array(m*4), ix=[];
     for(let i=0;i<m;i++){ const a=P[i%P.length], b=P[(i+1)%P.length];
@@ -3319,8 +3320,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     let upLen=0; for(let i=1;i<upP.length;i++) upLen+=upP[i].distanceTo(upP[i-1]);
     const rope=new THREE.Mesh(ropeGeo(loop,cum),ropeMat(0x2b3138,.7,.9)); rope.geometry.computeBoundingBox(); rope.renderOrder=6; rope.userData.ownMat=true; scene.add(rope); liftParts.push(rope);
     const curve=new THREE.CatmullRomCurve3(upP.filter((p,i)=>i%3===0||i===upP.length-1),false,"centripetal");
-    const o={Lf,a,b,lenM:lenH,curve,rope:rope.material.uniforms.uOff,chairBounds:rope.geometry.boundingBox.clone().expandByScalar(5),side:new THREE.Vector3(),pts:loop,cum,L:cum[cum.length-1],upLen,off:0,mul:1,
-      set:on=>{ const u=rope.material.uniforms; u.uColor.value.set(on===2?0x0d2238:on?0x2a7bd6:0x2b3138); u.uHalf.value=on===2?1.7:on?1.15:.7; u.uOp.value=on?1:.9; }};
+    const o={Lf,a,b,lenM:lenH,curve,rope:rope.material.uniforms.uOff,wire:rope,chairBounds:rope.geometry.boundingBox.clone().expandByScalar(5),side:new THREE.Vector3(),pts:loop,cum,L:cum[cum.length-1],upLen,off:0,mul:1,
+      set:on=>{ const u=rope.material.uniforms; u.uColor.value.set(on===2?0x0d2238:on?0x2a7bd6:0x2b3138); u.uHalf.value=on===2?1.7:on?1.15:.7; u.uMax.value=on===2?1.5:on?1:.14; u.uOp.value=on?1:.9; }};
     const N=Math.max(8,Math.floor(o.L/CH_GAP)), K=CHAIRS3D[Lf.id]||CHAIRS3D.lift1; for(let i=0;i<N;i++) chairs.push({o,base:i*o.L/N,col:new THREE.Color(K[0]),pad:K[1],wide:Lf.seats===3?.27:0,no:i+1,ph:0,riders:[]}); // wide＝3人乗りの わくを 左右へ 広げる 長さ
     o.tw=sup.slice(1,nS).map(p=>[p.x,p.z,p.y+.9]); o.sup=sup; liftObj[Lf.id]=o; lifts.push(o); }
   for(const layers of liftBatch.values()){ yield; finishLiftCell(layers); }
@@ -11192,7 +11193,8 @@ void main(){ float b=vD.x*.5, s=0.;
     who:()=>[0,1.75*riderM.scale.y].map(h=>{ const v=riderM.position.clone(); v.y+=h; v.project(camera); return [v.x,v.y]; }), home0:()=>home(0), clods:()=>snowClods.value.image, xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
     ed:()=>({snow:snowU.value,look:look3d,edTrees,show3d:show3d(),plantVis:plantIM.visible,bldVis:!!(bldMesh&&bldMesh.visible),jumpVis:jumpG.visible,chunksVis:AF.chunks.filter(c=>c.im.visible).length,ext:EXTon,tf:[tfU.value,TFD,TFW],sharp:extTry&&!sharpL.length&&!sharpN,warm:warmed,xc:XC.map(c=>c.s).join(""),xcDet:XC.filter(c=>c.det).length,xt:XT.n||0,xtB:XT.n?XT.ch.filter(t=>t.im).length:0,xtV:XT.n?XT.ch.filter(t=>t.im&&t.im.visible).length:0,nearN:SGS.reduce((s,S)=>s+S.ims.reduce((t,im)=>t+im.count,0),0),edSnow:$("#edSnow").textContent,a:JSON.parse(JSON.stringify((bldEdit||PAGE.ENV3D.blds||{a:[]}).a||[])),j:JSON.parse(JSON.stringify(parkList())),park:pkCur.map(p=>[p.t,p.zs]),full:PAGE.full3d,help:!$("#edHelp").classList.contains("fade"),afOb:AF.ob?AF.ob.reduce((s,v)=>s+v,0):0,gone:AF.gone?AF.gone.reduce((s,v)=>s+v,0):0,orig:!$("#edOrig").hidden&&$("#edOrig").textContent,on:ed.on,tool:ed.tool,blds:bldCur.length,added:(bldEdit||PAGE.ENV3D.blds||{a:[]}).a.length,del:(bldEdit||PAGE.ENV3D.blds||{d:[]}).d.length,jumps:jmpCur.length,jh:jmpCur.map(j=>+j.h.toFixed(2)),jL:jmpCur.map(j=>j.J.L),trees:treeArr.length/3,dirty:Object.keys(env.dirty).filter(k=>env.dirty[k]).join(","),sel:obj.sel,undo:!$("#edUndo").disabled,n:edObjN.textContent}),
     chairs:id=>{ const o=liftObj[id], out=[]; chairs.forEach(c=>{ if(c.o!==o) return; const s=sOf(c); if(s>3&&s<o.upLen-2&&c.riders.length){ const P=new THREE.Vector3(), T=new THREE.Vector3(); atS(o,s,P,T); out.push({p:P.toArray(),t:T.normalize().toArray(),kinds:c.riders.map(r=>r.kind)}); } }); return out; },
-    fixtures:id=>{ const m=trailPosts.getObjectByName(id); return courseObj[id]&&{posts:0,signs:0,...m?.userData,visible:!!m&&m.visible&&trailPosts.visible,points:courseObj[id].sp}; },
+    wire:(id,on)=>{ const o=liftObj[id]; if(on!=null) o.wire.visible=on; const k=Math.round(o.pts.length/4), m=o.pts[k], n=o.pts[k+1]; return [m.x,m.y,m.z,Math.atan2(n.x-m.x,n.z-m.z)]; }, // ワイヤーを 出す・消す（太さの しらべ用）と、上りの まん中・向き
+    fixtures:id=>{ const m=trailPosts.getObjectByName(id), y=k=>m.geometry.attributes.position.getY(k); return courseObj[id]&&{posts:0,signs:0,tall:m?y(2)-y(0)-.55:0,...m?.userData,visible:!!m&&m.visible&&trailPosts.visible,points:courseObj[id].sp}; },
     rt:id=>{ const o=courseObj[id]; return o&&{root:courseRoot.visible,grp:o.grp.visible,band:o.band.visible,flow:o.flow.visible,gates:o.gates.visible,half:o.L.ln.material.uniforms.uHalf.value,line:o.L.grp.visible,guide:o.Gd.grp.visible,gn:o.Gd.ln.geometry.attributes.position.count/2,rm:routeMode,ed:ed.on,key:routeKey}; },
     gd:(id,n)=>{ const o=courseObj[id]; if(!o) return null; const p=o.Gd.ln.geometry.attributes.position.array, L=p.length/6, rc=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), ms=chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)); let mx=0, cnt=0, miss=0; // ガイドの 点と 描いて いる 地形の 高さの ちがい（m）
       for(let i=0;i<L;i+=Math.max(1,Math.floor(L/(n||300)))){ rc.set(new THREE.Vector3(p[i*6],p[i*6+1]+60,p[i*6+2]),dn); const h=rc.intersectObjects(ms,false)[0]; if(!h){ miss++; continue; } mx=Math.max(mx,Math.abs(h.point.y-p[i*6+1])); cnt++; } return {L,cnt,miss,mx}; },

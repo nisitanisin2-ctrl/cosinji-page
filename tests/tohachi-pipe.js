@@ -65,7 +65,7 @@ async function oldGround() { const im = new Image(); im.src = 'img/terrain.png';
   const run = fn => p.page.evaluate(fn);
   await run(kit);
   const trails = await run(() => ['sv_eagle', 'sv_gezan'].map(id => {
-    const { points, posts, signs, markers = [], visible } = __m3d.fixtures(id);
+    const { points, posts, signs, markers = [], visible, tall } = __m3d.fixtures(id);
     let dist = 0, tilt = 0, count = 0, offset = 0, rise = 0;
     const m = 3.8948;
     const start = __fr.cs(id), fx = Math.sin(start.h), fz = Math.cos(start.h);
@@ -99,7 +99,7 @@ async function oldGround() { const im = new Image(); im.src = 'img/terrain.png';
       sides.add(Math.sign((b[0] - a[0]) * dz - (b[1] - a[1]) * dx));
       used.add(i);
     }
-    return { posts, signs, visible, uphill, offset, rise, sides: sides.size, locations: used.size,
+    return { posts, signs, visible, tall, uphill, offset, rise, sides: sides.size, locations: used.size,
       guide: __m3d.rt(id).root, tilt: tilt / count * 180 / Math.PI };
   }));
   const [eagle, descent] = trails;
@@ -110,6 +110,12 @@ async function oldGround() { const im = new Image(); im.src = 'img/terrain.png';
   ok('下山は谷側のみに1地点1本、看板は約半数', descent.posts === 110 && descent.signs === 19 &&
     descent.locations === descent.posts && descent.sides === 2 && !descent.uphill,
     descent.posts + '本・' + descent.signs + '枚・山側' + descent.uphill + '本');
+  ok('下山の 目印は 前の 半分の 大きさ（v866。看板つきの 柱が 約1.4m）', Math.abs(descent.tall - 1.375) < .01, f(descent.tall, 2) + 'm');
+  // リフトの ワイヤー（v866）：線に そった 上から（線が 絵の 中で たて）離れて、まん中の 行で 線の 太さ（px）を はかる。前は どこまで 離れても 同じ px＝遠いほど 太い
+  const pd = await T.open({ draw: true, ls: { npc: false, povGear: 0, routeMode: 2 } }), wire = await pd.page.evaluate(async () => { const m = __m3d.wire('lift1'), im = async d => { const i = new Image(); i.src = __m3d.shot({ w: 600, h: 900, p: [m[0] - Math.sin(m[3]) * d * .5, m[1] + d * .87, m[2] - Math.cos(m[3]) * d * .5], t: m.slice(0, 3), noBlob: true }); await i.decode(); const c = document.createElement('canvas'); c.width = 600; c.height = 900; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 400, 600, 100).data; }, out = [];
+    window.__frz = true; for (const d of [60, 150, 1500, 3000]) { __m3d.wire('lift1', true); await im(d); await im(d); const a = await im(d); __m3d.wire('lift1', false); const b = await im(d); __m3d.wire('lift1', true); const r = []; for (let y = 0; y < 100; y++) { let n = 0; for (let x = 280; x < 390; x++) { const k = (y * 600 + x) * 4, A = a[k] + a[k + 1] + a[k + 2], C = b[k] + b[k + 1] + b[k + 2]; if (C > 360 && C - A > 12) n += (C - A) / (C - 150); } r.push(n); } r.sort((p, q) => p - q); out.push({ d, px: r[50], m: r[50] * 2 * d * Math.tan(21 * Math.PI / 180) / 900 }); } window.__frz = false; return out; }); await pd.close();
+  console.log('リフトの ワイヤー'); const [w0, , w2, w3] = wire, wt = wire.map(q => `${q.d}mから ${f(q.px, 2)}px`).join('・');
+  ok('離れても 太く ならない（1500mで 60mの ときの 半分より 細い）', w2.px < w0.px * .5 && w3.px < w0.px * .5, wt); ok('遠くでも 消えない', w2.px > .3 && w3.px > .3);
   const s = await run(shape), a = await run(rides);
   await run(() => __m3d.gear(1));
   const b = await run(rides);
