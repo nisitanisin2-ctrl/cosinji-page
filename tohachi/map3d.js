@@ -3470,12 +3470,13 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   yield; buildSunKid();
   // ===== ふもとの 建物：航空写真の 屋根の 場所・大きさ・向き・色から。かべ と 切妻屋根（冬なので 雪が のる）=====
   //  [x,y（地図）, 長さm, はばm, 向き（地図の上で 長い辺の 角度）, 屋根の色]
-  const BLDS=[[730.62,390.0,29.2,26.8,0.436,"#766c68"],[707.0,405.25,24.3,19.5,0.524,"#78463c"],[708.25,400.0,32.1,14.6,0.524,"#d6d6d2"],[760.0,360.25,24.3,17.0,0.611,"#c8c8c3"],[759.18,385.57,24.2,16.8,2.231,"#bd857d"],[722.49,380.13,22.8,17.6,1.784,"#ca9585"],[694.0,355.0,30.2,12.7,-0.524,"#96b9aa"],[767.36,393.93,26.7,13.6,1.775,"#b48d7b"],[729.13,381.17,24.2,14.6,-3.002,"#bb988c"],[716.5,416.25,21.9,14.6,2.094,"#dcdcda"],[786.62,410.0,19.5,14.6,0.349,"#965a46"],[746.69,382.13,19.5,13.5,2.163,"#a8827b"],[778.75,403.75,20.4,12.2,-0.349,"#787a80"],[786.88,398.75,20.4,12.2,-0.349,"#6e7076"],[748.25,397.5,17.0,14.6,0.349,"#7d5546"],[775.0,400.0,19.5,12.2,1.745,"#78787d"],[755.11,391.2,19.7,10.9,2.317,"#759eb6"],[739.25,388.8,19.5,11.0,0.87,"#ba9489"],[736.88,416.88,17.0,12.2,0.0,"#e1e1e1"],[715.75,378.32,14.1,12.9,1.163,"#c88877"],[764.5,368.12,14.6,12.2,0.349,"#dededa"],[718.12,405.62,14.6,12.2,0.175,"#808082"],[767.0,401.88,14.6,12.2,1.745,"#505258"],[770.75,400.0,14.6,12.2,1.745,"#7d5546"],[736.25,377.5,12.7,12.7,0.262,"#6e7378"],[720.13,394.62,17.6,9.1,-2.802,"#a38177"],[772.5,390.25,21.9,7.3,2.793,"#e1e1e1"],
+  const BLDS=[[730.62,390.0,29.2,26.8,0.436,"#766c68"],[707.0,405.25,24.3,19.5,0.524,"#78463c"],[708.25,400.0,32.1,14.6,0.524,"#d6d6d2"],[759.46,359.97,27,14.8,0.994,"#73928c"],[759.18,385.57,24.2,16.8,2.231,"#bd857d"],[722.49,380.13,22.8,17.6,1.784,"#ca9585"],[694.0,355.0,30.2,12.7,-0.524,"#96b9aa"],[767.36,393.93,26.7,13.6,1.775,"#b48d7b"],[729.13,381.17,24.2,14.6,-3.002,"#bb988c"],[716.5,416.25,21.9,14.6,2.094,"#dcdcda"],[786.62,410.0,19.5,14.6,0.349,"#965a46"],[746.69,382.13,19.5,13.5,2.163,"#a8827b"],[778.75,403.75,20.4,12.2,-0.349,"#787a80"],[786.88,398.75,20.4,12.2,-0.349,"#6e7076"],[748.25,397.5,17.0,14.6,0.349,"#7d5546"],[775.0,400.0,19.5,12.2,1.745,"#78787d"],[755.11,391.2,19.7,10.9,2.317,"#759eb6"],[739.25,388.8,19.5,11.0,0.87,"#ba9489"],[736.88,416.88,17.0,12.2,0.0,"#e1e1e1"],[715.75,378.32,14.1,12.9,1.163,"#c88877"],[764.5,368.12,14.6,12.2,0.349,"#dededa"],[718.12,405.62,14.6,12.2,0.175,"#808082"],[767.0,401.88,14.6,12.2,1.745,"#505258"],[770.75,400.0,14.6,12.2,1.745,"#7d5546"],[736.25,377.5,12.7,12.7,0.262,"#6e7378"],[720.13,394.62,17.6,9.1,-2.802,"#a38177"],[772.5,390.25,21.9,7.3,2.793,"#e1e1e1"],
     [732.62,375.73,8.6,7,0.168,"#4a4d52"],[736.44,363.6,14.4,7.4,1.738,"#4a3a32"],
     [694.0,355.0,30.2,13.6,-0.51,"#96b9aa"],[704.15,330.88,26.8,15.0,0.575,"#c7d6cb"],[705.6,327.6,12,5.5,0.71,"#9a5a45"],[706.06,325.22,11.4,4.3,1.76,"#4f8fb5"],
     [626.85,234.55,8.6,8.6,-0.48,"#7a7f86"],[685.96,145.96,6.5,5,1.47,"#9a5040"],[602.81,127.07,14.2,10,1.571,"#e8e8e4"],[617.75,123.0,6.5,4,0.0,"#6a3b33"],[610.4,122.35,12,5.8,0.0,"#8a8a86"],
     [739.5,377.6,12,9,1.82,"#4a4f55"],[756.0,382.0,12,8,1.69,"#b0473c"],
-    [744.132,370.573,6,4.6,-.56,"#555f69"]]; // 40：1号側のトイレ（35.386161,134.566904）。大きさ・向きは航空写真からの目安
+    [744.132,370.573,6,4.6,-0.56,"#555f69"], // 40：1号側のトイレ（35.386161,134.566904）
+    [779.91,349.55,18.8,11.6,-0.045,"#a34730"]]; // 41：ママス＆パパス。3は既存のアルカンシェールの棟を航空写真に合わせた
   // 27・28：ふもとの 2かいだて・こげ茶の 骨組みの 家（ストリートビューの 写真から。フライングフォックスは エディターで 足した 建物を その 形に）
   //  29〜37（2026年12月の 写真から）：ホワイトピラミッド荘・山荘と うらの 小屋 2つ・フライングフォックスの 南の 電波の 鉄塔・スカイバレイの みどりの 休けい所の 横の 小屋・
   //  白い テントの 倉庫・小さな 物置・灰色の 小屋
@@ -3491,6 +3492,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   //  ふもとの 宿と 店（2026年12月の 写真 2つめ）：kyukei＝無料休憩所、redhut＝赤い 屋根の 小屋、snowland＝スノーランド、sansou3＝ロッヂ…山荘、
   //  seiwa＝清和荘、hachi＝ロッヂ鉢、royal＝ロイヤルハイツ、chisato＝ちさと山荘
   const BLD_STY=[{x:BLDS[40][0],y:BLDS[40][1],r:1.1,s:"wc"},{x:719.4,y:347.9,r:2.2,s:"chalet"},{x:630.98,y:229.8,r:3,s:"lodge"},{x:735.8,y:377.5,r:1.6,s:"office"},{x:732.62,y:375.73,r:1.3,s:"patrol"},{x:736.44,y:363.6,r:2,s:"tudor"},
+    {x:BLDS[3][0],y:BLDS[3][1],r:2,s:"arc"},{x:BLDS[41][0],y:BLDS[41][1],r:1.7,s:"mama"},
     {x:694.0,y:355.0,r:2.5,s:"hchalet"},{x:704.15,y:330.88,r:2.5,s:"sansou"},{x:626.85,y:234.55,r:1.2,s:"tower"},
     {x:887.06,y:37.31,r:3,s:"svcenter"},{x:665.03,y:168.67,r:3,s:"svrest"},{x:680.92,y:148.17,r:2.5,s:"svgreen"},{x:685.96,y:145.96,r:1,s:"conchut"},
     {x:602.81,y:127.07,r:1.5,s:"tent"},{x:607.5,y:127.1,r:1.8,s:"hangar"},{x:613.21,y:124.65,r:1.8,s:"svchalet"},{x:623.45,y:124.75,r:3,s:"yellowlong"},
@@ -3499,10 +3501,12 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     {x:755.11,y:391.2,r:2.5,s:"seiwa"},{x:739.25,y:388.8,r:2.5,s:"hachi"},{x:722.49,y:380.13,r:2.5,s:"royal"},{x:729.13,y:381.17,r:2.5,s:"chisato"}];
   const bldStyle=(x,y)=>{ let s=null, bd=1e9; for(const q of BLD_STY){ const d=Math.hypot(x-q.x,y-q.y); if(d<q.r&&d<bd){ bd=d; s=q.s; } } return s; };
   // 形を 作る 道具（その 建物の むき・大きさで）。高さは 世界の 高さ（g＝足もとの いちばん 高い 地面）
+  const towerCap=new THREE.CylinderGeometry(.13,1,1,24);
   function bldKit(F,L,W,gl,g,list,lc,rch){ const cc=new Map(), C=h=>{ if(Array.isArray(h)) return h; if(!cc.has(h)) cc.set(h,lc(h)); return cc.get(h); }, _v=new THREE.Vector3();
     const add=(geo,p,s,r,col)=>{ const q=part(geo,p,s,r,F); q.userData={col:C(col)}; housePart29(list,q,s); };
     const k={sign:(...a)=>plate(houseSigns,F,...a),L,W,g,gl,base:gl-.6,X:u=>-L/2+u*L,Z:v=>-W/2+v*W, GLASS:0x26313d, SNOW:0xeef2f7, rc:(((rch>>16&255)*.6|0)<<16)|(((rch>>8&255)*.6|0)<<8)|((rch&255)*.6|0),
       gy:(x,z)=>{ _v.set(x,0,z).applyMatrix4(F); return hAt(_v.x,_v.z); },
+      round:(x,z,r,lo,hi,col,taper=false)=>add(taper?towerCap:DISC,[x,(lo+hi)/2,z],[r,hi-lo,r],null,col),
       box:(x0,x1,y0,y1,z0,z1,col,r)=>add(BX,[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],[Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)],r||null,col),
       // ななめの 棒（a から b へ。太さ t）
       bar:(a,b,t,col)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], ln=Math.hypot(dx,dy,dz); if(ln<1e-4) return;
@@ -3533,6 +3537,114 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
           if(sn) add(BX,[x+sd*.2*Math.sin(pt),y+.2*Math.cos(pt),cz],[sl*sn,.12,len-.5],r,k.SNOW); } } };
     return k; }
   const BSTY={
+    // 4号側のママス＆パパス。道路側の床は高床、山側は斜面に沿った一段高い棟。
+    mama(k){
+      const {X,Z,base,gy,box,bar,winZ,winX,roofX,roofZ,slab,round,rc,SNOW,GLASS}=k;
+      const wood=0x84412b,cedar=0xb05f36,dark=0x412822,trim=0xe7dfce,stone=0x817872;
+      const f=gy(0,0)+.46, front=Z(.64),e=f+3.02, a=X(.265),b=X(.96),l=X(.01),r=a+.12;
+      // 低い赤茶の屋根を交差させ、左の棟は道路の方へ張り出す。
+      box(a,b,base,f,Z(.15),front,stone);
+      box(a,b,f,e,Z(.15),front,wood);
+      box(a,b,f,f+.2,front,front+.12,dark);
+      roofX(a,b,Z(.15),front,e,.24,rc,wood,.64,.89);
+      box(l,r,base,f+.3,Z(.38),Z(.98),stone);
+      box(l,r,f+.3,e+.12,Z(.38),Z(.98),wood);
+      roofZ(l,r,Z(.38),Z(.98),e+.12,.25,rc,wood,.52,.91);
+      box(X(.44),b,base,e+1.1,Z(.01),Z(.34),0x72513a);
+      roofX(X(.44),b,Z(.01),Z(.34),e+1.1,.22,rc,wood,.58,.94);
+      for(let i=0;i<12;i++){
+        const y=f+.28+i*.22;
+        box(a,b,y,y+.034,front,front+.035,0x65321f);
+        box(l,r,y,y+.034,Z(.98),Z(.98)+.035,0x63301e);
+      }
+      winZ((l+r)/2,f+1.92,Z(.98),1,2.33,1.32,trim,0x405874);
+      winZ(X(.36),f+1.58,front,1,1.82,1.38,trim,GLASS);
+      winZ(X(.72),f+1.42,front,1,1.68,1.87,trim,0x435564);
+      winZ(X(.88),f+1.79,front,1,1.38,1.24,trim,GLASS);
+      winX(b,f+1.81,Z(.35),1,1.54,1.12,trim,GLASS);
+      const door=X(.568);
+      box(door-.66,door+.66,f,f+2.31,front,front+.09,dark);
+      box(door-.48,door+.48,f+.83,f+2.08,front+.09,front+.13,0x3b5061);
+      for(const dx of [-.16,.16])box(door+dx-.02,door+dx+.02,f+.83,f+2.08,front+.13,front+.15,cedar);
+      // 雪を載せた庇、束柱の上のデッキ、桟を通した木の手すり。
+      const x0=X(.46),x1=X(.81),z=Z(.846);
+      box(x0,x1,f-.22,f,front,z,0x613723);
+      for(const x of [x0+.11,door-.73,x1-.12]){
+        box(x-.11,x+.11,gy(x,z)-.4,f-.19,z-.24,z,stone);
+        box(x-.09,x+.09,f,f+2.64,z-.2,z,cedar);
+      }
+      slab(x0-.38,x1+.38,front-.2,f+3.13,z+.42,f+2.59,.18,rc);
+      slab(x0-.38,x1+.38,front-.2,f+3.26,z+.42,f+2.72,.12,SNOW);
+      box(x0-.36,x1+.36,f+2.47,f+2.63,z+.36,z+.49,cedar);
+      for(let i=0;i<=21;i++){ const x=x0+.12+(x1-x0-.24)*i/21;
+        box(x-.035,x+.035,f+.08,f+.94,z-.08,z+.01,i%3?cedar:wood); }
+      for(const h of [.09,.97])box(x0,x1,f+h,f+h+.08,z-.14,z+.055,cedar);
+      const end=x1+2.5,drop=f-gy(end,z-.74);
+      for(let i=0;i<9;i++)box(x1+i*.28,x1+(i+1)*.28,f-drop*(i+1)/9-.12,f-drop*i/9,z-1.4,z,0x93634a);
+      bar([x1,f+.99,z],[end,f+.99-drop,z],.08,trim);
+      box(end-.05,end+.05,f-drop-.12,f+.99-drop,z-.04,z+.04,trim);
+      round(X(.56),Z(.24),.14,e+.98,e+2.66,0x393432);
+      round(X(.56),Z(.24),.25,e+2.6,e+2.71,0x282929);
+    },
+    // アルカンシェール。玄関の左の円塔と煙突、二段の緑の屋根、ガラスの玄関。
+    arc(k){
+      const {X,Z,base,gy,box,bar,round,roofX,roofZ,winZ,winX,rc,GLASS}=k;
+      const wall=0xf2eee1,stone=0x756d63,trim=0xfffdf2,green=0x42605c,frame=0xa4aa9e;
+      const f=gy(X(.28),Z(.91))+.61,e=f+3.54,top=e+2.86;
+      const a=X(.11),b=X(.99),z0=Z(.065),z1=Z(.925);
+      box(a,b,base,f,z0,z1,stone);
+      box(a,b,f,e,z0,z1,wall);
+      roofX(a,b,z0,z1,e,.28,rc,wall,.73,.94);
+      box(a-.57,b+.57,e-.14,e+.05,z1+.59,z1+.73,green);
+      const ax=X(.29),bx=X(.91),front=Z(.726);
+      box(ax,bx,e+.38,top,Z(.26),front,wall);
+      roofX(ax,bx,Z(.26),front,top,.29,rc,wall,.59,.93);
+      box(ax-.54,bx+.54,top-.08,top+.09,front+.47,front+.6,green);
+      for(let i=0;i<4;i++)winZ(ax+(i+.5)*(bx-ax)/4,e+1.87,front,1,1.86,1.13,trim,0x496174);
+      winX(ax,e+2,Z(.505),-1,1.72,.91,trim,GLASS);
+      for(let i=0;i<6;i++){
+        const x=X(.445+i*.093);
+        winZ(x,f+1.8,z1,1,i<3?2.12:1.7,i<3?1.96:1.54,trim,i%2?0x424c4d:0x394653);
+        if(i<3)box(x-1.08,x+1.08,f+2.26,f+2.32,z1+.09,z1+.15,frame);
+      }
+      for(let i=0;i<3;i++)winX(b,f+1.98,Z(.25+i*.26),1,1.54,1.32,trim,GLASS);
+      // 塔の下は石積みの台。屋根の雪は外縁を少し残す。
+      const u=X(.139),v=Z(.599),R=Math.min(k.L*.126,k.W*.232);
+      round(u,v,R+.48,base,f+.1,stone);
+      round(u,v,R,f+.07,top+.18,wall);
+      round(u,v,R+.61,top,top+.23,green);
+      round(u,v,R+.62,top+.21,top+1.48,rc,true);
+      round(u,v,R+.43,top+.38,top+1.64,0xeff4fb,true);
+      round(u,v,.53,top+1.25,top+4.31,wall);
+      round(u,v,.62,top+4.3,top+4.51,green);
+      round(u,v,.58,top+4.51,top+4.6,trim);
+      for(let i=0;i<7;i++){
+        const t=1.15+i*.427,cs=Math.cos(t),sn=Math.sin(t);
+        const pane=(w,lo,hi,d,c)=>{ const x=u+cs*d,z=v+sn*d;
+          box(x-w/2,x+w/2,lo,hi,z-.04,z+.04,c,[0,Math.PI/2-t,0]); };
+        pane(1.13,f+.72,f+2.74,R+.01,green);
+        pane(.92,f+.86,f+2.57,R+.06,GLASS);
+        pane(.96,f+2.12,f+2.19,R+.11,trim);
+      }
+      for(let i=0;i<20;i++){
+        const t=1.11+i*.145,x=u+Math.cos(t)*(R+.5),z=v+Math.sin(t)*(R+.5);
+        box(x-.2,x+.2,gy(x,z)-.26,f+.05,z-.26,z+.26,i%2?0x938e80:0x6d7067,[0,-t,0]);
+      }
+      // 三角の玄関庇と赤い階段。
+      const cx=X(.304),edge=z1+1.79;
+      roofZ(cx-2.09,cx+2.09,z1-.53,edge,f+3.24,.4,rc,trim,.36,.94);
+      for(const side of [-1,1]){
+        const x=cx+1.79*side;
+        box(x-.105,x+.105,f,f+3.26,edge-.23,edge,trim);
+        bar([x,f+2.68,edge-.1],[x-side*.55,f+3.26,edge-.1],.1,trim);
+        box(cx+side*.69-.65,cx+side*.69+.65,f,f+2.59,z1,z1+.09,GLASS);
+        box(cx+side*.09-.03,cx+side*.09+.03,f+1.04,f+1.49,z1+.1,z1+.16,trim);
+      }
+      box(cx-2.03,cx+2.03,base,f,z1,edge,0xad7569);
+      const drop=f-gy(cx,edge+1);
+      for(let i=0;i<4;i++)box(cx-2.28,cx+2.28,base,f-i*drop/4,edge+i*.31,edge+(i+1)*.31,i%2?0xa95e52:0xc57b68);
+      box(cx-1.53,cx+1.53,f+2.62,f+2.78,z1,z1+.16,green);
+    },
     // 1号乗り場の東側。雪の中でも識別できるように既存の建物用の看板にまとめる。
     wc({X,Z,base,g,box,roofX,sign,rc}){
       const a=X(0),b=X(1),z=Z(1),wall=0xd6d7d3;
@@ -5103,7 +5215,11 @@ void main(){ float b=vD.x*.5, s=0.;
       const b=r.jib, q=b.q, o2=sunOff(b.sx+b.fx*q.Lj/2,b.sz+b.fz*q.Lj/2), R=(u,v)=>{ const x0=b.sx+b.fx*u+b.lx*v, z0=b.sz+b.fz*u+b.lz*v; return T(x0,z0,Math.max(0,jibTop(b,u)[0]-hAt(x0,z0)),o2); };
       if(q.box){ const w=q.wb/2, a=[]; for(let i=0;i<=6;i++) a.push(R(q.Lj*i/6,-w)); for(let i=6;i>=0;i--) a.push(R(q.Lj*i/6,w)); poly(a); } // ボックス
       else { x.save(); x.lineWidth=Math.max(.8,.09*k); x.beginPath(); for(let i=0;i<=12;i++){ const p=R(q.Lj*i/12,0); i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); } x.stroke(); x.restore(); } } // レール
-    bldCur.forEach(([bx,by,L,W,a,,ref])=>{ if(typeof ref!=="string") return; const c=P3(bx,by,0), ca=Math.cos(-a), sa=Math.sin(-a), area=L*W, hs=(area>300?7.4:(area>110?5.8:3.4))+.6*W/2*Math.tan(.42), o=sunOff(c.x,c.z);
+    // 道沿いの2棟は写真の影が雪に隠れるので、雪面用の影に軒の高さで加える。
+    bldCur.forEach(([bx,by,L,W,a,,ref])=>{
+      const eave=ref===3?7.1:ref===41?3.6:0;
+      if(!eave&&typeof ref!=="string") return;
+      const c=P3(bx,by,0), ca=Math.cos(-a), sa=Math.sin(-a), area=L*W, hs=eave||((area>300?7.4:(area>110?5.8:3.4))+.6*W/2*Math.tan(.42)), o=sunOff(c.x,c.z);
       const B=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([u,v])=>{ const lx=u*L/2, lz=v*W/2; return [c.x+lx*ca+lz*sa,c.z-lx*sa+lz*ca]; }), lo=B.map(q=>T(q[0],q[1],0,o)), hi=B.map(q=>T(q[0],q[1],hs,o));
       poly(lo); poly(hi); for(let i=0;i<4;i++){ const j=(i+1)%4; poly([lo[i],lo[j],hi[j],hi[i]]); } }); }
   function drawShadows(){ if(!tsTex) return; if(!tsCv){ tsCv=document.createElement("canvas"); tsCv.width=TSW; tsCv.height=TSH; }
@@ -10601,10 +10717,10 @@ void main(){ float b=vD.x*.5, s=0.;
     if(!xpFree())return false;
     placeOff(); flyStop(); xpSet(false);
     // 座標の変換は地図を開くときの一度だけ。
-    const pins=items.map(i=>({p:P3(...i.point,2),x:0,y:0}));
+    const pins=items.map(i=>({p:P3(...i.point,2),roof:i.roof||2,x:0,y:0}));
     guidePins={pins,draw,close,look:look3d};
     const [x,y]=site.aim||site.point, az=site.az??(site.sv?azSV():AZ), pol=site.pol||.76, d=site.range||180;
-    flyTo(P3(x,y,0),d,az,pol,650);
+    flyTo(P3(x,y,site.focusHeight||0),d,az,pol,650);
     placeLook("snow");
     return true;
   }
@@ -10613,7 +10729,9 @@ void main(){ float b=vD.x*.5, s=0.;
     if(guidePins){
       const {pins,draw}=guidePins;
       for(const pin of pins){
-        v.copy(pin.p).project(camera);
+        v.copy(pin.p);
+        if(look3d==="snow")v.y+=pin.roof-2;
+        v.project(camera);
         pin.x=v.z<1?(v.x+1)/2*w:-1000;
         pin.y=(1-v.y)/2*h;
       }

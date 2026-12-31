@@ -128,20 +128,39 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
       await tap('.pl-bar [data-place=list]');
     }
     await place('cat-food');
-    for (const id of ['fox', 'silver', 'chisato', 'mamapapa', 'sv1', 'sv3']) assert.equal(await page.locator('.pl-dialog [data-place=info-' + id + ']').count(), 1);
-    for (const [id, phone, label] of [['chisato', '079-667-8029', 'ちさと山荘'], ['mamapapa', '079-667-8243', '4号乗り場が目印']]) {
+    for (const id of ['fox', 'silver', 'chisato', 'mamapapa', 'rent', 'sv1', 'sv3']) assert.equal(await page.locator('.pl-dialog [data-place=info-' + id + ']').count(), 1);
+    for (const [id, phone, label] of [['chisato', '079-667-8029', 'ちさと山荘'], ['mamapapa', '079-667-8243', 'ママス＆パパス'], ['rent', '079-667-8028', 'ロッジ鉢']]) {
       await place('info-' + id);
       assert.equal(await page.locator('.pl-dialog a[href^="tel:"]').getAttribute('href'), 'tel:' + phone);
+      if (id === 'rent') assert.equal(await page.locator('.pl-dialog a[href="https://tohachi.jp/rental"]').count(), 1);
       await place('map-' + id);
       const pin = '.pl-pin.pl-food:first-child[data-place="info-' + id + '"]';
       await visible(pin);
       assert.equal(await page.innerText(pin), label);
-      assert.equal(await page.locator('.pl-pin.pl-spot').count(), id === 'chisato' ? 1 : 0);
-      assert.equal(await page.locator('.pl-bar [aria-pressed=true]').getAttribute('data-place'), id === 'chisato' ? 'look-snow' : 'look-photo');
+      assert.equal(await page.locator('.pl-pin.pl-spot').count(), 1);
+      assert.equal(await page.locator('.pl-bar [aria-pressed=true]').getAttribute('data-place'), 'look-snow');
       await tap('.pl-bar [data-place=list]');
     }
-    await place('close');
+    await place('cat-all');
+    assert.equal(await page.locator('.pl-dialog .pl-rent[data-place=info-rent]').count(), 1);
+    await place('info-rent');
+    assert.equal(await page.locator('.pl-dialog a[href^="tel:"]').getAttribute('href'), 'tel:079-667-8028');
+    await place('cat-all');
+    await place('info-arc');
+    await place('map-arc');
+    await visible('.pl-pin.pl-spot:first-child[data-place=info-arc]');
+    assert.equal(await page.innerText('.pl-pin.pl-spot'), 'アルカンシェール');
+    assert.deepEqual(await page.evaluate(() => [[779.91, 349.55], [759.46, 359.97], [739.25, 388.8]].map(q => tohachiPlaces.nearest(q).id)), ['mamapapa', 'arc', 'rent']);
+    for (const [width, height] of [[800, 390], [640, 320]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const tag = document.querySelector('.pl-pin.pl-spot').getBoundingClientRect();
+        const buttons = document.querySelector('.map-locate').getBoundingClientRect();
+        return tag.width && tag.left > buttons.right && tag.top > 0 && tag.bottom < innerHeight;
+      });
+    }
     await tap('.pl-bar [data-place=off]');
+    await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(origin + '/tohachi/?dbg3d&meals#food', { waitUntil: 'domcontentloaded' });
     await visible('.pl-dialog[open] [data-place=cat-food][aria-pressed=true]');
     assert.deepEqual(await page.locator('.pl-group-list h3').allTextContents(), ['東鉢の食事処', 'スカイバレイの食事処']);
