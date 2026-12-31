@@ -5867,7 +5867,7 @@ void main(){ float b=vD.x*.5, s=0.;
     const hd=Math.atan2(f.x,f.z); if(skHd!=null){ const dh=Math.atan2(Math.sin(hd-skHd),Math.cos(hd-skHd)); skTurn+=(Math.max(-1.2,Math.min(1.2,dh/Math.max(dt,.001)))-skTurn)*(1-Math.exp(-dt*4)); } skHd=hd; }
 
   // カメラ
-  let tw=null, intro=false, flyEnd=0; const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, v3=new THREE.Vector3();
+  const homeC=new THREE.Vector3(1e9,0,0); /* 全体の ながめの カメラの 場所 */ let tw=null, intro=false, flyEnd=0; const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, v3=new THREE.Vector3();
   function flyTo(target,dist,az,pol,ms=1100){ controls.stop();
     const end=new THREE.Vector3(target.x+dist*Math.sin(pol)*Math.cos(az), target.y+dist*Math.cos(pol), target.z+dist*Math.sin(pol)*Math.sin(az));
     if(reduce||ms===0){ intro=false; camera.position.copy(end); controls.target.copy(target); controls.clamp(); controls.update(); tw=null; needDraw=true; return; }
@@ -5903,14 +5903,16 @@ void main(){ float b=vD.x*.5, s=0.;
   // 全体の ながめ。v862：利用者の 画面の 角度に 合わせた（リフトの 端 13か所から 逆算）。山頂から ふもとまで 縦に 入る 所から、細長い 枠では スカイバレイの 乗り場まで 横に 入る 所まで 下がる。
   //  きょりを かえたら index.html の posterFit と はじめの 絵（img/start3d.webp・start3dv.webp）も そろえる
   const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
-  function home(ms){ follow=false; const D=homeD(camera.aspect); flyTo(aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol),D,HV.az,HV.pol,ms); }
+  function home(ms){ follow=false; const D=homeD(camera.aspect), t=aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol); homeC.setFromSphericalCoords(D,HV.pol,Math.PI/2-HV.az).add(t); flyTo(t,D,HV.az,HV.pol,ms); if(!tw) homeC.copy(camera.position); }
 
-  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（5秒 以内）。v863：アーティファクトの 中では、見て たしかめられる ように ページを 開くたびに 1回。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
+  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（5秒 以内）。v864：アーティファクトの 中では 地図を 開く たび。見た目・日ざしの 向き・山の 明るさを かえて いても 出る（前は、はじめの 絵が 出ない ときの 別の 動き introPose と ぶつかって、いちども 出なかった）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
   //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がって、一気に 遠くへ 離れ、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望）。a・b＝山頂に 着く 時・いちばん 離れる 時（秒）
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
-  const FLY={fade:.14,s:4.6,a:2.9,b:3.9,far:1.3,via:[645,215]}; let fly=null; const homeC=new THREE.Vector3(1e9,0,0);
-  function flyOK(){ return running&&!warming&&!reduce&&(inPreview||!store.get("flyIn",0))&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&camera.position.distanceTo(homeC)<5&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
-  function flyIn(){ if(!flyOK()) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone"); store.set("flyIn",1);
+  const FLY={fade:.14,s:4.6,a:2.9,b:3.9,far:1.3,via:[645,215]}; let fly=null, flyRe=false;
+  // アーティファクトでは 地図を 開く たび（枠を 使わずに 開く アプリも ある ので window.claude でも 見分ける。動きを へらす 設定でも 出す）。公開ページは 1人 1回
+  const flyArt=()=>inPreview||!!(window.claude&&typeof window.claude.use==="function"), flyWant=()=>flyArt()||(!reduce&&!store.get("flyIn",0));
+  function flyCan(){ return running&&!warming&&flyWant()&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
+  function flyIn(){ if(!flyCan()||camera.position.distanceTo(homeC)>5) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone"); store.set("flyIn",1);
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,h,up)=>{ const p=P3(x,y,0); p.y=h.y+up; return p; }, pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
     const l4=P3(792.5,350,0), top=P3(426.5,220.25,0), q=at(650.2,284.6,l4,-4), p=at(847.2,402.1,l4,106).sub(q).multiplyScalar(1+.6*Math.max(0,.736/camera.aspect-1)).add(q); // 細長い 画面では 少し 下がって 3本を 入れる
@@ -12004,8 +12006,9 @@ void main(){ float b=vD.x*.5, s=0.;
   if(PAGE.ENV3D.trees){ treeArr=PAGE.ENV3D.trees.t.slice(); treesUpd(); eraseLoad(PAGE.ENV3D.trees,afAll); }
   yield; yield*forestSteps(); yield; if(PAGE.ENV3D.snow) loadMask(PAGE.ENV3D.snow.png); if(PAGE.ENV3D.powder) pwUload(PAGE.ENV3D.powder.png);
   for(const el of document.querySelectorAll(".snow-light,.snow-sun,.snow-detail,.snow-camera"))el.onchange=setMountain;
-  built=true; syncMountain();theme(); resize(); home(0); if(!PAGE.posterOn) introPose(); preShade(); setTimeout(seenGo,8000); // 地図を 開かない まま（ほかの 画面へ 行った）でも、山は 作って おく
-  return { ready:outerReady, first:Promise.all(firstP), bd:()=>bdOn, sharp:finish, warm, start(){ if(running) return; resting=false; resize(); if(!shown){ shown=true; bdKey=""; if(!intro){ home(0); homeC.copy(camera.position); } } running=true; if(!FR.on&&!PAGE.selected)hintShow(5500); needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } } }, stop(){ running=false; flyStop(0); SND.stop(); if(RPV.on) rpvCancel(true); },
+  built=true; syncMountain();theme(); resize(); home(0); if(!PAGE.posterOn&&!flyWant()) introPose(); preShade(); setTimeout(seenGo,8000); // 地図を 開かない まま（ほかの 画面へ 行った）でも、山は 作って おく
+  return { ready:outerReady, first:Promise.all(firstP), bd:()=>bdOn, sharp:finish, warm, flyNext(){ flyRe=shown; }, start(){ if(running) return; const re=shown&&sharpOn; resting=false; resize(); if(!shown){ shown=true; bdKey=""; if(!intro) home(0); } running=true; if(!FR.on&&!PAGE.selected)hintShow(5500); needDraw=true; last=performance.now(); requestAnimationFrame(loop); { const n=store.get("hint3d",0)|0; if(n<3){ store.set("hint3d",n+1); hintShow(6000); } }
+    if(re&&flyCan()){ if(flyRe) home(0); flyIn(); } flyRe=false; /* もう いちど 開いた とき：「3Dマップを見る」からは 全体に もどして、下の ボタンからは 全体の ままの ときだけ */ }, stop(){ running=false; flyStop(0); SND.stop(); if(RPV.on) rpvCancel(true); },
     select, unselect, areaView, trace:()=>xpSet(!xp.on), pov:povGo, watch:watchGo, freeRun(k,{view,board,hideGuide}={}){
       if(!k) return frPkOpen();
       // 試走リンクでガイドを消しても、保存してあるルート表示の設定は維持する。
