@@ -1321,10 +1321,12 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     if(!any)return;
     // v842：坂の 向きは、描いた 地面の 向き（三角形の 角の 向きを あいだで なめらかに つないだ もの）に、雪の 深さの ちがいの ぶんだけを 足す。
     //  前は 点の 前後・左右の 高さの 差で 決めて いたので、三角形 1まいごとに 明るさが かわり、つなぎ目が 折り目の 筋に 見えた
+    // ふちの 下部は 圧雪と 同じ 坂の 向きで 光を 受ける。高さは そのまま。
+    const depth=pwDepth.value;
     for(let j=1;j<w-1;j++)for(let i=1;i<w-1;i++){
-      const b=(j*w+i)*6;
-      B[b+3]+=(B[b-6]-B[b+6])/(A[i+1]-A[i-1]);
-      B[b+4]+=(B[b-w*6]-B[b+w*6])/(A[j+1]-A[j-1]);
+      const b=(j*w+i)*6, tilt=sst(.32*depth,.96*depth,R[b]);
+      B[b+3]+=tilt*(B[b-6]-B[b+6])/(A[i+1]-A[i-1]);
+      B[b+4]+=tilt*(B[b-w*6]-B[b+w*6])/(A[j+1]-A[j-1]);
     }
     const feet=pwFoot(S,R,B,A,w),F=S.foot;
     const {position,layer,lit,normal}=S.mesh.geometry.attributes,P=position.array,Q=normal.array,Y=layer.array,L=lit.array;
@@ -1559,6 +1561,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       float groom=smoothstep(.025,.94,pst);
       pst=groom;
       snow=mix(snow,vec3(.874,.913,.981),groom);
+      vec3 groomBase=snow*(1.+.032*groom); // 新雪を 重ねる 前の 圧雪の 色
       open=max(open,hyo*(1.-sea)*(.92-.21*lcF));
       pst*=1.-fresh;
       snow*=1.+.032*pst;
@@ -1579,9 +1582,10 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       // 新雪を のぞいた 所（集落・駅・建物の まわり）は ふみかためた 雪で おおう。写真の 地面は 出さない（新雪の 所は 前と 同じ）
       if(pwDepth>0.) open=max(open,(1.-sea)*max(.82*freshReach,1.-smoothstep(160.,650.,dist)));
       float shade=smoothstep(.02,.48,dot(vNxz,uAway));
-      snow*=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
+      vec3 groundTint=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
       // 木の影の青みと圧雪の縁。コース外の吹きだまりへ連続的につなぐ。
-      snow*=mix(vec3(1.),vec3(.70,.83,1.),.58*tShd);
+      groundTint*=mix(vec3(1.),vec3(.70,.83,1.),.58*tShd);
+      snow*=groundTint;
       snow*=1.-.13*pst*(1.-groom)*4.;
 
       float reliefEnd=(uDetail>1.5?410.:(uDetail>.5?245.:140.))*uReliefBudget;
@@ -1692,10 +1696,12 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             toe*=1.-.95*hidden;
             face*=1.-.9*hidden;
             lip*=1.-.55*hidden;
-            // 圧雪面からの 照り返しで、根元の 細い 影を 残しながら 側面の 青みを 抑える。
-            float occlusion=depthGain*(.345*toe+.16*bankShade+face*(.185+.085*sunIn*back+.22*drift));
+            // 下部には 同じ 斜面の 圧雪の 色と 木陰を 使い、上端へ 向かって 新雪の 白に 戻す。
+            float lowerBank=smoothstep(-.055,.01,s)*(1.-smoothstep(.46,.82,rise));
+            snow=mix(snow,groomBase*groundTint,on*lowerBank);
+            float occlusion=depthGain*(.067*toe+.15*bankShade+face*(.018+.023*sunIn*back+.052*drift));
             float scatter=dot((crumb.rg-.5)*.17+(lumps.rg-.5)*.155,dir+.45*uBankSun.xy)*closeUp;
-            float light=depthGain*(.164*lip+(face+.45*toe+.37*lip)*(scatter+folds*.31));
+            float light=depthGain*(.164*lip+(.64*face+.28*toe+.37*lip)*(scatter+folds*.31));
             // 雪が くずれた 根元に 大小の かたまり。遠くの 細かい 粒から ぼかして 省く。
             float pile=smoothstep(-.30-1.64*D,-.06,d)*(1.-smoothstep(.07,.68,rise))*(1.-hidden)*(1.-smoothstep(12.,24.,dist));
             if(pile>.025){
