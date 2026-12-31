@@ -1321,10 +1321,12 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     if(!any)return;
     // v842：坂の 向きは、描いた 地面の 向き（三角形の 角の 向きを あいだで なめらかに つないだ もの）に、雪の 深さの ちがいの ぶんだけを 足す。
     //  前は 点の 前後・左右の 高さの 差で 決めて いたので、三角形 1まいごとに 明るさが かわり、つなぎ目が 折り目の 筋に 見えた
+    // ふちの 下部は 圧雪と 同じ 坂の 向きで 光を 受ける。高さは そのまま。
+    const depth=pwDepth.value;
     for(let j=1;j<w-1;j++)for(let i=1;i<w-1;i++){
-      const b=(j*w+i)*6;
-      B[b+3]+=(B[b-6]-B[b+6])/(A[i+1]-A[i-1]);
-      B[b+4]+=(B[b-w*6]-B[b+w*6])/(A[j+1]-A[j-1]);
+      const b=(j*w+i)*6, tilt=sst(.32*depth,.96*depth,R[b]);
+      B[b+3]+=tilt*(B[b-6]-B[b+6])/(A[i+1]-A[i-1]);
+      B[b+4]+=tilt*(B[b-w*6]-B[b+w*6])/(A[j+1]-A[j-1]);
     }
     const feet=pwFoot(S,R,B,A,w),F=S.foot;
     const {position,layer,lit,normal}=S.mesh.geometry.attributes,P=position.array,Q=normal.array,Y=layer.array,L=lit.array;
@@ -1495,7 +1497,33 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform sampler2D uSunSh;\nuniform vec4 uSunBox;\nuniform vec2 uSunN;\nuniform float uSunW;\nfloat sunLx(float b,vec2 p){ if(uSunW>.5) return b; vec2 g=(p-uSunBox.xy)*uSunBox.z; if(g.x<0.||g.y<0.||g.x>uSunN.x-1.||g.y>uSunN.y-1.) return 1.; return texture2D(uSunSh,(g+.5)/uSunN).r; }\nuniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vLit.x=sunLx(lit.x,transformed.xz); vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\nvec4 snowClod(vec2 p,float many){ vec2 c=floor(p), to=uBankSun.xy; vec4 o=vec4(0.); float top=0.; for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){ vec2 g=c+vec2(float(i),float(j)); if(sgH2(g+3.1)>many) continue; vec2 e=p-g-.2-.6*vec2(sgH2(g+11.7),sgH2(g+23.9)); float R=.16+.24*sgH2(g+5.3), h=1.-dot(e,e)/(R*R); if(h>top){ top=h; o.xy=-.95*e/R; o.w=smoothstep(0.,.25,h); } vec2 u=e+to*R*.6; float k=1.-dot(u,u)/(R*R*1.05); if(h<=0.) o.z=max(o.z,smoothstep(0.,.45,k)); } if(top>0.) o.z=0.; return o; }\nfloat sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
+    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n" + `
+    // こぼれた 雪。近い 4隅だけを 調べ、位置と 大きさを 地面に 固定する。
+    // xy＝粒の 外向き、z＝日が 当たらない 側に 落ちる 影、w＝粒の 見える 割合。
+    vec4 snowClod(vec2 p,float many,float pixel){
+      vec4 outp=vec4(0.);
+      vec2 sun=uBankSun.xy*clamp(.55*uBankSun.z,.24,.86);
+      for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+        vec2 g=floor(p)+vec2(float(i),float(j));
+        float keep=smoothstep(-.12,.12,many-sgH2(g+3.1));
+        if(keep<=0.)continue;
+        vec2 e=p-g-.40*(vec2(sgH2(g+11.7),sgH2(g+23.9))-.5);
+        float size=.145+.215*sgH2(g+5.3);
+        vec2 n=e/size;
+        float aa=clamp(pixel/size,.14,.95);
+        float cap=keep*smoothstep(-aa,aa,1.-dot(n,n));
+        if(cap>outp.w){outp.xy=n;outp.w=cap;}
+        vec2 sh=n+sun;
+        outp.z=max(outp.z,keep*smoothstep(-aa,.65+aa,1.05-dot(sh,sh)));
+      }
+      outp.z*=1.-outp.w;
+      return outp;
+    }
+    float clodLight(vec4 c,float sunIn){
+      float side=dot(c.xy,uBankSun.xy);
+      return c.w*(.021+(.09+.185*sunIn)*side-.118*dot(c.xy,c.xy));
+    }
+    ` + "float sgN2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(sgH2(i),sgH2(i+vec2(1,0)),f.x),mix(sgH2(i+vec2(0,1)),sgH2(i+vec2(1,1)),f.x),f.y); }\n"+sh.fragmentShader
       .replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=mix(vLit.x,.66+.34*vLit.x,uSnow*uHyoSun)*(1.-(.86-.24*uHyoSun)*tShd)*mix(vec3(1.),uSnowLit.rgb*(.82+.18*sky),snowAmt);"))
       .replace("#include <lights_fragment_end>","#if defined( RE_IndirectDiffuse )\n irradiance*=mix(vec3(mix(.3,1.,vLit.y)),uSnowLit.w*(.72+.5*sky)*mix(vec3(.90,.98,1.12),vec3(1.),sky),snowAmt);\n#endif\n#include <lights_fragment_end>")
       .replace("#include <tonemapping_fragment>","{ vec3 c=gl_FragColor.rgb; float m=max(max(c.r,c.g),c.b); if(m>.78){ gl_FragColor.rgb=c*((.78+.22*(1.-exp(-(m-.78)/.22)))/m); } float k=detailLight*snowAmt; gl_FragColor.rgb*=1.+clamp(k,-.56,.45)*vec3(.94,.85,.68); }")
@@ -1533,6 +1561,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       float groom=smoothstep(.025,.94,pst);
       pst=groom;
       snow=mix(snow,vec3(.874,.913,.981),groom);
+      vec3 groomBase=snow*(1.+.032*groom); // 新雪を 重ねる 前の 圧雪の 色
       open=max(open,hyo*(1.-sea)*(.92-.21*lcF));
       pst*=1.-fresh;
       snow*=1.+.032*pst;
@@ -1553,9 +1582,10 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       // 新雪を のぞいた 所（集落・駅・建物の まわり）は ふみかためた 雪で おおう。写真の 地面は 出さない（新雪の 所は 前と 同じ）
       if(pwDepth>0.) open=max(open,(1.-sea)*max(.82*freshReach,1.-smoothstep(160.,650.,dist)));
       float shade=smoothstep(.02,.48,dot(vNxz,uAway));
-      snow*=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
+      vec3 groundTint=mix(vec3(1.),vec3(.82,.89,.99),shade*(1.-.56*uHyoSun));
       // 木の影の青みと圧雪の縁。コース外の吹きだまりへ連続的につなぐ。
-      snow*=mix(vec3(1.),vec3(.70,.83,1.),.58*tShd);
+      groundTint*=mix(vec3(1.),vec3(.70,.83,1.),.58*tShd);
+      snow*=groundTint;
       snow*=1.-.13*pst*(1.-groom)*4.;
 
       float reliefEnd=(uDetail>1.5?410.:(uDetail>.5?245.:140.))*uReliefBudget;
@@ -1648,7 +1678,8 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             float sunIn=uBankSun.w*clamp(vLit.x*(1.-tShd),0.,1.), back=dot(dir,uBankSun.xy);
             // 根元の 接地影と、圧雪面に 落ちる 日影。雪が 深いほど 長く、外ほど ぼかす。
             float toe=(1.-smoothstep(.06,.28,h))*smoothstep(-.07-.18*D-.32*px,.018,s+.48*drift);
-            float reach=D*max(0.,back)*uBankSun.z;
+            // 丸い ふちを こえて 圧雪まで 届く 日影だけ。カメラを 動かしても 位置は 変えない。
+            float reach=max(0.,D*back*uBankSun.z-.68*width);
             float bankShade=sunIn*smoothstep(0.,.28,reach)*smoothstep(-reach-.12-px,-.35*reach,d)*(1.-smoothstep(.08,.67,h));
             // 側面は 下ほど 空の 光が 減る。上端は 光を 拾って 丸く 白く なり、上面に なじむ。
             vec4 lumps=texture2D(uRelief,(vWxz+dir*D*h)*1.23);
@@ -1656,19 +1687,39 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             float rise=clamp(h+(drift+folds)*3.2*h*(1.-h),0.,1.);
             float face=smoothstep(.025,.23,rise)*(1.-smoothstep(.53,.88,rise));
             float lip=smoothstep(.59,.87,rise)*(1.-smoothstep(.68*width,1.32*width+.24,d));
-            // 圧雪面からの 照り返しで、根元の 細い 影を 残しながら 側面の 青みを 抑える。
-            float occlusion=depthGain*(.345*toe+.16*bankShade+face*(.185+.057*sunIn*back+.22*drift));
+            // 新雪が 手前なら、視線が ふちを 横切る 間に 上がる 高さと 積雪を 比べる。
+            // 低い 目線ほど 根元と 断面が 隠れる。真上や 圧雪がわからは そのまま。
+            vec3 eye=vViewPosition*mat3(viewMatrix);
+            float across=dot(eye.xz,dir);
+            float above=max(0.,eye.y*vNy+dot(eye.xz,vNxz));
+            float hidden=smoothstep(0.,width*above+.015*dist+.001,D*across*vNy);
+            toe*=1.-.95*hidden;
+            face*=1.-.9*hidden;
+            lip*=1.-.55*hidden;
+            // 下部には 同じ 斜面の 圧雪の 色と 木陰を 使い、上端へ 向かって 新雪の 白に 戻す。
+            float lowerBank=smoothstep(-.055,.01,s)*(1.-smoothstep(.46,.82,rise));
+            snow=mix(snow,groomBase*groundTint,on*lowerBank);
+            float occlusion=depthGain*(.067*toe+.15*bankShade+face*(.018+.023*sunIn*back+.052*drift));
             float scatter=dot((crumb.rg-.5)*.17+(lumps.rg-.5)*.155,dir+.45*uBankSun.xy)*closeUp;
-            float light=depthGain*(.164*lip+(face+.45*toe+.37*lip)*(scatter+folds*.31));
-            #ifndef POWDER_SURFACE
-              // 圧雪面の 根元だけに 小さな 雪の かけら。遠くの 白い 点滅を 防ぐ。
-              float pile=smoothstep(-.1-D,-.025,d)*(1.-smoothstep(0.,.11,d))*(1.-smoothstep(9.,22.,dist));
-              if(pile>.04){
-                vec4 clod=snowClod((vWxz+(crumb.rg-.5)*.04)/.185,pile*.56);
-                occlusion+=pile*(.17*clod.z-.11*clod.w);
-                light+=pile*clod.w*(.025+.20*dot(clod.xy,-uBankSun.xy));
+            float light=depthGain*(.164*lip+(.64*face+.28*toe+.37*lip)*(scatter+folds*.31));
+            // 雪が くずれた 根元に 大小の かたまり。遠くの 細かい 粒から ぼかして 省く。
+            float pile=smoothstep(-.30-1.64*D,-.06,d)*(1.-smoothstep(.07,.68,rise))*(1.-hidden)*(1.-smoothstep(12.,24.,dist));
+            if(pile>.025){
+              vec2 q=vWxz+.072*(crumb.rg-.5)+.033*(lumps.rg-.5);
+              float many=clamp(.47+.36*pile+1.03*(crumb.b-.5),.12,.95);
+              vec4 clod=snowClod(q/.218,many,px/.218);
+              float relief=clodLight(clod,sunIn);
+              float fine=(1.-smoothstep(8.,17.,dist))*(1.-smoothstep(.04,.14,px));
+              if(fine>.02){
+                vec4 bits=snowClod(q/.108+3.7,many,px/.108);
+                float part=fine*(1.-clod.w);
+                relief+=part*clodLight(bits,sunIn);
+                clod.z=max(clod.z,.8*part*bits.z);
+                clod.w+=part*bits.w;
               }
-            #endif
+              occlusion+=pile*((.115+.18*sunIn)*clod.z-.052*clod.w);
+              light+=pile*relief;
+            }
             snow*=1.+on*(.48*light-vec3(.48,.46,.43)*occlusion);
             detailLight+=on*(light-.58*occlusion);
           }
