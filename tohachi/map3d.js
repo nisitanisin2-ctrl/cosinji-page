@@ -1473,6 +1473,27 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
     t.needsUpdate=true;return {value:t};
   })();
+  // こぼれた 雪の かたまりの 模様（2.2m 四方・くり返し）。大きさは 小さい ものほど 多く、大きい ものの まわりに かけらが 集まる。
+  // 形は 割れた 雪の ような 角の とれた 多角形で、上の 面も かたむく。赤緑＝面の 向き、青＝高さ、透明度＝出やすさの 順番（小さいほど 先に 出る）。
+  yield; const snowClods=(()=>{
+    const n=256, T=220, cm=n/T, H=new Float32Array(n*n), R=new Float32Array(n*n).fill(.5), D=new Float32Array(n*n).fill(99), data=new Uint8Array(n*n*4), big=[];
+    let seed=20117; const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296), bell=()=>rand()+rand()+rand()-1.5;
+    for(let k=0;k<1700;k++){
+      const r=k<2?4.4+.9*rand():k<36?2.5+1.6*rand()*rand():Math.min(3.4,1.45*Math.pow(1-.97*rand(),-.36)), q=k>=36&&rand()<.55?big[Math.floor(rand()*big.length)]:null; // 半径 cm
+      const a0=rand()*6.283, far=q&&q[2]*(.8+2.6*rand()*rand()+.5*rand())+r, x0=q?q[0]+Math.cos(a0)*far+bell()*2:rand()*T, y0=q?q[1]+Math.sin(a0)*far+bell()*2:rand()*T, m=5+Math.floor(rand()*3), E=[], st=.72+.5*rand(), sa=rand()*3.142, tx=bell()*.32, ty=bell()*.32, top=r*(.55+.4*rand()), id=q?Math.min(.98,q[3]+.03+.4*rand()*(1-q[3])):r>3.6?.35+.6*rand():.02+.93*rand();
+      if(k<120&&r>1.6) big.push([x0,y0,r,id]);
+      for(let i=0;i<m;i++){ const a=a0+(i+.62*(rand()-.5))*6.283/m; E.push([Math.cos(a),Math.sin(a),r*(.62+.42*rand())*(1+(st-1)*Math.abs(Math.cos(a-sa))),.75+1.15*rand()]); }
+      const near=Math.max(3,r*.8), far2=r*1.25+near, w=Math.ceil(far2*cm), cx=Math.round(x0*cm), cy=Math.round(y0*cm);
+      for(let j=-w;j<=w;j++) for(let i=-w;i<=w;i++){
+        const x=(cx+i)/cm-x0, y=(cy+j)/cm-y0; if(x*x+y*y>far2*far2) continue; let e=1e9, out=-1e9; for(const [ex,ey,ed,sl] of E){ const g=ed-x*ex-y*ey; if(-g>out) out=-g; const v=g*sl; e=e>v?(e-v>r*.3?v:v-(r*.3-e+v)*(r*.3-e+v)/(r*1.2)):(v-e>r*.3?e:e-(r*.3-v+e)*(r*.3-v+e)/(r*1.2)); }
+        const c=((cy+j)%n+n)%n*n+((cx+i)%n+n)%n; if(out>near) continue;
+        const t=top+x*tx+y*ty, h=out>0?0:Math.max(0,t*(1-Math.exp(-1.5*e/Math.max(.3*r,t)))); if(h>H[c]||(!H[c]&&out<D[c])){ if(h>H[c]) H[c]=h; D[c]=out; R[c]=id; }
+      }
+    }
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const i=y*n+x, a=y*n+(x+1)%n, b=y*n+(x+n-1)%n, c=(y+1)%n*n+x, d=(y+n-1)%n*n+x, g=cm*.5*105;
+      data[i*4]=Math.max(0,Math.min(255,128-(H[a]-H[b])*g)); data[i*4+1]=Math.max(0,Math.min(255,128-(H[c]-H[d])*g)); data[i*4+2]=Math.min(255,H[i]*255/6); data[i*4+3]=R[i]*255; }
+    const t=new THREE.DataTexture(data,n,n); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.generateMipmaps=true; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.anisotropy=3; t.needsUpdate=true; return {value:t};
+  })();
   const hyoSun={value:1}, snowLit={value:new THREE.Vector4(1.3,1.36,1.5,.6)}; // snowLit：雪に あたる 日の 強さ（赤・緑・青）と、空からの 光の 強さ
   // v762：南南西 以外の 日の 向きでは、山の 影（前もって 焼いた 赤）の かわりに、高さの 表から その場で 計算した 影を 使う
   const sunShU={uSunSh:{value:new THREE.DataTexture(new Uint8Array([255,255]),1,1,THREE.RGFormat)},uSunBox:{value:new THREE.Vector4(0,0,1,0)},uSunN:{value:new THREE.Vector2(1,1)},uSunW:{value:1},uAway:{value:new THREE.Vector2(.8,-.6)}};
@@ -1493,31 +1514,23 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     // 氷ノ山周辺に限り、日中の直射光を高い角度から入れて北斜面を照らす。
     sh.uniforms.uHyoSun=hyoSun; sh.uniforms.uSnowLit=snowLit; Object.assign(sh.uniforms,sunShU);
 
-    sh.uniforms.uRelief=snowRelief;
+    sh.uniforms.uRelief=snowRelief; sh.uniforms.uClods=snowClods;
     sh.uniforms.uReliefBudget=reliefBudget;sh.uniforms.uDetail=snowDetail;sh.uniforms.uPwM={value:M};sh.uniforms.uPwOrigin={value:new THREE.Vector2(W2,H2)};sh.uniforms.pwMap={value:pwTex};sh.uniforms.pwDepth=pwDepth;sh.uniforms.uPwShow=pwShow; Object.assign(sh.uniforms,this.userData.U);
     sh.vertexShader="uniform sampler2D uSunSh;\nuniform vec4 uSunBox;\nuniform vec2 uSunN;\nuniform float uSunW;\nfloat sunLx(float b,vec2 p){ if(uSunW>.5) return b; vec2 g=(p-uSunBox.xy)*uSunBox.z; if(g.x<0.||g.y<0.||g.x>uSunN.x-1.||g.y>uSunN.y-1.) return 1.; return texture2D(uSunSh,(g+.5)/uSunN).r; }\nuniform float uEX;\nuniform float uHmin;\nuniform vec4 uPar;\nattribute vec2 lit;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\n"+sh.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\n vLit=lit; vLit.x=sunLx(lit.x,transformed.xz); vHm=transformed.y/uEX+uHmin; vNy=objectNormal.y; vNxz=objectNormal.xz; vWxz=transformed.xz; vPar=vec2((transformed.x-uPar.x)/uPar.z,1.0-(transformed.z-uPar.y)/uPar.w);");
-    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n" + `
-    // こぼれた 雪。近い 4隅だけを 調べ、位置と 大きさを 地面に 固定する。
-    // xy＝粒の 外向き、z＝日が 当たらない 側に 落ちる 影、w＝粒の 見える 割合。
-    vec4 snowClod(vec2 p,float many,float pixel){
-      vec4 outp=vec4(0.);
-      vec2 sun=uBankSun.xy*clamp(.55*uBankSun.z,.24,.86);
-      for(int j=0;j<2;j++)for(int i=0;i<2;i++){
-        vec2 g=floor(p)+vec2(float(i),float(j));
-        float keep=smoothstep(-.12,.12,many-sgH2(g+3.1));
-        if(keep<=0.)continue;
-        vec2 e=p-g-.40*(vec2(sgH2(g+11.7),sgH2(g+23.9))-.5);
-        float size=.145+.215*sgH2(g+5.3);
-        vec2 n=e/size;
-        float aa=clamp(pixel/size,.14,.95);
-        float cap=keep*smoothstep(-aa,aa,1.-dot(n,n));
-        if(cap>outp.w){outp.xy=n;outp.w=cap;}
-        vec2 sh=n+sun;
-        outp.z=max(outp.z,keep*smoothstep(-aa,.65+aa,1.05-dot(sh,sh)));
-      }
-      outp.z*=1.-outp.w;
-      return outp;
+    sh.uniforms.uBankSun=bankSun;sh.uniforms.uTF=tfU;sh.uniforms.uCan=canU;sh.fragmentShader="uniform float uTF;uniform sampler2D uCan;uniform sampler2D uClods;uniform vec4 uBankSun;uniform vec4 uSnowLit;uniform vec2 uAway;uniform float uHyoSun;uniform sampler2D uRelief;uniform float uDetail;uniform float uReliefBudget;uniform vec2 uPwOrigin;uniform float uPwM;uniform sampler2D pwMap; uniform float pwDepth; uniform float uPwShow; uniform float uSnow;\nuniform vec4 uOwn;\nuniform vec4 uFad;\nuniform float uBlend;\nuniform sampler2D uParTex;\nuniform float uParOn;\nuniform sampler2D uMask;\nuniform float uMaskOn;\nuniform vec2 uMsz;\nuniform sampler2D uLand;\nuniform float uLandOn;\nuniform vec2 uLmap;\nuniform sampler2D uTSh;\nuniform float uTShOn;\nuniform sampler2D uPiste;\nuniform float uPisteOn;\nvarying vec2 vLit;\nvarying float vHm;\nvarying float vNy;\nvarying vec2 vWxz;\nvarying vec2 vPar;\nvarying vec2 vNxz;\nfloat sgH2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }\n" + `
+    // こぼれた 雪。模様（snowClods）を 地面に 固定して 読む。many が 多い 所ほど たくさん 出る。
+    // xy＝面の 向き、z＝日が 当たらない 側に 落ちる 影、w＝粒の 見える 割合。size＝模様の 大きさの 倍率。
+    vec4 snowClod(vec2 p,float many,vec2 ax,vec2 ay,float size){
+      float k=1./(2.2*size);
+      vec2 q=p*k, sun=uBankSun.xy*.01*k*max(.45,uBankSun.z); // 高さ 1cm あたりの 影の 長さ
+      ax*=.6*k; ay*=.6*k;
+      float lod=max(0.,log2(180.*(length(ax)+length(ay)))); // 影は ぼけて よいので 軽い 読み方
+      vec4 a=textureGrad(uClods,q,ax,ay), b=textureLod(uClods,q+sun*.9*size,lod);
+      float cover=smoothstep(.02,.11,a.b)*smoothstep(-.07,.07,many-a.a), low=a.b*cover;
+      float sh=smoothstep(-.02,.09,b.b-low-.06)*smoothstep(-.07,.07,many-b.a);
+      if(size>1.){ vec4 c=textureLod(uClods,q+sun*1.9*size,lod+.6); sh=max(sh,.85*smoothstep(-.02,.12,c.b-low-.13)*smoothstep(-.07,.07,many-c.a)); } // 大きい かたまりだけ 長い 影
+      return vec4((a.rg-.502)*2.,sh*(1.-.55*cover),cover);
     }
     float clodLight(vec4 c,float sunIn){
       float side=dot(c.xy,uBankSun.xy);
@@ -1702,23 +1715,29 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
             float occlusion=depthGain*(.067*toe+.15*bankShade+face*(.018+.023*sunIn*back+.052*drift));
             float scatter=dot((crumb.rg-.5)*.17+(lumps.rg-.5)*.155,dir+.45*uBankSun.xy)*closeUp;
             float light=depthGain*(.164*lip+(.64*face+.28*toe+.37*lip)*(scatter+folds*.31));
-            // 雪が くずれた 根元に 大小の かたまり。遠くの 細かい 粒から ぼかして 省く。
-            float pile=smoothstep(-.30-1.64*D,-.06,d)*(1.-smoothstep(.07,.68,rise))*(1.-hidden)*(1.-smoothstep(12.,24.,dist));
-            if(pile>.025){
-              vec2 q=vWxz+.072*(crumb.rg-.5)+.033*(lumps.rg-.5);
-              float many=clamp(.47+.36*pile+1.03*(crumb.b-.5),.12,.95);
-              vec4 clod=snowClod(q/.218,many,px/.218);
+            // 雪が くずれた 根元に 大小の かたまり。たくさん くずれた 所と ほとんど ない 所が あり、下り側へは 遠くまで 転がる。
+            float spill=clamp(.46+1.5*(roll.b-.5)+.95*(crumb.b-.5),0.,1.);
+            float reachOut=(.30+1.64*D)*(.28+1.25*spill)*clamp(1.-1.5*dot(dir,vNxz),.55,1.9);
+            float seen=(1.-smoothstep(.10,.70,rise))*(1.-hidden)*(1.-smoothstep(12.,24.,dist));
+            float pile=smoothstep(-reachOut,-.22*reachOut,d);
+            if(pile>.02&&seen>.02){
+              float many=pile*(.26+1.1*spill);
+              vec2 q=vWxz;
+              vec2 ax=dFdx(vWxz), ay=dFdy(vWxz);
+              vec4 clod=snowClod(q,many,ax,ay,1.4);
               float relief=clodLight(clod,sunIn);
               float fine=(1.-smoothstep(8.,17.,dist))*(1.-smoothstep(.04,.14,px));
               if(fine>.02){
-                vec4 bits=snowClod(q/.108+3.7,many,px/.108);
+                const mat2 turn=mat2(.8,.6,-.6,.8); // 小さい かけら。向きを 変えて くり返しを かくす
+                vec4 bits=snowClod(turn*q+1.7,many,turn*ax,turn*ay,.62);
                 float part=fine*(1.-clod.w);
+                bits.xy=bits.xy*turn;
                 relief+=part*clodLight(bits,sunIn);
                 clod.z=max(clod.z,.8*part*bits.z);
                 clod.w+=part*bits.w;
               }
-              occlusion+=pile*((.115+.18*sunIn)*clod.z-.052*clod.w);
-              light+=pile*relief;
+              occlusion+=seen*((.15+.25*sunIn)*clod.z-.052*clod.w);
+              light+=1.15*seen*relief;
             }
             snow*=1.+on*(.48*light-vec3(.48,.46,.43)*occlusion);
             detailLight+=on*(light-.58*occlusion);
@@ -11164,7 +11183,7 @@ void main(){ float b=vD.x*.5, s=0.;
     kn:(x,z)=>knollAt(x/M+W2,z/M+H2)*EX, // 4号の 盛り上がり（見た目の 高さ）
     gy:(x,z,jp)=>{ const rc=new THREE.Raycaster(new THREE.Vector3(x,hAt(x,z)+60,z),new THREE.Vector3(0,-1,0)), h=rc.intersectObjects(jp?[jumpG]:chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)),!!jp)[0]; return h?h.point.y:null; }, // 描いて いる 雪面（jp：ジャンプ台）の 高さ
     scr:(x,y,up)=>{ const rc=renderer.domElement.getBoundingClientRect(), v=P3(x,y,up||0).project(camera); return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]; }, tsel:()=>tSel&&Object.assign({},tSel,{pos:tPos(tSel)}), fine:()=>edFine.hidden?[]:[...edFine.querySelectorAll("[data-f]")].filter(b=>!b.hidden).map(b=>b.dataset.f), afNear:(x,y)=>{ let b=-1, bd=1e9; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-x)**2+(AF.y[i]-y)**2; if(d<bd){ bd=d; b=i; } } return b<0?null:{i:b,x:AF.x[b],y:AF.y[b],s:AF.s[b]}; }, afGone:i=>AF.gone[i],
-    who:()=>[0,1.75*riderM.scale.y].map(h=>{ const v=riderM.position.clone(); v.y+=h; v.project(camera); return [v.x,v.y]; }), home0:()=>home(0), xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
+    who:()=>[0,1.75*riderM.scale.y].map(h=>{ const v=riderM.position.clone(); v.y+=h; v.project(camera); return [v.x,v.y]; }), home0:()=>home(0), clods:()=>snowClods.value.image, xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
     ed:()=>({snow:snowU.value,look:look3d,edTrees,show3d:show3d(),plantVis:plantIM.visible,bldVis:!!(bldMesh&&bldMesh.visible),jumpVis:jumpG.visible,chunksVis:AF.chunks.filter(c=>c.im.visible).length,ext:EXTon,tf:[tfU.value,TFD,TFW],sharp:extTry&&!sharpL.length&&!sharpN,warm:warmed,xc:XC.map(c=>c.s).join(""),xcDet:XC.filter(c=>c.det).length,xt:XT.n||0,xtB:XT.n?XT.ch.filter(t=>t.im).length:0,xtV:XT.n?XT.ch.filter(t=>t.im&&t.im.visible).length:0,nearN:SGS.reduce((s,S)=>s+S.ims.reduce((t,im)=>t+im.count,0),0),edSnow:$("#edSnow").textContent,a:JSON.parse(JSON.stringify((bldEdit||PAGE.ENV3D.blds||{a:[]}).a||[])),j:JSON.parse(JSON.stringify(parkList())),park:pkCur.map(p=>[p.t,p.zs]),full:PAGE.full3d,help:!$("#edHelp").classList.contains("fade"),afOb:AF.ob?AF.ob.reduce((s,v)=>s+v,0):0,gone:AF.gone?AF.gone.reduce((s,v)=>s+v,0):0,orig:!$("#edOrig").hidden&&$("#edOrig").textContent,on:ed.on,tool:ed.tool,blds:bldCur.length,added:(bldEdit||PAGE.ENV3D.blds||{a:[]}).a.length,del:(bldEdit||PAGE.ENV3D.blds||{d:[]}).d.length,jumps:jmpCur.length,jh:jmpCur.map(j=>+j.h.toFixed(2)),jL:jmpCur.map(j=>j.J.L),trees:treeArr.length/3,dirty:Object.keys(env.dirty).filter(k=>env.dirty[k]).join(","),sel:obj.sel,undo:!$("#edUndo").disabled,n:edObjN.textContent}),
     chairs:id=>{ const o=liftObj[id], out=[]; chairs.forEach(c=>{ if(c.o!==o) return; const s=sOf(c); if(s>3&&s<o.upLen-2&&c.riders.length){ const P=new THREE.Vector3(), T=new THREE.Vector3(); atS(o,s,P,T); out.push({p:P.toArray(),t:T.normalize().toArray(),kinds:c.riders.map(r=>r.kind)}); } }); return out; },
     fixtures:id=>{ const m=trailPosts.getObjectByName(id); return courseObj[id]&&{posts:0,signs:0,...m?.userData,visible:!!m&&m.visible&&trailPosts.visible,points:courseObj[id].sp}; },
