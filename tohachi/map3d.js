@@ -565,9 +565,12 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
   //  （v835 までは 1マス 約7.8m の 絵に 丸を 重ねて いて、ギザギザに なり、自動の 新雪と 圧雪の 境目を またぐと 線が 数m ずれた）
   const PWU={w:485,h:250}, PWSOFT=3; // PWU＝前の 版の 絵の 大きさ、PWSOFT＝境目の やわらかさ（マス）
   const pwAuto=new Uint8Array(pwW*pwH); let pwPV=null, pwPA=null; // ぬって いなければ null
+  // v876：センターB・Cの 圧雪が 広がった 所（地図の x 585〜645・y 225〜262）で、前に 圧雪を ぬった 線の ふちだけが ほそい 新雪（3マス より 細い）で のこるのを 消す
+  const pwThin=k=>{ const x=k%pwW, y=(k-x)/pwW; if(x<1190||x>1310||y<470||y>544) return false; const q=k=>pwPA[k]>127&&pwPV[k]>127;
+    for(let b=-2;b<1;b++) for(let a=-2;a<1;a++){ let all=true; for(let n=0;n<9&&all;n++) all=q(k+(b+(n/3|0))*pwW+a+n%3); if(all) return false; } return true; };
   function pwUserApply(i0,j0,i1,j1){ i0=Math.max(0,i0|0); j0=Math.max(0,j0|0); i1=Math.min(pwW,Math.ceil(i1)); j1=Math.min(pwH,Math.ceil(j1)); if(i1<=i0||j1<=j0) return;
     for(let j=j0;j<j1;j++){ const row=j*pwW; if(!pwPA){ pwField.set(pwAuto.subarray(row+i0,row+i1),row+i0); continue; }
-      for(let k=row+i0,e=row+i1;k<e;k++){ const w=pwPA[k], a=pwAuto[k]; pwField[k]=w===255?pwPV[k]:w?a+(pwPV[k]-a)*w/255+.5|0:a; } } }
+      for(let k=row+i0,e=row+i1;k<e;k++){ const w=pwPA[k], a=pwAuto[k]; if(w&&a<128&&pwPV[k]>127&&pwThin(k)){ pwField[k]=a; continue; } pwField[k]=w===255?pwPV[k]:w?a+(pwPV[k]-a)*w/255+.5|0:a; } } }
   const pwUempty=()=>!pwPA||pwPA.every(v=>!v);
   function pwUshow(){ pwTex.needsUpdate=true; if(pwSheet) pwSheet.x=Infinity; needDraw=true; }
   function pwUapplyAll(){ if(!pwReady) return; pwUserApply(0,0,pwW,pwH); pwUshow(); }
@@ -636,7 +639,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
     ctx.fillStyle="#fff";pistePolys(ctx,2,2);
     // 折り返しや分岐でポリゴンが重なる所を補い、端点にも余白を取る。
     ctx.strokeStyle="#fff";ctx.lineCap="round";ctx.lineJoin="round";
-    for(const {sp,pw} of Object.values(courseObj)){
+    for(const {sp,pw} of groomed()){
       if(!pw)continue;
       for(let i=1;i<sp.length;i++){
         ctx.lineWidth=4*(Math.min(pw.L[i],pw.R[i],pw.L[i-1],pw.R[i-1])+2)/M;
@@ -2748,8 +2751,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   const isTrail=c=>!!c&&(c.lv==="道"||c.id==="sv_gezan"||c.id==="sv_wakaba");
   function laneWidth(id,x,y){
     if(id==="sv_eagle"&&x<516.8) return 8; // 直線部分は幅16mで圧雪
-    if(id==="centerD"&&x>615&&y<312) return y>287?4.6:5.6;
-    if(id==="centerC"&&x<669) return 6.2;
+    if((id==="centerD"||id==="centerC")&&x>615&&y<312) return y>287?4.6:5.6;
+    if(id==="lane4"&&x<669) return 6.2;
     if(id==="champion"&&x>706&&x<729) return 5.5;
     if(id==="beginner"||id==="sv_raku") return 4.8;
     return 0;
@@ -2765,6 +2768,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
       if(w) L[i]=R[i]=w;
     }
     return {L,R}; }
+  // v876：センターB・Cの 線を 公式マップの 道に 動かした あとも、前の 線の 所（1号・4号リフトぞいの 斜面）は 圧雪の まま（雪の 配置と 木は かえない）
+  const LANES={lane1:[545,252.8,589.7,280,612.6,297,628.7,301.9,641.4,302,648.1,304,655.2,305.2,664.3,311.3,667.8,314.2,677.6,325.4,680.4,328.1,690.2,332.9,704.9,341.4,720.6,359.9,724.6,366.4,731.8,371.3],
+    lane4:[616.6,234.8,617.8,238.3,623,242.8,631,249.4,636.8,254.8,642,256.7,650,256.2,661,255.9,670,260.6,681,267.7,692,274,702,280.2,709.7,286.5,720.2,301.2,727.8,312.8,740.6,323.9,745.5,327.2,753.4,329.5,772.3,331.6,782.3,335.8,789.7,340.6,794.7,347.9]};
+  for(const k in LANES){ const a=LANES[k], p=[]; for(let i=0;i<a.length;i+=2) p.push([a[i],a[i+1]]); LANES[k]=p; }
+  let laneL=null; const groomed=()=>[...Object.values(courseObj),...(laneL||(laneL=Object.keys(LANES).map(id=>{ const sp=smooth(LANES[id]); return {sp,pw:pisteOf(sp,{id})}; })))];
   const pAt=(sp,i,o)=>{ const a=sp[Math.max(0,i-1)], b=sp[Math.min(sp.length-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1]; const tl=Math.hypot(tx,ty)||1; return [sp[i][0]-ty/tl*o/M, sp[i][1]+tx/tl*o/M]; }; // 線から 横へ o m（左が －）
   // 帯：ゲレンデの はばで。ふちを 濃く、まん中は うすく、外がわへ ぼかす
   function pisteBand(sp,pw,color){ const n=sp.length, K=6, pos=new Float32Array(n*K*3), col=new Float32Array(n*K*4), ix=[];
@@ -3648,7 +3656,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     [626.85,234.55,8.6,8.6,-0.48,"#7a7f86"],[685.96,145.96,6.5,5,1.47,"#9a5040"],[602.81,127.07,14.2,10,1.571,"#e8e8e4"],[617.75,123.0,6.5,4,0.0,"#6a3b33"],[610.4,122.35,12,5.8,0.0,"#8a8a86"],
     [739.5,377.6,12,9,1.82,"#4a4f55"],[756.0,382.0,12,8,1.69,"#b0473c"],
     [744.132,370.573,6,4.6,-0.56,"#555f69"], // 40：1号側のトイレ（35.386161,134.566904）
-    [779.91,349.55,18.8,11.6,-0.045,"#a34730"]]; // 41：ママス＆パパス。3は既存のアルカンシェールの棟を航空写真に合わせた
+    [779.91,349.55,18.8,11.6,-0.045,"#a34730"], // 41：ママス＆パパス。3は既存のアルカンシェールの棟を航空写真に合わせた
+    [786.7,354.6,9.5,7.5,1.35,"#6d3a30"],[780.7,357.4,30,6.6,0.37,"#8b9095"]]; // 42：レンタルちさと、43：道の 向かいの 屋根つき 駐車場（v877）
   // 27・28：ふもとの 2かいだて・こげ茶の 骨組みの 家（ストリートビューの 写真から。フライングフォックスは エディターで 足した 建物を その 形に）
   //  29〜37（2026年12月の 写真から）：ホワイトピラミッド荘・山荘と うらの 小屋 2つ・フライングフォックスの 南の 電波の 鉄塔・スカイバレイの みどりの 休けい所の 横の 小屋・
   //  白い テントの 倉庫・小さな 物置・灰色の 小屋
@@ -5074,9 +5083,9 @@ void main(){ float b=vD.x*.5, s=0.;
   const forestAt=(x,y)=>{ if(!FOR) return 0; const gx=Math.max(0,Math.min(FW-1.001,x-.5)), gy=Math.max(0,Math.min(FH-1.001,y-.5)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*FW+i;
     return ((FOR[k]*(1-fx)+FOR[k+1]*fx)*(1-fy)+(FOR[k+FW]*(1-fx)+FOR[k+FW+1]*fx)*fy)/255; };
   // コースの上には木を立てない（片がわ m）：core＝線の近くは必ず、outer＝その外も 開けた所に立つ木は のぞく（林のふちは のこす）
-  const clearW=id=>{ const c=course3d(id); if(c&&(c.route||c.lv==="道")) return {core:5,ski:80}; if(id==="sv_wakaba")return {core:8,ski:80}; if(id==="sv_gezan") return {core:6,ski:80}; if(id==="centerB") return {core:10,ski:80}; return {core:7,ski:80}; };
+  const clearW=id=>{ const c=course3d(id); if(c&&(c.route||c.lv==="道")) return {core:5,ski:80}; if(id==="sv_wakaba")return {core:8,ski:80}; if(id==="sv_gezan") return {core:6,ski:80}; if(id==="centerB"||id==="lane1") return {core:10,ski:80}; if(id==="lane4") return {core:5,ski:80}; return {core:7,ski:80}; };
   function clearBand(wide,which){ const c=document.createElement("canvas"); c.width=FW; c.height=FH; const x=c.getContext("2d"); x.strokeStyle="#000"; x.lineCap=x.lineJoin="round";
-    Object.keys(G.courses).forEach(id=>{ const p=G.courses[id]; if(!p||p.length<2) return; x.lineWidth=(wide?26:2*clearW(id)[which||"core"])/M; x.beginPath(); x.moveTo(p[0][0],p[0][1]); for(const q of p) x.lineTo(q[0],q[1]); x.stroke(); });
+    [...Object.keys(G.courses),...Object.keys(LANES)].forEach(id=>{ const p=G.courses[id]||LANES[id]; if(!p||p.length<2) return; x.lineWidth=(wide?26:2*clearW(id)[which||"core"])/M; x.beginPath(); x.moveTo(p[0][0],p[0][1]); for(const q of p) x.lineTo(q[0],q[1]); x.stroke(); });
     x.lineWidth=(which==="ski"?160:22)/M; Object.values(G.lifts).forEach(ab=>{ x.beginPath(); x.moveTo(ab[0][0],ab[0][1]); x.lineTo(ab[1][0],ab[1][1]); x.stroke(); });
     const d=x.getImageData(0,0,FW,FH).data, m=new Uint8Array(FW*FH); for(let i=0;i<FW*FH;i++) m[i]=d[i*4+3]>60?1:0; return m; }
   let openCache=null;
@@ -5150,7 +5159,7 @@ void main(){ float b=vD.x*.5, s=0.;
     for(let i=0;i<out.length;i+=4)out[i]=mask[i+3];
     pisteTex.needsUpdate=true; if(!laneOn) return;
     const step=M/PSK, best=new Float32Array(w*h).fill(Infinity);
-    for(const {sp,pw} of Object.values(courseObj)){
+    for(const {sp,pw} of groomed()){
       if(!pw)continue;
       for(let i=1;i<sp.length;i++){
         const ax=sp[i-1][0]*PSK-.5,ay=sp[i-1][1]*PSK-.5,bx=sp[i][0]*PSK-.5,by=sp[i][1]*PSK-.5;
@@ -5175,7 +5184,7 @@ void main(){ float b=vD.x*.5, s=0.;
     }
     pisteTex.needsUpdate=true;
   }
-  function pistePolys(ctx,k,pad){ for(const id in courseObj){ const o=courseObj[id]; if(!o.pw) continue; const sp=o.sp, n=sp.length; ctx.beginPath();
+  function pistePolys(ctx,k,pad){ for(const o of groomed()){ if(!o.pw) continue; const sp=o.sp, n=sp.length; ctx.beginPath();
       for(let i=0;i<n;i++){ const q=pAt(sp,i,-(o.pw.L[i]+pad)); i?ctx.lineTo(q[0]*k,q[1]*k):ctx.moveTo(q[0]*k,q[1]*k); }
       for(let i=n-1;i>=0;i--){ const q=pAt(sp,i,o.pw.R[i]+pad); ctx.lineTo(q[0]*k,q[1]*k); } ctx.closePath(); ctx.fill(); } }
   function buildPiste(){ innerU.uPiste.value=pisteTex; const x=pisteCv.getContext("2d",{willReadFrequently:true}); x.clearRect(0,0,pisteCv.width,pisteCv.height); x.fillStyle="#fff"; pistePolys(x,PSK,0);
@@ -6714,8 +6723,9 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     return {x:p[0]+(q[0]-p[0])*k, y:p[1]+(q[1]-p[1])*k, dx:q[0]-p[0], dy:q[1]-p[1]}; }
   // ===== 滑りの 道すじ：ゲレンデの はばの中で S字に ターンする。坂が きついほど 速く・小さく、ゆるい所は 大きく ゆっくり =====
   //  1m ごとの 点。x,y＝走る所、cx,cy＝コースの線、T＝時間の わりあい（0〜1）、v＝速さの もと（m/秒）
+  const joinI=(C,sp)=>{ if(!C.length) return 0; const e=C[C.length-1]; let b=1, m=8; sp.forEach((p,i)=>{ const d=Math.hypot(p[0]-e[0],p[1]-e[1]); if(d<m){ m=d; b=i+1; } }); return b; }; // つづけて すべる とき：つぎの コースは、前の おわりに いちばん 近い 所から
   function runPlan(ids,mult){ const C=[], HL=[], HR=[], TR=[];
-    ids.forEach(id=>{ const o=courseObj[id]; if(!o) return; const f=C.length?1:0, t=isTrail(o.c)?1:0; for(let i=f;i<o.sp.length;i++){ C.push(o.sp[i]); HL.push(o.pw?o.pw.L[i]:4); HR.push(o.pw?o.pw.R[i]:4); TR.push(t||laneWidth(id,...o.sp[i])?1:0); } });
+    ids.forEach(id=>{ const o=courseObj[id]; if(!o) return; const f=joinI(C,o.sp), t=isTrail(o.c)?1:0; for(let i=f;i<o.sp.length;i++){ C.push(o.sp[i]); HL.push(o.pw?o.pw.L[i]:4); HR.push(o.pw?o.pw.R[i]:4); TR.push(t||laneWidth(id,...o.sp[i])?1:0); } });
     if(C.length<2) return null;
     const cum=[0]; for(let i=1;i<C.length;i++) cum.push(cum[i-1]+Math.hypot(C[i][0]-C[i-1][0],C[i][1]-C[i-1][1])*M);
     const Len=cum[cum.length-1], n=Math.max(3,Math.ceil(Len)+1), F=k=>new Float32Array(k), cx=F(n), cy=F(n), nx=F(n), ny=F(n), hw=F(n), ce=F(n), tr=F(n), z=F(n);
@@ -9267,7 +9277,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   function bank(c,t,dt){ bnkD.copy(t).sub(c); if(bnkD.lengthSq()<1e-6) return; bnkD.normalize();
     const want=(FR.on&&FR.bmp?-.34*FR.bmp.m*FR.bmp.sd*bmpX(FR.bmp.t):0)-.11*Math.tanh(bankAcc()/12)-(FR.on&&gear!==1?.2*xcHipX(FR.skPh)*frSkS:0), k=9, m=Math.max(1,Math.ceil((dt||0)/.02)), h=(dt||0)/m; for(let i=0;i<m;i++){ bnkV+=(k*k*(want-bnkR)-2*k*bnkV)*h; bnkR+=bnkV*h; }
     camera.up.set(0,1,0).applyAxisAngle(bnkD,bnkR*(FR.on?.4:1)); } // フリーランは 地平線の かたむきを 4割に（酔いにくく。板の エッジは bnkR の まま）
-  function startSki(ids){ if(FR.on) return; const sp=[]; ids.forEach(id=>{ const o=courseObj[id]; if(o) sp.push(...(sp.length?o.sp.slice(1):o.sp)); }); if(sp.length<2) return;
+  function startSki(ids){ if(FR.on) return; const sp=[]; ids.forEach(id=>{ const o=courseObj[id]; if(o) sp.push(...o.sp.slice(joinI(sp,o.sp))); }); if(sp.length<2) return;
     const A=along(sp,2.5), lenM=A.len*M; // 目線のときは、ゆっくり（約28m/秒）。ふだんは早送り
     anim={kind:"ski",A,W:runPlan(ids,follow?SPEEDS[spIdx][0]*CAMS[camIdx][2]*deck().speed:.6),snap:follow,k:0,dur:follow?Math.min(100000,Math.max(14000,lenM/24*1000)):Math.min(16000,Math.max(6000,lenM/95*1000))}; skier.visible=true; rider.visible=false; rHd=null; rRate=0; rGOK=false; rLn=rLnV=rPh=rPhV=rAn=rFA=rAT=rPs=rFw=0; rVp=-1; frTrackReset();anim.trace=0;
     if(follow) lab.classList.add("hide"); }
