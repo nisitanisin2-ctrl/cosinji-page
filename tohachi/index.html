@@ -4288,7 +4288,9 @@ function setFull3d(on){
   else try{ if(document.fullscreenElement){ fsOut=true; document.exitFullscreen().catch(()=>{ fsOut=false; }); } }catch(e){}
 }
 function fsReq(){ const m=$(".stage-map .map"); // 本物の 全画面を たのむ → できたか
-  try{ if(document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) return m.requestFullscreen().then(()=>true,()=>false); }catch(e){} return Promise.resolve(!!document.fullscreenElement); }
+  const go=()=>{ try{ if(full3d&&document.fullscreenEnabled&&!document.fullscreenElement&&m.requestFullscreen) return m.requestFullscreen().then(()=>true,()=>false); }catch(e){} return Promise.resolve(!!document.fullscreenElement); };
+  // v867：やめた すぐ あと（まだ 全画面が 終わって いない）に また 押した ときは、終わってから たのむ（前は 画面 いっぱいに 広がるだけだった）
+  return fsOut&&document.fullscreenElement?new Promise(ok=>{ const end=()=>{ clearTimeout(t); document.removeEventListener("fullscreenchange",end); go().then(ok); }, t=setTimeout(end,900); document.addEventListener("fullscreenchange",end); }):go(); }
 function fsBack(){ if(fsWait) return; if(!full3d){ setFull3d(true); return; } if(!fsCan()||document.fullscreenElement){ fsLost=false; return; } // もう一度 全画面に（さわった・押した 中で よぶ）
   const act=!navigator.userActivation||navigator.userActivation.isActive; fsWait=true;
   const end=ok=>{ if(!fsWait) return; clearTimeout(t); fsWait=fsLost=false; if(!ok&&act&&++fsNg>1) toast("この ブラウザでは 全画面に できません"); }, t=setTimeout(()=>end(!!document.fullscreenElement),1500); fsReq().then(end); }
