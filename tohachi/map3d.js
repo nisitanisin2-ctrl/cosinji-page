@@ -5806,20 +5806,20 @@ void main(){ float b=vD.x*.5, s=0.;
   const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
   function home(ms){ follow=false; const D=homeD(camera.aspect); flyTo(aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol),D,HV.az,HV.pol,ms); }
 
-  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（3秒 以内）。ふもとの 低い 所から 斜面に そって 山頂の 方へ 上がり、そのまま 引いて いつもの 全体の ながめで 終わる。
+  // v862：はじめて 地図を 開いた とき 1回だけの 空撮（3秒 以内）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所。利用者の 希望）から ゆっくり 入って、4号の 乗り場の 上を 上がり（3本の リフトは 画面に 入った まま）、そのまま 引いて いつもの 全体の ながめで 終わる。
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
-  const FLY={fade:.16,s:2.7,k:.56}; let fly=null; const homeC=new THREE.Vector3(1e9,0,0);
+  const FLY={fade:.14,s:2.8,k:.48,x:847.2,y:402.1,up:106,to:[650.2,284.6,-4],mid:[785,366,232]}; let fly=null; const homeC=new THREE.Vector3(1e9,0,0);
   function flyOK(){ return running&&!warming&&!reduce&&!store.get("flyIn",0)&&!(anim||seq||follow||intro||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&camera.position.distanceTo(homeC)<5&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
   function flyIn(){ if(!flyOK()) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone"); store.set("flyIn",1);
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,up)=>{ const p=P3(x,y,0); p.y=Math.max(p.y,hAny(p.x,p.z))+up; return p; }, T=at(470,224,40), pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
-    const H=pose(camera.position,controls.target), A=pose(at(806,408,62),T), B=pose(at(606,290,240),T); B[3]=-.2; for(const K of [A,B]) K[4]=H[4]+Math.atan2(Math.sin(K[4]-H[4]),Math.cos(K[4]-H[4]));
+    const H=pose(camera.position,controls.target), l4=P3(792.5,350,0).y, a1=P3(FLY.to[0],FLY.to[1],0).setY(l4+FLY.to[2]), a0=P3(FLY.x,FLY.y,0).setY(l4+FLY.up), A=pose(a0.sub(a1).multiplyScalar(1+.6*Math.max(0,.736/camera.aspect-1)).add(a1),a1), B=pose(P3(FLY.mid[0],FLY.mid[1],0).setY(l4+FLY.mid[2]),T); B[3]=-.2; B[4]=A[4]-.03; for(const K of [A,B]) K[4]=H[4]+Math.atan2(Math.sin(K[4]-H[4]),Math.cos(K[4]-H[4]));
     needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,A,B,H}; }); }
   function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
   function flyStep(dt){ if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected) return flyStop();
-    const F=fly, n=performance.now(); F.t+=F.l?Math.min(.25,(n-F.l)/1000):dt; F.l=n; needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(F.t>=FLY.s) return flyStop(0);
-    F.el.style.opacity=Math.max(0,1-F.t/.4); const u=F.t/FLY.s, k=FLY.k, a=u<k, w=a?k:1-k, e=a?u/k:(u-k)/w, e2=e*e, e3=e2*e, h0=2*e3-3*e2+1, h1=1-h0, g0=e3-2*e2+e, g1=e3-e2;
-    const P=F.A.map((A,i)=>{ const B=F.B[i], H=F.H[i], s=i===0||i===2, m0=s?1.7*(B-A):.5*(B-A), mB=s?0:(H-A); return a?h0*A+h1*B+g0*m0+g1*mB*k:h0*B+h1*H+g0*mB*w; }); // 前後は まん中で 折りかえし、高さと 向きは 止まらずに つづく
+    const F=fly, n=performance.now(); F.t+=F.l?Math.min(.25,(n-F.l)/1000):dt; F.l=n; needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(!F.go){ F.go=true; F.t=0; } /* 描くのが おそい 端末でも、はじめの 1枚は 入りの 場所から */ if(F.t>=FLY.s) return flyStop(0);
+    F.el.style.opacity=Math.max(0,1-F.t/.26); const u=F.t/FLY.s, k=FLY.k, a=u<k, w=a?k:1-k, e=a?u/k:(u-k)/w, e2=e*e, e3=e2*e, h0=2*e3-3*e2+1, h1=1-h0, g0=e3-2*e2+e, g1=e3-e2;
+    const P=F.A.map((A,i)=>{ const B=F.B[i], H=F.H[i], s=i===0||i===2, mB=s?0:(H-A); return a?h0*A+h1*B+g1*mB*k:h0*B+h1*H+g0*mB*w; }); // ゆっくり 入る（3本の リフトが 見える 間を とる）。前後は まん中で 折りかえし、高さと 向きは 止まらずに つづく
     const g=hAny(P[0],P[2])+45; camera.position.set(P[0],Math.max(g,P[1]),P[2]); const l=Math.exp(P[5]), c=Math.cos(P[3]); controls.target.set(Math.cos(P[4])*c,Math.sin(P[3]),Math.sin(P[4])*c).multiplyScalar(l).add(camera.position); }
 
   // 動き：コースを滑る／リフトに乗る
