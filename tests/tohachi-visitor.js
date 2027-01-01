@@ -190,6 +190,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await visible('.pl-dialog [data-place=parking]');
     await place('cat-rest');
     await place('cat-park');
+    assert.deepEqual(await page.locator('#marukoya-parking .mp-amenities h4').allTextContents(), ['更衣室', '水洗トイレ', '雪落とし用のブラシ']);   // v882：水は 無くなり、ブラシがある
     await place('map-whole-park');
     await page.waitForFunction(() => document.querySelectorAll('.pl-pin.pl-dot:not([hidden])').length >= 9);
     await page.locator('.pl-pin.pl-dot[data-place=info-p10]').tap();
