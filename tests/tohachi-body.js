@@ -132,12 +132,14 @@ async function start(root = ROOT) {
 }
 // 仕事を n こずつ いっしょに 進める
 async function many(jobs, n = 4) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < jobs.length) { const k = i++; out[k] = await jobs[k](); } })); return out; }
+// v883・v884：はじめの 形を 利用者の 希望で かえた（基本：足の 開き 32cm・山足の ひざ −6cm。技術選・レース：倒しこみや 腕を 控えめに）。v795 と くらべる ときは、v795 の 値を つまみに 入れて おく（新しい はじめの 値は tohachi-zoom.js が 見る）
+const V795 = { armAdj: { 2: { f: 36, kneeI: 0 }, 3: { a: [12, 44, 48, 42], u: 25, k: 12, counter: 10, bank: 17, lead: 3, wing: 65, touch: 55, poleOut: 54 }, 7: { a: [-33, 40, 36, -9], u: 28, k: 14, pitch: 7, height: -3, lead: 4, counter: 8, bank: 20, wing: 42, touch: 46, look: 6 } } };
 // 場面を ぜんぶ すべる：{ '基本・ゆるい坂': 1コマごとの 記録 }。滑り方と 新雪の 深さが 同じ ものは 1つの ページで 続けて すべる（順番も 基準と 同じ）
 async function runAll(T, set) {
   const G = {}; for (const [n, o] of Object.entries(SCENES[set])) for (const s of o.on) (G[s + '|' + (o.snow || 0)] ||= []).push([`${s}・${n}`, o]); const out = {};
-  await many(Object.entries(G).map(([k, L]) => async () => { const [style, snow] = k.split('|'), p = await T.open({ style, snow: +snow }); for (const [n, o] of L) out[n] = (await p.ride(o)).log; await p.close(); })); return out;
+  await many(Object.entries(G).map(([k, L]) => async () => { const [style, snow] = k.split('|'), p = await T.open({ style, snow: +snow, ls: V795 }); for (const [n, o] of L) out[n] = (await p.ride(o)).log; await p.close(); })); return out;
 }
-module.exports = { start, serve, runAll, many, setSpec, diff, jerk, pct, ang, dir, wrap, readRef: () => JSON.parse(fs.readFileSync(REF, 'utf8')), SCENES, STYLE, NAMES, NV, LEG, REST, D };
+module.exports = { start, serve, runAll, many, setSpec, diff, jerk, pct, ang, dir, wrap, readRef: () => JSON.parse(fs.readFileSync(REF, 'utf8')), SCENES, STYLE, NAMES, NV, LEG, REST, V795, D };
 
 if (require.main === module) (async () => {   // 基準を 作りなおす
   if (process.argv[2] !== '--write') { console.log('これは 道具です。たしかめるのは tohachi-form.js と tohachi-steep.js。基準の 作りなおしは --write'); return; }

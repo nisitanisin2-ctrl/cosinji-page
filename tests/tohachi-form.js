@@ -6,7 +6,7 @@
 //
 // v795 と ちがって よい のは 4つ だけ
 //   1. 体の 大きさ：脚と 胴を 少し 短く した（v802・v803）。そのため 脚の 角度は 数度まで ちがう。上体・頭・うで・ストック・板の 向きは 同じ
-//   2. ひざの 開きの つまみ 2つ（谷足・山足）：0 では 形を かえない
+//   2. ひざの 開きの つまみ 2つ（谷足・山足）：0 では 形を かえない。v883・v884 で かえた はじめの 値は、ここでは v795 の 値に もどして くらべる（B.V795）
 //   3. 深い 新雪の 抵抗（v805。tohachi-powder.js が 見る）：ここでは 0 に して、同じ 速さで くらべる
 //   4. 見た目：ズボンを 少し ゆったり、ターンの ときの 板の しなりを 3割に（v813。どちらも 体の 向き・道は かえない）
 'use strict';
@@ -19,12 +19,12 @@ const ok = (t, c, m = '') => { console.log(`  ${c ? '✓' : '✗'} ${t}${m !== '
   console.log('v795 と 同じに 動く（道 1cm・速さ 時速0.1km まで、上体・頭・うで・ストック・板 1°まで、もも・すね 5°まで、1コマの 動きは 2°より ふえない。転んで 雪に 手を つく ところは うで 8°まで）');
   for (const [n, log] of Object.entries(out)) { const d = B.diff(ref.場面[n], log); ok(n, !d.bad && d.path < .011 && d.v < .03 && d.rest[0] < (/転ぶ/.test(n) ? 8 : 1) && d.leg[0] < 5 && d.jerk < 2, `道 ${(d.path * 100).toFixed(1)}cm・上体や うで ${f1(d.rest[0])}°（${d.rest[1]}）・脚 ${f1(d.leg[0])}°（${d.leg[1]}）・ふだん ${d.mid.toFixed(2)}°`); }
 
-  console.log('設定'); { const p = await T.open(), now = await p.form(), KN = ['谷足のひざ開き', '山足のひざ開き'];
-    for (const [s, L] of Object.entries(ref.つまみ)) { const N = now[s] || [], a = JSON.stringify(L), b = JSON.stringify(N.filter(x => !KN.includes(x[1]))); ok(`${s}：つまみの 名前・はんい・はじめの 値が v795 と 同じ`, a === b, a === b ? `${L.length}こ` : JSON.stringify([L.filter(x => !b.includes(JSON.stringify(x))), N.filter(x => !a.includes(JSON.stringify(x)) && !KN.includes(x[1]))])); }
-    ok('足した つまみは ひざの 開きの 2つ だけ（はじめは 0cm）', Object.values(now).every(L => L.filter(x => KN.includes(x[1])).map(x => x.slice(1).join()).join('|') === '谷足のひざ開き,-8,10,0cm|山足のひざ開き,-10,5,0cm')); await p.close(); }
+  console.log('設定'); { const p = await T.open({ ls: B.V795 }), now = await p.form(), KN = ['谷足のひざ開き', '山足のひざ開き'];
+    for (const [s, L] of Object.entries(ref.つまみ)) { const N = now[s] || [], a = JSON.stringify(L), b = JSON.stringify(N.filter(x => !KN.includes(x[1]))); ok(`${s}：つまみの 名前・はんい・値（v795 の 値を 入れた とき）が v795 と 同じ`, a === b, a === b ? `${L.length}こ` : JSON.stringify([L.filter(x => !b.includes(JSON.stringify(x))), N.filter(x => !a.includes(JSON.stringify(x)) && !KN.includes(x[1]))])); }
+    ok('足した つまみは ひざの 開きの 2つ だけ（0cm の とき）', Object.values(now).every(L => L.filter(x => KN.includes(x[1])).map(x => x.slice(1).join()).join('|') === '谷足のひざ開き,-8,10,0cm|山足のひざ開き,-10,5,0cm')); await p.close(); }
 
   console.log('ひざの 開きの つまみ（ターンの 外側の 脚＝谷足、内側＝山足）'); {
-    const ride = { slope: 18, v: 11, T: 1.3, sec: 6 }, get = v => async () => { const p = await T.open(); if (v) await p.put(v); const r = (await p.ride(ride)).log; await p.close(); return r; };
+    const ride = { slope: 18, v: 11, T: 1.3, sec: 6 }, get = v => async () => { const p = await T.open({ ls: B.V795 }); if (v) await p.put(v); const r = (await p.ride(ride)).log; await p.close(); return r; };
     const [z, oP, oM, iP, iM] = await B.many([get(), get({ 谷足のひざ開き: 10 }), get({ 谷足のひざ開き: -8 }), get({ 山足のひざ開き: 5 }), get({ 山足のひざ開き: -10 })]), P = B.NV * 3;
     // 深い ターンの まん中：外の 脚＝かたむきと 反対がわ
     const lean = r => { const l = [Math.cos(r[P + 2]), 0, -Math.sin(r[P + 2])], a = B.dir(r, 12), b = B.dir(r, 13); return -(a[0] + b[0]) / 2 * l[0] - (a[2] + b[2]) / 2 * l[2]; }, deep = z.map((r, i) => i).filter(i => i > 60 && Math.abs(lean(z[i])) > .35), out = i => lean(z[i]) > 0 ? 1 : 0;
