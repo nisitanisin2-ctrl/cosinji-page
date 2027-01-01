@@ -97,7 +97,10 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await tap('#gpsX');
     console.log('✓ GPS拒否時、共有前の確認、古い位置の共有防止');
     await page.waitForFunction(() => window.__m3d && document.querySelector('#m3dMsg').hidden);
-    await tap('#onSiteBtn');
+    assert.equal(await page.locator('#onSiteBtn').count(), 0); // v879：「現在地」と 重なって いた「現地」は やめた。現地ガイドは メニューから
+    const guide = async () => { await tap('#menuBtn'); await tap('#m3dMenu [data-visit=menu]'); await visible('#vBody .v-grid'); };
+    await guide();
+    assert.equal(await page.isVisible('#vBody [data-visit=gps]'), false); // 地図の「現在地」と 同じ タイルは 出さない
     await tap('#vBody [data-visit=start]');
     await tap('#vBody [data-visit=pick-centerD]');
     await tap('.slope-open');
@@ -107,7 +110,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await page.waitForFunction(() => __m3d.np.anim()?.previewEnd > .5);
     await tap('#runEnd');
     await tap('#mcX');
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=food]');
     await tap('[data-place=info-fox]');
     await tap('[data-place=map-fox]');
@@ -116,7 +119,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     assert.equal(await page.getAttribute('[data-place=look-photo]', 'aria-pressed'), 'true');
     await tap('[data-place=off]');
     assert.equal(await page.isVisible('.pl-bar'), false);
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=rest]');
     for (const id of ['wc1', 'fox', 'wc', 'sv1', 'sv3', 'sv']) {
       await place('info-' + id);
@@ -162,13 +165,13 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await tap('.pl-bar [data-place=off]');
     await page.setViewportSize({ width: 390, height: 800 });
     // 駐車場10か所とレンタル5店：一覧・経路・電話・3Dのまとめ表示
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=park]');
     await visible('.pl-dialog[open] [data-place=cat-park][aria-pressed=true]');
     const lots = page.locator('.pl-dialog .pl-group-list [data-place^="info-p"]'), shops = ['rent', 'kenken', 'tirol', 'chisatoR', 'hajime'];
     assert.equal(await lots.count(), 10);
     assert.equal(new Set(await lots.locator('b').allTextContents()).size, 10);
-    assert.equal(await page.locator('.pl-dialog [data-place=info-car]').count(), 1);
+    assert.equal(await lots.filter({ hasText: 'まるこや駐車場' }).count(), 1);
     assert.match(await page.innerText('.pl-dialog'), /平日1,000円・土日祝1,500円/);
     // 案内の経路の行き先が、3Dの印と同じ所（1m以内）で、ふもとの集落の中（どちらかの乗り場から 150m以内）にある
     for (let i = 1; i <= 10; i++) {
@@ -179,6 +182,15 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
       assert.match(await page.innerText('.pl-dialog strong'), new RegExp('約' + Math.max(1, Math.round(Math.min(...m) / 10)) * 10 + 'm'));
       await place('cat-park');
     }
+    // まるこや駐車場（v881）：赤い屋根の小屋の前を指し、設備と料金の案内へ進める。「トイレ・休憩」の一覧からも開ける
+    await place('cat-rest');
+    await place('info-p8');
+    assert.match(await page.innerText('.pl-dialog'), /まるこや駐車場[\s\S]*4号乗り場から直線で約90m[\s\S]*赤い屋根の小屋が目印/);
+    assert.ok(await page.evaluate(() => { const q = __gps.ll2px(...new URL(document.querySelector('.pl-dialog a[href*="google.com/maps/dir"]').href).searchParams.get('destination').split(',').map(Number)); return Math.hypot(q[0] - 772.5, q[1] - 355.55) * 3.8948 < 20; }));
+    await visible('.pl-dialog [data-place=parking]');
+    await place('cat-rest');
+    await place('cat-park');
+    assert.deepEqual(await page.locator('#marukoya-parking .mp-amenities h4').allTextContents(), ['更衣室', '水洗トイレ', '雪落とし用のブラシ']);   // v882：水は 無くなり、ブラシがある
     await place('map-whole-park');
     await page.waitForFunction(() => document.querySelectorAll('.pl-pin.pl-dot:not([hidden])').length >= 9);
     await page.locator('.pl-pin.pl-dot[data-place=info-p10]').tap();
