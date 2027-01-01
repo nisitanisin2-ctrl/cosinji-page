@@ -23563,6 +23563,32 @@ async function runNavLook700(browser) {
   await ctx.close();
 }
 
+async function runWarikanMore805(browser) {
+  const { ctx, page, errs } = await newPage(browser);
+  console.log('\n── 割り勘：多めに払う人（v805） ──');
+  const w = ms => page.waitForTimeout(ms);
+  const bar = () => page.evaluate(() => ['wkTotal', 'wkPeople', 'wkPerLb', 'wkPer', 'wkMoreSum'].map(i => document.getElementById(i).textContent).join('|'));
+  await page.evaluate(() => { switchMode('warikan'); setCellVal(1, 0, '飲み会'); setCellVal(1, 1, '20000'); recalcAll(); changeWarikan(3); }); await w(300);
+  check('  だれも いなければ いままでどおり', await bar(), '¥20,000|5|1人|¥4,000|');
+  await page.click('#wkMoreBtn'); await w(200);
+  await page.click('#wkMoreBox [data-v="上司"]'); await page.keyboard.type('10000'); await w(200);
+  check('  上司 1万円 → ほかの 4人は 2,500円', await bar(), '¥20,000|5|ほかの人|¥2,500|上司 ¥10,000');
+  check('  打った 数字は 表に 入らない', await page.evaluate(() => data[1].slice(0, 2).join('|') + '|' + data[2][1]), '飲み会|20000|');
+  await page.click('#wkMoreBox [data-v="先輩"]'); await page.click('.wkm-row:last-child [data-a="add"]'); await page.click('.wkm-row:last-child [data-v="1000"]'); await w(200);
+  check('  先輩は みんな＋1,000円', await bar(), '¥20,000|5|ほかの人|¥2,250|上司 ¥10,000・先輩 ¥3,250');
+  await page.click('#wkMoreBox [data-a="unit"][data-v="500"]'); await w(200);
+  check('  500円に 切り上げ・あまりも 出る', await bar(), '¥20,000|5|ほかの人|¥2,500|上司 ¥10,000・先輩 ¥3,500（¥1,000 あまり）');
+  check('  コピーの 文', await page.evaluate(() => wkMoreText().split('\n').join('／')), '割り勘（合計 20,000円・5人）／上司：10,000円／先輩：3,500円／ほかの 3人：2,500円ずつ／あまり：1,000円');
+  check('  人数は 多めの人より 減らない・足りない ときは 知らせる', await page.evaluate(() => { const k = JSON.stringify(warikanMore); warikanMore.list[1].m = 'fix'; changeWarikan(-50); const r = warikanPeople + '/' + wkCalc(20000).diff; warikanMore = wkMoreClean(JSON.parse(k)); warikanPeople = 5; recalcMode(); persistModes(); return r; }), '2/-9000');
+  await page.click('#wkMoreBox [data-a="x"]'); await w(300);
+  check('  閉じると 窓は なくなる', await page.evaluate(() => !document.getElementById('wkMoreBox') + '/' + appModalOpen), 'true/false');
+  check('  保存して 読み直しても 残る（自動保存・シート）', await page.evaluate(() => { persistModes(); const s = { store: JSON.parse(JSON.stringify(captureCurrentSheet().store)) }; warikanMore = wkMoreClean(null); restoreModeStore(); const a = warikanMore.list.length; warikanMore = wkMoreClean(null); loadSheetStore(s); return a + '/' + tableMode + '/' + warikanMore.unit + '/' + warikanMore.list.map(p => p.n + p.m + p.a).join(); }), '2/warikan/500/上司fix10000,先輩add1000');
+  await page.evaluate(() => { openWkMore(); warikanMore.list[0].n = '<b>x</b>'; wkMoreRender(); }); await w(100);
+  check('  名前の 記号は そのまま 文字に', await page.evaluate(() => document.querySelector('#wkmRes').textContent.includes('<b>x</b>')), true);
+  check('  JSエラーが出ていない', errs.length, 0);
+  await ctx.close();
+}
+
 async function runFullscreen708(browser) {
   const { ctx, page, errs } = await newPage(browser);
   console.log('\n── 右上の 全画面 ボタン（v708） ──');
@@ -24054,6 +24080,7 @@ const SUITES = [
   [['tmplvis', 'v701'], b => runTmplVis701(b)],
   [['tabeta702', 'v702'], b => runTabetaTime702(b)],
   [['fullscreen', 'v708'], b => runFullscreen708(b)],
+  [['warikanmore', 'v805'], b => runWarikanMore805(b)],
   [['hyogen', 'v670'], b => runHyoGen670(b)],
   [['hyogen679', 'v679'], b => runHyoGen679(b)],
   [['range680', 'v680'], b => runRange680(b)],

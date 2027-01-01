@@ -1815,6 +1815,25 @@ body.dark .cell.paste-flash { background: #1f5132 !important; }
 .tax-set-ex { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--acc-weak, rgba(33,115,70,.1)); font-size: 13.5px; line-height: 1.6; }
 .tax-set-note { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--text-sub, #555); }
 .tax-set-acts { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* 割り勘：多めに払う人（v805） */
+.wk-more { min-height: 28px; padding: 0 7px; white-space: nowrap; }
+.wk-more.on { background: var(--acc); color: var(--on-acc, #fff); }
+.wk-more-sum { flex: 1 1 200px; min-width: 0; font-size: calc(13px * var(--info-scale, 1)); color: var(--text); }
+.wk-more-sum[hidden] { display: none; }
+.wkm-bg { padding-top: 4vh; }
+.wkm { max-height: 90vh; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.wkm-row { display: grid; grid-template-columns: 1fr 1.25fr 40px; gap: 6px; padding: 8px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(120,132,156,.35); }
+.wkm-row .wkm-seg, .wkm-row .wkm-q { grid-column: 1 / -1; }
+.wkm-row input { min-width: 0; width: 100%; box-sizing: border-box; height: 42px; padding: 0 10px; font-size: 16px; border: 1px solid rgba(120,132,156,.45); border-radius: 10px; background: var(--cell-bg, #fff); color: var(--text); }
+.wkm-am { display: flex; align-items: center; gap: 6px; } .wkm-row .wkm-a { text-align: right; font-size: 20px; font-weight: bold; }
+.wkm .wkm-x { padding: 0; }
+.wkm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .wkm-q, .wkm-adds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.wkm-units { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.wkm .wkm-seg button, .wkm .wkm-q button, .wkm .wkm-adds button, .wkm .wkm-units button { padding: 0 2px; font-size: 13.5px; white-space: nowrap; }
+.wkm-res > div { display: flex; justify-content: space-between; gap: 10px; } .wkm-res b { white-space: nowrap; } .wkm-res span { overflow-wrap: anywhere; }
+.wkm-main b { font-size: 21px; color: var(--acc-text); } .wkm-ng { color: var(--danger); }
+.wkm-foot { position: sticky; bottom: -16px; margin: 8px -16px -16px; padding: 8px 16px 14px; background: inherit; border-top: 1px solid rgba(120,132,156,.35); }
+.wkm-foot .tax-set-acts { gap: 6px; margin-top: 8px; align-items: center; } .wkm-now { flex: 1; min-width: 0; font-size: 13px; } .wkm-now b { display: block; font-size: 21px; color: var(--acc-text); white-space: nowrap; }
 .ys-hint { font-weight: normal; color: var(--text-light); }
 
 /* 合計（または平均）。入力欄と同じ帯の右側に置き、数値が無いときは丸ごと隠す。
@@ -5565,7 +5584,9 @@ body.dark {
     <b id="wkPeople">2</b>
     <button class="step-btn step-sm" onclick="changeWarikan(1)">+</button>
   </span>
-  <span>1人 <b id="wkPer">¥0</b></span>
+  <span><span id="wkPerLb">1人</span> <b id="wkPer">¥0</b></span>
+  <button type="button" class="zei-set wk-more" id="wkMoreBtn" onclick="openWkMore()" title="上司・先輩が 多めに 払う ときの 1人分を 出す" aria-label="多めに払う人">👔 多め</button>
+  <span class="wk-more-sum" id="wkMoreSum" hidden></span>
 </div>
 
 <div class="shop-tax-bar youseki-bar" id="yousekiBar">
