@@ -171,7 +171,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     const lots = page.locator('.pl-dialog .pl-group-list [data-place^="info-p"]'), shops = ['rent', 'kenken', 'tirol', 'chisatoR', 'hajime'];
     assert.equal(await lots.count(), 10);
     assert.equal(new Set(await lots.locator('b').allTextContents()).size, 10);
-    assert.equal(await page.locator('.pl-dialog [data-place=info-car]').count(), 1);
+    assert.equal(await lots.filter({ hasText: 'まるこや駐車場' }).count(), 1);
     assert.match(await page.innerText('.pl-dialog'), /平日1,000円・土日祝1,500円/);
     // 案内の経路の行き先が、3Dの印と同じ所（1m以内）で、ふもとの集落の中（どちらかの乗り場から 150m以内）にある
     for (let i = 1; i <= 10; i++) {
@@ -182,6 +182,14 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
       assert.match(await page.innerText('.pl-dialog strong'), new RegExp('約' + Math.max(1, Math.round(Math.min(...m) / 10)) * 10 + 'm'));
       await place('cat-park');
     }
+    // まるこや駐車場（v881）：赤い屋根の小屋の前を指し、設備と料金の案内へ進める。「トイレ・休憩」の一覧からも開ける
+    await place('cat-rest');
+    await place('info-p8');
+    assert.match(await page.innerText('.pl-dialog'), /まるこや駐車場[\s\S]*4号乗り場から直線で約90m[\s\S]*赤い屋根の小屋が目印/);
+    assert.ok(await page.evaluate(() => { const q = __gps.ll2px(...new URL(document.querySelector('.pl-dialog a[href*="google.com/maps/dir"]').href).searchParams.get('destination').split(',').map(Number)); return Math.hypot(q[0] - 772.5, q[1] - 355.55) * 3.8948 < 20; }));
+    await visible('.pl-dialog [data-place=parking]');
+    await place('cat-rest');
+    await place('cat-park');
     await place('map-whole-park');
     await page.waitForFunction(() => document.querySelectorAll('.pl-pin.pl-dot:not([hidden])').length >= 9);
     await page.locator('.pl-pin.pl-dot[data-place=info-p10]').tap();

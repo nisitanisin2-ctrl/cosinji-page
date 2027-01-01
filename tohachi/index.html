@@ -3247,7 +3247,7 @@ html:has(#rgDialog[open]){overflow:hidden}
       <div class="mp-amenities"><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M12 9a4 4 0 1 1 4 4v2L2 24v2h28v-2l-14-9"/></svg><h4>更衣室</h4>洗面用の水道付き</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 3v26M7 5a2 2 0 1 0 .1 0M3 20v-8h8v8M7 12v16M25 5a2 2 0 1 0 .1 0M25 10l-5 12h10ZM25 22v6"/></svg><h4>水洗トイレ</h4>場内に設置しています</article><article><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M16 2Q5 16 5 20a11 11 0 0 0 22 0Q27 16 16 2ZM10 20q0 5 6 5"/></svg><h4>雪落とし用の水</h4>スキー板の雪落としに</article></div>
       <div class="mp-address">
         <div><h3>駐車場へのアクセス</h3>
-        <p>〒667-1128　兵庫県養父市別宮132<br>Googleマップでの表示名は「まるこ屋」です。</p></div>
+        <p>〒667-1128　兵庫県養父市別宮132<br>4号リフト乗り場から直線で約90m。赤い屋根の小屋が目印です。<br>Googleマップでの表示名は「まるこ屋」です。</p></div>
         <a class="mp-map" href="https://maps.app.goo.gl/wJKhTYYQdA7oWViB9" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>Googleマップで開く ↗</a>
       </div>
     </div>
@@ -3837,7 +3837,7 @@ window.tohachiPlaces=(()=>{
     views:"M2 21 11 4l6 11 2-4 4 10H2ZM7 12l4-1 3 1"
   };
   const svg=k=>`<svg class="pl-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
-  // 1号側は現地のピンをGPSと同じ座標系に変換。4号側の更衣室とまるこやは引き続き乗り場が目印。
+  // 1号側は現地のピンをGPSと同じ座標系に変換。4号側の更衣室は引き続き乗り場が目印。
   const baseWC=[35.386161,134.566904];
   const svRestaurant=["https://skyvalley.jp/restaurant","公式レストハウス案内"];
   const places=[
@@ -3870,7 +3870,6 @@ window.tohachiPlaces=(()=>{
     {id:"office",icon:"office",name:"リフト事務所",label:"リフト事務所",point:[735.8,377.5],range:116,hint:"東鉢・1号乗り場横／リフト券の相談",text:"券売場や営業については事務所へ。土日祝のスノーボードスクールの受付は1階です。",phone:"079-667-8201"},
     {id:"patrol",icon:"aid",name:"パトロールセンター",label:"パトロール",point:[732.62,375.73],range:116,hint:"東鉢・センターD終点付近",text:"赤い十字が目印。けがをしたときは無理に移動せず、近くの係員にもお知らせください。",phone:"079-667-8201"},
     {id:"kids",icon:"kids",name:"チビッコパーク",label:"チビッコパーク",point:[734.6,358.6],hint:"東鉢ふもと・青いアーチが目印",text:"お子さんと遊べるエリア。動くベルトのサンキッドがあります。"},
-    {id:"car",group:"rest",icon:"car",name:"駐車場・まるこや",label:"1号付近",point:[733.75,368.75],range:360,area:true,hint:"東鉢ふもと・駐車場ご利用の方にトイレと更衣室",text:"東鉢には複数の駐車場があります。3Dの印はふもとの目印となる1号乗り場です。まるこやの場所は「駐車場の案内」からご確認ください。"},
     {id:"sv",group:"rest",icon:"wc",name:"スキーセンター",label:"スキーセンター",point:[887.06,37.31],sv:true,
       toilet:"ふもとの駐車場横・24時間開放",hint:"スカイバレイふもと・下山コースの先",text:"駐車場横のセンターはシーズン中24時間開放。夜間もトイレと更衣室が使えます。温水洗浄便座・便座除菌クリーナー付き。東鉢へ戻るには登降リフトとラビットペアの運行を確認しましょう。",
       link:["https://skyvalley.jp/facility","公式フロアマップ"]},
@@ -3882,17 +3881,17 @@ window.tohachiPlaces=(()=>{
     {id:"base",group:"views",icon:"views",name:"東鉢ふもとの景色",label:"撮影地点付近",point:[731.27,352.58],az:-1.14,pol:.95,range:285,hint:"チビッコパーク付近から1号方面",text:"公式サイトが案内するストリートビューの撮影地点付近。撮影は2019年2月です。",link:[street,"ストリートビュー"]},
     {id:"border",group:"views",icon:"views",name:"中腹の分岐",label:"カフェテリア",point:[630.98,229.8],range:595,az:1.37,hint:"カフェテリアからスカイバレイ方面",text:"3号乗り場と4号降り場の間が目印。スカイバレイへ向かう前に、帰りのリフト時刻も確認しましょう。"}
   ];
-  // 駐車場：公式のパーキングガイドの P を、航空写真の 広場に 合わせた 目安の 位置（地図の px）。利用者が「無い」と 知らせた 7か所は 入れない
+  // 駐車場：公式のパーキングガイドの P を、航空写真の 広場に 合わせた 目安の 位置（地図の px）。利用者が「無い」と 知らせた 7か所は 入れない。まるこや駐車場は 利用者が 場所を 知らせた（2027-01-01。赤い 屋根の 小屋の 広場）
   [["1号リフト横",746,374.5,1],["チロル前",752.5,386,1],["ケンケンとチロルの間",757.5,374.5,1],["ドリームケンケン",768.5,375.5,1],["ロッジ鉢の向かい",743.5,395,1],["ちさと山荘の裏",726.5,390,1],["ロイヤルはじめ横",716.5,384.5,1],
-   ["アルカンシェールの東",770,358.5,4],["レンタルちさとの向かい",777.5,359.6,4,"屋根付きの所もあります"],["4号リフトの向かい",796,363.7,4]]
-    .forEach(([name,x,y,near,more],i)=>places.push({id:"p"+(i+1),group:"park",icon:"car",lot:true,near,more,name:name+(/ケンケン$/.test(name)?"の駐車場":""),label:name,point:[x,y],range:150,az:near===4?-.2:-1.2,pol:.75}));
+   ["まるこや駐車場",770,358.5,4,"赤い屋根の小屋が目印",1],["レンタルちさとの向かい",777.5,359.6,4,"屋根付きの所もあります"],["4号リフトの向かい",796,363.7,4]]
+    .forEach(([name,x,y,near,more,maru],i)=>places.push({id:"p"+(i+1),group:"park",icon:"car",lot:true,near,more,maru,name:name+(/ケンケン$/.test(name)?"の駐車場":""),label:name,point:[x,y],range:150,az:near===4?-.2:-1.2,pol:.75}));
   // まとめて 見る：駐車場・レンタルを ぜんぶ 1つの 画面に 出す
   for(const [group,aim,span] of [["park",[757,376.5],345],["rent",[751,376.5],310]]) places.push({id:"whole-"+group,group:"whole",of:group,name:groups[group],label:groups[group],point:aim,span,pol:.42});
   const find=id=>places.find(p=>p.id===id);
   // 乗り場までの 直線の 長さ（10m きざみ）
   const toLift=p=>{ const [n,d]=["1","4"].map(n=>{ const q=app.GEO3D.lifts["lift"+n][0]; return [n,Math.hypot(q[0]-p.point[0],q[1]-p.point[1])*app.GEO3D.mpp]; }).sort((a,b)=>a[1]-b[1])[0]; return `${n}号乗り場から直線で約${Math.max(1,Math.round(d/10))*10}m`; };
   const lotHint=p=>toLift(p)+(p.more?"・"+p.more:"");
-  const shown=k=>places.filter(p=>k==="all"?!p.lot&&!/^(views|whole)$/.test(p.group):p.group===k||(k==="rest"&&p.toilet)||(k==="rent"&&p.rental)||(k==="park"&&p.id==="car"));
+  const shown=k=>places.filter(p=>k==="all"?(!p.lot||p.maru)&&!/^(views|whole)$/.test(p.group):p.group===k||(k==="rest"&&(p.toilet||p.maru))||(k==="rent"&&p.rental));
   const iconFor=p=>category==="rest"&&p.toilet?"wc":category==="food"&&p.group==="food"?"food":p.icon;
   function nearest(q){
     if(!app||!q)return null;
@@ -3912,15 +3911,15 @@ window.tohachiPlaces=(()=>{
     const row=p=>{
       const icon=iconFor(p);
       const locationHint=category==="food"?p.hint.replace(/^(?:東鉢・?|スカイバレイ・)/,""):p.hint;
-      const hint=p.lot?lotHint(p):category==="rent"&&p.rental?p.rental:category==="rest"&&p.toilet?p.toilet:locationHint+(p.toilet&&p.group==="food"?"・トイレあり":"");
-      return button("info-"+p.id,svg(icon)+`<span><b>${category==="park"&&p.id==="car"?"まるこや":p.name}</b><small>${hint}</small></span>`,"v-row pl-item pl-"+icon);
+      const hint=p.maru&&category==="rest"?"4号乗り場の近く・ご利用の方にトイレと更衣室":p.lot?lotHint(p):category==="rent"&&p.rental?p.rental:category==="rest"&&p.toilet?p.toilet:locationHint+(p.toilet&&p.group==="food"?"・トイレあり":"");
+      return button("info-"+p.id,svg(icon)+`<span><b>${p.name}</b><small>${hint}</small></span>`,"v-row pl-item pl-"+icon);
     };
     const section=(heading,items)=>`<section class="pl-group-list"><h3 class="pl-group">${heading}</h3>${items.map(row).join("")}</section>`;
     if(category==="food")return section("東鉢の食事処",list.filter(p=>!p.sv))+
       section("スカイバレイの食事処",list.filter(p=>p.sv));
     if(category==="rent"||category==="park"){
       const all=button("map-whole-"+category,"3Dマップでまとめて見る","v-primary v-wide pl-whole");
-      return category==="rent"?all+list.map(row).join(""):all+section("1号リフトの近く",list.filter(p=>p.near===1))+section("4号リフトの近く",list.filter(p=>p.near===4))+section("設備の案内がある駐車場",list.filter(p=>!p.lot));
+      return category==="rent"?all+list.map(row).join(""):all+section("1号リフトの近く",list.filter(p=>p.near===1))+section("4号リフトの近く",list.filter(p=>p.near===4));
     }
     if(category!=="rest")return list.map(row).join("");
     return section("東鉢のトイレ",list.filter(p=>p.toilet&&!p.sv))+
@@ -3935,9 +3934,9 @@ window.tohachiPlaces=(()=>{
     const note=`<p class="v-note">${notes[category]}</p>`, grouped=category==="rest"||category==="food";
     const img=category==="views"&&(!site||site.id==="top")?'<img class="pl-cover" src="img/hero.webp" alt="東鉢山頂から望むゲレンデとふもとの実景">':"";
     dialog.innerHTML=`<div class="v-bar"><h2 id="plTitle">${title}</h2>${button("close",'<svg class="trail-icon" viewBox="0 0 24 24" aria-label="閉じる"><use href="#th-close"/></svg>',"v-close")}</div><div class="v-body">`+(site?
-      `${img}<div class="v-detail"><strong>${site.lot?toLift(site):site.hint}</strong>${site.lot?(site.more?site.more+"。":"")+`料金は${fee}。場所は目安です。当日は係員の案内に従ってください。`:site.text}</div>
+      `${img}<div class="v-detail"><strong>${site.lot?toLift(site):site.hint}</strong>${site.lot?(site.more?site.more+"。":"")+(site.maru?"ご利用の方は、まるこやのトイレと更衣室を使えます。":"")+`料金は${fee}。場所は目安です。当日は係員の案内に従ってください。`:site.text}</div>
       <div class="v-actions">${button("map-"+id,site.group==="views"?"3Dと写真で見比べる":site.area?"目印のリフトを3Dで見る":"3Dで場所を見る","v-primary v-wide")}
-      ${id==="car"?button("parking","駐車場の案内"):site.phone?`<a class="v-pill v-wide" href="tel:${site.phone}">電話 ${site.phone}</a>`:""}
+      ${site.maru?button("parking","設備と料金の案内"):site.phone?`<a class="v-pill v-wide" href="tel:${site.phone}">電話 ${site.phone}</a>`:""}
       ${button("cat-"+category,"一覧に戻る")}${site.lot?link("https://www.google.com/maps/dir/?api=1&destination="+app.px2ll(...site.point).map(v=>v.toFixed(6)).join(","),"Google マップで経路"):site.search?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(site.search),"Google マップ"):site.link?link(...site.link):site.group==="views"?link("https://tohachi.jp/area","公式コース案内"):!site.sv?official():""}</div>`:
       `<div class="pl-tabs">${Object.entries(groups).map(([id,g])=>button("cat-"+id,g,"",id===category)).join("")}</div>
        ${img}${grouped?placeList()+note:note+placeList()}
