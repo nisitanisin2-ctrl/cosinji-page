@@ -1176,7 +1176,7 @@ async function runNpTools(browser) {
     ['npToolToggle', 'npToolMove', 'npToolFlick', 'renderNpToolList', 'bindNpToolSwipe'].filter(f => typeof window[f] === 'function').join(',')), '');
   check('  中身は全画面で開く道具', await page.evaluate(() =>
     NP_TOOLS.map(t => t.id).join(',')),
-    'tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,tabeta,memo,calctmpl,fintmpl,kaikei,koe,eigo,sansu,kakijun,tohachi,gomi');
+    'tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,warikan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,tabeta,memo,calctmpl,fintmpl,kaikei,koe,eigo,sansu,kakijun,tohachi,gomi');
   {
     // 🗓ごみカレンダー調整（gomi/。v796）：別のアプリ。43地区の はじめの 割り当てが そろい、控えに 入って いる
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..', 'gomi');
@@ -3115,11 +3115,11 @@ async function runStartPage(browser) {
     startPage + '/' + document.getElementById('startPageSel').value), 'last/last');
   check('  表・電卓・道具から選べる', await page.evaluate(() =>
     startPageOptions().map(o => o[0]).join(',')),
-    'home,last,normal,dentaku,tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,calctmpl,fintmpl');
+    'home,last,normal,dentaku,tansui,kantab,veggie,volume,ruler,kakudo,dasetsu,photomemo,linklist,touban,techo,subsc,heya,annai,regi,kakeizu,shimai,meishi,renraku,trim,manner,boki,kurashi,keisan,warikan,tatekae,kuji,okaeshi,koyomi,hoi,soroban,hitsudan,keijiban,hadetimer,hadecount,seikyu,yatta,shukin,shiori,bingo,mikurabe,gijiroku,sentaku,kyoshi,ggolf,oto,calctmpl,fintmpl');
   check('  別のタブで開くメモは出さない', await page.evaluate(() =>
     startPageOptions().some(o => o[0] === 'memo')), false);
   check('  設定の欄にも同じ数だけ並ぶ', await page.evaluate(() =>
-    document.getElementById('startPageSel').options.length), 51);   // v668 で 🎵音の道具、v616 で ⛳グラウンドゴルフ、v611 で 🧱供試体、v605 で 📸📝🧺 の3つ、v587 で 🎱ビンゴ、v579 で 🔁📋🧳 の3つ、v575 で ⏱🎉📃 の3つ、v569 で 🗣📢 の2つ、v568 で 🗓⛩🧮 の3つ、v561 で 🚛💴🎲📷 の4つ、v542 で 📇連絡帳、v453 で 🔐サブスク、v459 で 🏠ホーム 、v484 で 💼名刺管理、v486 で ✂トリミング、v488 で 📜マナー帳、v490 で 📒会計の手引き、v491 で 🧭くらしの便利帳、v494 で 🔢便利計算、v496 で 📏定規、v499 で 🛍即売レジ を足した
+    document.getElementById('startPageSel').options.length), 52);   // v805 で 🍻割り勘、v668 で 🎵音の道具、v616 で ⛳グラウンドゴルフ、v611 で 🧱供試体、v605 で 📸📝🧺 の3つ、v587 で 🎱ビンゴ、v579 で 🔁📋🧳 の3つ、v575 で ⏱🎉📃 の3つ、v569 で 🗣📢 の2つ、v568 で 🗓⛩🧮 の3つ、v561 で 🚛💴🎲📷 の4つ、v542 で 📇連絡帳、v453 で 🔐サブスク、v459 で 🏠ホーム 、v484 で 💼名刺管理、v486 で ✂トリミング、v488 で 📜マナー帳、v490 で 📒会計の手引き、v491 で 🧭くらしの便利帳、v494 で 🔢便利計算、v496 で 📏定規、v499 で 🛍即売レジ を足した
 
   const opened = () => page.evaluate(() => {
     const ovs = ['tansuiOverlay', 'kantabOverlay', 'saienOverlay', 'volumeOverlay',
@@ -15129,7 +15129,7 @@ async function runSchemeFix(browser) {
       { id: 'a2', fam: '佐藤', giv: '花子', famK: 'さとう', givK: 'はなこ', tels: [{ t: 'cell', v: '080-3333-4444' }], color: 'yellow' }, { id: 'a3', fam: '鈴木', giv: '一郎', famK: 'すずき', givK: 'いちろう', tels: [{ t: 'cell', v: '080-5555-6666' }], color: 'blue' }] })));
     await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 60); const old = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');   // 🎁 お返し帳は 札（まだ・時期すぎ・済み・しない・さしあげた）が出る中身で
       localStorage.setItem('excalc_okaeshi', JSON.stringify({ items: [{ id: 'o1', dir: 'in', kind: 'kekkon', ev: '長女の結婚', date: old, name: '佐藤 花子', amt: 30000, t: 1 }, { id: 'o2', dir: 'in', kind: 'koden', ev: '父の葬儀', date: old, name: '鈴木 一郎', amt: 10000, ret: { st: 'sumi', what: 'お茶' }, t: 2 }, { id: 'o3', dir: 'in', kind: 'kodomo', ev: '入学', date: old, name: '田中 三郎', amt: 10000, t: 3 }, { id: 'o4', dir: 'out', kind: 'koden', ev: '山田さんの葬儀', date: old, name: '山田 太郎', amt: 5000, t: 4 }, { id: 'o5', dir: 'in', kind: 'koden', ev: '父の葬儀', date: old, name: '高橋 次郎', amt: 5000, t: 5 }] })); });
-    for (const id of ['heya', 'annai', 'volume', 'kantab', 'keisan', 'kurashi', 'kakudo', 'renraku', 'tatekae', 'kuji', 'dasetsu', 'okaeshi', 'koyomi', 'hoi', 'soroban', 'hitsudan', 'keijiban', 'hadetimer', 'hadecount', 'seikyu', 'yatta', 'shukin', 'shiori', 'bingo', 'mikurabe', 'gijiroku', 'sentaku', 'kyoshi', 'ggolf']) {
+    for (const id of ['heya', 'annai', 'volume', 'kantab', 'keisan', 'kurashi', 'kakudo', 'renraku', 'warikan', 'tatekae', 'kuji', 'dasetsu', 'okaeshi', 'koyomi', 'hoi', 'soroban', 'hitsudan', 'keijiban', 'hadetimer', 'hadecount', 'seikyu', 'yatta', 'shukin', 'shiori', 'bingo', 'mikurabe', 'gijiroku', 'sentaku', 'kyoshi', 'ggolf']) {
       await page.evaluate(id => NP_TOOLS.find(t => t.id === id).run(), id); await w(1100);
       found.push(id + ':' + await page.evaluate(SCAN));
       if (id === 'kurashi' || id === 'keisan') { await page.evaluate(id => { const c = document.querySelector(id === 'kurashi' ? '#krList .kr-card' : '#ksList .ks-card'); if (c) c.click(); }, id); await w(800); found.push(id + '-page:' + await page.evaluate(SCAN)); }
@@ -18510,11 +18510,11 @@ async function runToolsFab(browser) {
   // 道具をアイコンにする
   await page.evaluate(() => openToolsList()); await page.waitForTimeout(800);
   await page.click('#appIconBtn'); await page.waitForTimeout(400);
-  check('  📱 道具をアイコンにする：窓と道具の一覧', await page.evaluate(() => isDlgOpen('appIconOverlay') + '/' + isDlgOpen('toolsListOverlay') + '/' + document.querySelectorAll('#appIconBody [data-appicon]').length), 'true/false/56');   // v703 で 🏂東鉢ガイド、v693 で 🍽食べた物帳、v668 で 🎵音の道具、v616 で ⛳グラウンドゴルフ、v611 で 🧱供試体、v605 で 📸見比べ・📝議事録・🧺洗濯表示、v575 で ⏱ど派手タイマー・🎉ど派手カウンター・📃請求書づくり、v569 で 🗣筆談ボード・📢電光掲示板、v568 で 🗓こよみ・⛩方位と恵方・🧮そろばん、v561 で 💴🎲🚛📷 の4つ（v564 で 📷 を 🎁お返し帳 に）、v542 で 📇連絡帳、v532 で ✍️かきじゅん帳、v527 で 🎓算数・数学 が ふえた
+  check('  📱 道具をアイコンにする：窓と道具の一覧', await page.evaluate(() => isDlgOpen('appIconOverlay') + '/' + isDlgOpen('toolsListOverlay') + '/' + document.querySelectorAll('#appIconBody [data-appicon]').length), 'true/false/57');   // v805 で 🍻割り勘、v703 で 🏂東鉢ガイド、v693 で 🍽食べた物帳、v668 で 🎵音の道具、v616 で ⛳グラウンドゴルフ、v611 で 🧱供試体、v605 で 📸見比べ・📝議事録・🧺洗濯表示、v575 で ⏱ど派手タイマー・🎉ど派手カウンター・📃請求書づくり、v569 で 🗣筆談ボード・📢電光掲示板、v568 で 🗓こよみ・⛩方位と恵方・🧮そろばん、v561 で 💴🎲🚛📷 の4つ（v564 で 📷 を 🎁お返し帳 に）、v542 で 📇連絡帳、v532 で ✍️かきじゅん帳、v527 で 🎓算数・数学 が ふえた
   check('  行き先（道具は apps/〇〇/、業務手帳は techo/、別のアプリはそのページ）', await page.evaluate(() => ['shimai', 'techo', 'koe', 'kaikei', 'memo'].map(id => appIconUrl(npToolDef(id)).replace(/^.*cosinji-page\//, '')).join(',')), 'apps/shimai/index.html,techo/index.html,koe/index.html,kaikei/index.html,notes/index.html');
   await page.evaluate(() => closeAppIcons()); await page.waitForTimeout(300);
   // 道具ごとの入口のファイル
-  const apps = ['tansui', 'kantab', 'veggie', 'volume', 'ruler', 'kakudo', 'dasetsu', 'photomemo', 'linklist', 'touban', 'subsc', 'heya', 'annai', 'regi', 'kakeizu', 'shimai', 'meishi', 'renraku', 'trim', 'manner', 'boki', 'kurashi', 'keisan', 'tatekae', 'kuji', 'okaeshi', 'koyomi', 'hoi', 'soroban', 'hitsudan', 'keijiban', 'hadetimer', 'hadecount', 'seikyu', 'yatta', 'shukin', 'shiori', 'bingo', 'mikurabe', 'gijiroku', 'sentaku', 'kyoshi', 'ggolf', 'oto', 'tabeta', 'calctmpl', 'fintmpl'];
+  const apps = ['tansui', 'kantab', 'veggie', 'volume', 'ruler', 'kakudo', 'dasetsu', 'photomemo', 'linklist', 'touban', 'subsc', 'heya', 'annai', 'regi', 'kakeizu', 'shimai', 'meishi', 'renraku', 'trim', 'manner', 'boki', 'kurashi', 'keisan', 'warikan', 'tatekae', 'kuji', 'okaeshi', 'koyomi', 'hoi', 'soroban', 'hitsudan', 'keijiban', 'hadetimer', 'hadecount', 'seikyu', 'yatta', 'shukin', 'shiori', 'bingo', 'mikurabe', 'gijiroku', 'sentaku', 'kyoshi', 'ggolf', 'oto', 'tabeta', 'calctmpl', 'fintmpl'];
   check('  道具ごとの入口（manifest・アイコン・転送）がそろっている', apps.filter(id => { const d = path.join(ROOT, 'apps', id); if (!['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].every(f => fs.existsSync(path.join(d, f)))) return true;
     const m = JSON.parse(fs.readFileSync(path.join(d, 'manifest.json'), 'utf8')); const h = fs.readFileSync(path.join(d, 'index.html'), 'utf8');
     return !(m.start_url === '../../index.html?app=' + id && m.display === 'standalone' && m.id === '/app-' + id && h.includes("../../index.html?app=" + id)); }).join(','), '');
@@ -18542,7 +18542,7 @@ async function runToolsFab(browser) {
       out.push(t.id + ':' + (b ? 'B' : (t.id === 'techo' ? 'T' : '-')) + (x && x.getClientRects().length && getComputedStyle(x).display !== 'none' ? 'x' : ''));
       if (b) b.click(); else if (t.close) t.close(); await new Promise(r => setTimeout(r, 400)); }
     return out.join(','); });
-  check('  道具の画面：左上に「← もどる」、右上の ✕ は出さない（業務手帳は ☰）', tb, 'tansui:B,kantab:B,veggie:B,volume:B,ruler:B,kakudo:B,dasetsu:B,photomemo:B,linklist:B,touban:B,techo:T,subsc:B,heya:B,annai:B,regi:B,kakeizu:B,shimai:B,meishi:B,renraku:B,trim:B,manner:B,boki:B,kurashi:B,keisan:B,tatekae:B,kuji:B,okaeshi:B,koyomi:B,hoi:B,soroban:B,hitsudan:B,keijiban:B,hadetimer:B,hadecount:B,seikyu:B,yatta:B,shukin:B,shiori:B,bingo:B,mikurabe:B,gijiroku:B,sentaku:B,kyoshi:B,ggolf:B,oto:B,tabeta:B,calctmpl:B,fintmpl:B');
+  check('  道具の画面：左上に「← もどる」、右上の ✕ は出さない（業務手帳は ☰）', tb, 'tansui:B,kantab:B,veggie:B,volume:B,ruler:B,kakudo:B,dasetsu:B,photomemo:B,linklist:B,touban:B,techo:T,subsc:B,heya:B,annai:B,regi:B,kakeizu:B,shimai:B,meishi:B,renraku:B,trim:B,manner:B,boki:B,kurashi:B,keisan:B,warikan:B,tatekae:B,kuji:B,okaeshi:B,koyomi:B,hoi:B,soroban:B,hitsudan:B,keijiban:B,hadetimer:B,hadecount:B,seikyu:B,yatta:B,shukin:B,shiori:B,bingo:B,mikurabe:B,gijiroku:B,sentaku:B,kyoshi:B,ggolf:B,oto:B,tabeta:B,calctmpl:B,fintmpl:B');
   check('  もどると道具は閉じている', await page.evaluate(() => NP_TOOLS.filter(t => t.ov && isDlgOpen(t.ov)).map(t => t.id).join(',')), '');
   check('  テンキーの「↶戻す」「↷進む」（画面の戻るとまちがえない名前）', await page.evaluate(() => document.querySelector('[data-key="u_undo"]').textContent + '/' + document.querySelector('[data-key="u_redo"]').textContent), '↶戻す/↷進む');
   // 会計アプリ・メモの「← 表電卓」
@@ -23563,6 +23563,63 @@ async function runNavLook700(browser) {
   await ctx.close();
 }
 
+async function runWarikan805(browser) {
+  const { ctx, page, errs } = await newPage(browser);
+  console.log('\n── 🍻 割り勘（v805） ──');
+  const w = ms => page.waitForTimeout(ms);
+  check('  開くまでは読まない・道具とマイキー・🏠くらし・バックアップ・端末の空き・ひとこと・単独アプリの入口', await page.evaluate(() => [!window.WARIKAN_PART_LOADED, !!NP_TOOLS.find(t => t.id === 'warikan' && t.ov === 'warikanOverlay'), !!KEY_FUNCS.a_warikan, TOOL_CATS.find(c => c[0].includes('くらし'))[1].includes('warikan'), SETTINGS_BACKUP_KEYS.includes('excalc_warikan'), ST_GROUPS.some(g => g.k === 'excalc_warikan'), !!TOOL_HINTS.warikan].join('/')) + '/' + fs.existsSync(path.join(ROOT, 'apps', 'warikan', 'manifest.json')), 'true/true/true/true/true/true/true/true');
+  const sw = fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8'), rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  check('  service-worker・README（表・配る）・説明書', [sw.includes("'./warikan.js'"), rd.includes('| `warikan.js` |'), rd.split('## 配る')[1].includes('`warikan.js`'), fs.readFileSync(path.join(ROOT, 'help.js'), 'utf8').includes('"warikan": {')].join('/'), 'true/true/true/true');
+  const now = () => page.evaluate(() => document.getElementById('wrNow').textContent);
+  await page.evaluate(() => openWarikan()); await w(500);
+  check('  開く（① 合計 → ② ランク → ③ 案。はじめは 空・コピーは まだ 押せない）', await page.evaluate(() => [isDlgOpen('warikanOverlay'), [...document.querySelectorAll('#warikanOverlay h4')].filter(h => h.offsetParent).map(h => h.textContent.trim().slice(0, 1)).join(''), document.querySelectorAll('#wrRanks .wr-rk').length, document.querySelector('#wrFoot [data-a="copy"]').disabled].join('/')) + '/' + await now(), 'true/①②③/4/true/1人—');
+  await page.click('#wrTotal'); await page.keyboard.type('2万'); await page.keyboard.press('Enter'); await w(100);
+  for (const [i, n] of [[0, 1], [1, 1], [2, 1], [3, 2]]) for (let k = 0; k < n; k++) await page.click('#wrRanks [data-i="' + i + '"] [data-a="up"]');
+  await w(100);
+  const tbl = () => page.evaluate(() => [...document.querySelectorAll('#wrPlans tbody tr')].map(r => [...r.children].map(c => c.textContent).join(',')).join('|'));
+  const pay = () => page.evaluate(() => [...document.querySelectorAll('#wrRes .wr-pay')].map(r => r.querySelector('input').value + (r.classList.contains('lk') ? '🔒' : '')).join('|') + '/' + [...document.querySelectorAll('#wrSum div')].map(d => d.textContent).join('|'));
+  check('  合計（2万 → 20,000）と ランクの 人数 → 案が 3つ（ランク1が いちばん 高い）', await page.inputValue('#wrTotal') + '/' + await tbl(), '20,000/ランク11人,5,200,5,900,7,000|ランク21人,4,500,4,900,5,300|ランク31人,3,900,3,800,3,700|ランク42人,3,200,2,700,2,000|あまり,0,0,0');
+  check('  はじめは「ふつう」・下に 1人の 幅', await pay() + '/' + await now(), '5,900|4,900|3,800|2,700/集まる お金20,000円/1人5,900〜2,700円');
+  await page.click('#wrPlans thead [data-v="l"]'); await w(100);
+  check('  案を 押すと その 案に', await pay(), '7,000|5,300|3,700|2,000/集まる お金20,000円');
+  await page.click('#wrPlans td[data-p="s"]'); await w(100);
+  check('  額の ところを 押しても えらべる', await pay(), '5,200|4,500|3,900|3,200/集まる お金20,000円');
+  await page.click('#wrPlans thead [data-v="m"]'); await page.click('#wrRes [data-i="0"] .wr-amt'); await page.keyboard.type('10000'); await w(100);
+  check('  ランク1を 10,000円に → 🔒・残りを 分けなおす', await pay(), '10000🔒|3,500|2,700|1,900/集まる お金20,000円');
+  check('  道具で 打った 数字は 表に 入らない', await page.evaluate(() => data.flat().filter(v => v).length), 0);
+  await page.click('#wrRes [data-i="0"] [data-a="lock"]'); await w(100);
+  check('  🔒 を 押すと おまかせに もどる', await pay(), '5,900|4,900|3,800|2,700/集まる お金20,000円');
+  await page.fill('#wrTotal', '32450'); await page.fill('#wrRanks [data-i="0"] .wr-name', '部長'); await page.fill('#wrRanks [data-i="0"] .wr-n', '２'); await page.fill('#wrRanks [data-i="1"] .wr-n', '3'); await page.fill('#wrRanks [data-i="2"] .wr-n', '0'); await page.fill('#wrRanks [data-i="3"] .wr-n', '4'); await w(100);
+  check('  人数は 打っても よい（全角も）・0人の ランクは 出さない・あまり', await pay(), '5,200|4,300|2,300/集まる お金32,500円|あまり50円');
+  check('  コピーの 文（名前を 付けた ランクは その 名前）', await page.evaluate(() => WARI.text().split('\n').join('／')), '🍻 割り勘／合計 32,450円（9人）／／・部長（2人）：1人 5,200円／・ランク2（3人）：1人 4,300円／・ランク4（4人）：1人 2,300円／／あまり 50円');
+  await page.click('#wrUnits [data-v="1000"]'); await w(100);
+  check('  きりの よい 額（1,000円）', await page.evaluate(() => WARI.plans().every(p => p.diff >= 0 && p.amt.every(a => a % 1000 === 0))), true);
+  check('  いろいろな 合計・人数でも かならず 足りて、ランクの 順に 高い', await page.evaluate(() => { let bad = 0, x = 7; const R = k => (x = (x * 1103515245 + 12345) % 2147483648) % k;
+    for (let k = 0; k < 1500; k++) { const u = [1, 10, 100, 500, 1000][R(5)], c = [R(7), R(7), R(7), 1 + R(7)], t = 1000 + R(100000);
+      WARI.plans({ total: t, unit: u, ranks: c.map(n => ({ n })) }).forEach(p => { const a = p.amt.filter((_, i) => c[i]); if (p.diff < 0 || a.some((v, i) => v % u || (i && v > a[i - 1]))) bad++; }); }
+    return bad; }), 0);
+  check('  1つの ランクだけ＝みんな 同じ額・ぜんぶ 決めて 足りない', await page.evaluate(() => [{ total: 10000, unit: 1, ranks: [{}, {}, {}, { n: 3 }] }, { total: 5000, ranks: [{ n: 1, fix: 3000 }, { n: 1, fix: 1000 }] }, { total: 5000, ranks: [{ n: 1, fix: 6000 }, { n: 2 }] }].map(s => { const p = WARI.plans(s)[1]; return p.amt.join(',') + ':' + p.diff; }).join('|')), '0,0,0,3334:2|3000,1000,0,0:-1000|6000,0,0,0:1000');
+  await page.click('#wrUnits [data-v="100"]');
+  await page.evaluate(() => { closeWarikan(); openWarikan(); }); await w(300);
+  check('  閉じて 開いても 残る', [await pay(), await page.evaluate(() => JSON.parse(localStorage.getItem('excalc_warikan')).ranks[0].name)].join('/'), '5,200|4,300|2,300/集まる お金32,500円|あまり50円/部長');
+  await page.evaluate(() => sel(0, 0)); await page.click('#warikanOverlay [data-a="table"]'); await w(500);
+  check('  ▦ 表に入れる（道具は 閉じる）', await page.evaluate(() => [isDlgOpen('warikanOverlay'), ...data.slice(0, 7).map(r => r.slice(0, 4).join(','))].join('|')), 'false|ランク,人数,1人,計|部長,2,5200,10400|ランク2,3,4300,12900|ランク4,4,2300,9200|集まる お金,9,,32500|合計,,,32450|あまり,,,50');
+  await page.evaluate(() => { openWarikan(); window.appConfirm = async () => true; }); await w(300);
+  await page.click('#warikanOverlay [data-a="reset"]'); await w(200);
+  check('  🧹 最初から（ランクの 名前は 残す）', await page.evaluate(() => { const s = WARI.state(); return [s.total, s.unit, s.plan, s.ranks.map(r => r.name + r.n).join()].join('/'); }), '0/100/m/部長0,0,0,0');
+  await page.evaluate(() => { closeWarikan(); switchMode('warikan'); setCellVal(1, 1, '2500'); recalcAll(); }); await w(300);
+  check('  表の 割り勘は いままでどおり', await page.evaluate(() => ['wkTotal', 'wkPeople', 'wkPer'].map(i => document.getElementById(i).textContent).join('|')), '¥2,500|2|¥1,250');
+  await page.click('#wkMoreBtn'); await w(400);
+  check('  帯の「🏅 ランク」→ 合計と 人数を 持って 道具が 開く', await page.evaluate(() => [isDlgOpen('warikanOverlay'), document.getElementById('wrTotal').value, WARI.state().ranks.map(r => r.n).join()].join('/')), 'true/2,500/0,0,0,2');
+  await page.evaluate(() => { closeWarikan(); localStorage.setItem('excalc_warikan', JSON.stringify({ total: 'x', unit: 7, plan: 'zz', ranks: [{ name: '<b>x</b>', n: -5, fix: 'a' }, 3, null, { n: '1e99', fix: -1 }, { n: 5 }] })); openWarikan(); }); await w(300);
+  check('  変な データ：片づけて 開く・文字は 文字の まま', await page.evaluate(() => JSON.stringify(WARI.state()) + '/' + !!document.querySelector('#wrRanks b')), '{"v":1,"total":0,"unit":100,"plan":"m","ranks":[{"name":"<b>x</b>","n":0,"fix":null},{"name":"","n":0,"fix":null},{"name":"","n":0,"fix":null},{"name":"","n":200,"fix":null}]}/false');
+  const ap = await ctx.newPage(); ap.on('pageerror', e => errs.push(e.message));
+  await ap.goto(INDEX + '?app=warikan'); await ap.waitForTimeout(2400);
+  check('  ?app=warikan：割り勘だけの アプリ', await ap.evaluate(() => [window.APP_TOOL, isDlgOpen('warikanOverlay'), document.title, document.querySelector('link[rel=manifest]').getAttribute('href')].join('|')), 'warikan|true|🍻 割り勘|apps/warikan/manifest.json');
+  check('  JSエラーが出ていない', errs.join(' | '), '');
+  await ctx.close();
+}
+
 async function runFullscreen708(browser) {
   const { ctx, page, errs } = await newPage(browser);
   console.log('\n── 右上の 全画面 ボタン（v708） ──');
@@ -23987,6 +24044,7 @@ const SUITES = [
   [['shiori', 'v579'], b => runShiori579(b)],
   [['picknames', 'v579'], b => runPickNames579(b)],
   [['saveas'], b => runSaveAs560(b)],
+  [['warikan', 'v805'], b => runWarikan805(b)],
   [['tatekae', 'v561'], b => runTatekae561(b)],
   [['kuji', 'v561'], b => runKuji561(b)],
   [['kuji', 'kuji585', 'v585'], b => runKujiAmida585(b)],

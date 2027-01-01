@@ -45,7 +45,7 @@
   const id=new URLSearchParams(location.search).get('app');
   const APPS={tansui:'💧 単位水量',kantab:'🧪 カンタブ',veggie:'🌱 野菜',volume:'📷 容積',photomemo:'📝 写真メモ',linklist:'🔗 リンク集',
     touban:'📅 当番表',subsc:'🔐 サブスク',heya:'🛏 部屋割り',annai:'🏨 案内ページ',shimai:'📦 しまい場所',meishi:'💼 名刺管理',renraku:'📇 連絡帳',trim:'✂ トリミング',manner:'📜 マナー帳',boki:'📒 会計の手引き',kurashi:'🧭 くらしの便利帳',keisan:'🔢 便利計算',ruler:'📏 定規',kakudo:'📐 角度計',regi:'🛍 即売レジ',kakeizu:'🌳 家系図',calctmpl:'📋 式テンプレ',fintmpl:'📑 決算テンプレ',
-    tatekae:'💴 立て替え精算',kuji:'🎲 くじ・班分け',dasetsu:'🚛 打設の段取り',okaeshi:'🎁 お返し帳',
+    warikan:'🍻 割り勘',tatekae:'💴 立て替え精算',kuji:'🎲 くじ・班分け',dasetsu:'🚛 打設の段取り',okaeshi:'🎁 お返し帳',
     koyomi:'🗓 こよみ',hoi:'⛩ 方位と恵方',soroban:'🧮 そろばん',hitsudan:'🗣 筆談ボード',keijiban:'📢 電光掲示板',
     hadetimer:'⏱ ど派手タイマー',hadecount:'🎉 ど派手カウンター',seikyu:'📃 請求書づくり',
     yatta:'🔁 前にやった日 帳',shukin:'📋 出欠・集金表',shiori:'🧳 旅のしおり',bingo:'🎱 ビンゴ',
@@ -1768,6 +1768,7 @@ body.dark .cell.paste-flash { background: #1f5132 !important; }
 .zei-set { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; border-radius: 8px;
   border: 1px solid var(--acc); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .zei-set small { font-size: calc(11px * var(--info-scale, 1)); padding: 1px 6px; border-radius: 6px; background: var(--acc-weak, rgba(33,115,70,.12)); color: var(--acc-text); }
+.wk-more { min-height: 28px; padding: 0 7px; white-space: nowrap; }   /* 割り勘の帯の「🏅 ランク」（v805） */
 /* 📇 名簿から えらぶ（v579：名簿を 開いて 1人ずつ ✓ で えらぶ） */
 .tool-pick-names { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: flex-start; justify-content: center; padding-top: 5vh; background: rgba(0,0,0,.45); }
 .tpn-box { display: flex; flex-direction: column; width: min(440px, 94vw); max-height: 88vh; box-sizing: border-box; border-radius: 14px; overflow: hidden; outline: none;
@@ -5566,6 +5567,7 @@ body.dark {
     <button class="step-btn step-sm" onclick="changeWarikan(1)">+</button>
   </span>
   <span>1人 <b id="wkPer">¥0</b></span>
+  <button type="button" class="zei-set wk-more" id="wkMoreBtn" onclick="openWarikanFromTable()" aria-label="ランクに分けて割る（割り勘の道具を開く）" title="上司・先輩など ランクに 分けて、多く 払う人の 案を 出す（🍻割り勘の 道具を 開く）">🏅 ランク</button>
 </div>
 
 <div class="shop-tax-bar youseki-bar" id="yousekiBar">

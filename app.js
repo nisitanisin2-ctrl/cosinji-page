@@ -6889,6 +6889,7 @@ const KEY_FUNCS={
   a_keisan:{g:'設定・機能',label:'🔢便利計算',short:'便利計算',run:()=>openKeisan()},   // v494
   a_ruler:{g:'設定・機能',label:'📏定規',short:'定規',run:()=>openRuler()},   // v496
   a_kakudo:{g:'設定・機能',label:'📐角度計',short:'角度',run:()=>openKakudo()},   // v518
+  a_warikan:{g:'設定・機能',label:'🍻割り勘',short:'割り勘',run:()=>openWarikan()},   // v805
   a_tatekae:{g:'設定・機能',label:'💴立て替え精算',short:'精算',run:()=>openTatekae()},   // v561
   a_kuji:{g:'設定・機能',label:'🎲くじ・班分け',short:'くじ',run:()=>openKuji()},   // v561
   a_dasetsu:{g:'設定・機能',label:'🚛打設の段取り',short:'打設',run:()=>openDasetsu()},   // v561
@@ -9876,6 +9877,29 @@ const openTatekaeLoader=function(...a){
 };
 window.openTatekae=openTatekaeLoader;
 window.closeTatekae=function(){};
+/* ── 🍻 割り勘（v805。warikan.js に分けてある）──
+   合計を 入れて 人を ランク1〜4 に 分けると、ランクの 高い 人ほど 多く 払う 案を 出す。はじめて開いたときに warikan.js を読む。 */
+let warikanPartLoading=null;
+function loadWarikanPart(){
+  if(window.WARIKAN_PART_LOADED) return Promise.resolve(true);
+  if(warikanPartLoading) return warikanPartLoading;
+  warikanPartLoading=new Promise(res=>{
+    const sc=document.createElement('script');
+    sc.src='warikan.js';
+    sc.onload=()=>{ window.WARIKAN_PART_LOADED=true; warikanPartLoading=null; res(true); };
+    sc.onerror=()=>{ warikanPartLoading=null; sc.remove(); res(false); };
+    document.head.appendChild(sc);
+  });
+  return warikanPartLoading;
+}
+const openWarikanLoader=function(...a){
+  return loadWarikanPart().then(ok=>{
+    if(!ok){ toast('割り勘を読み込めませんでした。インターネットにつながるところで、一度アプリを開き直してください'); return; }
+    if(window.openWarikan!==openWarikanLoader) return window.openWarikan(...a);
+  });
+};
+window.openWarikan=openWarikanLoader;
+window.closeWarikan=function(){};
 /* ── くじ・班分け（v561。kuji.js に分けてある）──
    名前を入れて、当たり・順番・班分け・あみだくじ。はじめて開いたときに kuji.js を読む。 */
 let kujiPartLoading=null;
@@ -10536,6 +10560,7 @@ const NP_TOOLS=[
   {id:'boki',     label:'📒会計の手引き',ov:'bokiOverlay',     run:()=>openBoki(),     close:()=>closeBoki()},     // boki.js（開いたときに読む。v490）
   {id:'kurashi',  label:'🧭くらしの便利帳',ov:'kurashiOverlay', run:()=>openKurashi(),  close:()=>closeKurashi()},  // kurashi.js（開いたときに読む。v491）
   {id:'keisan',   label:'🔢便利計算',   ov:'keisanOverlay',    run:()=>openKeisan(),   close:()=>closeKeisan()},   // keisan.js（開いたときに読む。v494）
+  {id:'warikan',  label:'🍻割り勘',     ov:'warikanOverlay',   run:()=>openWarikan(),  close:()=>closeWarikan()},  // warikan.js（開いたときに読む。v805）
   {id:'tatekae',  label:'💴立て替え精算',ov:'tatekaeOverlay',  run:()=>openTatekae(),  close:()=>closeTatekae()},  // tatekae.js（開いたときに読む。v561）
   {id:'kuji',     label:'🎲くじ・班分け',ov:'kujiOverlay',     run:()=>openKuji(),     close:()=>closeKuji()},     // kuji.js（開いたときに読む。v561）
   {id:'okaeshi',  label:'🎁お返し帳',   ov:'okaeshiOverlay',   run:()=>openOkaeshi(),  close:()=>closeOkaeshi()},  // okaeshi.js（開いたときに読む。v564）
@@ -16302,6 +16327,13 @@ function changeWarikan(d){
   persistModes();
 }
 
+/* 表の 割り勘の 帯の「🏅 ランク」（v805）：いまの 合計と 人数を 持って 🍻割り勘の 道具を 開く */
+function openWarikanFromTable(){
+  if(typeof commitPendingEdit==='function') commitPendingEdit();   // 打ちかけの 金額も 合計に 入れる
+  let total=0; for(let r=1;r<ROWS;r++){ const v=parseFloat(data[r][1]); if(!isNaN(v)) total+=v; }
+  return openWarikan({total, n:warikanPeople});
+}
+
 /* ── 予算配分：合計個数ぴったりで予算を一番使い切る購入数を計算 ── */
 function gcd(a,b){ a=Math.abs(Math.round(a)); b=Math.abs(Math.round(b)); while(b){ const t=a%b; a=b; b=t; } return a; }
 
@@ -18619,6 +18651,7 @@ const TOOL_HINTS={
   kakeizu:'はじめに自分（本人）を入れます。人を押すと「＋父」「＋母」「＋夫・妻」「＋子」「＋きょうだい」で家族を足せます。続柄は本人から自動で付きます。「🎯 この人を中心に」で見たいところへ。図は指で動かし、2本指で大きさを変えられます。',
   regi:'はじめに「📦 商品」で写真・名前・値段・在庫を登録します（写真は四角に切り取れます。登録は「💾 保存」で次の売り出しにも使えます）。右上の ⚙ 設定でアイコンの大きさと縦横のスクロール、消費税の計算（税率と内税・外税は商品ごと）を選べます。売るときは商品を押すと1つずつ入り、お預かりを入れるとお釣りが出ます。「🏷 値引き」で円引き・％引き・品ごとの値引き。会計のあとに「🧾 レシート・領収書を印刷」（宛名も入れられます）。「📋 履歴・売上」から Excel に書き出せます。まちがえて会計したときは履歴の「訂正」で会計する前に戻せます。「👀 お客さんに 見せる」で 金額を 大きく（🔄 さかさまにも）。',
   kakudo:'「📐 傾き」はスマホを面に置くか、立てて辺を当てると角度が出ます（寸勾配・％も）。平らな所で一度「🎯 0点合わせ」をすると正確になります。「📷 距離・高さ」はカメラの高さを入れて、＋を物の根元→てっぺんに合わせると距離と高さが出ます。水平に なると「ピッ」と 鳴ります（🔔 で 近づくと ピッピッ・なし も）。',
+  warikan:'合計を 入れて、人を ランク1〜4 に 分けます。ランク1が いちばん 多く 払う 案が 3つ 出るので、えらびます。',
   tatekae:'はじめに「＋ 人を足す」で いっしょに精算する人を入れ、立て替えた分を「払った人・金額」で足していきます。下の「💴 精算」に、だれが だれに いくら払えば終わるかが出ます。',
   kuji:'名前を入れて（📇 名簿から も入れられます）、上で「当たり・順番・班分け・あみだ」を選び、大きなボタンで決めます。あみだは 全画面で 全体が 見えます（当たり・はずれで 音も。設定の「上の 場所」で 1人ずつ 自分で 場所を えらぶ ことも できます）。結果はコピーや表に入れられます。',
   dasetsu:'部位ごとに寸法を入れると数量が出ます。下で ロス・1台の積む量・打設のはやさ・開始時刻を決めると、発注量・台数・配車の時間割が出ます。🎯 で終わりたい時刻を決めると、要る車の台数を逆算します。',
@@ -18732,7 +18765,7 @@ function homeSetStartup(on){ setStartPage(on?'home':'last'); }
    ★よく使う（自分で選ぶ。選んでいなければ さいきん使ったもの）→ まとまりごと → 隠している道具（畳む）。
    ☰・ホーム・🧰ボタンのどこから開いても同じ窓。隠した道具も下の「隠している道具」から開ける */
 const TOOL_CATS=[
-  ['🏠 くらし',   ['tohachi','keisan','hadetimer','hadecount','yatta','tabeta','shukin','shiori','tatekae','kuji','bingo','ggolf','oto','sentaku','okaeshi','koyomi','hoi','shimai','renraku','photomemo','trim','linklist','touban','subsc','kakeizu','memo']],
+  ['🏠 くらし',   ['tohachi','keisan','hadetimer','hadecount','yatta','tabeta','shukin','shiori','warikan','tatekae','kuji','bingo','ggolf','oto','sentaku','okaeshi','koyomi','hoi','shimai','renraku','photomemo','trim','linklist','touban','subsc','kakeizu','memo']],
   ['📖 知識・手引き',['kurashi','manner','boki']],   // 計算ではなく読む道具（v513）
   ['💼 仕事',     ['techo','gijiroku','seikyu','meishi','calctmpl','fintmpl','kaikei','gomi']],
   ['🏗 現場・畑', ['tansui','kantab','kyoshi','dasetsu','volume','mikurabe','ruler','kakudo','veggie']],
@@ -19070,7 +19103,7 @@ function attachSettingsSwipe(){
   el.addEventListener('mousedown',  e=>start(e.clientX, e.clientY, e.target));
   el.addEventListener('mouseup',    e=>end(e.clientX, e.clientY));
 }
-const APP_VERSION='v804';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
+const APP_VERSION='v805';   // アプリのバージョン（service-worker.js のキャッシュ番号と合わせる）
 /* 説明書の関数一覧を、使える関数の定義そのものから作る。
    関数を増やしたときに説明書だけ古くなる、ということが起きないようにする。 */
 function renderHelpFuncTable(){
@@ -22371,6 +22404,7 @@ const ST_GROUPS=[
   {k:'excalc_shimai',     n:'しまい場所メモ（写真は別）'},
   {k:'excalc_meishi',     n:'名刺管理（写真は別）'},
   {k:'excalc_renraku',    n:'連絡帳（写真は別）'},
+  {k:'excalc_warikan',    n:'割り勘'},
   {k:'excalc_tatekae',    n:'立て替え精算'},
   {k:'excalc_kuji',       n:'くじ・班分けの名前'},
   {k:'excalc_dasetsu',    n:'打設の段取り'},
@@ -22582,6 +22616,7 @@ const SETTINGS_BACKUP_KEYS=[
   'excalc_ts_warn','excalc_userkeys',
   'excalc_uimode','excalc_trim','excalc_manner','excalc_boki','excalc_kurashi','excalc_keisan','excalc_ruler','excalc_tool_fav','excalc_tool_hints','excalc_seq_step','excalc_regi_ui',   // v460〜v462・v501
   'hyo_voice',   // 🔈 読み上げの声（v540。声の計算帳・ほかの道具と同じ）
+  'excalc_warikan',   // 🍻割り勘（v805）
   'excalc_tatekae','excalc_kuji','excalc_dasetsu',   // 💴立て替え精算・🎲くじ・🚛打設の段取り（v561）
   'excalc_okaeshi',   // 🎁いただきもの・お返し帳（v564）
   'excalc_koyomi','excalc_hoi','excalc_soroban',   // 🗓こよみ・⛩方位と恵方（残した向き）・🧮そろばん（v568）
