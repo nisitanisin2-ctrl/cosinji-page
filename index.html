@@ -1768,7 +1768,7 @@ body.dark .cell.paste-flash { background: #1f5132 !important; }
 .zei-set { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; border-radius: 8px;
   border: 1px solid var(--acc); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .zei-set small { font-size: calc(11px * var(--info-scale, 1)); padding: 1px 6px; border-radius: 6px; background: var(--acc-weak, rgba(33,115,70,.12)); color: var(--acc-text); }
-.wk-more { min-height: 28px; padding: 0 7px; white-space: nowrap; }   /* 割り勘の帯の「👔 多め」（v805） */
+.wk-more { min-height: 28px; padding: 0 7px; white-space: nowrap; }   /* 割り勘の帯の「🏅 ランク」（v805） */
 /* 📇 名簿から えらぶ（v579：名簿を 開いて 1人ずつ ✓ で えらぶ） */
 .tool-pick-names { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: flex-start; justify-content: center; padding-top: 5vh; background: rgba(0,0,0,.45); }
 .tpn-box { display: flex; flex-direction: column; width: min(440px, 94vw); max-height: 88vh; box-sizing: border-box; border-radius: 14px; overflow: hidden; outline: none;
@@ -5567,7 +5567,7 @@ body.dark {
     <button class="step-btn step-sm" onclick="changeWarikan(1)">+</button>
   </span>
   <span>1人 <b id="wkPer">¥0</b></span>
-  <button type="button" class="zei-set wk-more" id="wkMoreBtn" onclick="openWarikanFromTable()" aria-label="多めに払う人がいるとき（割り勘の道具を開く）" title="上司・先輩が 多めに 払う ときの 1人分を 出す（🍻割り勘の 道具を 開く）">👔 多め</button>
+  <button type="button" class="zei-set wk-more" id="wkMoreBtn" onclick="openWarikanFromTable()" aria-label="ランクに分けて割る（割り勘の道具を開く）" title="上司・先輩など ランクに 分けて、多く 払う人の 案を 出す（🍻割り勘の 道具を 開く）">🏅 ランク</button>
 </div>
 
 <div class="shop-tax-bar youseki-bar" id="yousekiBar">
