@@ -10487,6 +10487,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   //  雪の 上を すべる「シャー」（速いほど 大きく 高く）・板の 下の ひくい「ゴー」・エッジの「ザー」（カービング。横の 力で 大きく、ターンの 外がわから 聞こえる）・
   //  ブレーキ／横すべり／ボーゲンの「ザザッ」・スケーティングの けり「シュッ」・耳の 風（速いほど。空中でも）・とび出し「シュッ」・着地「ドスッ」・転ぶ「ドサッ」・
   //  トリックの「ヒュン」・リフトの いすが 支柱を 通る「カタカタ」。スノボは ひくめで 大きめ。見る 位置が 遠いほど 雪の 音は 小さく、風は もっと 小さく
+  //  v880：新雪は ほとんど 音が しない。つぶの 音（ザクザク・ザッ）は 鳴らさず、曲がって 雪が 舞う ときに 高めの やわらかい「スァァ」が すっと ふくらむだけ（圧雪の 音は 前の まま）
   const SND=(()=>{ const AC=window.AudioContext||window.webkitAudioContext;
     let ctx=null, out=null, ly=null, WB=null, GB=null, on=store.get("frSound",true)!==false, onC=store.get("crSound",false)===true, wOn=store.get("windSound",true)!==false/* v851：風の 音だけ 消せる */, live=false, wd=0, sd=0, rsT=0, gust=0, rough=0, pv={air:false,crash:false,v:0,trk:false,tw:99,stop:false};
     const rs=()=>{ try{ const p=ctx.resume&&ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }, sp=()=>{ try{ const p=ctx.suspend&&ctx.suspend(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} };
@@ -10503,7 +10504,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
       let e=0; for(let i=0;i<N;i++) e+=g[i]*g[i]; const gk=.3/Math.sqrt(e/N||1); for(let i=0;i<N;i++) g[i]*=gk; // 大きさ（rms）を 0.3 に
       out=gn(0); const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.knee.value=10; comp.ratio.value=4; comp.attack.value=.003; comp.release.value=.25; chain(out,comp,ctx.destination);
       ly={comp};
-      ly.glF=bq("lowpass",2400); ly.glG=gn(); chain(loopSrc(WB),bq("highpass",650),ly.glF,ly.glG,out); // シャー
+      ly.glF=bq("lowpass",2400); ly.glG=gn(); ly.glH=bq("highpass",650); chain(loopSrc(WB),ly.glH,ly.glF,ly.glG,out); // シャー（新雪では「スァァ」）
       ly.ruF=bq("lowpass",170); ly.ruG=gn(); chain(loopSrc(WB),ly.ruF,ly.ruG,out); // ゴー
       ly.caS=loopSrc(GB); ly.caF=bq("bandpass",2400,.8); ly.caG=gn(); chain(ly.caS,ly.caF,ly.caG); ly.caP=ctx.createStereoPanner?ctx.createStereoPanner():null; if(ly.caP) chain(ly.caG,ly.caP,out); else ly.caG.connect(out); // ザー（エッジ）
       ly.skS=loopSrc(GB); ly.skF=bq("bandpass",1200,.65); ly.skG=gn(); chain(ly.skS,bq("highpass",250),ly.skF,ly.skG,out); // ザザッ（ブレーキ・横すべり）
@@ -10518,6 +10519,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     function thump(k,at){ const t=ctx.currentTime+(at||0), o=ctx.createOscillator(), g=gn(0); o.type="sine"; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(45,t+.16);
       g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.8*k,t+.006); g.gain.setTargetAtTime(0,t+.006,.06); chain(o,g,out); o.start(t); o.stop(t+.45);
       shot(WB,"lowpass",420,160,1,.55*k,.004,.24,at); } // ドスッ（ひくい 音 ＋ にぶい ノイズ）
+    const calmOf=(p,k)=>sst(.01,.2,p)*(k===3?.55:1), calmAt=()=>FR.on&&!FR.pipe&&pwDepth.value?calmOf(pwAt(FR.x,FR.z),FR.pw?FR.pw.kind:2):0; // 新雪の しずけさ 0〜1（湿った 雪は 半分）。calmAt＝空中から おりた 時・転んだ 時の 足もと
     function pat(k){ if(!ctx||!live) return; shot(WB,"lowpass",420,150,.9,.95*k,.006,.2,.02*Math.random()); shot(GB,"bandpass",950,450,.6,.26*k,.006,.16); } // 雪の かたまりが 雪に 落ちる「ボフッ」
     function slide(k){ if(!ctx||!live) return; shot(GB,"bandpass",1900,620,.5,.5*k,.3,1.7,.1); shot(WB,"bandpass",2600,900,.5,.17*k,.35,1.9,.1); } // 枝の 雪が まとめて すべり落ちる「ザーッ」
     function hush(){ clearTimeout(wd); if(!ctx||!live) return; live=false; const t=ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(0,t,.05);
@@ -10547,6 +10549,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
       const wind=lift?.35:sst(3,24,v);
       const T=(p,x,tc)=>p.setTargetAtTime(x,t,tc||.06);
       const muffled=snow&&snow.powder?sst(0,.5,snow.powder):0;
+      const calm=snow?calmOf(snow.powder||0,snow.pw?snow.pw.kind:2):0, loud=1-calm, mix=(a,b)=>a+(b-a)*calm; // v880
       // 沈む ときの「ふっ」は 板の 下の 低い 音で 作る。浮くと 雪の 音が 引いて 風が 聞こえる
       let puff=0, float=0;
       if(muffled&&snow.pw){
@@ -10554,25 +10557,27 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
         puff=deep*(.27*b.press+.73*sst(.035,.7,-b.liftV))*(.55+.45*pwFluff[b.kind]);
         float=deep*(1-sst(.09,.68,b.sink/snow.powder))*(.62+.38*b.up);
       }
-      T(ly.glG.gain,(1+.45*muffled+.18*puff-.74*float)*kS*(.16+.12*s)*glide*(1+.18*rough+.22*grain)*(brd?1.15:1)); T(ly.glF.frequency,((brd?1300:1800)+v*(brd?150:200))*(1-.68*muffled));
+      const sw=calm?Math.min(1,sst(2,9,v)*Math.min(1,aL/9)+.7*brake+.25*puff+.5*push):0; // 雪が 舞う 分：なめらかに ふくらんで、切りかえで すっと 引く
+      T(ly.glG.gain,kS*(brd?1.15:1)*glide*mix((.16+.12*s)*(1+.18*rough+.22*grain),(.018+.034*s+.078*sw)*(1+.2*gust)*(1-.45*float)),.06+.08*calm);
+      T(ly.glF.frequency,mix((brd?1300:1800)+v*(brd?150:200),(brd?1800:2100)+v*45+800*sw),.06+.08*calm); T(ly.glH.frequency,mix(650,brd?750:900));
       // v782：板を 押す ほど エッジの 音が 太く 低く なり、足もとの 低い 音が ふえる
       const pq=fr&&gnd?PRS[pressK][2]*prsOf(F.prs,F.w)*(1-.7*muffled):0, pc=fr&&PRS[pressK][2]?.72+.5*Math.min(1.5,pq):1;
       const ch=!(fr&&gnd)?0:brd?.6*bdChat(skb(),v,muffled):skbChat(skb(),v,muffled)-skbChat(SKB0,v,muffled); // v814：ふるえる 板ほど 足もとの 音が 大きい（ものさしの 板との 差）
-      T(ly.ruG.gain,kS*glide*(1+.48*contact+.44*grain)*(.5*(.25+.75*s)*(1-.62*float)+.41*puff+.3*pq+.45*ch)*(brd?1.4:1),puff?.035:.06);
+      T(ly.ruG.gain,(1-.84*calm)*kS*glide*(1+.48*contact+.44*grain)*(.5*(.25+.75*s)*(1-.62*float)+.41*puff+.3*pq+.45*ch)*(brd?1.4:1),puff?.035:.06);
       T(ly.ruF.frequency,120+v*5+32*contact+53*grain+185*puff+70*pq+110*Math.max(0,ch));
-      T(ly.caG.gain,(1+.25*contact)*(1-.72*muffled)*(1-.5*float)*kS*1.3*carve*pc*(brd?1.2:1),.04); T(ly.caF.frequency,((brd?1500:2200)+v*50+aL*15)*(1-.2*Math.min(1.5,pq))); T(ly.caS.playbackRate,.75+.025*v,.1); if(ly.caP) T(ly.caP.pan,Math.max(-.45,Math.min(.45,F.w*.3)),.1);
+      T(ly.caG.gain,(1+.25*contact)*loud*(1-.5*float)*kS*1.3*carve*pc*(brd?1.2:1),.04); T(ly.caF.frequency,((brd?1500:2200)+v*50+aL*15)*(1-.2*Math.min(1.5,pq))); T(ly.caS.playbackRate,.75+.025*v,.1); if(ly.caP) T(ly.caP.pan,Math.max(-.45,Math.min(.45,F.w*.3)),.1);
       if(rail){ T(ly.skG.gain,kS*.5*sst(.4,4,v),.03); T(ly.skF.frequency,2900+70*v); T(ly.skS.playbackRate,1.4,.1); } // レールを すべる「キーン」
-      else { T(ly.skG.gain,(1-.52*muffled)*kS*1.3*skid*(brd?1.15:1),.03); T(ly.skF.frequency,(brd?800:1100)+v*30); T(ly.skS.playbackRate,.8+.02*v,.1); }
-      T(ly.puG.gain,kS*1.0*push,.02);
+      else { T(ly.skG.gain,loud*kS*1.3*skid*(brd?1.15:1),.03); T(ly.skF.frequency,(brd?800:1100)+v*30); T(ly.skS.playbackRate,.8+.02*v,.1); }
+      T(ly.puG.gain,loud*kS*1.0*push,.02);
       const fst=sst(16.7,24,v); T(ly.wiG.gain,(wOn?1:0)*kW*.55*wind*(wind+.24*float)*(1+.35*gust)*(1+.5*fst),.12); T(ly.wiF.frequency,360+v*26+gust*60+260*fst); // 時速60kmを こえると 風の 音を 少し 強く
-      if(crs){ const st=!!anim.stop; if(st&&!pv.stop) shot(GB,"bandpass",1300,650,.7,.4,.01,.6); pv.stop=st; } // コース：ゴールで 板を 横に した ときの「ザッ」
+      if(crs){ const st=!!anim.stop; if(st&&!pv.stop) shot(GB,"bandpass",1300,650,.7,.4*loud,.01,.6); pv.stop=st; } // コース：ゴールで 板を 横に した ときの「ザッ」
       if(!lift){ // 出来事
-        if(pv.air&&!air&&!cr){ thump(.3+.7*F.land); shot(WB,"bandpass",520,260,1.2,.25+.45*FR.land,.004,.2); shot(GB,"bandpass",1200,700,.7,.08+.25*FR.land,.004,.32); } // 着地
+        if(pv.air&&!air&&!cr){ const c=calmAt(), l=F.land||0; thump((.3+.7*l)*(1-.55*c)); shot(WB,"bandpass",520,260,1.2,(.25+.45*FR.land)*(1-.45*c),.004+.03*c,.2+.1*c); if(c<1) shot(GB,"bandpass",1200,700,.7,(.08+.25*FR.land)*(1-c),.004,.32); if(c) shot(WB,"bandpass",2400,1100,.4,(.05+.09*l)*c,.07,.8); } // 着地（新雪では「ボフッ・ファサァ」）
         if(!pv.air&&air) shot(WB,"bandpass",800,2400,1.1,.14+.32*Math.min(1,FR.v/14),.04,.28); // とび出し
-        if(!pv.crash&&cr){ const k=Math.min(1,.45+pv.v/14); thump(k); shot(WB,"bandpass",480,220,1.2,.5*k,.004,.25); shot(GB,"bandpass",950,450,.6,.35*k,.01,.9); } // 転ぶ
-        { const b=fr&&!cr&&FR.bmp, t=b?b.t:9; if(b&&t<(pv.bmp??9)-.02&&t<.3){ thump(.2+.4*b.m); shot(WB,"bandpass",640,260,1.5,.18+.34*b.m,.002,.12); shot(GB,"bandpass",2500,1300,.6,.06+.12*b.m,.01,.4); if(b.m>1.02){ thump(.55+.3*b.m); shot(WB,"bandpass",230,120,1.1,.42*b.m,.002,.2); } } pv.bmp=t; } // 広葉樹に 当たって はじかれる「コン・ザッ」
+        if(!pv.crash&&cr){ const k=Math.min(1,.45+pv.v/14); thump(k); const c=calmAt(); shot(WB,"bandpass",480,220,1.2,.5*k*(1-.4*c),.004+.02*c,.25); if(c<1) shot(GB,"bandpass",950,450,.6,.35*k*(1-c),.01,.9); if(c) shot(WB,"bandpass",2200,800,.4,.16*k*c,.08,1.3); } // 転ぶ
+        { const b=fr&&!cr&&FR.bmp, t=b?b.t:9; if(b&&t<(pv.bmp??9)-.02&&t<.3){ thump(.2+.4*b.m); shot(WB,"bandpass",640,260,1.5,.18+.34*b.m,.002,.12); shot(GB,"bandpass",2500,1300,.6,(.06+.12*b.m)*(1-.85*calmAt()),.01,.4); if(b.m>1.02){ thump(.55+.3*b.m); shot(WB,"bandpass",230,120,1.1,.42*b.m,.002,.2); } } pv.bmp=t; } // 広葉樹に 当たって はじかれる「コン・ザッ」
         if(TRK.on&&!pv.trk) shot(WB,"bandpass",380,1600,2.2,.5,TRK.T*.5,TRK.T); // トリック
-        if(fr&&PRS[pressK][2]&&gnd&&F.prs.pop>.34&&(pv.pop||0)<=.34&&v>4){ const F0=flexF(), rb=Math.min(2.2,flexRbN(v)); shot(GB,"bandpass",1500*(1+.2*F0),3000*(1+.2*F0),.9,.1*PRS[pressK][2]*rb*(1-.7*muffled),.015,.2); if(rb>1.15) thump(.16*(rb-1)*(1-.7*muffled)); } // v782：押した 板が ぬける 音（v799：硬い 板ほど 強く、足もとに 低い 音も）
+        if(fr&&PRS[pressK][2]&&gnd&&F.prs.pop>.34&&(pv.pop||0)<=.34&&v>4){ const F0=flexF(), rb=Math.min(2.2,flexRbN(v)); if(calm<1) shot(GB,"bandpass",1500*(1+.2*F0),3000*(1+.2*F0),.9,.1*PRS[pressK][2]*rb*loud,.015,.2); if(rb>1.15) thump(.16*(rb-1)*(1-.7*muffled)); } // v782：押した 板が ぬける 音（v799：硬い 板ほど 強く、足もとに 低い 音も）
         if(rail&&!pv.rail){ shot(GB,"bandpass",3400,2600,3,.32,.002,.12); thump(.22); } } // レールに 乗る「カツン」
       else if(FR.lift.tw){ let d=99; for(const p of FR.lift.tw) d=Math.min(d,Math.hypot(camera.position.x-p[0],camera.position.z-p[1])); // リフト：いすの つかむ 所が 支柱の 滑車（4つ）を 通るたびに「コトン」
         const al=Math.sqrt(Math.max(0,d*d-4.45)); if(d<4) for(const w of [1.25,.42]) if((pv.tw-w)*(al-w)<0){ shot(GB,"bandpass",1500,1500,2.5,.1,.002,.06); shot(WB,"bandpass",420,420,1.5,.12,.003,.08); thump(.1); } // 目は 支柱から 約2.1m 横
