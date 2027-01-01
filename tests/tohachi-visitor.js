@@ -97,7 +97,10 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await tap('#gpsX');
     console.log('✓ GPS拒否時、共有前の確認、古い位置の共有防止');
     await page.waitForFunction(() => window.__m3d && document.querySelector('#m3dMsg').hidden);
-    await tap('#onSiteBtn');
+    assert.equal(await page.locator('#onSiteBtn').count(), 0); // v879：「現在地」と 重なって いた「現地」は やめた。現地ガイドは メニューから
+    const guide = async () => { await tap('#menuBtn'); await tap('#m3dMenu [data-visit=menu]'); await visible('#vBody .v-grid'); };
+    await guide();
+    assert.equal(await page.isVisible('#vBody [data-visit=gps]'), false); // 地図の「現在地」と 同じ タイルは 出さない
     await tap('#vBody [data-visit=start]');
     await tap('#vBody [data-visit=pick-centerD]');
     await tap('.slope-open');
@@ -107,7 +110,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await page.waitForFunction(() => __m3d.np.anim()?.previewEnd > .5);
     await tap('#runEnd');
     await tap('#mcX');
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=food]');
     await tap('[data-place=info-fox]');
     await tap('[data-place=map-fox]');
@@ -116,7 +119,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     assert.equal(await page.getAttribute('[data-place=look-photo]', 'aria-pressed'), 'true');
     await tap('[data-place=off]');
     assert.equal(await page.isVisible('.pl-bar'), false);
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=rest]');
     for (const id of ['wc1', 'fox', 'wc', 'sv1', 'sv3', 'sv']) {
       await place('info-' + id);
@@ -162,7 +165,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await tap('.pl-bar [data-place=off]');
     await page.setViewportSize({ width: 390, height: 800 });
     // 駐車場10か所とレンタル5店：一覧・経路・電話・3Dのまとめ表示
-    await tap('#onSiteBtn');
+    await guide();
     await tap('#vBody [data-visit=park]');
     await visible('.pl-dialog[open] [data-place=cat-park][aria-pressed=true]');
     const lots = page.locator('.pl-dialog .pl-group-list [data-place^="info-p"]'), shops = ['rent', 'kenken', 'tirol', 'chisatoR', 'hajime'];

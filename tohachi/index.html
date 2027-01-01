@@ -1981,6 +1981,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 @media(max-height:600px) and (max-width:559px){#frPick .frp-card{display:block;overflow:auto}#frPick #frPickBody{overflow:visible}}
 #frPick .startHint{display:none}
+#frPick .offNote{display:grid;grid-template-columns:auto 1fr;gap:7px;align-items:start;font-size:.78rem;line-height:1.55;font-weight:650;color:var(--text);margin:8px 2px 4px}
+#frPick .offNote svg{width:18px;height:18px;margin-top:1px;color:#d83c18}
 #frPickBody button[data-k=side],#frPickBody button[data-k=tap]:only-child{grid-column:1/-1}
 #frPickBody button[data-k=side]::after{content:"新雪を試す";margin-left:auto;font-size:.74rem;font-weight:550}
 @media(min-width:820px) and (min-height:600px){
@@ -2487,8 +2489,9 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 .v-table thead th{font-size:.75rem;color:var(--sub)}
 .v-table th:last-child{text-align:right}
 .v-body .v-clip{width:100%;margin-top:8px;color:inherit;background:var(--panel);padding:8px;border:1px solid var(--line2);font:inherit;font-size:.85rem;border-radius:6px}
-#map #onSiteBtn{color:#0767a4}
-#map #onSiteBtn .trail-icon{height:19px;width:19px}
+/* 地図から 開いた ときは「現在地」ボタンが 地図に あるので、同じ タイルは 出さない */
+#vBody .v-grid [data-visit=gps]{display:none}
+#vBody .v-grid [data-visit=back]{grid-column:1/-1}
 #gpsExtras{display:flex;gap:5px;margin-top:8px}
 #gpsExtras button{font-size:.78rem;background:var(--panel2);color:var(--acc2);padding:6px 3px;flex:1;min-height:36px;gap:4px;white-space:nowrap}
 #gpsExtras button:first-child{flex:1.45;background:var(--acc);color:var(--on-acc)}
@@ -2876,7 +2879,7 @@ html:has(#rgDialog[open]){overflow:hidden}
           <div class="frp-card">
             <div class="frp-hd"><b id="frPickT"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>どこから滑りますか？</b><button type="button" class="frp-x" id="frPickX" aria-label="閉じる" title="閉じる（Esc）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></div>
             <div class="pwLine"><label><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>コース外の新雪</span><select id="pwPick"><option value="0">なし</option><option value="15">15 cm</option><option value="30">30 cm</option><option value="40">40 cm</option><option value="45">45 cm</option><option value="50">50 cm</option></select></label><label hidden>雪質<select id="pwKindPick"><option value="0">超軽量パウダー</option><option value="1">ドライパウダー</option><option value="2" selected>標準の新雪</option><option value="3">湿った新雪</option></select></label></div><button type="button" class="frp-go" id="studioStart"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span>すべりの設定<small id="stSum"></small></span></button><button type="button" class="frp-go" id="frPickGo"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-play"/></svg> スタート</button>
-            <p class="startHint">右の一覧から場所を選ぶと、そこからすぐに滑れます。</p>
+            <div><p class="startHint">右の一覧から場所を選ぶと、そこからすぐに滑れます。</p><p class="offNote"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-warn"/></svg>コース外を滑れるのは、このマップの中だけです。実際には滑らないでください。</p></div>
             <div class="frp-body" id="frPickBody" tabindex="0" aria-label="スタート地点の一覧"></div>
           </div>
         </div>
@@ -2905,7 +2908,6 @@ html:has(#rgDialog[open]){overflow:hidden}
         <div class="map-locate">
           <button type="button" id="mapReset" title="ゲレンデ全体を表示"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>全体</button>
           <button type="button" class="m3d-gps" id="gpsBtn" aria-pressed="false" aria-label="現在地を地図に表示" title="いまここ（いる 所）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-location"/></svg><span class="tx">現在地</span></button>
-          <button type="button" id="onSiteBtn" data-visit="menu" aria-label="現地ガイドを開く" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>現地</button>
           <button type="button" id="xpBtn" aria-pressed="false" aria-label="地図をなぞってコース名を調べる" title="地図をなぞってコース名を調べる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-trace"/></svg>コース</button>
         </div>
         <p class="xp-tip" id="xpTip" hidden aria-hidden="true"><i class="lvdot"></i><b></b><span></span></p>
@@ -3000,7 +3002,7 @@ html:has(#rgDialog[open]){overflow:hidden}
     <div class="ms-foot">
       <p class="ms-legend"><span><i class="lvdot c" style="--c:var(--lv1)" aria-hidden="true"></i>初級</span><span><i class="lvdot s" style="--c:var(--lv2)" aria-hidden="true"></i>中級</span><span><i class="lvdot d" style="--c:var(--lv3)" aria-hidden="true"></i>上級</span><span><i class="lvdot c" style="--c:var(--lv0)" aria-hidden="true"></i>初心者コース・道</span><span><i class="mr-lift" aria-hidden="true">1</i>数字＝リフト</span></p>
       <button type="button" class="howbtn" data-howto=""><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-help"/></svg>3Dマップの使い方</button>
-      <p class="map-note">コースの位置は目安です。現地では案内板や係員の指示に従ってください。</p>
+      <p class="map-note">コースの位置は目安です。現地では案内板や係員の指示に従ってください。マップではコースの外も滑れますが、<b>実際にはコースの外を滑らないでください。</b></p>
       <details class="map-source"><summary>地図の出典と再現範囲</summary><p class="note" id="note3d">※ カフェテリア周辺の林間道・初心者コース・スカイバレイの下山コース・ワカバコースは国土地理院の航空写真と標高から道筋・道幅・路面を推定し、滑走用に補正しています。実地の通行判断には現地の案内をご確認ください。<br>※ 3Dの地形：標高は国土地理院の数値標高モデル（5mメッシュ）を使い、氷ノ山山頂から氷ノ山国際周辺では1mメッシュのある範囲を優先して加工しています。滑る人の足もとは約1.95m間隔で描きます。4号リフト沿いのコースの途中、林のきわにある盛り上がり（高さ約1.8m）は、1mメッシュから形を取り出し、約0.5m間隔で描いています。スカイバレイの山頂ペアリフト沿い（第1ボードパーク）のハーフパイプとまわりの斜面、4号リフトの降り場から3号リフトの乗り場までの広場は、1mメッシュの形に合わせています（ハーフパイプは長さ約85m・高低差約2.5m、約1m間隔）。イーグル入口の約200mの直線と下山コースの谷側のポール・標識は、ゲームで道筋を見やすくするための表現です。写真は国土地理院の航空写真（全国最新写真）。高さは見やすいように1.35倍にしています。近づくと、もっと細かい写真（東鉢周辺は約0.5m、周辺の山は約1m）に入れかわります。まわりの山（氷ノ山・日本海まで）も、同じ国土地理院のデータです。山の影と谷の暗さは、冬の午後（南南西の低い太陽）として標高から計算しています。見た目の「雪」は、航空写真から林と開けた所を分けて、開けた所（ゲレンデ・田畑など）を雪の白に、こずえの場所に雪をかぶった木を立てたものです（「写真」で元の写真）。リフトの線は地理院地図の索道の位置です（東鉢・スカイバレイとも。斜面の長さは公式の数字の93〜98%）。コースの線は、航空写真のゲレンデの形と公式の説明から合わせた<b>おおよその位置</b>です。コースの長さ・斜度・リフトの時間は公式サイトの数字です（最新のゲレンデマップは<a href="https://tohachi.jp/area" target="_blank" rel="noopener">公式サイト</a>で）。</p></details>
     </div>
     <p class="sr" id="msLive" aria-live="polite"></p>
@@ -3280,6 +3282,7 @@ html:has(#rgDialog[open]){overflow:hidden}
         <li><b>他人に危害を与えない</b> <small>スキーやボードには必ず流れ止めを。</small></li>
         <li><b>標識や表示に従う</b> <small>立入禁止エリアには入らない。リフトも安全に。</small></li>
       </ol>
+      <p class="note"><b>このアプリの3Dマップではコースの外も滑れますが、実際のゲレンデでは、コースの外や立入禁止の場所を滑らないでください。</b></p>
       <p class="note">ほかにも：転んだら すぐにコースの端へ。ゴーグル・ヘルメットを着けて、こまめに休憩と水分補給を。</p>
       <p class="note">資料：全国スキー安全対策協議会（公式サイトの安全対策ページより）</p>
     </div></details>
@@ -4068,7 +4071,7 @@ window.tohachiPlaces=(()=>{
     for(const el of [dialog,bar,layer])el.addEventListener("click",click);
     box.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected&&!dialog.open)stop();});
     document.addEventListener("click",e=>{
-      if(selected&&e.target.closest("#gpsBtn,#xpBtn,#menuBtn,#areaSw,#tabbar,#onSiteBtn,[data-visit],#frBtn,#mapRun"))stop();
+      if(selected&&e.target.closest("#gpsBtn,#xpBtn,#menuBtn,#areaSw,#tabbar,[data-visit],#frBtn,#mapRun"))stop();
     },true);
     new MutationObserver(()=>{if(app.getTab()!=="map")stop();}).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
   }
@@ -4517,7 +4520,7 @@ var T3D=null, t3dLoading=null;
 //  URL に「?v=しるし」を つける：絵を 新しくすると URL も かわるので、スマホに のこった 古い 控え（キャッシュ）の 絵を 新しい プログラムで 読まない
 //  （古い 近くの 山の 絵が まざると、山が 西へ 約500m・北へ 約1km ずれ、足りない 所が 0m に なって 壁と 緑の 平らな 所が できた）
 //  表は node tests/tohachi-imgver.js --write で 作りなおす（テストが 合っているか 見る）
-const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["a007fb34",920,480],"trees.png":["1c3922fe",920,480],"grove.webp":["7c23a9e2",1024,768],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"sat3d_s.jpg":["46b4f23f",1178,614],"road3d.jpg":["22302e50",1920,1136],"road3d_s.jpg":["44987f0d",768,454],"cafe3d.jpg":["caf8a982",2432,1536],"cafe3d_s.jpg":["bae1c42e",973,614],"near3d_s.jpg":["bd469ff5",1152,1152],"mid3d_s.jpg":["8fee1732",1024,896],"start3d.webp":["1d90e31f",1290,783],"start3dv.webp":["d001237c",801,1040],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["6b342cc5",1558,1728],"ext/ext_t.png":["85007fa8",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
+const IMGV={"terrain.png":["3bb191b6",460,240],"terrain_l.png":["fe3451b7",460,240],"forest.png":["a007fb34",920,480],"trees.png":["1c3922fe",920,480],"grove.webp":["7c23a9e2",1024,768],"sat3d.jpg":["d66a0f9b",2944,1536],"map.jpg":["f2f437ab",999,790],"sat3d_s.jpg":["46b4f23f",1178,614],"road3d.jpg":["22302e50",1920,1136],"road3d_s.jpg":["44987f0d",768,454],"cafe3d.jpg":["caf8a982",2432,1536],"cafe3d_s.jpg":["bae1c42e",973,614],"near3d_s.jpg":["bd469ff5",1152,1152],"mid3d_s.jpg":["8fee1732",1024,896],"start3d.webp":["862f3c57",1290,783],"start3dv.webp":["ef074f96",801,1040],"near3d.jpg":["1f852de8",2304,2304],"near3d_h.png":["03402467",289,289],"near3d_l.png":["d595b13b",289,289],"mid3d.jpg":["52e12dae",2048,1792],"mid3d_h.png":["a753d70b",257,225],"mid3d_l.png":["1deb63de",257,225],"far3d.jpg":["5f47637c",1024,1024],"far3d_h.png":["d5a21630",241,241],"far3d_l.png":["64093201",241,241],"ext/ext_h.png":["0915c9c7",780,865],"ext/ext_l.png":["e9eae690",780,865],"ext/ext_f.png":["6b342cc5",1558,1728],"ext/ext_t.png":["85007fa8",1558,1728],"d18/":"a9ce2d90","ext/d17/":"400902e4","ext/relief/":"c35e7513"};
 function imgV(p){ const k=p.replace(/^img\//,""), e=IMGV[k], v=Array.isArray(e)?e[0]:IMGV[k.replace(/[^/]*$/,"")]; return v?p+"?v="+v:p; }
 // 3D の 絵を 読む：しるしつきの URL で。読めなければ しるしなしで もう1回。大きさも たしかめ（w・h を わたさなければ 表の 大きさ）、
 //  ちがえば 控えを 使わずに 読みなおす（それでも ちがえば null＝その 絵は 使わない。まちがった 高さ・写真で 地形を 作らない）
@@ -4580,9 +4583,9 @@ function posterEnd(){ const p=poster; poster=null; posterOn=false; $("#map3d").c
 function open3D(){ load3D(); posterFit(); load3D().then(T=>{ T.start(); if(poster) requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(poster){ $("#map3d").prepend(poster); posterFit(); } $("#map3d").classList.remove("wait3d"); if(!T.bd()) posterEnd(); T.ready.then(()=>setTimeout(()=>T.sharp(),500)); })); else T.ready.then(()=>T.sharp()); if(!T.shown){ T.shown=true; if(selected) T.select(selected,curShow,false); else T.home(); } }).catch(()=>{}); }
 var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
-function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,inPreview,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
+function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=e9506cb0"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=709e6e5e"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -5553,7 +5556,7 @@ const VISIT=(()=>{
     }
     if(key.startsWith("pick-"))revealMap(()=>{ if(curTab==="map")select(key.slice(5),false,null,false,true); });
   }
-  for(const el of [home,dialog,$("#onSiteBtn"),$("#gpsExtras"),$("#m3dMenu")]){
+  for(const el of [home,dialog,$("#gpsExtras"),$("#m3dMenu")]){
     el.addEventListener("click",e=>{ const btn=e.target.closest("[data-visit]"); if(btn)dispatch(btn.dataset.visit); });
   }
   return {open,button,actions,note};
