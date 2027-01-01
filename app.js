@@ -6889,6 +6889,7 @@ const KEY_FUNCS={
   a_keisan:{g:'設定・機能',label:'🔢便利計算',short:'便利計算',run:()=>openKeisan()},   // v494
   a_ruler:{g:'設定・機能',label:'📏定規',short:'定規',run:()=>openRuler()},   // v496
   a_kakudo:{g:'設定・機能',label:'📐角度計',short:'角度',run:()=>openKakudo()},   // v518
+  a_warikan:{g:'設定・機能',label:'🍻割り勘',short:'割り勘',run:()=>openWarikan()},   // v805
   a_tatekae:{g:'設定・機能',label:'💴立て替え精算',short:'精算',run:()=>openTatekae()},   // v561
   a_kuji:{g:'設定・機能',label:'🎲くじ・班分け',short:'くじ',run:()=>openKuji()},   // v561
   a_dasetsu:{g:'設定・機能',label:'🚛打設の段取り',short:'打設',run:()=>openDasetsu()},   // v561
@@ -9876,6 +9877,29 @@ const openTatekaeLoader=function(...a){
 };
 window.openTatekae=openTatekaeLoader;
 window.closeTatekae=function(){};
+/* ── 🍻 割り勘（v805。warikan.js に分けてある）──
+   合計を 人数で 割る。上司・先輩が 多めに 払う ときの ほかの人の 1人分も 出す。はじめて開いたときに warikan.js を読む。 */
+let warikanPartLoading=null;
+function loadWarikanPart(){
+  if(window.WARIKAN_PART_LOADED) return Promise.resolve(true);
+  if(warikanPartLoading) return warikanPartLoading;
+  warikanPartLoading=new Promise(res=>{
+    const sc=document.createElement('script');
+    sc.src='warikan.js';
+    sc.onload=()=>{ window.WARIKAN_PART_LOADED=true; warikanPartLoading=null; res(true); };
+    sc.onerror=()=>{ warikanPartLoading=null; sc.remove(); res(false); };
+    document.head.appendChild(sc);
+  });
+  return warikanPartLoading;
+}
+const openWarikanLoader=function(...a){
+  return loadWarikanPart().then(ok=>{
+    if(!ok){ toast('割り勘を読み込めませんでした。インターネットにつながるところで、一度アプリを開き直してください'); return; }
+    if(window.openWarikan!==openWarikanLoader) return window.openWarikan(...a);
+  });
+};
+window.openWarikan=openWarikanLoader;
+window.closeWarikan=function(){};
 /* ── くじ・班分け（v561。kuji.js に分けてある）──
    名前を入れて、当たり・順番・班分け・あみだくじ。はじめて開いたときに kuji.js を読む。 */
 let kujiPartLoading=null;
@@ -10536,6 +10560,7 @@ const NP_TOOLS=[
   {id:'boki',     label:'📒会計の手引き',ov:'bokiOverlay',     run:()=>openBoki(),     close:()=>closeBoki()},     // boki.js（開いたときに読む。v490）
   {id:'kurashi',  label:'🧭くらしの便利帳',ov:'kurashiOverlay', run:()=>openKurashi(),  close:()=>closeKurashi()},  // kurashi.js（開いたときに読む。v491）
   {id:'keisan',   label:'🔢便利計算',   ov:'keisanOverlay',    run:()=>openKeisan(),   close:()=>closeKeisan()},   // keisan.js（開いたときに読む。v494）
+  {id:'warikan',  label:'🍻割り勘',     ov:'warikanOverlay',   run:()=>openWarikan(),  close:()=>closeWarikan()},  // warikan.js（開いたときに読む。v805）
   {id:'tatekae',  label:'💴立て替え精算',ov:'tatekaeOverlay',  run:()=>openTatekae(),  close:()=>closeTatekae()},  // tatekae.js（開いたときに読む。v561）
   {id:'kuji',     label:'🎲くじ・班分け',ov:'kujiOverlay',     run:()=>openKuji(),     close:()=>closeKuji()},     // kuji.js（開いたときに読む。v561）
   {id:'okaeshi',  label:'🎁お返し帳',   ov:'okaeshiOverlay',   run:()=>openOkaeshi(),  close:()=>closeOkaeshi()},  // okaeshi.js（開いたときに読む。v564）
@@ -15573,7 +15598,6 @@ document.addEventListener('keydown', e=>{
 /* ── モード（買物・簡易・割り勘・消費税・容積・予算配分） ── */
 let tableMode='normal';      // 'normal' | 'simple' | 'shopping' | 'warikan' | 'zei' | 'youseki' | 'yosan'
 let warikanPeople=2;
-let warikanMore={unit:1, list:[]};   // 割り勘で 多めに 払う人（v805）。list:[{n:名前, m:'fix' 決まった額|'add' みんなより 多く, a:円}]、unit:ほかの人の 切り上げ（円）
 let taxPct=10;               // 消費税の税率(%)。設定で変更
 let taxRound='down';         // 消費税の1円未満：'down' 切り捨て／'round' 四捨五入／'up' 切り上げ（v565。設定で変更）
 const modeStates={};         // モードキー -> {cols, data:[50][26]}（各モードの入力をリセットまで保持）
@@ -16217,15 +16241,10 @@ function recalcMode(){
     }
   } else if(tableMode==='warikan'){
     let total=0; for(let r=1;r<ROWS;r++){const v=parseFloat(data[r][1]); if(!isNaN(v)) total+=v;}
-    const w=wkCalc(total);
+    const per=warikanPeople>0?Math.ceil(total/warikanPeople):0;
     document.getElementById('wkTotal').textContent='¥'+fmt(total);
     document.getElementById('wkPeople').textContent=warikanPeople;
-    document.getElementById('wkPer').textContent=w.rest ? '¥'+fmt(w.per) : '—';
-    document.getElementById('wkPerLb').textContent=w.payers.length ? 'ほかの人' : '1人';
-    document.getElementById('wkMoreBtn').classList.toggle('on', w.payers.length>0);
-    const wm=document.getElementById('wkMoreSum');
-    wm.textContent=w.payers.length ? w.payers.map(p=>p.n+' ¥'+fmt(p.pay)).join('・')+(w.diff<0 ? '（¥'+fmt(-w.diff)+' 足りません）' : w.diff>0 ? '（¥'+fmt(w.diff)+' あまり）' : '') : '';
-    wm.hidden=!w.payers.length;
+    document.getElementById('wkPer').textContent='¥'+fmt(per);
   } else if(tableMode==='youseki'){
     /* 列: 0=形 1=たて(円なら直径) 2=よこ 3=高さ 4=面積㎡または容積㎥ 5=まわりm。
        高さが空なら面積、入っていれば容積を出す。data には数値だけを入れ、
@@ -16303,109 +16322,16 @@ function jkQuickInsert(){
   putToCell(ans, '答えをセルに入れました');
 }
 function changeWarikan(d){
-  const min=Math.max(1, warikanMore.list.length);   // 多めに 払う人より 少なくは しない
-  if(d<0 && warikanPeople<=min && warikanMore.list.length>1) toast('多めに払う人が '+min+'人 います');
-  warikanPeople=Math.max(min,Math.min(99,warikanPeople+d));
+  warikanPeople=Math.max(1,Math.min(99,warikanPeople+d));
   if(tableMode==='warikan') recalcMode();
   persistModes();
 }
-/* ── 割り勘：上司・先輩が 多めに 払う とき（v805） ──
-   「決まった額」の人の 分を 先に 引き、「みんなより 多く」の人の 上乗せも 引いて、残りを 人数で 割る。 */
-const WK_UNITS=[1,10,100,500,1000];
-function wkMoreClean(o){
-  const list=(o && Array.isArray(o.list) ? o.list : []).filter(p=>p && typeof p==='object').slice(0,20)
-    .map(p=>({ n:String(p.n==null?'':p.n).slice(0,20), m:p.m==='add'?'add':'fix', a:Math.max(0, Math.min(99999999, Math.round(+p.a)||0)) }));
-  return { unit:o && WK_UNITS.includes(o.unit) ? o.unit : 1, list };
-}
-function wkTotalOf(){ let t=0; for(let r=1;r<ROWS;r++){ const v=parseFloat(data[r][1]); if(!isNaN(v)) t+=v; } return t; }
-function wkCalc(total){
-  const list=warikanMore.list, unit=warikanMore.unit, fix=list.filter(p=>p.m==='fix'), add=list.filter(p=>p.m==='add');
-  const sum=a=>a.reduce((s,p)=>s+p.a, 0);
-  const rest=Math.max(0, warikanPeople-list.length), share=rest+add.length;   // share：残りを 分けあう 人数
-  const left=total-sum(fix)-sum(add);
-  const per=share>0 && left>0 ? Math.ceil(Math.round(left/share/unit*1e6)/1e6)*unit : 0;
-  const payers=list.map((p,i)=>({ n:p.n.trim()||'多めの人'+(list.length>1?i+1:''), pay:p.m==='fix'?p.a:per+p.a }));
-  const got=payers.reduce((s,p)=>s+p.pay, 0)+per*rest;
-  return { total, per, rest, add:add.length, payers, got, diff:Math.round((got-total)*100)/100 };
-}
-function wkMoreText(){
-  const w=wkCalc(wkTotalOf()), L=['割り勘（合計 '+fmt(w.total)+'円・'+warikanPeople+'人）'];
-  w.payers.forEach(p=>L.push(p.n+'：'+fmt(p.pay)+'円'));
-  if(w.rest) L.push((w.payers.length?'ほかの '+w.rest+'人':'1人')+'：'+fmt(w.per)+'円'+(w.payers.length&&w.rest>1?'ずつ':''));
-  if(w.diff>0) L.push('あまり：'+fmt(w.diff)+'円');
-  if(w.diff<0) L.push('足りない：'+fmt(-w.diff)+'円');
-  return L.join('\n');
-}
-function wkMoreRender(){
-  const b=document.getElementById('wkMoreBox'); if(!b) return;
-  b.innerHTML='<div class="tax-set-h">👔 多めに払う人</div>'
-    +'<div class="wkm-list">'+warikanMore.list.map((p,i)=>'<div class="wkm-row" data-i="'+i+'">'
-      +'<input class="wkm-n" data-f="n" maxlength="20" autocomplete="off" placeholder="名前" aria-label="名前" value="'+escHtml(p.n)+'">'
-      +'<label class="wkm-am"><input class="wkm-a" data-f="a" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="金額" value="'+(p.a||'')+'">円</label>'
-      +'<button type="button" class="wkm-x" data-a="del" aria-label="この人を外す">✕</button>'
-      +'<div class="wkm-seg" role="group" aria-label="払い方"><button type="button" data-a="fix" class="'+(p.m==='fix'?'on':'')+'" aria-pressed="'+(p.m==='fix')+'">この額を払う</button><button type="button" data-a="add" class="'+(p.m==='add'?'on':'')+'" aria-pressed="'+(p.m==='add')+'">みんな＋この額</button></div>'
-      +'<div class="wkm-q">'+[1000,5000,10000].map(v=>'<button type="button" data-a="plus" data-v="'+v+'">＋'+fmt(v)+'</button>').join('')+'</div>'
-    +'</div>').join('')+'</div>'
-    +'<div class="wkm-adds">'+['上司','先輩'].map(n=>'<button type="button" data-a="new" data-v="'+n+'">＋ '+n+'</button>').join('')+'<button type="button" data-a="new" data-v="">＋ ほかの人</button></div>'
-    +'<div class="tax-set-l">ぜんぶの人数（多めに払う人も 入れて）</div>'
-    +'<div class="tax-set-rate"><button type="button" data-a="pdn" aria-label="人数を減らす">−</button><b id="wkmPeople"></b><button type="button" data-a="pup" aria-label="人数を増やす">＋</button></div>'
-    +'<div class="tax-set-l">みんなの分を 切り上げる（集めやすく）</div>'
-    +'<div class="wkm-units" role="group" aria-label="切り上げ">'+WK_UNITS.map(u=>'<button type="button" data-a="unit" data-v="'+u+'" class="'+(warikanMore.unit===u?'on':'')+'" aria-pressed="'+(warikanMore.unit===u)+'">'+fmt(u)+'円</button>').join('')+'</div>'
-    +'<div class="tax-set-ex wkm-res" id="wkmRes" aria-live="polite"></div>'
-    +'<div class="wkm-foot"><div class="tax-set-acts"><span class="wkm-now" id="wkmNow"></span><button type="button" data-a="copy">📋 コピー</button><button type="button" class="on" data-a="x">できた</button></div></div>';
-  wkMoreResult();
-}
-function wkMoreResult(){
-  const el=document.getElementById('wkmRes'); if(!el) return;
-  const w=wkCalc(wkTotalOf()), row=(a,v,c)=>'<div class="'+(c||'')+'"><span>'+a+'</span><b>'+fmt(v)+'円</b></div>';
-  document.getElementById('wkmPeople').textContent=warikanPeople+'人';
-  document.getElementById('wkmNow').innerHTML=(w.diff<0 ? '足りない<b class="wkm-ng">'+fmt(-w.diff)+'円' : (w.payers.length?'ほかの人':'')+' 1人<b>'+(w.rest?fmt(w.per)+'円':'—'))+'</b>';
-  el.innerHTML=w.total>0 ? row('合計', w.total)+w.payers.map(p=>row(escHtml(p.n), p.pay)).join('')
-    +(w.rest ? row(w.payers.length ? 'ほかの '+w.rest+'人'+(w.rest>1?'（1人）':'') : '1人', w.per, 'wkm-main') : '')
-    +(w.diff>0 ? row('あまり', w.diff) : w.diff<0 ? row('足りない', -w.diff, 'wkm-ng') : '')
-    : '先に 表の「金額」に 払った お金を 入れると、ここに 1人いくらが 出ます。';
-}
-function openWkMore(){
-  if(document.getElementById('wkMoreBox')) return;
+
+/* 表の 割り勘の 帯の「👔 多め」（v805）：いまの 合計と 人数を 持って 🍻割り勘の 道具を 開く */
+function openWarikanFromTable(){
   if(typeof commitPendingEdit==='function') commitPendingEdit();   // 打ちかけの 金額も 合計に 入れる
-  appModalOpen=true;
-  const ov=document.createElement('div'); ov.className='tax-set-bg wkm-bg';
-  const box=document.createElement('div'); box.id='wkMoreBox'; box.className='tax-set wkm'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','多めに払う人');
-  ov.appendChild(box); document.body.appendChild(ov);
-  let done=false;
-  const onKey=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
-  const close=()=>{ if(done) return; done=true; relBack(); window.removeEventListener('keydown', onKey, true); appModalOpen=false; try{ ov.remove(); }catch(_){} };
-  const relBack=modalBack(()=>close());
-  window.addEventListener('keydown', onKey, true);
-  const apply=()=>{ if(tableMode==='warikan') recalcMode(); persistModes(); };
-  box.addEventListener('input', e=>{   // 打っている 間は 欄を 作り直さない（カーソルが とばない）
-    const row=e.target.closest('.wkm-row'), p=row && warikanMore.list[+row.dataset.i]; if(!p) return;
-    if(e.target.dataset.f==='n') p.n=e.target.value.slice(0,20);
-    else p.a=Math.min(99999999, +e.target.value.normalize('NFKC').replace(/\..*$/,'').replace(/[^0-9]/g,'')||0);
-    wkMoreResult(); apply();
-  });
-  box.addEventListener('click', async e=>{
-    const t=e.target.closest('button'); if(!t) return;
-    const a=t.dataset.a, v=t.dataset.v, row=t.closest('.wkm-row'), i=row?+row.dataset.i:-1, p=warikanMore.list[i];
-    if(a==='x'){ close(); return; }
-    if(a==='copy'){ await toolCopyText(wkMoreText()); return; }
-    if(a==='pdn'||a==='pup'){ changeWarikan(a==='pup'?1:-1); wkMoreResult(); return; }
-    if(a==='new'){
-      if(warikanMore.list.length>=20){ toast('20人までです'); return; }
-      const same=v ? warikanMore.list.filter(x=>x.n.replace(/[0-9]+$/,'')===v).length : 0;
-      warikanMore.list.push({ n:v+(same?same+1:''), m:'fix', a:0 });
-      if(warikanPeople<warikanMore.list.length) warikanPeople=warikanMore.list.length;
-    }
-    else if(a==='del') warikanMore.list.splice(i,1);
-    else if(a==='fix'||a==='add') p.m=a;
-    else if(a==='plus') p.a=Math.min(99999999, p.a+ +v);
-    else if(a==='unit') warikanMore.unit=+v;
-    wkMoreRender(); apply();
-    const sel=a==='new' ? '.wkm-row:last-child .'+(v?'wkm-a':'wkm-n') : (i>=0&&a!=='del' ? '.wkm-row[data-i="'+i+'"] ' : '')+'[data-a="'+(a==='del'?'new':a)+'"]'+(v!=null&&a!=='del'?'[data-v="'+v+'"]':'');
-    const nb=box.querySelector(sel); if(nb) try{ nb.focus(); }catch(_){}
-  });
-  ov.addEventListener('mousedown', e=>{ if(e.target===ov) close(); });
-  wkMoreRender();
+  let total=0; for(let r=1;r<ROWS;r++){ const v=parseFloat(data[r][1]); if(!isNaN(v)) total+=v; }
+  return openWarikan({total, n:warikanPeople});
 }
 
 /* ── 予算配分：合計個数ぴったりで予算を一番使い切る購入数を計算 ── */
@@ -17680,7 +17606,7 @@ function persistModes(){
     for(const k in modeStates) states[k]={cols:modeStates[k].cols, data:modeStates[k].data, styles:modeStates[k].styles||{}};
     states[tableMode]={cols:COLS, data:snapshotData(), styles:{...cellStyles}};   // 現在モードは生データから
     localStorage.setItem(MODE_STORE_KEY, JSON.stringify({
-      current:tableMode, rows:ROWS, warikanPeople, warikanMore, states
+      current:tableMode, rows:ROWS, warikanPeople, states
     }));
   }catch(e){ saveFailed('いまの表の自動保存'); }
 }
@@ -17692,7 +17618,6 @@ function restoreModeStore(){
     if(st&&st.data) modeStates[k]={cols:st.cols, data:st.data, styles:st.styles||{}};
   }
   if(typeof s.warikanPeople==='number') warikanPeople=s.warikanPeople;
-  warikanMore=wkMoreClean(s.warikanMore);
   if(s.rows>=1&&s.rows<=MAXROWS) ROWS=s.rows;
   let cur=s.current||'normal';
   if(!isValidMode(cur)) cur='normal';   // 廃止済みモード(家計簿等)・解除済み登録モードは通常へ
@@ -17772,7 +17697,7 @@ function captureCurrentSheet(){
   for(const k in modeStates) states[k]={cols:modeStates[k].cols, data:modeStates[k].data, styles:modeStates[k].styles||{}};
   states[tableMode]={cols:COLS, data:snapshotData(), styles:{...cellStyles}};
   return {
-    store:{ current:tableMode, rows:ROWS, warikanPeople, warikanMore, states },
+    store:{ current:tableMode, rows:ROWS, warikanPeople, states },
     colWidths:{...colWidths},
     rowHeights:{...rowHeights}
   };
@@ -17784,7 +17709,6 @@ function loadSheetStore(sheet){
   for(const k in modeStates) delete modeStates[k];   // const のため中身を入れ替える
   for(const k in (st.states||{})){ const s=st.states[k]; if(s&&s.data) modeStates[k]={cols:s.cols, data:s.data, styles:s.styles||{}}; }
   warikanPeople=(typeof st.warikanPeople==='number')?st.warikanPeople:2;
-  warikanMore=wkMoreClean(st.warikanMore);
   ROWS=(st.rows>=1&&st.rows<=MAXROWS)?st.rows:ROWS;
   colWidths=(sheet&&sheet.colWidths)?{...sheet.colWidths}:{};
   rowHeights=(sheet&&sheet.rowHeights)?{...sheet.rowHeights}:{};
@@ -18727,6 +18651,7 @@ const TOOL_HINTS={
   kakeizu:'はじめに自分（本人）を入れます。人を押すと「＋父」「＋母」「＋夫・妻」「＋子」「＋きょうだい」で家族を足せます。続柄は本人から自動で付きます。「🎯 この人を中心に」で見たいところへ。図は指で動かし、2本指で大きさを変えられます。',
   regi:'はじめに「📦 商品」で写真・名前・値段・在庫を登録します（写真は四角に切り取れます。登録は「💾 保存」で次の売り出しにも使えます）。右上の ⚙ 設定でアイコンの大きさと縦横のスクロール、消費税の計算（税率と内税・外税は商品ごと）を選べます。売るときは商品を押すと1つずつ入り、お預かりを入れるとお釣りが出ます。「🏷 値引き」で円引き・％引き・品ごとの値引き。会計のあとに「🧾 レシート・領収書を印刷」（宛名も入れられます）。「📋 履歴・売上」から Excel に書き出せます。まちがえて会計したときは履歴の「訂正」で会計する前に戻せます。「👀 お客さんに 見せる」で 金額を 大きく（🔄 さかさまにも）。',
   kakudo:'「📐 傾き」はスマホを面に置くか、立てて辺を当てると角度が出ます（寸勾配・％も）。平らな所で一度「🎯 0点合わせ」をすると正確になります。「📷 距離・高さ」はカメラの高さを入れて、＋を物の根元→てっぺんに合わせると距離と高さが出ます。水平に なると「ピッ」と 鳴ります（🔔 で 近づくと ピッピッ・なし も）。',
+  warikan:'合計と 人数を 入れると 1人いくらが 出ます。多めに 払う人は「＋ 上司」などで 足します。',
   tatekae:'はじめに「＋ 人を足す」で いっしょに精算する人を入れ、立て替えた分を「払った人・金額」で足していきます。下の「💴 精算」に、だれが だれに いくら払えば終わるかが出ます。',
   kuji:'名前を入れて（📇 名簿から も入れられます）、上で「当たり・順番・班分け・あみだ」を選び、大きなボタンで決めます。あみだは 全画面で 全体が 見えます（当たり・はずれで 音も。設定の「上の 場所」で 1人ずつ 自分で 場所を えらぶ ことも できます）。結果はコピーや表に入れられます。',
   dasetsu:'部位ごとに寸法を入れると数量が出ます。下で ロス・1台の積む量・打設のはやさ・開始時刻を決めると、発注量・台数・配車の時間割が出ます。🎯 で終わりたい時刻を決めると、要る車の台数を逆算します。',
@@ -18840,7 +18765,7 @@ function homeSetStartup(on){ setStartPage(on?'home':'last'); }
    ★よく使う（自分で選ぶ。選んでいなければ さいきん使ったもの）→ まとまりごと → 隠している道具（畳む）。
    ☰・ホーム・🧰ボタンのどこから開いても同じ窓。隠した道具も下の「隠している道具」から開ける */
 const TOOL_CATS=[
-  ['🏠 くらし',   ['tohachi','keisan','hadetimer','hadecount','yatta','tabeta','shukin','shiori','tatekae','kuji','bingo','ggolf','oto','sentaku','okaeshi','koyomi','hoi','shimai','renraku','photomemo','trim','linklist','touban','subsc','kakeizu','memo']],
+  ['🏠 くらし',   ['tohachi','keisan','hadetimer','hadecount','yatta','tabeta','shukin','shiori','warikan','tatekae','kuji','bingo','ggolf','oto','sentaku','okaeshi','koyomi','hoi','shimai','renraku','photomemo','trim','linklist','touban','subsc','kakeizu','memo']],
   ['📖 知識・手引き',['kurashi','manner','boki']],   // 計算ではなく読む道具（v513）
   ['💼 仕事',     ['techo','gijiroku','seikyu','meishi','calctmpl','fintmpl','kaikei','gomi']],
   ['🏗 現場・畑', ['tansui','kantab','kyoshi','dasetsu','volume','mikurabe','ruler','kakudo','veggie']],
@@ -22479,6 +22404,7 @@ const ST_GROUPS=[
   {k:'excalc_shimai',     n:'しまい場所メモ（写真は別）'},
   {k:'excalc_meishi',     n:'名刺管理（写真は別）'},
   {k:'excalc_renraku',    n:'連絡帳（写真は別）'},
+  {k:'excalc_warikan',    n:'割り勘'},
   {k:'excalc_tatekae',    n:'立て替え精算'},
   {k:'excalc_kuji',       n:'くじ・班分けの名前'},
   {k:'excalc_dasetsu',    n:'打設の段取り'},
@@ -22690,6 +22616,7 @@ const SETTINGS_BACKUP_KEYS=[
   'excalc_ts_warn','excalc_userkeys',
   'excalc_uimode','excalc_trim','excalc_manner','excalc_boki','excalc_kurashi','excalc_keisan','excalc_ruler','excalc_tool_fav','excalc_tool_hints','excalc_seq_step','excalc_regi_ui',   // v460〜v462・v501
   'hyo_voice',   // 🔈 読み上げの声（v540。声の計算帳・ほかの道具と同じ）
+  'excalc_warikan',   // 🍻割り勘（v805）
   'excalc_tatekae','excalc_kuji','excalc_dasetsu',   // 💴立て替え精算・🎲くじ・🚛打設の段取り（v561）
   'excalc_okaeshi',   // 🎁いただきもの・お返し帳（v564）
   'excalc_koyomi','excalc_hoi','excalc_soroban',   // 🗓こよみ・⛩方位と恵方（残した向き）・🧮そろばん（v568）
