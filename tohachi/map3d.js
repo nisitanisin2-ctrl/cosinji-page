@@ -6758,7 +6758,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     const cx=(x1+x2)/2, cy=(y1+y2)/2, ext=Math.max(x2-x1,y2-y1)*M, [b,vh]=insetPx(), A=az==null?AZ:az, D=Math.min(5800,Math.max(minD||420,fitDist(ext,1-b/vh)));
     flyTo(aimAt(P3(cx,cy,0),D,A,.98),D,A,.98,ms); }
   // 全体の ながめ。v862：利用者の 画面の 角度に 合わせた（リフトの 端 13か所から 逆算）。山頂から ふもとまで 縦に 入る 所から、細長い 枠では スカイバレイの 乗り場まで 横に 入る 所まで 下がる。
-  //  きょりを かえたら index.html の posterFit と はじめの 絵（img/start3d.webp・start3dv.webp）も そろえる
+  //  きょりを かえたら index.html の posterFit と はじめの 絵（img/start3d.webp・start3dv.webp・start3dn.webp）も そろえる
   const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
   function home(ms){ follow=false; const D=homeD(camera.aspect), t=aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol,true); homeC.setFromSphericalCoords(D,HV.pol,Math.PI/2-HV.az).add(t); flyTo(t,D,HV.az,HV.pol,ms); if(!tw) homeC.copy(camera.position); }
 
@@ -6770,7 +6770,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   function flyIn(){ if(!flyCan()||camera.position.distanceTo(homeC)>5) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone");
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,h,up)=>{ const p=P3(x,y,0); p.y=h.y+up; return p; }, pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
-    const l4=P3(792.5,350,0), top=P3(426.5,220.25,0), q=at(650.2,284.6,l4,-4), p=at(847.2,402.1,l4,106).sub(q).multiplyScalar(1+.6*Math.max(0,.736/camera.aspect-1)).add(q); // 細長い 画面では 少し 下がって 3本を 入れる
+    const l4=P3(792.5,350,0), top=P3(426.5,220.25,0), q=at(650.2,284.6,l4,-4), nr=.6*Math.max(0,.736/camera.aspect-1), p=at(847.2,402.1,l4,106).sub(q).multiplyScalar(1+nr).add(q); p.y=l4.y+106-90*nr; // 細長い 画面では 少し 下がって 3本を 入れる（谷が 下がる 分 低く：地面からの 高さは 同じ）
     const h=controls.target.clone(), H=pose(camera.position,h), K=[pose(p,q),pose(at(467.7,224.6,top,8),at(426.5,220.25,top,-4)),pose(camera.position.clone().sub(h).multiplyScalar(FLY.far).add(h),h),H]; for(const k of K) k[4]=H[4]+Math.atan2(Math.sin(k[4]-H[4]),Math.cos(k[4]-H[4]));
     needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,K,V:P3(FLY.via[0],FLY.via[1],0)}; }); }
   function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
