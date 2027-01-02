@@ -19,11 +19,11 @@ function lanes(n) {   // 人数を かえて、いつも コースの 帯の 中
     for (const m of N.step(1 / 30, 1)) { if (m.x == null || m.gone) continue; const c = m.c, i = Math.round(m.s / 2), d = (m.x - c.x[i]) * c.nx[i] + (m.z - c.z[i]) * c.nz[i], w = __m3d.np.band(c.id, m.s); o.tot++; const e = Math.max(-d - w[0], d - w[1]); if (e > 0) { o.out++; o.max = Math.max(o.max, e); } } }
   o.n = N.NP.L.length; N.NP.n = 0; return o;
 }
-function around(n) {   // 自分の まわり（前の 150m）に 人が いるか。センターB（v876 から 約290m）の 上から 20秒 すべって 平均
-  const N = __m3d.np, F = __fr.FR, C = N.courses(true).find(c => c.id === 'centerB'), k = 8; N.NP.n = n; N.NP.L.length = 0; __fr.tp(C.x[k], C.z[k], Math.atan2(C.nz[k], -C.nx[k])); let s = 0, m = 0, first = 0;
+function around(n) {   // 自分の まわり（前の 150m）に 人が いるか。センターBを 20秒 すべって 平均
+  const N = __m3d.np, F = __fr.FR, C = N.courses(true).find(c => c.id === 'centerB'), k = 20; N.NP.n = n; N.NP.L.length = 0; __fr.tp(C.x[k], C.z[k], Math.atan2(C.nz[k], -C.nx[k])); let s = 0, m = 0, first = 0;
   for (let i = 0; i < 600; i++) { const j = Math.round((k * 2 + i / 30 * 13) / 2); F.x = C.x[j]; F.z = C.z[j]; F.h = Math.atan2(C.nz[j], -C.nx[j]); F.v = 13; N.step(1 / 30, 1); const q = N.NP.L.filter(n => n.f > .2 && Math.hypot(n.x - F.x, n.z - F.z) < 150 && (n.x - F.x) * Math.sin(F.h) + (n.z - F.z) * Math.cos(F.h) > 0).length; if (i === 60) first = q; if (i > 60) { s += q; m++; } } N.NP.n = 0; return [first, s / m];
 }
-function pass(on) {   // センターAの まっすぐで 広い 所（400m〜。センターBは v876 で 短く なり、センターDとも 交わる）を まっすぐ すべる。前に 6人 おく
+function pass(on) {   // センターAの まっすぐで 広い 所（400m〜）を まっすぐ すべる。前に 6人 おく
   const N = __m3d.np, F = __fr.FR, C = N.courses().find(c => c.id === 'centerA'), k = 200, h = Math.atan2(C.nz[k], -C.nx[k]); N.NP.on = on; N.NP.L.length = 0; N.step(1 / 60, 1);
   __fr.tp(C.x[k], C.z[k], h); __fr.sim(.1); F.v = 12; F.hold = false; N.NP.L.slice(0, 6).forEach((n, i) => { N.spawn(n, C, k * 2 + 14 + 9 * i); n.lc = 0; n.la = 0; n.f = 1; n.v = 5; n.next = 1e9; N.at(n); });
   let min = 1e9, draw = 0; for (let i = 0; i < 360; i++) { F.sx = 0; F.sy = 0; __m3d.step(1 / 60, 1); if (on) for (const n of N.NP.L) if (n.f > .3 && n.x != null) min = Math.min(min, Math.hypot(n.x - F.x, n.z - F.z)); }

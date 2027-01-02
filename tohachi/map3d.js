@@ -2761,8 +2761,8 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   const isTrail=c=>!!c&&(c.lv==="道"||c.id==="sv_gezan"||c.id==="sv_wakaba");
   function laneWidth(id,x,y){
     if(id==="sv_eagle"&&x<516.8) return 8; // 直線部分は幅16mで圧雪
-    if((id==="centerD"||id==="centerC")&&x>615&&y<312) return y>287?4.6:5.6;
-    if(id==="lane4"&&x<669) return 6.2;
+    if((id==="centerD"||id==="laneC")&&x>615&&y<312) return y>287?4.6:5.6;
+    if(id==="centerC"&&x<669) return 6.2;
     if(id==="champion"&&x>706&&x<729) return 5.5;
     if(id==="beginner"||id==="sv_raku") return 4.8;
     return 0;
@@ -2779,8 +2779,9 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     }
     return {L,R}; }
   // v876：センターB・Cの 線を 公式マップの 道に 動かした あとも、前の 線の 所（1号・4号リフトぞいの 斜面）は 圧雪の まま（雪の 配置と 木は かえない）
-  const LANES={lane1:[545,252.8,589.7,280,612.6,297,628.7,301.9,641.4,302,648.1,304,655.2,305.2,664.3,311.3,667.8,314.2,677.6,325.4,680.4,328.1,690.2,332.9,704.9,341.4,720.6,359.9,724.6,366.4,731.8,371.3],
-    lane4:[616.6,234.8,617.8,238.3,623,242.8,631,249.4,636.8,254.8,642,256.7,650,256.2,661,255.9,670,260.6,681,267.7,692,274,702,280.2,709.7,286.5,720.2,301.2,727.8,312.8,740.6,323.9,745.5,327.2,753.4,329.5,772.3,331.6,782.3,335.8,789.7,340.6,794.7,347.9]};
+  // v886：線は 1号・4号リフトぞいに もどした（利用者）。v876〜v885 の 線の 所（カフェテリアの 上の 斜面 laneB・林の 間 laneC）も 圧雪の まま
+  const LANES={laneB:[549,236,559.7,236.2,570.4,236.3,581,236.5,591.3,236.7,600.9,236.9,608.2,234.5,613.4,236.1,616.4,241.3,617,246.3],
+    laneC:[617,246.3,622.5,248,628,249.6,632.8,252.2,636,256.5,637.6,262,639.8,268,643,274,646.5,281,647.8,286,646.8,291]};
   for(const k in LANES){ const a=LANES[k], p=[]; for(let i=0;i<a.length;i+=2) p.push([a[i],a[i+1]]); LANES[k]=p; }
   let laneL=null; const groomed=()=>[...Object.values(courseObj),...(laneL||(laneL=Object.keys(LANES).map(id=>{ const sp=smooth(LANES[id]); return {sp,pw:pisteOf(sp,{id})}; })))];
   const pAt=(sp,i,o)=>{ const a=sp[Math.max(0,i-1)], b=sp[Math.min(sp.length-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1]; const tl=Math.hypot(tx,ty)||1; return [sp[i][0]-ty/tl*o/M, sp[i][1]+tx/tl*o/M]; }; // 線から 横へ o m（左が －）
@@ -5168,7 +5169,7 @@ void main(){ float b=vD.x*.5, s=0.;
   const forestAt=(x,y)=>{ if(!FOR) return 0; const gx=Math.max(0,Math.min(FW-1.001,x-.5)), gy=Math.max(0,Math.min(FH-1.001,y-.5)), i=Math.floor(gx), j=Math.floor(gy), fx=gx-i, fy=gy-j, k=j*FW+i;
     return ((FOR[k]*(1-fx)+FOR[k+1]*fx)*(1-fy)+(FOR[k+FW]*(1-fx)+FOR[k+FW+1]*fx)*fy)/255; };
   // コースの上には木を立てない（片がわ m）：core＝線の近くは必ず、outer＝その外も 開けた所に立つ木は のぞく（林のふちは のこす）
-  const clearW=id=>{ const c=course3d(id); if(c&&(c.route||c.lv==="道")) return {core:5,ski:80}; if(id==="sv_wakaba")return {core:8,ski:80}; if(id==="sv_gezan") return {core:6,ski:80}; if(id==="centerB"||id==="lane1") return {core:10,ski:80}; if(id==="lane4") return {core:5,ski:80}; return {core:7,ski:80}; };
+  const clearW=id=>{ const c=course3d(id); if(c&&(c.route||c.lv==="道")) return {core:5,ski:80}; if(id==="sv_wakaba")return {core:8,ski:80}; if(id==="sv_gezan") return {core:6,ski:80}; if(id==="centerB"||id==="laneB") return {core:10,ski:80}; if(id==="laneC") return {core:5,ski:80}; return {core:7,ski:80}; };
   function clearBand(wide,which){ const c=document.createElement("canvas"); c.width=FW; c.height=FH; const x=c.getContext("2d"); x.strokeStyle="#000"; x.lineCap=x.lineJoin="round";
     [...Object.keys(G.courses),...Object.keys(LANES)].forEach(id=>{ const p=G.courses[id]||LANES[id]; if(!p||p.length<2) return; x.lineWidth=(wide?26:2*clearW(id)[which||"core"])/M; x.beginPath(); x.moveTo(p[0][0],p[0][1]); for(const q of p) x.lineTo(q[0],q[1]); x.stroke(); });
     x.lineWidth=(which==="ski"?160:22)/M; Object.values(G.lifts).forEach(ab=>{ x.beginPath(); x.moveTo(ab[0][0],ab[0][1]); x.lineTo(ab[1][0],ab[1][1]); x.stroke(); });
