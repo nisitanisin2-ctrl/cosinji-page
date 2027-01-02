@@ -6773,42 +6773,36 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   function home(ms){ follow=false; const D=homeD(camera.aspect), t=aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol,true); homeC.setFromSphericalCoords(D,HV.pol,Math.PI/2-HV.az).add(t); flyTo(t,D,HV.az,HV.pol,ms); if(!tw) homeC.copy(camera.position); }
 
   // v862：地図を 開いた ときの 空撮（5秒 以内）。v879：アーティファクトと 同じ 決まりに して、どこでも・どの 端末でも・地図を 開く たび（利用者の 希望。動きを へらす 設定でも 出る。前は アーティファクトの 外では 1人 1回だけで、新しい 版に しても 出なかった）。見た目・日ざしの 向き・山の 明るさを かえて いても 出る（前は、はじめの 絵が 出ない ときの 別の 動き introPose と ぶつかって、いちども 出なかった）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
-  //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がる。v894：そこから 機体を かたむけて 山頂の うらへ 回りこみ、ゲレンデごしに 谷と ふもとを 見せてから、ぐるっと 回りながら 一気に 離れて、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望。前は まっすぐ うしろへ 離れる だけだった）。a・s＝山頂に 着く 時・おわり（秒）
+  //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がる。v894：そこから ゆっくり 上がりながら 横へ ふくらんで、おくの 山なみを 見せ、そのまま 離れて いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望。前は まっすぐ うしろへ 離れる だけだった）。はじめは 山頂の うらを 1周して 一気に 離れて いたが、「早くて 酔いそう」なので、横は いちばん 速くても 1秒に 30°まで・画面は かたむけない・見える はばは 同じ・離れるのは 1秒に 3倍まで・上がる ところも 同じ 道を 少し ゆっくりに した。a・s＝山頂に 着く 時・おわり（秒）
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
-  const FLY={fade:.14,s:7.2,a:2.9,via:[645,215],
-    // 山頂から 全体へ：[時（a から s まで の 0〜1）, 見る 所（0＝山頂・1＝全体の まん中）, きょり（0＝いま・1＝全体）, 見おろす 角度（はじめと おわりは flyIn で）, かたむき, 見える はば]。横へは ぐるっと 1周（flySpin）
-    go:[[0,0,0,1.5,0,42],[.16,.02,.05,1.33,.14,49],[.34,.06,.17,1.12,.2,53],[.54,.2,.34,1.03,.2,54],[.74,.8,.86,.9,.17,53],[.88,1,1.075,.93,.05,46],[1,1,1,0,0,42]], pre:[0,.8,1.6,2.9,3.9,4.6,5.2,6]}; let fly=null, flyRe=false, flyR=0;
-  // 回る 速さ：すっと 速く なり、ずっと 同じ 速さで 回って、ゆっくり 止まる（前は とちゅうで 2回 おそく なって、ゆれて 見えた）
-  const flySpin=(y,a=.26,b=.34)=>{ const r=(w,x)=>w*(x*x*x-x*x*x*x/2), k=1-(a+b)/2; return y<=0?0:y>=1?1:(y<a?r(a,y/a):y<1-b?y-a/2:k-r(b,(1-y)/b))/k; };
+  const FLY={fade:.14,s:8.5,a:3.7,via:[645,215],side:-.65, /* side＝山頂から 横へ ふくらむ 角度 */ pre:[0,1,2.05,3.7,4.6,5.4,6.2,7.2]}; let fly=null, flyRe=false;
+  // 進みぐあい 0〜1：すっと 速く なり（はじめの a）、ずっと 同じ 速さで、ゆっくり 止まる（おわりの b）
+  const flyEase=(y,a,b)=>{ const r=(w,x)=>w*(x*x*x-x*x*x*x/2), k=1-(a+b)/2; return y<=0?0:y>=1?1:(y<a?r(a,y/a):y<1-b?y-a/2:k-r(b,(1-y)/b))/k; };
   // 空撮の 時計：画面が 書きかわる 時刻で すすめ、コマの 間の むらを ならす（1コマ おくれても とばずに、すこしずつ 追いつく。細かく 震えない）
   const shotT=(F,now,dt)=>{ if(F.hold){ F.l=now; return; } const d=F.l?Math.max(0,Math.min(.25,(now-F.l)/1000)):dt; if(F.r==null) F.r=F.t; if(F.d==null) F.d=d; const k=1-Math.exp(-6*Math.min(d,F.d||d)); F.l=now; F.r+=d; F.d+=(d-F.d)*k; F.t+=F.d; F.t+=(F.r-F.t)*k*.6; };
   // 空撮の 下見：飛ぶ 前に、とちゅうの ながめを 画面の すみに 2点分だけ 描いて、形・写真・シェーダーを GPU に 入れて おく（飛んで いる 間に はじめて 読むと、そのたびに 引っかかる）。1コマに 1つずつ。本当の 絵は 同じ コマで すぐ 上に 描く
-  const shotPre=set=>{ const p=camera.position.clone(), q=controls.target.clone(), f=camera.fov, a=camera.aspect, r=flyR; set(); flyRoll(); camera.lookAt(controls.target); camera.fov=82; camera.aspect=Math.max(a,1.6); /* 広く 見て、下見と 下見の 間も うめる */ camera.updateProjectionMatrix(); camera.updateMatrixWorld(); detT=-1e8; updateDetail(performance.now()); moveChairs(); setsUpdate(); sky.position.copy(camera.position);
+  const shotPre=set=>{ const p=camera.position.clone(), q=controls.target.clone(), f=camera.fov, a=camera.aspect; set(); camera.lookAt(controls.target); camera.fov=82; camera.aspect=Math.max(a,1.6); /* 広く 見て、下見と 下見の 間も うめる */ camera.updateProjectionMatrix(); camera.updateMatrixWorld(); detT=-1e8; updateDetail(performance.now()); moveChairs(); setsUpdate(); sky.position.copy(camera.position);
     renderer.setScissorTest(true); renderer.setScissor(0,0,2,2); renderer.setViewport(0,0,2,2); renderer.render(scene,camera); renderer.setScissorTest(false); renderer.setViewport(0,0,vw,vh);
-    camera.position.copy(p); controls.target.copy(q); camera.up.set(0,1,0); flyR=r; camera.fov=f; camera.aspect=a; projUpd(); detT=-1e8; needDraw=true; };
-  const flyRoll=()=>{ if(!flyR) return; const dx=controls.target.x-camera.position.x, dz=controls.target.z-camera.position.z, l=Math.hypot(dx,dz)||1, s=Math.sin(flyR); camera.up.set(-dz/l*s,Math.cos(flyR),dx/l*s); }; // 空撮の かたむき（とちゅうで 止めた ときは すっと もどる）
+    camera.position.copy(p); controls.target.copy(q); camera.fov=f; camera.aspect=a; projUpd(); detT=-1e8; needDraw=true; };
   function flyCan(){ return running&&!warming&&!(anim||seq||follow||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
   function flyIn(){ if(!flyCan()||camera.position.distanceTo(homeC)>5) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone");
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,h,up)=>{ const p=P3(x,y,0); p.y=h.y+up; return p; }, pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
     const l4=P3(792.5,350,0), top=P3(426.5,220.25,0), q=at(650.2,284.6,l4,-4), nr=.6*Math.max(0,.736/camera.aspect-1), p=at(847.2,402.1,l4,106).sub(q).multiplyScalar(1+nr).add(q); p.y=l4.y+106-90*nr; // 細長い 画面では 少し 下がって 3本を 入れる（谷が 下がる 分 低く：地面からの 高さは 同じ）
-    const h=controls.target.clone(), H=pose(camera.position,h), K=[pose(p,q),pose(at(467.7,224.6,top,8),at(426.5,220.25,top,-4))], hd=camera.position.clone().sub(h), st=at(426.5,220.25,top,-4), sd=at(467.7,224.6,top,8).sub(st), hz=Math.atan2(hd.z,hd.x), sz=Math.atan2(sd.z,sd.x); for(const k of K) k[4]=H[4]+Math.atan2(Math.sin(k[4]-H[4]),Math.cos(k[4]-H[4])); FLY.go[0][3]=Math.acos(sd.y/sd.length()); FLY.go.at(-1)[3]=Math.acos(hd.y/hd.length());
-    box.parentElement.classList.add("flying"); needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,K,V:P3(FLY.via[0],FLY.via[1],0),S:{t:st.toArray(),r:sd.length(),z:hz+Math.atan2(Math.sin(sz-hz),Math.cos(sz-hz))},H:{t:h.toArray(),r:hd.length(),z:hz-Math.PI*2},pre:flyPre?[]:FLY.pre.slice()}; flyPre=true; }); } let flyPre=false; // 下見は はじめの 1回だけ
+    const h=controls.target.clone(), H=pose(camera.position,h), K=[pose(p,q),pose(at(467.7,224.6,top,8),at(426.5,220.25,top,-4))], hd=camera.position.clone().sub(h), st=at(426.5,220.25,top,-4), sd=at(467.7,224.6,top,8).sub(st), hz=Math.atan2(hd.z,hd.x), sz=Math.atan2(sd.z,sd.x); for(const k of K) k[4]=H[4]+Math.atan2(Math.sin(k[4]-H[4]),Math.cos(k[4]-H[4]));
+    box.parentElement.classList.add("flying"); needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,K,V:P3(FLY.via[0],FLY.via[1],0),S:{t:st.toArray(),r:sd.length(),o:Math.acos(sd.y/sd.length()),z:hz+Math.atan2(Math.sin(sz-hz),Math.cos(sz-hz))},H:{t:h.toArray(),r:hd.length(),o:Math.acos(hd.y/hd.length()),z:hz},pre:flyPre?[]:FLY.pre.slice()}; flyPre=true; }); } let flyPre=false; // 下見は はじめの 1回だけ
   function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); box.parentElement.classList.remove("flying"); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
   function flyStep(now,dt){ if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected) return flyStop();
-    const F=fly; if(F.pre.length){ const t=F.pre.shift(); return shotPre(()=>{ flyPose(F,t); F.fov=0; }); } shotT(F,now,dt); needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(!F.go){ F.go=true; F.t=F.r=0; } /* 描くのが おそい 端末でも、はじめの 1枚は 入りの 場所から */ if(F.t>=FLY.s) return flyStop(0);
-    F.el.style.opacity=Math.max(0,1-F.t/.26); if(F.t>FLY.s-.5&&!F.ui){ F.ui=true; box.parentElement.classList.remove("flying"); } // 名前や ボタンは 落ちつく ころに 出す
-    flyPose(F,F.t); if(camera.fov!==F.fov){ camera.fov=F.fov; projUpd(); } }
+    const F=fly; if(F.pre.length){ const t=F.pre.shift(); return shotPre(()=>flyPose(F,t)); } shotT(F,now,dt); needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(!F.go){ F.go=true; F.t=F.r=0; } /* 描くのが おそい 端末でも、はじめの 1枚は 入りの 場所から */ if(F.t>=FLY.s) return flyStop(0);
+    F.el.style.opacity=Math.max(0,1-F.t/.26); if(F.t>FLY.s-.9&&!F.ui){ F.ui=true; box.parentElement.classList.remove("flying"); } // 名前や ボタンは 落ちつく ころに 出す
+    flyPose(F,F.t); }
   function flyPose(F,T){
     // はじめは とくに ゆっくり。右へ ふくらむ 曲線で 山頂まで 上がる（山頂が 上の ボタンに かくれない よう 少し 上を 向く）
     const x=Math.min(1,T/FLY.a), q=Math.pow(x,1.15), e=q*q*(3-2*q), f=1-e, m=2*e*f, A=F.K[0], B=F.K[1], P=A.map((a,i)=>a+(B[i]-a)*e); P[0]=f*f*A[0]+m*F.V.x+e*e*B[0]; P[2]=f*f*A[2]+m*F.V.z+e*e*B[2]; P[3]+=.1*m;
-    const l0=Math.exp(P[5]), c0=Math.cos(P[3]), cp=[P[0],Math.max(hAny(P[0],P[2])+45,P[1]),P[2]], ct=[cp[0]+Math.cos(P[4])*c0*l0,cp[1]+Math.sin(P[3])*l0,cp[2]+Math.sin(P[4])*c0*l0]; flyR=0; F.fov=FOV0;
-    const y=(T-FLY.a)/(FLY.s-FLY.a); if(y>0){ /* 上がる ところ（y≦0）は 前の まま。山頂に 着いた 場所・向きから そのまま 回り始める */ const g=flyKey(y), A=F.S, H=F.H, r=Math.exp(Math.log(A.r)+(Math.log(H.r)-Math.log(A.r))*g[2]), z=A.z+(H.z-A.z)*flySpin(y), s=Math.sin(g[3]); for(let i=0;i<3;i++) ct[i]=A.t[i]+(H.t[i]-A.t[i])*g[1];
-      cp[0]=ct[0]+r*s*Math.cos(z); cp[1]=ct[1]+r*Math.cos(g[3]); cp[2]=ct[2]+r*s*Math.sin(z); cp[1]=Math.max(cp[1],hAny(cp[0],cp[2])+45); flyR=g[4]; F.fov=g[5]; }
+    const l0=Math.exp(P[5]), c0=Math.cos(P[3]), cp=[P[0],Math.max(hAny(P[0],P[2])+45,P[1]),P[2]], ct=[cp[0]+Math.cos(P[4])*c0*l0,cp[1]+Math.sin(P[3])*l0,cp[2]+Math.sin(P[4])*c0*l0];
+    const y=(T-FLY.a)/(FLY.s-FLY.a); if(y>0){ /* 山頂に 着いた 場所・向きから、きょり・向き・見おろす 角度を 全体の ながめへ。見る 所は 離れた 分だけ うつす（画面が 流れない） */ const A=F.S, H=F.H, w=Math.sin(Math.PI*Math.pow(y,.9))**2, r=A.r*Math.pow(H.r/A.r,flyEase(y,.35,.5)), k=(r-A.r)/(H.r-A.r), z=A.z+(H.z-A.z)*flyEase(y,.4,.5)+FLY.side*w, o=A.o+(H.o-A.o)*flyEase(y,.35,.45), s=Math.sin(o); for(let i=0;i<3;i++) ct[i]=A.t[i]+(H.t[i]-A.t[i])*k;
+      cp[0]=ct[0]+r*s*Math.cos(z); cp[1]=ct[1]+r*Math.cos(o); cp[2]=ct[2]+r*s*Math.sin(z); cp[1]=Math.max(cp[1],hAny(cp[0],cp[2])+45); }
     camera.position.set(...cp); controls.target.set(...ct); }
-  // なめらかな つなぎ（行きすぎない 三次の 曲線）
-  function flyKey(x){ const K=FLY.go, n=K.length-1; let i=0; while(i<n-1&&x>K[i+1][0]) i++; const a=K[i], b=K[i+1], h=b[0]-a[0], u=Math.max(0,Math.min(1,(x-a[0])/h)), d=(j,c)=>{ if(j<=0||j>=n) return 0; const p=K[j-1], q=K[j], r=K[j+1], s0=(q[c]-p[c])/(q[0]-p[0]), s1=(r[c]-q[c])/(r[0]-q[0]); return s0*s1<=0?0:2*s0*s1/(s0+s1); };
-    return a.map((v,c)=>v+(b[c]-v)*u*u*(3-2*u)+h*(d(i,c)*(u*u*u-2*u*u+u)+d(i+1,c)*(u*u*u-u*u))); }
 
   // 動き：コースを滑る／リフトに乗る
   let anim=null, follow=false, lastMove=null, seq=null, selT=0, seqT=0, selId=null;
@@ -11394,7 +11388,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
       anim.el=(anim.el||0)+dt; if((sc>o.upLen+(FR.on?-3.2:1)&&sc<o.upLen+40)||anim.el*1000>anim.dur*1.6){ /* 予備の終わり：動きの時間で数える（遅い端末でも 途中で終わらない） */ anim=null; stopRide(); o.set(PAGE.selected===o.Lf.id); if(FR.on) frLiftDone(o); else if(follow){ endFollow(); controls.repivot(); } }
       else if(follow){ atS(o,sc,eyeP,eyeT); eyeT.normalize(); rideSeat(anim.c,sc,dt); camera.position.copy(eyeP);
         lookP.copy(eyeP).addScaledVector(eyeT,60); lookP.y=eyeP.y+rideLook(o,sc)*Math.hypot(lookP.x-eyeP.x,lookP.z-eyeP.z); if(anim.snap||!baseOK){ baseT.copy(lookP); baseOK=true; } else baseT.lerp(lookP,1-Math.exp(-dt*6)); anim.snap=false; headTurn(eyeP,baseT); } }
-    if(fly) flyStep(now,dt); else if(flyR){ flyR=follow||FR.on||Math.abs(flyR)<.003?0:flyR*Math.exp(-dt*9); needDraw=true; } flyRoll(); if(air) airStep(now,dt);
+    if(fly) flyStep(now,dt); if(air) airStep(now,dt);
     if(tw){ const k=Math.max(0,Math.min(1,(now-tw.t0)/tw.ms)), e=ease(k);
       if(tw.sph){ const a=tw.s0, b=tw.s1; controls.target.copy(tw.q); camera.position.copy(tw.q).add(v3.setFromSphericalCoords(a.r+(b.r-a.r)*e,a.phi+(b.phi-a.phi)*e,a.th+(b.th-a.th)*e)); controls.clamp(); }
       else if(tw.arc){ const a=tw.s0, b=tw.s1; controls.target.lerpVectors(tw.q0,tw.q1,e); camera.position.copy(controls.target).add(v3.setFromSphericalCoords(a.r+(b.r-a.r)*e,a.phi+(b.phi-a.phi)*e,a.th+(b.th-a.th)*e)); controls.clamp(); }
@@ -12105,7 +12099,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   function loop(now){ if(!running) return; if(!warming){ if(PAGE.curTab!=="map"){ running=false; airStop(0); SND.stop(); if(RPV.on) rpvCancel(true); return; } requestAnimationFrame(loop); if(qrS&&qrS.open&&!FR.on&&!RPL.on){ last=now; return; } } // QRコードの 画面が 上に ある 間は 描かない
     let dt=Math.min(.1,(now-last)/1000||0); last=now; if(studio.open){stDraw(dt);return} fsTick(); gpPoll(dt); if(fsHold) dt=0; const spOn=!!(follow&&anim&&anim.kind==="ski"), frOn=FR.on&&!FR.lift; if(spBtn.hidden===spOn) spBtn.hidden=!spOn; if(camBtn.hidden===(spOn||frOn)) camBtn.hidden=!(spOn||frOn); const gOn=spOn||frOn; if(gearBtn.hidden===gOn) gearBtn.hidden=!gOn; const aOn=(spOn||frOn)&&CAMS[camIdx][0]!=="eye"; if(armBtn.hidden===aOn) armBtn.hidden=!aOn; { const apOn=gOn&&!RPL.on; if(armPBtn.hidden===apOn) armPBtn.hidden=!apOn; } { const rb=FR.on&&!FR.lift; if(frRpBtn.hidden===rb) frRpBtn.hidden=!rb; } const povOn=!!(follow||air); if(box.parentElement.classList.contains("pov3d")!==povOn) box.parentElement.classList.toggle("pov3d",povOn); // 腕の 形（💪）は 人が 見える ときだけ
     { const vv=frOn?FR.v:(anim&&anim.v||0), cm=CAMS[camIdx][0], eye=cm==="eye", fk=(spOn||frOn)&&!rideChair&&cm!=="far"&&cm!=="diorama"&&!(frOn&&FR.crash)?sst(16.7,24,vv):0; // fk＝時速60kmを こえた ぐあい（85kmで 1）
-      const cA=frOn&&!eye?chCur():null; fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):cA?wFov(camFov(cm),cA.w):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:rideChair&&ownRide.on?rideFov():fly&&fly.fov||FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
+      const cA=frOn&&!eye?chCur():null; fovGoal=spOn||frOn?(eye?eyeW(camFov(cm)):cA?wFov(camFov(cm),cA.w):camFov(cm))+(eye&&vv?Math.max(0,Math.min(14,(vv-6)*.5)):0)+(eye?2:4)*fk:rideChair&&ownRide.on?rideFov():FOV0; if(eye&&fovGoal>140) fovGoal=140; if(RPL.on&&RPL.fov) fovGoal=RPL.fov; spdFxSet(eye&&(spOn||frOn)&&!rideChair?Math.max(0,Math.min(1,(vv-7)/18)):.55*fk);
       spdDir.copy(skFwd); if(frOn) spdDir.y=frSlope(FR.x,FR.z,Math.sin(FR.h),Math.cos(FR.h)); if(spdDir.lengthSq()>1e-6) spdDir.normalize(); speedFx(fk,dt,spdDir); }
     const offOn=follow&&(Math.abs(lookYaw)+Math.abs(lookPitch)>.06||rpAdjOff()); if(frontBtn.hidden===offOn) frontBtn.hidden=!offOn;
     const eyeOn=(spOn||frOn)&&CAMS[camIdx][0]==="eye"; if(!eyeOn&&camera.up.y<.99999) camera.up.set(0,1,0); if(eyeOn!==eyeWas){ eyeWas=eyeOn; $("#m3dHint").firstElementChild.textContent=hintTx(eyeOn&&!rideChair); if(eyeOn&&!rideChair) hintShow(5000);
