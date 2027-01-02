@@ -2195,6 +2195,7 @@ function*buildSteps(THREE,img,litImg,forImg,treImg){
       const dx=Math.max(Math.abs(cp.x-c.box.min.x),Math.abs(cp.x-c.box.max.x)), dy=Math.max(Math.abs(cp.y-c.box.min.y),Math.abs(cp.y-c.box.max.y)), dz=Math.max(Math.abs(cp.z-c.box.min.z),Math.abs(cp.z-c.box.max.z)), dM=Math.sqrt(dx*dx+dy*dy+dz*dz);
       const v2=v&&dM>sgU.uLR.value.y*.84; if(c.im.visible!==v2){ c.im.visible=v2; needDraw=true; }
       if(v){ const k=Math.max(1,Math.round(c.n*tThin(d))); if(c.im.count!==k){ c.im.count=k; needDraw=true; } } }
+    if(fly) return; // 開いた ときの 空撮の 間は 細かい 写真を 読まない（引っかかる。見た目は 同じ）
     const want=ALL.filter(c=>c.vis&&c.d<LOAD&&!c.det&&!c.loading&&!c.failed).sort((a,b)=>a.d-b.d);
     for(const c of want){ if(detBusy>=2) break;
       if(ALL.filter(x=>x.det||x.loading).length>=DCAP){ const far=ALL.filter(x=>x.det).sort((a,b)=>b.d-a.d)[0]; if(far&&far.d>c.d*1.3) dropDetail(far); else break; }
@@ -6775,25 +6776,35 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がる。v894：そこから 機体を かたむけて 山頂の うらへ 回りこみ、ゲレンデごしに 谷と ふもとを 見せてから、ぐるっと 回りながら 一気に 離れて、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望。前は まっすぐ うしろへ 離れる だけだった）。a・s＝山頂に 着く 時・おわり（秒）
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
   const FLY={fade:.14,s:7.2,a:2.9,via:[645,215],
-    // 山頂から 全体へ：[時（a から s まで の 0〜1）, 見る 所（0＝山頂・1＝全体の まん中）, きょり（0＝いま・1＝全体）, 見おろす 角度, 横へ 回る 角度, かたむき, 見える はば]
-    go:[[0,0,0,1.5,0,0,42],[.16,.02,.05,1.33,-.7,.17,49],[.34,.06,.17,1.12,-2.25,.25,54],[.54,.2,.34,1.03,-3.5,.16,52],[.74,.8,.86,.9,-5.25,.2,55],[.88,1,1.075,.93,-6.08,.04,46],[1,1,1,0,-Math.PI*2,0,42]]}; let fly=null, flyRe=false, flyR=0;
+    // 山頂から 全体へ：[時（a から s まで の 0〜1）, 見る 所（0＝山頂・1＝全体の まん中）, きょり（0＝いま・1＝全体）, 見おろす 角度（はじめと おわりは flyIn で）, かたむき, 見える はば]。横へは ぐるっと 1周（flySpin）
+    go:[[0,0,0,1.5,0,42],[.16,.02,.05,1.33,.14,49],[.34,.06,.17,1.12,.2,53],[.54,.2,.34,1.03,.2,54],[.74,.8,.86,.9,.17,53],[.88,1,1.075,.93,.05,46],[1,1,1,0,0,42]], pre:[0,.8,1.6,2.9,3.9,4.6,5.2,6]}; let fly=null, flyRe=false, flyR=0;
+  // 回る 速さ：すっと 速く なり、ずっと 同じ 速さで 回って、ゆっくり 止まる（前は とちゅうで 2回 おそく なって、ゆれて 見えた）
+  const flySpin=(y,a=.26,b=.34)=>{ const r=(w,x)=>w*(x*x*x-x*x*x*x/2), k=1-(a+b)/2; return y<=0?0:y>=1?1:(y<a?r(a,y/a):y<1-b?y-a/2:k-r(b,(1-y)/b))/k; };
+  // 空撮の 時計：画面が 書きかわる 時刻で すすめ、コマの 間の むらを ならす（1コマ おくれても とばずに、すこしずつ 追いつく。細かく 震えない）
+  const shotT=(F,now,dt)=>{ if(F.hold){ F.l=now; return; } const d=F.l?Math.max(0,Math.min(.25,(now-F.l)/1000)):dt; if(F.r==null) F.r=F.t; if(F.d==null) F.d=d; const k=1-Math.exp(-6*Math.min(d,F.d||d)); F.l=now; F.r+=d; F.d+=(d-F.d)*k; F.t+=F.d; F.t+=(F.r-F.t)*k*.6; };
+  // 空撮の 下見：飛ぶ 前に、とちゅうの ながめを 画面の すみに 2点分だけ 描いて、形・写真・シェーダーを GPU に 入れて おく（飛んで いる 間に はじめて 読むと、そのたびに 引っかかる）。1コマに 1つずつ。本当の 絵は 同じ コマで すぐ 上に 描く
+  const shotPre=set=>{ const p=camera.position.clone(), q=controls.target.clone(), f=camera.fov, a=camera.aspect, r=flyR; set(); flyRoll(); camera.lookAt(controls.target); camera.fov=82; camera.aspect=Math.max(a,1.6); /* 広く 見て、下見と 下見の 間も うめる */ camera.updateProjectionMatrix(); camera.updateMatrixWorld(); detT=-1e8; updateDetail(performance.now()); moveChairs(); setsUpdate(); sky.position.copy(camera.position);
+    renderer.setScissorTest(true); renderer.setScissor(0,0,2,2); renderer.setViewport(0,0,2,2); renderer.render(scene,camera); renderer.setScissorTest(false); renderer.setViewport(0,0,vw,vh);
+    camera.position.copy(p); controls.target.copy(q); camera.up.set(0,1,0); flyR=r; camera.fov=f; camera.aspect=a; projUpd(); detT=-1e8; needDraw=true; };
   const flyRoll=()=>{ if(!flyR) return; const dx=controls.target.x-camera.position.x, dz=controls.target.z-camera.position.z, l=Math.hypot(dx,dz)||1, s=Math.sin(flyR); camera.up.set(-dz/l*s,Math.cos(flyR),dx/l*s); }; // 空撮の かたむき（とちゅうで 止めた ときは すっと もどる）
   function flyCan(){ return running&&!warming&&!(anim||seq||follow||FR.on||RPL.on||ed.on||xp.on||PAGE.selected||frPkOn||(qrS&&qrS.open))&&(!/[?&]dbg3d/.test(location.search)||/[?&]fly/.test(location.search)); }
   function flyIn(){ if(!flyCan()||camera.position.distanceTo(homeC)>5) return Promise.resolve(); tw=null; controls.stop(); clearTimeout(hintT); hintEl.classList.add("gone");
     const el=document.createElement("div"); el.className="m3d-fly"; el.style.opacity=0; for(const t of ["pointerdown","wheel"]) el.addEventListener(t,e=>{ e.preventDefault(); flyStop(420); }); box.append(el);
     const at=(x,y,h,up)=>{ const p=P3(x,y,0); p.y=h.y+up; return p; }, pose=(p,q)=>{ const d=v3.copy(q).sub(p), l=d.length(); return [p.x,p.y,p.z,Math.atan2(d.y,Math.hypot(d.x,d.z)),Math.atan2(d.z,d.x),Math.log(l)]; };
     const l4=P3(792.5,350,0), top=P3(426.5,220.25,0), q=at(650.2,284.6,l4,-4), nr=.6*Math.max(0,.736/camera.aspect-1), p=at(847.2,402.1,l4,106).sub(q).multiplyScalar(1+nr).add(q); p.y=l4.y+106-90*nr; // 細長い 画面では 少し 下がって 3本を 入れる（谷が 下がる 分 低く：地面からの 高さは 同じ）
-    const h=controls.target.clone(), H=pose(camera.position,h), K=[pose(p,q),pose(at(467.7,224.6,top,8),at(426.5,220.25,top,-4))], hd=camera.position.clone().sub(h), st=at(426.5,220.25,top,-4); for(const k of K) k[4]=H[4]+Math.atan2(Math.sin(k[4]-H[4]),Math.cos(k[4]-H[4])); FLY.go.at(-1)[3]=Math.acos(hd.y/hd.length());
-    needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,K,V:P3(FLY.via[0],FLY.via[1],0),S:{t:st.toArray(),r:st.distanceTo(at(467.7,224.6,top,8))},H:{t:h.toArray(),r:hd.length(),z:Math.atan2(hd.z,hd.x)}}; }); }
-  function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
-  function flyStep(dt){ if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected) return flyStop();
-    const F=fly, n=performance.now(); F.t+=F.l?Math.min(.25,(n-F.l)/1000):dt; F.l=n; needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(!F.go){ F.go=true; F.t=0; } /* 描くのが おそい 端末でも、はじめの 1枚は 入りの 場所から */ if(F.t>=FLY.s) return flyStop(0);
-    F.el.style.opacity=Math.max(0,1-F.t/.26);
+    const h=controls.target.clone(), H=pose(camera.position,h), K=[pose(p,q),pose(at(467.7,224.6,top,8),at(426.5,220.25,top,-4))], hd=camera.position.clone().sub(h), st=at(426.5,220.25,top,-4), sd=at(467.7,224.6,top,8).sub(st), hz=Math.atan2(hd.z,hd.x), sz=Math.atan2(sd.z,sd.x); for(const k of K) k[4]=H[4]+Math.atan2(Math.sin(k[4]-H[4]),Math.cos(k[4]-H[4])); FLY.go[0][3]=Math.acos(sd.y/sd.length()); FLY.go.at(-1)[3]=Math.acos(hd.y/hd.length());
+    box.parentElement.classList.add("flying"); needDraw=true; return new Promise(done=>{ fly={t:-FLY.fade,el,done,K,V:P3(FLY.via[0],FLY.via[1],0),S:{t:st.toArray(),r:sd.length(),z:hz+Math.atan2(Math.sin(sz-hz),Math.cos(sz-hz))},H:{t:h.toArray(),r:hd.length(),z:hz-Math.PI*2},pre:flyPre?[]:FLY.pre.slice()}; flyPre=true; }); } let flyPre=false; // 下見は はじめの 1回だけ
+  function flyStop(ms){ const F=fly; if(!F) return; fly=null; F.el.remove(); box.parentElement.classList.remove("flying"); if(ms!=null) home(ms); F.done(); if(ms!=null&&!PAGE.selected) hintShow(5500); needDraw=true; }
+  function flyStep(now,dt){ if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected) return flyStop();
+    const F=fly; if(F.pre.length){ const t=F.pre.shift(); return shotPre(()=>{ flyPose(F,t); F.fov=0; }); } shotT(F,now,dt); needDraw=true; if(F.t<0){ F.el.style.opacity=1+F.t/FLY.fade; return; } if(!F.go){ F.go=true; F.t=F.r=0; } /* 描くのが おそい 端末でも、はじめの 1枚は 入りの 場所から */ if(F.t>=FLY.s) return flyStop(0);
+    F.el.style.opacity=Math.max(0,1-F.t/.26); if(F.t>FLY.s-.5&&!F.ui){ F.ui=true; box.parentElement.classList.remove("flying"); } // 名前や ボタンは 落ちつく ころに 出す
+    flyPose(F,F.t); if(camera.fov!==F.fov){ camera.fov=F.fov; projUpd(); } }
+  function flyPose(F,T){
     // はじめは とくに ゆっくり。右へ ふくらむ 曲線で 山頂まで 上がる（山頂が 上の ボタンに かくれない よう 少し 上を 向く）
-    const x=Math.min(1,F.t/FLY.a), q=Math.pow(x,1.15), e=q*q*(3-2*q), f=1-e, m=2*e*f, A=F.K[0], B=F.K[1], P=A.map((a,i)=>a+(B[i]-a)*e); P[0]=f*f*A[0]+m*F.V.x+e*e*B[0]; P[2]=f*f*A[2]+m*F.V.z+e*e*B[2]; P[3]+=.1*m;
+    const x=Math.min(1,T/FLY.a), q=Math.pow(x,1.15), e=q*q*(3-2*q), f=1-e, m=2*e*f, A=F.K[0], B=F.K[1], P=A.map((a,i)=>a+(B[i]-a)*e); P[0]=f*f*A[0]+m*F.V.x+e*e*B[0]; P[2]=f*f*A[2]+m*F.V.z+e*e*B[2]; P[3]+=.1*m;
     const l0=Math.exp(P[5]), c0=Math.cos(P[3]), cp=[P[0],Math.max(hAny(P[0],P[2])+45,P[1]),P[2]], ct=[cp[0]+Math.cos(P[4])*c0*l0,cp[1]+Math.sin(P[3])*l0,cp[2]+Math.sin(P[4])*c0*l0]; flyR=0; F.fov=FOV0;
-    const y=(F.t-FLY.a)/(FLY.s-FLY.a); if(y>0){ /* 上がる ところ（y≦0）は 前の まま */ const g=flyKey(y), H=F.H, w=sst(0,.12,y), t=[0,1,2].map(i=>F.S.t[i]+(H.t[i]-F.S.t[i])*g[1]), r=Math.exp(Math.log(F.S.r)+(Math.log(H.r)-Math.log(F.S.r))*g[2]), z=H.z+g[4], s=Math.sin(g[3]);
-      const np=[t[0]+r*s*Math.cos(z),t[1]+r*Math.cos(g[3]),t[2]+r*s*Math.sin(z)]; for(let i=0;i<3;i++){ cp[i]+=(np[i]-cp[i])*w; ct[i]+=(t[i]-ct[i])*w; } cp[1]=Math.max(cp[1],hAny(cp[0],cp[2])+45); flyR=g[5]; F.fov=g[6]; }
+    const y=(T-FLY.a)/(FLY.s-FLY.a); if(y>0){ /* 上がる ところ（y≦0）は 前の まま。山頂に 着いた 場所・向きから そのまま 回り始める */ const g=flyKey(y), A=F.S, H=F.H, r=Math.exp(Math.log(A.r)+(Math.log(H.r)-Math.log(A.r))*g[2]), z=A.z+(H.z-A.z)*flySpin(y), s=Math.sin(g[3]); for(let i=0;i<3;i++) ct[i]=A.t[i]+(H.t[i]-A.t[i])*g[1];
+      cp[0]=ct[0]+r*s*Math.cos(z); cp[1]=ct[1]+r*Math.cos(g[3]); cp[2]=ct[2]+r*s*Math.sin(z); cp[1]=Math.max(cp[1],hAny(cp[0],cp[2])+45); flyR=g[4]; F.fov=g[5]; }
     camera.position.set(...cp); controls.target.set(...ct); }
   // なめらかな つなぎ（行きすぎない 三次の 曲線）
   function flyKey(x){ const K=FLY.go, n=K.length-1; let i=0; while(i<n-1&&x>K[i+1][0]) i++; const a=K[i], b=K[i+1], h=b[0]-a[0], u=Math.max(0,Math.min(1,(x-a[0])/h)), d=(j,c)=>{ if(j<=0||j>=n) return 0; const p=K[j-1], q=K[j], r=K[j+1], s0=(q[c]-p[c])/(q[0]-p[0]), s1=(r[c]-q[c])/(r[0]-q[0]); return s0*s1<=0?0:2*s0*s1/(s0+s1); };
@@ -11383,7 +11394,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
       anim.el=(anim.el||0)+dt; if((sc>o.upLen+(FR.on?-3.2:1)&&sc<o.upLen+40)||anim.el*1000>anim.dur*1.6){ /* 予備の終わり：動きの時間で数える（遅い端末でも 途中で終わらない） */ anim=null; stopRide(); o.set(PAGE.selected===o.Lf.id); if(FR.on) frLiftDone(o); else if(follow){ endFollow(); controls.repivot(); } }
       else if(follow){ atS(o,sc,eyeP,eyeT); eyeT.normalize(); rideSeat(anim.c,sc,dt); camera.position.copy(eyeP);
         lookP.copy(eyeP).addScaledVector(eyeT,60); lookP.y=eyeP.y+rideLook(o,sc)*Math.hypot(lookP.x-eyeP.x,lookP.z-eyeP.z); if(anim.snap||!baseOK){ baseT.copy(lookP); baseOK=true; } else baseT.lerp(lookP,1-Math.exp(-dt*6)); anim.snap=false; headTurn(eyeP,baseT); } }
-    if(fly) flyStep(dt); else if(flyR){ flyR=follow||FR.on||Math.abs(flyR)<.003?0:flyR*Math.exp(-dt*9); needDraw=true; } flyRoll(); if(air) airStep(dt);
+    if(fly) flyStep(now,dt); else if(flyR){ flyR=follow||FR.on||Math.abs(flyR)<.003?0:flyR*Math.exp(-dt*9); needDraw=true; } flyRoll(); if(air) airStep(now,dt);
     if(tw){ const k=Math.max(0,Math.min(1,(now-tw.t0)/tw.ms)), e=ease(k);
       if(tw.sph){ const a=tw.s0, b=tw.s1; controls.target.copy(tw.q); camera.position.copy(tw.q).add(v3.setFromSphericalCoords(a.r+(b.r-a.r)*e,a.phi+(b.phi-a.phi)*e,a.th+(b.th-a.th)*e)); controls.clamp(); }
       else if(tw.arc){ const a=tw.s0, b=tw.s1; controls.target.lerpVectors(tw.q0,tw.q1,e); camera.position.copy(controls.target).add(v3.setFromSphericalCoords(a.r+(b.r-a.r)*e,a.phi+(b.phi-a.phi)*e,a.th+(b.th-a.th)*e)); controls.clamp(); }
@@ -11532,7 +11543,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     placeLook("snow");
     return true;
   }
-  function placeLabels(){
+  function placeLabels(){ if(fly&&!fly.ui) return; // 空撮の 間は 名前を 出さない
     const w=vw, h=vh, v=new THREE.Vector3(); const cam=camera.position, M2=5;
     if(guidePins){
       const {pins,draw}=guidePins;
@@ -12054,7 +12065,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
       else if(detailBudget>.7)updateBudget(detailBudget>.85?.85:.7);
       else if(pr>min)pr=min;
       if(now-prUpT<18000)recoverAfter=now+24000;
-    }else if(avg<21&&now-prT>5200&&now>recoverAfter){
+    }else if(avg<21&&now-prT>5200&&now>recoverAfter&&!fly&&!air){
       if(pr<Math.min(prCeil,1))pr=Math.min(prCeil,1);
       else if(detailBudget<1)updateBudget(detailBudget<.85?.85:1);
       else if(pr<prCeil)pr=Math.min(prCeil,pr+.25);
@@ -12171,7 +12182,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     kn:(x,z)=>knollAt(x/M+W2,z/M+H2)*EX, // 4号の 盛り上がり（見た目の 高さ）
     gy:(x,z,jp)=>{ const rc=new THREE.Raycaster(new THREE.Vector3(x,hAt(x,z)+60,z),new THREE.Vector3(0,-1,0)), h=rc.intersectObjects(jp?[jumpG]:chunks.map(c=>c.mesh).concat(groundTiles.map(t=>t.mesh)),!!jp)[0]; return h?h.point.y:null; }, // 描いて いる 雪面（jp：ジャンプ台）の 高さ
     scr:(x,y,up)=>{ const rc=renderer.domElement.getBoundingClientRect(), v=P3(x,y,up||0).project(camera); return [rc.left+(v.x+1)/2*rc.width,rc.top+(1-v.y)/2*rc.height]; }, tsel:()=>tSel&&Object.assign({},tSel,{pos:tPos(tSel)}), fine:()=>edFine.hidden?[]:[...edFine.querySelectorAll("[data-f]")].filter(b=>!b.hidden).map(b=>b.dataset.f), afNear:(x,y)=>{ let b=-1, bd=1e9; for(let i=0;i<AF.n;i++){ if(AF.gone[i]) continue; const d=(AF.x[i]-x)**2+(AF.y[i]-y)**2; if(d<bd){ bd=d; b=i; } } return b<0?null:{i:b,x:AF.x[b],y:AF.y[b],s:AF.s[b]}; }, afGone:i=>AF.gone[i],
-    fly:t=>{ if(!fly) return null; if(t!=null){ fly.t=t; fly.l=0; } return {t:fly.t,s:FLY.s,a:FLY.a}; }, dot:()=>skier.visible, air:t=>{ if(!air) return null; if(t!=null){ air.t=t; air.l=0; } return {t:air.t,T:air.T,hot:air.hot,m:air.m,id:air.id}; }, airPlan:id=>airPlan(id), gAny:(x,z)=>hAny(x,z), who:()=>[0,1.75*riderM.scale.y].map(h=>{ const v=riderM.position.clone(); v.y+=h; v.project(camera); return [v.x,v.y]; }), home0:()=>home(0), clods:()=>snowClods.value.image, xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
+    fly:(t,hold)=>{ if(!fly) return null; if(t!=null){ fly.t=fly.r=t; fly.l=0; fly.pre=[]; fly.hold=hold; } return {t:fly.t,s:FLY.s,a:FLY.a}; }, dot:()=>skier.visible, air:(t,hold)=>{ if(!air) return null; if(t!=null){ air.t=air.r=t; air.l=0; air.pre=[]; air.hold=hold; } return {t:air.t,T:air.T,hot:air.hot,m:air.m,id:air.id}; }, airPlan:id=>airPlan(id), gAny:(x,z)=>hAny(x,z), who:()=>[0,1.75*riderM.scale.y].map(h=>{ const v=riderM.position.clone(); v.y+=h; v.project(camera); return [v.x,v.y]; }), home0:()=>home(0), clods:()=>snowClods.value.image, xp:()=>({on:xp.on,hot:xp.hot,lift:xp.lift,lit:[...xp.lit.keys()].filter(c=>courseObj[c]),q:xp.q.length,seen:Object.keys(courseObj).filter(id=>courseRoot.visible&&courseObj[id].grp.visible),dim:Object.keys(courseObj).filter(id=>courseObj[id].dim),names:xp.labs.filter(l=>l.r).map(l=>[l.id,...l.r.map(Math.round)])}), xpAt:(id,k)=>{ const l=xpLines().find(l=>l.id===id), i=Math.round((l.S.length-1)*k)*2; return [l.A[i],l.A[i+1],xpSeen(l.S[i/2])]; }, camAt:()=>({p:camera.position.toArray(),t:controls.target.toArray(),d:camera.position.distanceTo(controls.target),bd:bdOn}),
     ed:()=>({snow:snowU.value,look:look3d,edTrees,show3d:show3d(),plantVis:plantIM.visible,bldVis:!!(bldMesh&&bldMesh.visible),jumpVis:jumpG.visible,chunksVis:AF.chunks.filter(c=>c.im.visible).length,ext:EXTon,tf:[tfU.value,TFD,TFW],sharp:extTry&&!sharpL.length&&!sharpN,warm:warmed,xc:XC.map(c=>c.s).join(""),xcDet:XC.filter(c=>c.det).length,xt:XT.n||0,xtB:XT.n?XT.ch.filter(t=>t.im).length:0,xtV:XT.n?XT.ch.filter(t=>t.im&&t.im.visible).length:0,nearN:SGS.reduce((s,S)=>s+S.ims.reduce((t,im)=>t+im.count,0),0),edSnow:$("#edSnow").textContent,a:JSON.parse(JSON.stringify((bldEdit||PAGE.ENV3D.blds||{a:[]}).a||[])),j:JSON.parse(JSON.stringify(parkList())),park:pkCur.map(p=>[p.t,p.zs]),full:PAGE.full3d,help:!$("#edHelp").classList.contains("fade"),afOb:AF.ob?AF.ob.reduce((s,v)=>s+v,0):0,gone:AF.gone?AF.gone.reduce((s,v)=>s+v,0):0,orig:!$("#edOrig").hidden&&$("#edOrig").textContent,on:ed.on,tool:ed.tool,blds:bldCur.length,added:(bldEdit||PAGE.ENV3D.blds||{a:[]}).a.length,del:(bldEdit||PAGE.ENV3D.blds||{d:[]}).d.length,jumps:jmpCur.length,jh:jmpCur.map(j=>+j.h.toFixed(2)),jL:jmpCur.map(j=>j.J.L),trees:treeArr.length/3,dirty:Object.keys(env.dirty).filter(k=>env.dirty[k]).join(","),sel:obj.sel,undo:!$("#edUndo").disabled,n:edObjN.textContent}),
     chairs:id=>{ const o=liftObj[id], out=[]; chairs.forEach(c=>{ if(c.o!==o) return; const s=sOf(c); if(s>3&&s<o.upLen-2&&c.riders.length){ const P=new THREE.Vector3(), T=new THREE.Vector3(); atS(o,s,P,T); out.push({p:P.toArray(),t:T.normalize().toArray(),kinds:c.riders.map(r=>r.kind)}); } }); return out; },
     wire:(id,on)=>{ const o=liftObj[id]; if(on!=null) o.wire.visible=on; const k=Math.round(o.pts.length/4), m=o.pts[k], n=o.pts[k+1]; return [m.x,m.y,m.z,Math.atan2(n.x-m.x,n.z-m.z)]; }, // ワイヤーを 出す・消す（太さの しらべ用）と、上りの まん中・向き
@@ -12970,10 +12981,10 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     const lift=sw(need.map((_,k)=>{ let y=0; for(let j=-7;j<=7;j++) y=Math.max(y,need[ck(k+j)]); return y; }),9,ck,N); for(let k=0;k<=N;k++) py[k]+=lift[k]*W[k];
     return {id,T,N,hot,m,v,sAt,K:[px,py,pz,tx,ty,tz]}; }
   const airAt=(R,t)=>{ const x=Math.max(0,Math.min(R.N,t*AIR.hz)), i=Math.min(R.N-1,Math.floor(x)), f=x-i, c=j=>Math.max(0,Math.min(R.N,j)); return R.K.map(a=>{ const p0=a[c(i-1)], p1=a[i], p2=a[c(i+1)], p3=a[c(i+2)]; return .5*(2*p1+(p2-p0)*f+(2*p0-5*p1+4*p2-p3)*f*f+(3*p1-p0-3*p2+p3)*f*f*f); }); };
-  function airGo(){ const id=PAGE.selected; if(!id||FR.on||ed.on||RPL.on||warming) return false; if(xp.on) xpSet(false); stopRun(); clearTimeout(selT); tw=null; controls.stop(); const R=airPlan(id); if(!R) return false; air=R; R.t=0; airPull.value=5; hintEl.classList.add("gone"); needDraw=true; return true; }
+  function airGo(){ const id=PAGE.selected; if(!id||FR.on||ed.on||RPL.on||warming) return false; if(xp.on) xpSet(false); stopRun(); clearTimeout(selT); tw=null; controls.stop(); const R=airPlan(id); if(!R) return false; air=R; R.t=0; R.pre=[.06,.25,.45,.65,.85].map(k=>k*R.T); airPull.value=5; hintEl.classList.add("gone"); needDraw=true; return true; }
   function airStop(ms){ if(!air) return; air=null; airPull.value=0; box.parentElement.classList.remove("pov3d"); if(ms!=null) selFrame(ms); needDraw=true; }
-  function airStep(dt){ const R=air; if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected!==R.id) return airStop();
-    const n=performance.now(); R.t+=R.l?Math.min(.2,(n-R.l)/1000):dt; R.l=n; needDraw=true; const P=airAt(R,Math.min(R.t,R.T)); camera.position.set(P[0],P[1],P[2]); controls.target.set(P[3],P[4],P[5]); if(R.t>=R.T) airStop(); }
+  function airStep(now,dt){ const R=air; if(tw||anim||seq||follow||FR.on||ed.on||xp.on||frPkOn||PAGE.selected!==R.id) return airStop();
+    const go=t=>{ const P=airAt(R,t); camera.position.set(P[0],P[1],P[2]); controls.target.set(P[3],P[4],P[5]); }; if(R.pre.length){ const t=R.pre.shift(); return shotPre(()=>go(t)); } shotT(R,now,dt); needDraw=true; go(Math.min(R.t,R.T)); if(R.t>=R.T) airStop(); }
   // 出す 字：長さと 斜度 → いちばん 急な 所 → 到着する 所
   function airText(c){ const R=air, s=R.sAt[Math.min(R.N,Math.floor(R.t*AIR.hz))], w=Math.max(40,R.v*1.1); return R.t>R.T-AIR.c+.3&&window.tohachiGoal?.(R.id)?"到着　"+window.tohachiGoal(R.id):R.t>AIR.a-.4&&R.t<R.T-AIR.c+1&&!c.route&&c.max&&Math.abs(s-R.hot)<w?`いちばん急な所　${c.max}°`:c.len&&!c.route?`${c.custom?"約":""}${c.len.toLocaleString()}m・最大${c.max}°`:""; }
   box.addEventListener("pointerdown",()=>airStop(),true); box.addEventListener("wheel",()=>airStop(),{capture:true,passive:true}); addEventListener("keydown",e=>{ if(air&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); airStop(900); } },true);
