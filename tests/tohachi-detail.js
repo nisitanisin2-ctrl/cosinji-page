@@ -33,10 +33,10 @@ const NG = /⚠|[①-⑳]|3Dでは|3Dは|公称|自分で描いた|エディタ�
     ok('センターB・Cは 公式マップの とおり つながる（1号の 上 → B → C → Dの 途中、どちらも 中級）', d[0] < 80 && d[1] < 5 && d[2] < 25 && t('centerB') && t('centerC') && /センターD/.test(R.centerC.text), d.join('m・') + 'm ' + R.centerB.tags.concat(R.centerC.tags).join('・')); }
   const ng = ids.filter(i => NG.test(R[i].text)).map(i => i + ' ' + R[i].text.match(NG)[0]); ok('作る 人だけが わかる ことばが ない', !ng.length, ng.join(' / '));
   const dup = ids.filter(i => (R[i].text.match(/公式の数字は/g) || []).length > 1); ok('「公式の数字はありません」を 2回 言わない', !dup.length, dup.join(' '));
-  // 初心者の ところ（はじめて・初級の おすすめと プラン、初心者の おすすめルート、初級の 一覧）に センターB・Cを 出さない
+  // 初心者の ところ（はじめて・初級・家族の おすすめと プラン、初心者の おすすめルート、初級の 一覧）に センターB・Cを 出さない
   { const r = await g.evaluate(() => { const o = [], see = (n, s) => { const x = document.querySelector(s).textContent; if (x.length < 20) o.push(n + '：空'); const m = x.match(/センター[BC]/g); if (m) o.push(n + '：' + m.join()); };
-      const sel = document.querySelector('#planLevel'); for (const l of ['first', 'beg']) { sel.value = l; sel.dispatchEvent(new Event('change', { bubbles: true })); see(l + ' おすすめ', '#recCards'); see(l + ' プラン', '#timeline'); see(l + ' 手順', '#lvpanel'); } see('ルート', '#stepRoute');
-      document.querySelector('#lvTabs [data-lv="初級"]').click(); see('初級の 一覧', '#lvList'); return o; }); ok('センターB・Cは 初心者の ところに 出ない', !r.length, r.join(' / ')); }
+      const sel = document.querySelector('#planLevel'); for (const l of ['first', 'beg', 'family']) { sel.value = l; sel.dispatchEvent(new Event('change', { bubbles: true })); see(l + ' おすすめ', '#recCards'); see(l + ' プラン', '#timeline'); see(l + ' 手順', '#lvpanel'); } see('ルート', '#stepRoute');
+      document.querySelector('#lvTabs [data-lv="初級"]').click(); see('初級の 一覧', '#lvList'); return o; }); ok('センターB・Cは 初心者と 家族の ところに 出ない', !r.length, r.join(' / ')); }
   for (const [n, c] of [[1, '初心者コース'], [2, 'センターDコース'], [3, '東尾根コース']]) { await g.evaluate(n => document.querySelector(`#stepRoute [data-step="${n}"]`).click(), n); ok(`おすすめルートの STEP ${n} は ${c}`, await g.waitForFunction(c => document.querySelector('#mcName').textContent === c, c, { timeout: 5000 }).then(() => true, () => false), await g.evaluate(() => document.querySelector('#mcName').textContent)); }
 
   // 描いた コース：線の はじまり・おわりから 文が できる
