@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     ok('おすすめルート：リフト → コースの 順に 2回 動く', S(kinds) === S(['ride', 'ski', 'ride', 'ski']), kinds.join(' → '));
     await watch(g); ok('ルートの あとに「滑走を見る」を 押すと、すべる 人を 近くで 見られる', await seen(g), S(await look(g))); await end(g); await watch(g); ok('終わらせて もう一度 押しても 見られる', await seen(g)); await end(g);
     await g.evaluate(() => document.querySelector('#tabbar [data-tab=play]').click()); await W(g, 300); await tap(g, '#stepRoute [data-step="3"]'); await g.waitForFunction(() => { const a = __m3d.np.anim(); return a && a.kind === 'ride'; }, null, { timeout: 20000 }).catch(() => {});
-    await watch(g); const s = await seen(g), l = await look(g); ok('ルートが 動いて いる とちゅうでも 見られる（センターB）', s && /センターB/.test(l.name), S(l)); await end(g);
+    await watch(g); const s = await seen(g), l = await look(g); ok('ルートが 動いて いる とちゅうでも 見られる（東尾根）', s && /東尾根/.test(l.name), S(l)); await end(g);
     // えらんで すぐ 押す：あとから 来る 早送りで はじめに もどされない
     await chip(g, 'centerC'); await W(g, 150); await watch(g); const a = await seen(g); await g.evaluate(() => { __m3d.np.anim().k = .4; }); await W(g, 1900); const k = await g.evaluate(() => { const a = __m3d.np.anim(); return a ? a.k : 0; }); ok('コースを えらんで すぐ「滑走を見る」：とちゅうで はじめに もどらない', a && k >= .4, k.toFixed(2)); await end(g);
     await chip(g, 'centerB'); ok('押さなければ、えらんだ コースを 上から 早送りで 見せる', await g.waitForFunction(() => { const a = __m3d.np.anim(); return a && a.kind === 'ski' && !document.querySelector('.map.pov3d'); }, null, { timeout: 12000 }).then(() => true, () => false)); await close(); };
