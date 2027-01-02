@@ -6774,7 +6774,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   // v862：地図を 開いた ときの 空撮（5秒 以内）。v879：アーティファクトと 同じ 決まりに して、どこでも・どの 端末でも・地図を 開く たび（利用者の 希望。動きを へらす 設定でも 出る。前は アーティファクトの 外では 1人 1回だけで、新しい 版に しても 出なかった）。見た目・日ざしの 向き・山の 明るさを かえて いても 出る（前は、はじめの 絵が 出ない ときの 別の 動き introPose と ぶつかって、いちども 出なかった）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
   //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がる。v894：そこから 機体を かたむけて 山頂の うらへ 回りこみ、ゲレンデごしに 谷と ふもとを 見せてから、ぐるっと 回りながら 一気に 離れて、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望。前は まっすぐ うしろへ 離れる だけだった）。a・s＝山頂に 着く 時・おわり（秒）
   //  時間は 本当の 時計で すすめる（描くのが おそい 端末でも 長く ならない）。さわると すぐ 全体に もどる。ほかの こと（コースを えらぶ・すべる など）が 始まったら ゆずる
-  const FLY={fade:.14,s:7,a:2.9,lap:.3,via:[645,215],
+  const FLY={fade:.14,s:7.2,a:2.9,via:[645,215],
     // 山頂から 全体へ：[時（a から s まで の 0〜1）, 見る 所（0＝山頂・1＝全体の まん中）, きょり（0＝いま・1＝全体）, 見おろす 角度, 横へ 回る 角度, かたむき, 見える はば]
     go:[[0,0,0,1.5,0,0,42],[.16,.02,.05,1.33,-.7,.17,49],[.34,.06,.17,1.12,-2.25,.25,54],[.54,.2,.34,1.03,-3.5,.16,52],[.74,.8,.86,.9,-5.25,.2,55],[.88,1,1.075,.93,-6.08,.04,46],[1,1,1,0,-Math.PI*2,0,42]]}; let fly=null, flyRe=false, flyR=0;
   const flyRoll=()=>{ if(!flyR) return; const dx=controls.target.x-camera.position.x, dz=controls.target.z-camera.position.z, l=Math.hypot(dx,dz)||1, s=Math.sin(flyR); camera.up.set(-dz/l*s,Math.cos(flyR),dx/l*s); }; // 空撮の かたむき（とちゅうで 止めた ときは すっと もどる）
@@ -6792,7 +6792,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     // はじめは とくに ゆっくり。右へ ふくらむ 曲線で 山頂まで 上がる（山頂が 上の ボタンに かくれない よう 少し 上を 向く）
     const x=Math.min(1,F.t/FLY.a), q=Math.pow(x,1.15), e=q*q*(3-2*q), f=1-e, m=2*e*f, A=F.K[0], B=F.K[1], P=A.map((a,i)=>a+(B[i]-a)*e); P[0]=f*f*A[0]+m*F.V.x+e*e*B[0]; P[2]=f*f*A[2]+m*F.V.z+e*e*B[2]; P[3]+=.1*m;
     const l0=Math.exp(P[5]), c0=Math.cos(P[3]), cp=[P[0],Math.max(hAny(P[0],P[2])+45,P[1]),P[2]], ct=[cp[0]+Math.cos(P[4])*c0*l0,cp[1]+Math.sin(P[3])*l0,cp[2]+Math.sin(P[4])*c0*l0]; flyR=0; F.fov=FOV0;
-    const y=(F.t-FLY.a+FLY.lap)/(FLY.s-FLY.a+FLY.lap); if(y>0){ const g=flyKey(y), H=F.H, w=sst(0,.12,y), t=[0,1,2].map(i=>F.S.t[i]+(H.t[i]-F.S.t[i])*g[1]), r=Math.exp(Math.log(F.S.r)+(Math.log(H.r)-Math.log(F.S.r))*g[2]), z=H.z+g[4], s=Math.sin(g[3]);
+    const y=(F.t-FLY.a)/(FLY.s-FLY.a); if(y>0){ /* 上がる ところ（y≦0）は 前の まま */ const g=flyKey(y), H=F.H, w=sst(0,.12,y), t=[0,1,2].map(i=>F.S.t[i]+(H.t[i]-F.S.t[i])*g[1]), r=Math.exp(Math.log(F.S.r)+(Math.log(H.r)-Math.log(F.S.r))*g[2]), z=H.z+g[4], s=Math.sin(g[3]);
       const np=[t[0]+r*s*Math.cos(z),t[1]+r*Math.cos(g[3]),t[2]+r*s*Math.sin(z)]; for(let i=0;i<3;i++){ cp[i]+=(np[i]-cp[i])*w; ct[i]+=(t[i]-ct[i])*w; } cp[1]=Math.max(cp[1],hAny(cp[0],cp[2])+45); flyR=g[5]; F.fov=g[6]; }
     camera.position.set(...cp); controls.target.set(...ct); }
   // なめらかな つなぎ（行きすぎない 三次の 曲線）
