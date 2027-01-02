@@ -13,9 +13,9 @@ const OFFICIAL = { centerB: [700, 12, 15], centerD: [1100, 17, 22], higashione: 
   sv_wakaba: [550, 10, 12], sv_gezan: [2000, 10, 12], sv_rabbit: [460, 13, 18], sv_dia: [710, 14, 23], sv_bear: [770, 13, 22], sv_fox: [580, 12, 20], sv_eagle: [620, 20, 32], sv_thunder: [560, 18, 31] };
 // [コース, 線の おわりに ある リフト, 0＝乗り場・1＝降り場, 文に ある ことば]
 const ENDS = [['centerB', 'lift1', 0, 'ふもとの乗り場まで'], ['centerD', 'lift1', 0, 'ふもとの1号リフト乗り場まで'], ['centerC', 'lift4', 0, 'ふもとの4号リフト乗り場に'], ['champion', 'lift4', 0, 'ふもとの4号リフト乗り場'], ['beginner', 'lift3', 0, '乗り場へ戻ってくる'],
-  ['higashione', 'lift2', 0, '2号リフトの乗り場の近く'], ['centerA', 'lift2', 0, '2号の乗り場まで'], ['kyogiB', 'lift3', 1, '3号リフトの降り場の近く'], ['sv_wakaba', 'svl_rabbit', 0, 'ラビットペアリフトの乗り場まで'], ['sv_gezan', 'svl_touko', 0, 'スキーセンター'],
+  ['higashione', 'lift2', 0, '2号リフトの乗り場の近く'], ['centerA', 'lift2', 0, '2号の乗り場まで'], ['sv_wakaba', 'svl_rabbit', 0, 'ラビットペアリフトの乗り場まで'], ['sv_gezan', 'svl_touko', 0, 'スキーセンター'],
   ['sv_bear', 'svl_bear', 0, 'ベアトリプルリフトの乗り場まで'], ['sv_eagle', 'svl_bear', 0, 'ベアトリプルリフトの乗り場まで'], ['sv_fox', 'svl_sanchou', 0, '山頂ペアリフトで山頂へ'], ['sv_thunder', 'svl_sanchou', 0, '山頂ペアリフトで山頂へ'], ['sv_raku', 'svl_rabbit', 1, 'ラビットペアリフトの降り場']];
-const NG = /⚠|[①-⑳]|3Dでは|3Dは|公称|自分で描いた|エディター|赤い点線|競技A|undefined|NaN/;
+const NG = /⚠|[①-⑳]|3Dでは|3Dは|公称|自分で描いた|エディター|赤い点線|競技A|undefined|NaN|競技B/;
 
 (async () => {
   const srv = await B.serve(ROOT), url = `http://127.0.0.1:${srv.address().port}/`, errs = [], br = await chromium.launch({ args: ['--no-sandbox'] });
@@ -31,6 +31,7 @@ const NG = /⚠|[①-⑳]|3Dでは|3Dは|公称|自分で描いた|エディタ�
   // センターB・C（v886 で 利用者の 希望で もどした 線）：Bは 1号リフトの 上から ふもとまで リフトに そって、Cは カフェテリアから 4号リフトに そって。どちらも 中級
   { const c = GEO.courses, M = GEO.mpp, far = (p, [a, b]) => { const x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y))); return Math.hypot(p[0] - a[0] - x * t, p[1] - a[1] - y * t) * M; }, top = (i, l) => Math.hypot(c[i][0][0] - GEO.lifts[l][1][0], c[i][0][1] - GEO.lifts[l][1][1]) * M, side = Math.max(...c.centerB.map(p => far(p, GEO.lifts.lift1))), cs = Math.max(...c.centerC.map(p => far(p, GEO.lifts.lift4)));
     ok('センターBは 1号、センターCは 4号リフトに そって ふもとまで（どちらも 中級）', top('centerB', 'lift1') < 60 && side < 90 && top('centerC', 'lift4') < 60 && cs < 120 && ['centerB', 'centerC'].every(i => R[i].tags.includes('中級')), [top('centerB', 'lift1'), side, top('centerC', 'lift4'), cs].map(Math.round).join('m・') + 'm ' + R.centerB.tags.concat(R.centerC.tags).join('・')); }
+  ok('「競技B」は どこにも ない（v891）', !/kyogiB|競技B/.test(HTML) && !ids.includes('kyogiB') && !fs.existsSync(path.join(ROOT, 'tohachi/img/real/s-kyogiB.webp')));
   const ng = ids.filter(i => NG.test(R[i].text)).map(i => i + ' ' + R[i].text.match(NG)[0]); ok('作る 人だけが わかる ことばが ない', !ng.length, ng.join(' / '));
   const dup = ids.filter(i => (R[i].text.match(/公式の数字は/g) || []).length > 1); ok('「公式の数字はありません」を 2回 言わない', !dup.length, dup.join(' '));
   // 初心者の ところ（はじめて・初級・家族の おすすめと プラン、初心者の おすすめルート、初級の 一覧）に センターB・Cを 出さない
