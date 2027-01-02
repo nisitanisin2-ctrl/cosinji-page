@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://animated-bavarois-307791.netlify.app/img/og.jpg">
 <meta name="theme-color" content="#F4F6F8">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2367D1F5'/%3E%3Cpath d='M6 50 26 18l8 12 6-8 18 28z' fill='%230B1320'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://animated-bavarois-307791.netlify.app/">
@@ -35,11 +35,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="東鉢ガイド">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("tohachi_themeB"))==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}try{var d=JSON.parse(localStorage.getItem("tohachi_design"));document.documentElement.dataset.design=/^[abcd]$/.test(d)?d:"b";}catch(e){document.documentElement.dataset.design="b";}window.tohachiFont=function(d){var f={b:"Inter:wght@500;600;700;800",c:"Inter:wght@500;600;700;800",d:"Barlow+Condensed:ital,wght@0,700;0,800;1,800"}[d];if(!f)return;var id="font-"+f.split(":")[0].replace("+","");if(document.getElementById(id))return;var l=document.createElement("link");l.rel="stylesheet";l.id=id;l.crossOrigin="anonymous";l.media="print";l.onload=function(){l.media="all";};l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";(document.head||document.documentElement).appendChild(l);};try{tohachiFont(document.documentElement.dataset.design);}catch(e){}(function(){var r=document.documentElement,q=[],l=null,ok=0;window.tohachiSkin=function(cb){if(cb){if(ok)cb(true);else q.push(cb);}if(ok||l)return;l=document.createElement("link");l.rel="stylesheet";l.id="skinCss";l.href="skins.css?v=9489d619";l.setAttribute("blocking","render");var fin=function(y){r.classList.remove("skwait");if(y)ok=1;else{try{l.remove();}catch(e){}l=null;}var f;while((f=q.shift()))try{f(y);}catch(e){}};l.onload=function(){fin(true);};l.onerror=function(){fin(false);};(document.head||r).appendChild(l);};if(r.dataset.design!=="b"){r.classList.add("skwait");setTimeout(function(){r.classList.remove("skwait");},4000);tohachiSkin(function(y){if(!y)r.dataset.design="b";try{dispatchEvent(new Event("resize"));}catch(e){}});}})();</script>
+<script>(function(r){r.dataset.theme="light";r.dataset.design="b";var l=document.createElement("link");l.rel="stylesheet";l.id="font-Inter";l.crossOrigin="anonymous";l.media="print";l.onload=function(){l.media="all";};l.href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap";(document.head||r).appendChild(l);})(document.documentElement)</script>
 <style>
-/* デザイン B「リゾートアプリ」（v717〜。v718 から A・C・D にも 切りかえられる。いちばん 下の「デザインの 切りかえ」）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
-   右上の 太陽／月の ボタンで 夜の 紺（空色の アクセント）に 切りかえ（えらんだ ほうを 覚える）。3Dマップは どちらでも 昼の 光。
-   下の :root は 夜の 色、:root[data-theme="light"] が 明るい版（<head> の 小さな スクリプトが はじめに data-theme を つける）。
+/* デザイン B「リゾートアプリ」（v717〜）：角の 丸い カード、大きな 数字（Inter）。ふだんは 明るい版（白地・青の アクセント）で、
+   夜の 紺の 版と、ほかの デザイン（A・C・D）は v889 で なくした。
+   下の :root は 夜の 色、:root[data-theme="light"] が 明るい版（<head> の 小さな スクリプトが いつも data-theme="light" を つける）。
    日本語は スマホに 入っている ゴシック体（文字の データを 読みこまないので ゲレンデの 弱い 電波でも 速い）。
    コースの色は公式マップと同じ（初級=緑・中級=青・上級=赤・初心者コース=オレンジ）、形でも 区別（●初級 ■中級 ◆上級） */
 :root{
@@ -829,9 +829,6 @@ body:not([data-tab="home"]) .brand{ display:none; }
 header.top .iconbtn{ width:44px; height:44px; margin-right:-8px; border:0; border-radius:12px; background:transparent; color:var(--sub); }
 header.top .iconbtn:hover{ background:var(--panel); color:var(--text); }
 header.top .iconbtn svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-#themeBtn .ic-sun{ display:none; }
-:root[data-theme="light"] #themeBtn .ic-sun{ display:block; }
-:root[data-theme="light"] #themeBtn .ic-moon{ display:none; }
 header.top .backhyo{ border-color:var(--line2); border-radius:99px; }
 
 /* 下の タブ：えらんだ ところは 角の 丸い 板（空色の 字） */
@@ -856,7 +853,6 @@ header.top .backhyo{ border-color:var(--line2); border-radius:99px; }
 /* いまの 営業（v726〜。FACTS から 自動）：営業中は 雪の 印を 緑に、シーズン終了は 灰色に */
 .hero-tag .st{ font-weight:800; }
 .hero-tag[data-state="open"] svg{ stroke:#16a34a; }
-:root[data-theme="dark"] .hero-tag[data-state="open"] svg{ stroke:#4ade80; }
 .hero-tag[data-state="post"] svg, .hero-tag[data-state="closed"] svg{ stroke:var(--sub); }
 .snow-now{ display:block; margin-bottom:4px; }
 .snow-now[hidden]{ display:none; }
@@ -866,7 +862,6 @@ header.top .backhyo{ border-color:var(--line2); border-radius:99px; }
 .fresh .fresh-go{ position:relative; color:var(--acc); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 .fresh .fresh-go::after{ content:""; position:absolute; inset:-12px -6px; }
 .fresh.old{ padding:12px 14px; border-radius:14px; background:#fff4e5; border:1.5px solid #f59e0b; color:#7c2d12; font-size:.88rem; gap:8px 12px; }
-:root[data-theme="dark"] .fresh.old{ background:#3a2810; border-color:#d97706; color:#fde7c7; }
 .fresh.old b{ font-weight:700; }
 .fresh.old .fresh-go{ display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:99px; background:#c2410c; color:#fff; text-decoration:none; }
 .fresh.old .fresh-go::after{ display:none; }
@@ -1038,61 +1033,19 @@ dl.info .telrow .num{ font-weight:600; font-size:1rem; }
 .liftgrid span{ display:block; margin-top:4px; font-family:var(--f-num); font-weight:800; font-size:1.12rem; line-height:1.2; }
 #infobasic .card{ margin-top:0; }
 
-/* ===== デザインの 切りかえ（v718〜）：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド =====
-   <html data-design="a|b|c|d">（<head> の 小さな スクリプトが はじめに つける。情報 > 設定 で えらび、この端末に 覚える）。
-   A・C・D の 決まりは skins.css（えらんで いる ときだけ 読みこむ）。ここには B と、どの デザインでも 使う 部品だけ
-   部品（HTML）は どれも 同じで、見た目だけ かえる。どの デザインも 明るい版と 夜の 版が ある（data-theme）。3Dマップの 画面は そのまま。
-   文字の データ：B・C は Inter、D は Barlow Condensed（英字と 数字だけ）を、その デザインの ときだけ 読みこむ。
-   A の 明朝体は スマホ・パソコンに 入っている ものを 使う（読みこまないので 重くならない。明朝体が ない 機械では ふつうの 文字） */
-:root{
-  --f-min:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"BIZ UDPMincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif JP",serif;
-  --arr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E");
-}
+/* ===== 部品（v718〜）。デザインの 切りかえ（A・C・D）と 夜の 版は v889 で なくした：いつも 明るい「リゾートアプリ」（data-design="b"・data-theme="light"） ===== */
 .brand-en, .hero-en, .qen, .chead{ display:none; }
 .brand-en .en-d{ display:none; }
-/* デザインを えらぶ 窓（ヘッダーの 右上から 出る） */
-/* 情報 > 設定 の「見た目（デザイン）」（v726〜。前は 右上の パレットの 窓）。読みこむ あいだは 印が 点めつ */
-#about-app .dsgset, #about-app .pwaset{ padding-block:0; } /* 画面の 節（section）の 上下の すきまは つけない（A・C の 形でも） */
-.dsgset{ margin:24px 0 26px; }
+#about-app .pwaset{ padding-block:0; } /* 画面の 節（section）の 上下の すきまは つけない */
 .dsg-h{ margin:0 0 10px; }
-@media (min-width:720px){ .dsg-list{ grid-template-columns:repeat(2,minmax(0,1fr)); max-width:760px; } }
-.dsg-list button[aria-busy="true"] .ok{ visibility:visible; animation:dsgBusy .7s ease-in-out infinite alternate; }
-@keyframes dsgBusy{ from{ opacity:.15; } to{ opacity:1; } }
-@media (prefers-reduced-motion:reduce){ .dsg-list button[aria-busy="true"] .ok{ animation:none; opacity:.5; } }
 /* 情報 > 設定 の「ホーム画面に 置く・電波が なくても 見る」（v726〜） */
 .pwaset{ margin:0 0 26px; }
 .pwaset .btn[hidden]{ display:none; }
 .pwa-state{ margin:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--text); line-height:1.6; }
 .pwa-state b{ font-weight:700; }
 .pwaset .btnrow{ margin-top:10px; }
-html.skwait body{ visibility:hidden; } /* A・C・D の CSS が 来るまで（B の 形が 一瞬 見えないように。4秒で あきらめて 出す） */
-.dsg-list{ display:grid; gap:6px; }
-.dsg-list button{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:8px 12px 8px 8px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.dsg-list button:hover{ background:var(--panel2); }
-.dsg-list button[aria-pressed="true"]{ border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc); }
-.dsg-list .dt{ flex:1; min-width:0; }
-.dsg-list b{ display:block; font-size:.92rem; font-weight:700; line-height:1.35; }
-.dsg-list small{ display:block; margin-top:1px; font-size:.75rem; line-height:1.45; color:var(--sub); }
-.dsg-list .ok{ flex:none; width:20px; height:20px; fill:none; stroke:var(--acc); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; visibility:hidden; }
-.dsg-list button[aria-pressed="true"] .ok{ visibility:visible; }
 .dsg-note{ margin:10px 0 0; font-size:.75rem; line-height:1.55; color:var(--sub); }
-/* 見本の 小さな 絵（どの デザインでも 同じ 色） */
-.sw{ flex:none; position:relative; width:46px; height:46px; border-radius:10px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); }
-.sw::before, .sw::after{ content:""; position:absolute; }
-.sw-a{ background:#FAFAF8; }
-.sw-a::before{ right:8px; top:0; width:12px; height:31px; background:#1A2230; }
-.sw-a::after{ content:"あ"; left:7px; bottom:6px; font:700 18px/1 var(--f-min); color:#1A2230; }
-.sw-b{ background:#F4F6F8; }
-.sw-b::before{ left:7px; right:7px; top:8px; height:16px; border-radius:6px; background:#0771B0; }
-.sw-b::after{ left:7px; width:20px; bottom:8px; height:10px; border-radius:5px; background:#FFFFFF; box-shadow:0 0 0 1px #CBD5E1; }
-.sw-c{ background:#FDFDFC; }
-.sw-c::before{ left:7px; right:7px; top:9px; height:4px; background:#111111; }
-.sw-c::after{ content:"43"; left:7px; bottom:6px; font:800 19px/1 "Inter","Helvetica Neue",Arial,sans-serif; letter-spacing:-.05em; color:#D81E2A; }
-.sw-d{ background:#15171A; }
-.sw-d::before{ left:9px; top:10px; width:14px; height:26px; background:#F15A22; transform:skewX(-14deg); }
-.sw-d::after{ left:27px; top:10px; width:10px; height:26px; box-shadow:inset 0 0 0 2px #FFFFFF; transform:skewX(-14deg); }
 
-/* A・C・D の 見た目は skins.css（その デザインを えらんで いる ときだけ 読みこむ。v726〜）*/
 
 /* ===== v726：手袋でも 押しやすく（押せる 所を 広げる。見た目の 大きさは そのまま）===== */
 .m3d-nav{ overflow:visible; }
@@ -1114,7 +1067,7 @@ input[type=range]{ min-height:32px; }
 .fr-x::before{ content:""; position:absolute; inset:-6px -3px; border-radius:12px; }
 small{ font-size:max(.75rem, .83em); }
 /* ===== v727 案F：3Dマップは カード（前の 形）。上の 帯に えらんだ コース、地図の 下に レベルの ボタンと コースの ボタン（広い 画面は 右の 列）。ほかの 機能は 右上の「メニュー」=====
-   地図の 上の ボタンは 白い 34px（地図は 昼の 色なので、夜の 見た目でも 白）。指が 当たる 所は 見えない ふちで 広げる */
+   地図の 上の ボタンは 白い 34px（地図は 昼の 色なので、いつも 白）。指が 当たる 所は 見えない ふちで 広げる */
 .map{ --mb:#FFFFFF; --mt:#0E1A2B; --ms:#55657A; --ml:#E3E8EF; --ma:#0771B0; --msd:0 1px 2px rgba(14,26,43,.16), 0 6px 14px -6px rgba(14,26,43,.40); }
 /* カード：メニューが カードの 下まで 出せるように はみ出しは かくさない（角は 帯と 地図で 丸く） */
 #map .map{ overflow:visible; border:0; box-shadow:0 1px 2px rgba(14,26,43,.14), 0 10px 24px -12px rgba(14,26,43,.45); }
@@ -1332,6 +1285,7 @@ small{ font-size:max(.75rem, .83em); }
 }
 /* 設定（情報 → 設定）：エディター・ボタンの 名前・はじめての 案内 */
 .m3dset{ padding-block:20px 4px; }
+#about-app h2 + .m3dset{ padding-top:4px; }
 .set-list{ margin-top:10px; border-radius:16px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
 .set-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:66px; padding:12px 16px; border:0; background:none; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .set-row + .set-row{ border-top:1px solid var(--line); }
@@ -1549,7 +1503,6 @@ small{ font-size:max(.75rem, .83em); }
 <style>
 /* Ver.32 — 東鉢ガイド */
 :root[data-design=b][data-theme=light]{--bg:#f1f6fa;--text:#102e47;--sub:#526a7e;--acc:#0067ac;--acc2:#004b87;--line:#dbe7ef;--panel2:#e5eff6;--tab-on:#dceffb}
-:root[data-design=b][data-theme=dark]{--bg:#091829;--panel:#11283e;--panel2:#1a354d;--line:#27435b;--sub:#aec4d7}
 :root[data-design=b] .brand .logo{border-radius:11px;background:linear-gradient(145deg,#00a2cd,#005198);box-shadow:0 3px 8px #03598926}
 :root[data-design=b] .brand .logo svg{stroke:white;width:23px;height:23px}
 :root[data-design=b] .brand b{font-size:1.14rem;font-weight:900;letter-spacing:.045em}
@@ -1671,7 +1624,7 @@ header.top .wrap{gap:4px}
 header.top .iconbtn:not(:last-child){margin:0}
 #qrOpen{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
 header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
-#guideSettings svg,#qrOpen svg{overflow:visible}
+#qrOpen svg{overflow:visible}
 #hero .hero-loc svg,#sceneSwap svg,.rideBtns svg,.smallLink svg,#frPickT svg,#studioStart svg{
  width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #hero .hero-loc{display:flex;align-items:center;gap:.4em}
@@ -1712,7 +1665,6 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 :root[data-design=b][data-theme=light]{
  --bg:#f4f8fc;--text:#102d46;--sub:#50677c;--sub2:#405971;--panel2:#e8f1f8;
  --line:#dce7f0;--line2:#c8dae7;--acc:#0366a9;--acc2:#004e88;--tab-on:#e5f4ff;--seg-off:#405c73;--lift37:#213b56}
-:root[data-design=b][data-theme=dark]{--sub2:#c6d6e3;--tab-bg:#0f2337;--lift37:#93dcff}
 :root[data-design=b] header.top{background:var(--tab-bg);box-shadow:0 1px 0 var(--line);backdrop-filter:none}
 :root[data-design=b] .wrap{max-width:1192px}
 :root[data-design=b] .brand{gap:8px}
@@ -1887,14 +1839,13 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 :root[data-design=b] .subnav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:750}
 :root[data-design=b] .subnav button:not([aria-current=true]):hover{background:var(--panel2)}
 :root[data-design=b] .subnav button:focus-visible{z-index:1}
-:root[data-design=b] :is(#scr-plan,#scr-info,#scr-play) section:not(.m3dset,.dsgset,.pwaset){padding-top:22px}
+:root[data-design=b] :is(#scr-plan,#scr-info,#scr-play) section:not(.m3dset,.pwaset){padding-top:22px}
 :root[data-design=b] :is(#scr-plan,#scr-info,#scr-play) .subnav+section{padding-top:12px}
 :root[data-design=b] .screen:not(#scr-home) section>h2{margin:4px 0 10px}
 :root[data-design=b] #about-app{padding-top:20px}
 :root[data-design=b] #about-app h2{margin:0 0 10px}
 :root[data-design=b] #about-app .dsg-h{font-size:.9rem;color:var(--text)}
-:root[data-design=b] #about-app :is(.dsg-list,.set-list) button:not(.rc-sw){background:var(--panel)}
-:root[data-design=b] #about-app .dsg-list button[aria-pressed=true]{background:var(--panel2)}
+:root[data-design=b] #about-app .set-list button:not(.rc-sw){background:var(--panel)}
 :root[data-design=b] .lead{line-height:1.75;font-size:.945rem}
 :root[data-design=b] .keyfacts>div{border-radius:14px}
 :root[data-design=b] .keyfacts>div svg{color:var(--acc)}
@@ -1909,7 +1860,6 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 .calcWatch{display:none}
 @media(min-width:900px){
  :root[data-design=b] .screen:not(#scr-home,#scr-map)>.wrap{max-width:1040px}
- :root[data-design=b] #about-app .dsg-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  :root[data-design=b] #scr-info #access .card{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center}
  :root[data-design=b] #access .card>:not(.route,.routesteps){grid-column:1/-1}
  :root[data-design=b] #access #routeSteps{margin:0}
@@ -2028,9 +1978,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 :is(#map,#howto3d,#toast,#qaFree) .trail-icon,svg.trail-icon{display:inline-block;flex:none;width:1.24em;height:1.24em;vertical-align:-.23em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #map{--sky:#0768a6;--hot:#d63b18;--lift-shadow:0 2px 6px #09274225,0 6px 22px #09274218}
 #map :is(button,select):focus-visible{outline:3px solid #18aeef;outline-offset:1px}
-#map :is(#mapRun,.mc-act,#frPickGo):hover{filter:brightness(.94)}
-#map :is(#mapRun,.mc-act,#frPickGo)[aria-busy=true]{cursor:progress;opacity:.75}
-#map #mapRun .trail-icon{color:white;width:21px;height:21px}
+#map :is(.mc-act,#frPickGo):hover{filter:brightness(.94)}
+#map :is(.mc-act,#frPickGo)[aria-busy=true]{cursor:progress;opacity:.75}
 #map #mstSel{padding-left:6px;gap:6px}
 #map #mcName{font-size:.93rem}
 #map #mcMeta{font-size:.76rem}
@@ -2051,7 +2000,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .map-locate button:hover,#map #gpsBtn.on{background:#e1f2ff;color:var(--sky)}
 #map .map-locate .trail-icon{height:21px;width:21px}
 #map .map-locate #xpBtn[aria-pressed=true]{background:var(--sky);color:#fff}
-#map .map:is(.pov3d,.free3d,.rp,.editing3d,.nogl) :is(.map-locate,.m3d-run,.mc-card),#map .map.hasacts :is(#m3dHint,.m3d-run){display:none}
+#map .map:is(.pov3d,.free3d,.rp,.editing3d,.nogl) :is(.map-locate,.mc-card),#map .map.hasacts #m3dHint{display:none}
 #map #m3dHint span{padding:6px 11px;color:white;background:#072843cc;font-size:12px;box-shadow:none;font-weight:650}
 #map .mc-acts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #map .mc-acts.two{grid-template-columns:1fr 1fr}
@@ -2261,7 +2210,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
  #map .map.free3d:not(.rp) .fr-gauge{bottom:calc(30px + var(--action-size) + env(safe-area-inset-bottom,0px))}
  #map #rpBar .rp-b .trail-icon,#map #rpPlay .trail-icon,
  #map #menuBtn .trail-icon,#map #m3dNav svg,#map #mcX svg{width:16px;height:16px}
- #map #mapRun .trail-icon,#map .map-locate .trail-icon,
+ #map .map-locate .trail-icon,
  #map .mc-acts.two .trail-icon,#map .mm-row .trail-icon,#map #frPickBody .frp-sec .trail-icon{width:17px;height:17px}
  #map .mc-acts:not(.two) .trail-icon{width:1em;height:1em}
  #map #frPickT .trail-icon,#map .course-head .trail-icon{width:19px;height:19px}
@@ -2277,7 +2226,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 }
 
 /* ===== v856：3Dマップの 枠を 大きく =====
-   スマホ：地図は 画面の 幅 いっぱい（まわりに 8px。角は 丸く、影で 少し 浮かせる）。上の 帯は なくして（使い方は メニュー、全画面と フリーランは 地図の 上、えらんだ コースは 地図の 下の カード）、レベルと コースは 地図の 上に 浮かべる（v887）。
+   スマホ：地図は 画面の 幅 いっぱい（まわりに 8px。角は 丸く、影で 少し 浮かせる）。上の 帯は なくして（使い方と フリーランは メニュー、全画面は 地図の 上、えらんだ コースは 地図の 下の カード）、レベルと コースは 地図の 上に 浮かべる（v887）。
    広い 画面・横持ち：地図は 左に 画面の 高さ いっぱい、右の 列で えらぶ */
 #map{padding:0;--et:0px;--el:0px;--er:0px;--eb:0px;--dk:0px}
 #map .map.full{--et:max(env(safe-area-inset-top,0px),var(--edge,0px));--el:env(safe-area-inset-left,0px);--er:env(safe-area-inset-right,0px);--eb:env(safe-area-inset-bottom,0px)}
@@ -2302,10 +2251,9 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .map:not(.free3d):not(.editing3d) .m3d-nav .fsbtn{display:grid;width:36px;height:34px} /* v859：全画面は いつも ＋－の 上（滑走を見る の 間も） */
 #map .map-locate{left:calc(8px + var(--el));top:calc(50px + var(--et));border-radius:11px}
 #map .map-locate button{width:42px;height:42px;gap:2px;font-size:10px}
-#map #m3dHint{left:calc(8px + var(--el));bottom:calc(13px + var(--dk) + var(--eb));max-width:calc(100% - 150px)}
+#map #m3dHint{left:calc(8px + var(--el));bottom:calc(13px + var(--dk) + var(--eb));max-width:calc(100% - 16px)}
 #map #m3dHint span{padding:5px 10px;font-size:11px;white-space:pre-line;border-radius:14px}
-#map .m3d-run{position:absolute;z-index:5;right:calc(8px + var(--er));bottom:calc(8px + var(--rb,0px) + var(--eb));display:flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 12px;border:0;border-radius:21px;background:var(--hot);color:#fff;box-shadow:var(--lift-shadow);font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#map .gps-card{left:calc(8px + var(--el));right:calc(8px + var(--er));bottom:calc(var(--mcb,48px) + 8px + var(--eb))}
+#map .gps-card{left:calc(8px + var(--el));right:calc(8px + var(--er));bottom:calc(var(--mcb,0px) + 8px + var(--eb))}
 #map #m3dMenu{top:calc(48px + var(--et));right:calc(8px + var(--er))}
 #map .map.nogl.full .m3d-nav{display:flex}
 #map .map.nogl .nav-g{display:none}
@@ -2326,8 +2274,8 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .mc-acts{position:static;gap:6px}
 #map .mc-act{height:41px;box-shadow:none;background:#e4eff8}
 #map .mc-card:has(.mc-acts[hidden]){padding-bottom:3px}
-/* v887：レベルと コースは 地図の 上に 浮かべる（利用者の 希望。前は 地図の 下の 帯）。下の ふちに コース 1列（横に 動かす）、その 上に レベルと フリーラン。ボタンの ない 所は 地図を さわれる */
-#map .map:has(>.lvdock.row){--dk:95px;--rb:45px}
+/* v887：レベルと コースは 地図の 上に 浮かべる（利用者の 希望。前は 地図の 下の 帯）。下の ふちに コース 1列（横に 動かす）、その 上に レベル。ボタンの ない 所は 地図を さわれる */
+#map .map:has(>.lvdock.row){--dk:95px}
 #map .lvdock.row{position:absolute;z-index:4;left:calc(8px + var(--el));right:calc(8px + var(--er));bottom:calc(8px + var(--eb));display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0;pointer-events:none}
 #map .row .course-head{display:none}
 #map .row #lvTabs{display:flex;gap:2px;height:42px;box-sizing:border-box;padding:3px;border-radius:21px;background:#fffffff5;box-shadow:var(--lift-shadow);pointer-events:auto}
@@ -2346,13 +2294,10 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .row #lvList .c-done{color:#18794a}
 #map .row #lvList .chip[aria-current=true]{background:#dcefff;color:#0a4f80;box-shadow:inset 0 0 0 2px var(--sky),var(--lift-shadow)}
 #map .map:is(.pov3d,.free3d,.rp,.editing3d,.pl-active) .lvdock.row,#map .map:has(#frPick:not([hidden])) .lvdock.row{display:none}
-@media(max-width:429px){#map .row #lvTabs .lvdot{display:none}#map .map:has(>.row) .m3d-run{padding:0 13px 0 10px}}
-@media(max-width:379px){#map .row #lvTabs{gap:0}#map .row #lvTabs button{padding:0 7px}#map .map:has(>.row) .m3d-run{padding:0 10px 0 8px;gap:4px;font-size:.82rem}}
-@media(max-width:349px){#map .row #lvTabs button{padding:0 5px;font-size:11.5px}#map .map:has(>.row) .m3d-run{padding:0 9px 0 7px;gap:3px;font-size:.75rem}}
+@media(max-width:349px){#map .row #lvTabs{gap:0}#map .row #lvTabs button{padding:0 7px;font-size:12px}}
 @media(min-width:740px){ /* 広い ときは 1列に */
- #map .map:has(>.lvdock.row){--dk:50px;--rb:0px}
- #map .lvdock.row{flex-direction:row;align-items:center;gap:10px;right:calc(150px + var(--er))}
- #map .map.hasacts .lvdock.row{right:calc(8px + var(--er))}
+ #map .map:has(>.lvdock.row){--dk:50px}
+ #map .lvdock.row{flex-direction:row;align-items:center;gap:10px}
  #map .row #lvTabs{flex:none}
  #map .row #lvList{flex:0 1 auto;min-width:0;margin:-6px 0 -12px -6px;padding-right:20px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
  #map .mc-acts{flex-basis:330px}
@@ -2523,7 +2468,7 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 .v-row.trk-open{width:100%;margin-top:14px;cursor:pointer}
 .v-row.trk-open .trail-icon{flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
 #map .map.trk-on,#map .map.trk-on:has(>.lvdock.row){--dk:58px}
-#map .trk-on :is(#mapRun,#m3dHint,#gpsCard),#map .map.trk-on .lvdock.row{display:none!important}
+#map .trk-on :is(#m3dHint,#gpsCard),#map .map.trk-on .lvdock.row{display:none!important}
 #map .trk-bar{width:max-content}
 #map .trk-bar .trk-lab{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #map .trk-bar button span{font-size:1.5rem;line-height:1}
@@ -2533,13 +2478,13 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #trkNight>b{font-size:4rem;font-weight:700;line-height:1.1;font-family:var(--f-num)}
 #trkNight button{margin-top:auto;border:1px solid #3c434a;border-radius:99px;background:linear-gradient(90deg,#4a535c 50%,#0000 50%) 100% 0/200% 100%;color:#aeb5bd;font:inherit;font-weight:700;padding:16px 34px;touch-action:none;-webkit-touch-callout:none}
 #trkNight button.on{background-position:0 0;transition:background-position .9s linear}
-#map .gps-card{max-height:calc(100% - var(--mcb,48px) - 59px);overflow:auto;overscroll-behavior:contain}
+#map .gps-card{max-height:calc(100% - var(--mcb,0px) - 59px);overflow:auto;overscroll-behavior:contain}
 #map .gps-card .gps-w{white-space:normal;line-height:1.35;text-align:left}
 #map .gps-lift{white-space:normal;line-height:1.42}
 @media(min-width:720px){.v-panel .v-grid{grid-template-columns:repeat(4,1fr)}.v-panel .v-more{grid-template-columns:repeat(4,1fr)}.v-panel .v-more>*{border-top:none;border-left:1px solid var(--line);justify-content:center}.v-banner{padding:25px}}
 @media(max-width:480px){.v-grid{gap:9px}.v-grid button{padding:11px 8px;gap:8px;min-height:71px}.v-grid .trail-icon{width:34px;height:34px;padding:6px;border-radius:10px}.v-grid b{font-size:.9rem}.v-grid small{font-size:.69rem}.v-ways button{font-size:.86rem}.v-banner{padding:16px 13px}.v-more button,.v-more a{padding:12px 10px;font-size:.8rem}.v-body{padding:13px}}
 @media(max-width:370px){.v-grid button{padding:9px 6px;gap:5px}.v-grid b{font-size:.81rem}.v-grid small{font-size:.625rem}.v-grid .trail-icon{width:28px;height:28px;padding:4px}.v-more button,.v-more a{font-size:.73rem;padding:10px 6px}.v-banner h2{font-size:1rem}.v-banner small{font-size:.7rem}.v-ways button,.v-mode button{font-size:.79rem}.v-dialog .v-grid small{display:none}.v-dialog .v-grid b{font-size:.78rem}}
-@media(max-height:610px){#map .map:not(.free3d):not(.editing3d) .map-locate{flex-direction:row}#map .gps-card{max-width:380px;left:auto;max-height:calc(100% - var(--mcb,48px) - 51px)}}
+@media(max-height:610px){#map .map:not(.free3d):not(.editing3d) .map-locate{flex-direction:row}#map .gps-card{max-width:380px;left:auto;max-height:calc(100% - var(--mcb,0px) - 51px)}}
 #vMode{margin-top:10px}
 html:has(#vDialog[open]){overflow:hidden}
 #scr-home .qa[data-visit=first] .qic{background:#deefff;stroke:#0568ac}
@@ -2619,7 +2564,7 @@ html:has(#rgDialog[open]){overflow:hidden}
 .pl-dialog .pl-group-list .pl-item b{font-size:.95rem}
 .pl-dialog .pl-group-list .pl-item small{font-size:.79rem;text-wrap:balance}
 .pl-cover{display:block;width:100%;height:clamp(118px,25vh,200px);object-fit:cover;object-position:50% 64%;border-radius:14px;margin-top:10px}
-#map .pl-active :is(#mapRun,#m3dHint,#gpsCard){display:none!important}
+#map .pl-active :is(#m3dHint,#gpsCard){display:none!important}
 @media(orientation:landscape) and (max-height:610px){
   #map .map.pl-active .map-locate{width:84px;flex-wrap:wrap}
 }
@@ -2761,8 +2706,6 @@ html:has(#rgDialog[open]){overflow:hidden}
     <button type="button" class="brand" aria-label="東鉢ガイド　ホームへ"><svg class="crest" viewBox="0 0 48 42" aria-hidden="true"><circle fill="#ff693d" cx="34" cy="8" r="6"/><path fill="#009cd9" d="M1 36 19 3l7 13 4-6 17 26z"/><path fill="#f4fbff" d="m9 27 10-18 7 13-7-5-3 5-1-2zm16 0 5-12 9 13-9-7z"/><path fill="currentColor" d="m1 36 14-13 3 5 2-4 7 6 4-6 16 12C29 32 18 43 1 36z"/></svg><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m2.5 19.5 6.5-12 4 7 3-4 5.5 9z"/></svg></span><b aria-hidden="true">東鉢ガイド</b><small class="brand-en" aria-hidden="true"><span class="en-a">HYPER BOWL TOHACHI</span><span class="en-d">TOHACHI GUIDE</span></small></button>
     <div class="apptitle" id="appTitle" aria-live="polite">ホーム</div>
     <button type="button" class="iconbtn" id="qrOpen" title="QRコードで共有" aria-label="QRコードで共有" onclick="document.getElementById('qrSheet').showModal()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h5v5H1zM12 1h5v5h-5zM1 12h5v5H1zM10 9v5h4v3M17 9v3M9 17h2"/></svg><span>共有</span></button>
-    <button type="button" class="iconbtn gobtn" id="guideSettings" data-go="about-app" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h8m4 0h4M18 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg></button>
-    <button type="button" class="iconbtn" id="themeBtn" aria-label="表示の明るさを切りかえる" title="表示の明るさを切りかえる"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
   </div>
 </header>
 
@@ -3006,7 +2949,6 @@ html:has(#rgDialog[open]){overflow:hidden}
           </div>
           <button type="button" class="ed-reset" id="edReset" hidden>元の線にもどす</button>
         </div>
-        <button type="button" class="m3d-run" id="mapRun" aria-haspopup="dialog" aria-controls="frPick"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</button>
         <div class="mc-card" id="mcCard" hidden>
           <div class="mst-sel" id="mstSel"><i class="lvdot" id="mcDot" aria-hidden="true"></i><h2 id="mcName" tabindex="-1"></h2><span class="mst-meta" id="mcMeta"></span><button type="button" class="mst-more" id="mcMore">くわしく</button><button type="button" class="mst-x" id="mcX" aria-label="えらぶのを やめる" title="えらぶのを やめる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
           <div class="mc-acts" id="mcActs" role="group" aria-label="えらんだ コースで" hidden></div>
@@ -3332,16 +3274,6 @@ html:has(#rgDialog[open]){overflow:hidden}
 </section>
 <footer id="about-app">
   <h2>ガイドの設定</h2>
-  <section class="dsgset" aria-labelledby="dsgH">
-    <p class="dsg-h" id="dsgH"><b>見た目（デザイン）</b>：中身は 同じで、見た目だけ かわります。この 端末に 覚えます。</p>
-    <div class="dsg-list" id="designList" role="group" aria-labelledby="dsgH">
-      <button type="button" data-design="a" aria-pressed="false"><i class="sw sw-a" aria-hidden="true"></i><span class="dt"><b>A 上質エディトリアル</b><small>明朝体の 見出しと 細い 線。雑誌の ように 落ち着いた 形</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
-      <button type="button" data-design="b" aria-pressed="true"><i class="sw sw-b" aria-hidden="true"></i><span class="dt"><b>B リゾートアプリ</b><small>角の 丸い カードと 大きな 数字（ふだんの 形）</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
-      <button type="button" data-design="c" aria-pressed="false"><i class="sw sw-c" aria-hidden="true"></i><span class="dt"><b>C スイス・サイン</b><small>白と 黒の 表と とても 大きな 数字。案内板の ように 速く 見つかる</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
-      <button type="button" data-design="d" aria-pressed="false"><i class="sw sw-d" aria-hidden="true"></i><span class="dt"><b>D アウトドア・ブランド</b><small>チャコールの 帯と オレンジ、太い 英字と ななめの 札</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
-    </div>
-    <p class="dsg-note">明るさは 右上の 太陽／月で 切りかえます。3Dマップの 画面は どの デザインでも 同じです。</p>
-  </section>
   <section class="m3dset" id="m3dSet" aria-labelledby="m3dSetH">
     <p class="dsg-h" id="m3dSetH"><b>3Dマップ</b>：この 端末に 覚えます。</p>
     <div class="set-list">
@@ -3510,7 +3442,7 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
     <section class="ht-sec" id="ht-free" aria-labelledby="ht-free-h">
       <h3 id="ht-free-h"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> フリーランの始め方</h3>
       <div class="ht-row">
-        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の上の <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さはこの画面で、板・天気・視点は <b>すべりの設定</b> で出発前に変えられます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
+        <div class="ht-demo" aria-hidden="true"><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>フリーラン</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg>場所</span><span><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-snow"/></svg>新雪</span></div><ol class="ht-list"><li><span class="ht-n" aria-hidden="true">1</span><span>地図の <b>メニュー</b>（右上）か ホームの <b>フリーラン</b> で「どこから滑りますか？」を開きます。雪の深さはこの画面で、板・天気・視点は <b>すべりの設定</b> で出発前に変えられます。</span></li><li><span class="ht-n" aria-hidden="true">2</span><span><b>リフト降り場</b> や <b>コースのスタート</b> を選ぶと、その場所に移動します。好きな場所から出発するには <b>地図で選ぶ</b> を使います。</span></li><li><span class="ht-n" aria-hidden="true">3</span><span>右下の円を <b>上に動かして出発</b>。左右でターン、下で減速します。パソコンでは矢印キーを使います。</span></li></ol></div>
       <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> <b>板を押して曲がる</b>　左右に倒しつづけると、体が沈んで板がたわみ、弧がだんだんきつくなります。押している側は円の縁がふくらみます。真ん中に戻すと板がはね返り、体が軽くなって次のターンへ入れます。強さは <b>設定</b> の「操作」にある <b>板を押す感じ</b> で、なし・ふつう・強めから選べます。振動は、対応するスマホとゲームパッドで使えます。</p>
       <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> <b>板の特性</b>（スキー・スノーボード）　<b>設定</b> の「板と雪」で <b>板の特性</b> を開くと、板ごとに6つの性質を変えられます。<b>硬さ</b> は、硬いほど速いターンでも弧がくずれず、やわらかいほどゆっくりでも小さく曲がれます。<b>ねじれにくさ</b> は、高いほど硬い斜面で食いつき、低いほど板をずらしやすくなります。<b>曲がる半径</b> は、小さいほどくびれが深く、小さな弧で曲がります。<b>反り</b> は、キャンバー寄りで食いつきとはね返りが強まり、ロッカー寄りで向きを変えやすく、新雪で早く浮きます。<b>振動の吸収</b> が低いと、速いときにエッジがはねて板が流れます。<b>重さ</b> は、軽いほど切り替えと空中がすばやく、重いほど落ちつきます。切り替えのときの <b>はね返り</b> は、硬さ・反り・振動の吸収・重さから決まります。変えた値は板ごとに残り、<b>この板のもとの値にもどす</b> で戻せます。</p>
       <p class="ht-note"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-board"/></svg> <b>板の特性</b>（スノーボードでは）　前足に体重を乗せると板がねじれて、先の側のエッジから曲がりはじめます。<b>ねじれにくさ</b> が低い板は、ゆっくりのときの切り替えが軽く、高い板は、速いときや硬い斜面で、先から後ろまでエッジがそろって食いつきます。<b>硬い板</b> は、時速40kmくらいまで上げて踏み込むと、切り替えで強くはね返り、体ごと少し浮いて次のターンへ早く入れます。ジャンプも高くなります。ゆっくりだとしならず、弧が大きくなります。<b>反り</b> は、キャンバー寄りだと踏んだときに先と後ろのエッジが雪を強く押さえ、ロッカー寄りだと板を回しやすく、新雪で早く浮きます。<b>重さ</b> が軽いほど、スイッチや空中の回転もすばやくなります。</p>
@@ -4115,7 +4047,7 @@ window.tohachiPlaces=(()=>{
     for(const el of [dialog,bar,layer])el.addEventListener("click",click);
     box.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected&&!dialog.open)stop();});
     document.addEventListener("click",e=>{
-      if(selected&&e.target.closest("#gpsBtn,#xpBtn,#menuBtn,#areaSw,#tabbar,[data-visit],#frBtn,#mapRun"))stop();
+      if(selected&&e.target.closest("#gpsBtn,#xpBtn,#menuBtn,#areaSw,#tabbar,[data-visit],#frBtn"))stop();
     },true);
     new MutationObserver(()=>{if(app.getTab()!=="map")stop();}).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
   }
@@ -4266,34 +4198,6 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(k,d){try{const v=localStorage.getItem("tohachi_"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("tohachi_"+k,JSON.stringify(v));}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const smooth=()=>reduce?"auto":"smooth";
-
-/* ---------- テーマ・デザイン ---------- */
-const root=document.documentElement;
-// 明るさ：ふだんは 明るい版（白地）。右上の 太陽／月で 夜の 版に して、えらんだ ほうを 覚える
-// デザイン：A 上質エディトリアル・B リゾートアプリ（ふだん）・C スイス・サイン・D アウトドア・ブランド。情報 > 設定 で えらび、この端末に 覚える
-const DSG=["a","b","c","d"], DSG_TC={a:["#FAFAF8","#13161C"],b:["#F4F6F8","#0B1320"],c:["#FDFDFC","#0D0D0D"],d:["#15171A","#08090A"]};
-const themeMeta=()=>{ const m=document.querySelector('meta[name="theme-color"]'), t=DSG_TC[root.dataset.design]||DSG_TC.b; if(m) m.content=t[root.dataset.theme==="light"?0:1]; };
-root.dataset.theme=store.get("themeB",null)==="dark"?"dark":"light";
-if(!DSG.includes(root.dataset.design)) root.dataset.design="b"; // えらんだ デザインは <head> の スクリプトが つけて いる（読みこめなければ B）
-themeMeta();
-$("#themeBtn").onclick=()=>{
-  root.dataset.theme=root.dataset.theme==="light"?"dark":"light"; store.set("themeB",root.dataset.theme); themeMeta(); paintScene(); if(reduce) heroFrame(3500);
-};
-const dsgList=$("#designList");
-function dsgMark(){ dsgList.querySelectorAll("[data-design]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.design===root.dataset.design))); }
-function setDesign(d){
-  if(!DSG.includes(d)) return;
-  const go=()=>{ if(d===root.dataset.design) return; root.dataset.design=d; store.set("design",d);
-    try{ if(window.tohachiFont) window.tohachiFont(d); }catch(e){}
-    themeMeta(); dsgMark(); paintScene(); if(reduce) heroFrame(3500);
-    dispatchEvent(new Event("resize")); }; // 写真の 大きさが かわるので 雪の 絵などを 測りなおす
-  if(d==="b"||!window.tohachiSkin) return go();
-  const btn=dsgList.querySelector(`[data-design="${d}"]`); if(btn) btn.setAttribute("aria-busy","true"); // A・C・D の CSS を 読みこんでから かえる
-  window.tohachiSkin(ok=>{ if(btn) btn.removeAttribute("aria-busy"); if(ok) go(); else toast("デザインを 読みこめませんでした。電波の よい ところで もう一度 えらんで ください"); });
-}
-dsgList.addEventListener("click",e=>{ const b=e.target.closest("[data-design]"); if(b) setDesign(b.dataset.design); });
-dsgMark();
-if(root.dataset.design!=="b"&&window.tohachiSkin) window.tohachiSkin(()=>dsgMark()); // 読めずに B に もどった ときも 印を 合わせる
 
 /* ---------- 公開ページ（Netlify）の 場所（v726〜）。head の og:url・og:image・twitter:image・canonical も 同じ URL（かえる ときは いっしょに。テストが 見る）。
    プレビューの 枠（iframe）や ファイルで 開いた ときは、送る リンクや「公開ページで 開く」に これを 使う */
@@ -4492,7 +4396,6 @@ function heroTick(t){ if(heroVisible) heroFrame(t); requestAnimationFrame(heroTi
 paintScene();
 if(reduce) heroFrame(3500); else requestAnimationFrame(heroTick);
 let rsT=0; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ paintScene(); if(reduce) heroFrame(3500); },150); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ paintScene(); });
 /* ---------- スクロール ---------- */
 // 画面の外にある節だけ少し下げておき、入ってきたら持ち上げる（見えなくはしない）
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.toggle("pre",false); io.unobserve(e.target);} }),{threshold:.05});
@@ -4775,7 +4678,7 @@ function hasEdData(){ return ["courses3d","my3d","env3d","draft3d","names3d","dr
 let edOn=(()=>{ const v=store.get("edOn3d",null); return v===true||v===false?v:(inPreview||hasEdData()); })();
 function edApply(){ const m=$(".stage-map .map"); m.classList.toggle("edoff",!edOn); const a=$("#setEd"); if(a) a.setAttribute("aria-checked",String(edOn)); }
 // 地図の 下の ボタン（すべる人を 見る など）が 出て いる 間は、えらんだ コースを その 上の まん中に 映す
-function actsInset(){ const c=$("#mcCard"), on=!!(c&&!c.hidden), m=$(".stage-map .map"); m.classList.toggle("hasacts",on); const d=viewInset.d=parseFloat(getComputedStyle(m).getPropertyValue("--dk"))||0, h=on?(c.offsetHeight||($("#mcActs").hidden?46:92))+12:0; viewInset.b=h+d; m.style.setProperty("--mcb",(on?h-4+d:d||48)+"px"); } // 地図の 下の カード（名前と ボタン）の 高さ
+function actsInset(){ const c=$("#mcCard"), on=!!(c&&!c.hidden), m=$(".stage-map .map"); m.classList.toggle("hasacts",on); const d=viewInset.d=parseFloat(getComputedStyle(m).getPropertyValue("--dk"))||0, h=on?(c.offsetHeight||($("#mcActs").hidden?46:92))+12:0; viewInset.b=h+d; m.style.setProperty("--mcb",(on?h-4+d:d)+"px"); } // 地図の 下の カード（名前と ボタン）の 高さ
 
 // 右上の「メニュー」：見た目・線・全体・全画面・自由に すべる・リプレイ・使い方・エディター。外を 押す・Esc・✕ で 閉じる
 const MM=(()=>{ const btn=$("#menuBtn"), pop=$("#m3dMenu"), scrim=$("#mmScrim");
@@ -5195,15 +5098,6 @@ $("#helpBtn3d").onclick=()=>HT.open();
 dockFit();
 $("#xpBtn").onclick=()=>{ load3D().then(T=>{ if(curTab==="map") T.trace(); }).catch(()=>{}); }; // v857：なぞって 調べる
 $("#mapReset").onclick=()=>{if(selected)closeCard(true);load3D().then(T=>{if(curTab==="map"&&!selected)T.home()}).catch(()=>{});};
-$("#mapRun").onclick=async e=>{
-  const b=e.currentTarget;if(b.getAttribute("aria-busy")==="true")return;
-  b.setAttribute("aria-busy","true");
-  try{
-    const T=await load3D();await T.ready;
-    if(curTab==="map"&&b.getClientRects().length&&$("#howto3d").hidden&&$("#m3dMenu").hidden)$("#frBtn").click();
-  }catch(e){ toast("3Dマップを読み込めませんでした"); }
-  finally{b.removeAttribute("aria-busy")}
-};
 
 /* ---------- レベル ---------- */
 let level=store.get("level","first");
@@ -5803,7 +5697,7 @@ renderHome();
       else if(k==="start"){ $("#vDialog").close(); revealMap(()=>{ showCard(true); start2(); }); }
       else if(k==="d"){ if(askDel!==id){ askDel=id; b.textContent="本当に消す"; b.classList.add("danger"); } else DB.del(+id).then(list); } }
     body.addEventListener("click",act); bar.addEventListener("click",act);
-    document.addEventListener("click",e=>{ if(view&&e.target.closest("#gpsBtn,#xpBtn,#areaSw,#tabbar,#frBtn,#mapRun,#rpBtn3d,[data-visit]")) trkOff(); },true);
+    document.addEventListener("click",e=>{ if(view&&e.target.closest("#gpsBtn,#xpBtn,#areaSw,#tabbar,#frBtn,#rpBtn3d,[data-visit]")) trkOff(); },true);
     $("#trkGo").onclick=()=>rec?finish():start2(); $("#trkList").onclick=$("#mmTrack").onclick=$("#stTrack").onclick=()=>list();
     // ポケット用の 暗い 画面：ほかの 所に さわっても 反応しない。下の ボタンを 長く 押すと もどる
     let hold=0; const tx=$("#tnX"), up=()=>{ clearTimeout(hold); tx.classList.remove("on"); };

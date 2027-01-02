@@ -33,7 +33,7 @@ let bad = 0; const errs = [], w = ms => new Promise(r => setTimeout(r, ms));
     const o = { p, st, until, check, tap: q => p.locator(q).first().tap(), at: (x, y) => p.touchscreen.tap(vp[0] * x, vp[1] * y), lose: () => p.evaluate(() => document.exitFullscreen()),
       // アプリの 切りかえ：見えなく なり、全画面が 外れ、もどって くる
       away: () => p.evaluate(async () => { let h = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); await document.exitFullscreen().catch(() => {}); await new Promise(r => setTimeout(r, 150)); h = false; delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }),
-      ride: async () => { await o.tap('#mapRun'); await o.tap('#frPickGo'); await until(s => s.on); await p.evaluate(() => { __fr.FR.v = 8; __fr.FR.hold = false; }); await w(250); return st(); } };
+      ride: async () => { await o.tap('#menuBtn'); await o.tap('#frBtn'); await o.tap('#frPickGo'); await until(s => s.on); await p.evaluate(() => { __fr.FR.v = 8; __fr.FR.hold = false; }); await w(250); return st(); } };
     try { await fn(o); } catch (e) { check('さいごまで 進んだ', false, String(e.message).slice(0, 200)); }
     await ctx.close(); return log;
   };

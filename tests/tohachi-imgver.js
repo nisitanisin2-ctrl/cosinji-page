@@ -47,9 +47,9 @@ function imgVer() {
 const line = o => 'const IMGV=' + JSON.stringify(o) + ';';
 function pageVer(html) { const m = html.match(RE); return m ? JSON.parse(m[0].slice('const IMGV='.length, -1)) : null; }
 
-// 絵の ほかに、あとから 読む ファイル（えらんだ ときだけ 読む デザインの CSS など）も「ファイル名?v=しるし」で 読む。
+// 絵の ほかに、あとから 読む ファイル（3D の プログラム）も「ファイル名?v=しるし」で 読む。
 //   中身を かえたら しるしも かわるので、古い 控えの ファイルが 新しい ページと まざらない
-const ASSETS = ['skins.css', 'map3d.js'];
+const ASSETS = ['map3d.js'];
 const h8 = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 8);
 function assetVer() { const o = {}; for (const f of ASSETS) o[f] = h8(fs.readFileSync(path.join(DIR, f))); return o; }
 const esc = f => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
