@@ -4312,7 +4312,7 @@ const SV_COURSES=[
   {id:"sv_dia", name:"ディアコース", short:"ディア", lv:"中級", len:710, avg:14, max:23,  d:SVSEG.dia, w:5,
    txt:"眺めは最高。山頂から尾根づたいのコース。途中を右に下ると東鉢に入ります。", tip:"東鉢へ戻るときの道。そのまま続けるとベアコースへ。", src:"スカイバレイ公式"},
   {id:"sv_fox", name:"フォックスコース", short:"フォックス", lv:"中級", len:580, avg:12, max:20,  d:SVSEG.fox, w:5,
-   txt:"入口に全長80mのハーフパイプ。斜度はゆるめで、大きく幅広の片斜面コース。", tip:"山頂から入るときは、はじめにイーグルコースの急な所（約32°）を通ります。ベアトリプルリフトからも行けます。下りたら山頂ペアリフトで山頂へ。", src:"長さ・斜度はスカイバレイ公式の数字"},
+   txt:"入口に全長80mのハーフパイプ。斜度はゆるめで、大きく幅広の片斜面コース。", tip:"山頂から入るときは、はじめにイーグルコースの急な所（約32°）を通ります。下りたら山頂ペアリフトで山頂へ。", src:"長さ・斜度はスカイバレイ公式の数字"},
   {id:"sv_thunder", name:"サンダーコース", short:"サンダー", lv:"上級", len:560, avg:18, max:31,  d:SVSEG.thunder, w:5,
    txt:"ギャップの連続で始まり、後半は比較的なだらか。地形がハーフパイプ状で楽しめる。バッジテストのゴールド検定バーン。", tip:"下りたら山頂ペアリフトで山頂へ戻れます。", src:"スカイバレイ公式"},
   {id:"sv_eagle", name:"イーグルコース", short:"イーグル", lv:"上級", len:620, avg:20, max:32,  d:SVSEG.eagle, w:5,
@@ -4325,8 +4325,8 @@ const SV_COURSES=[
 const SV_LIFTS=[
   {id:"svl_sanchou", ch:"山", chip:"山頂ペアリフト", name:"山頂ペアリフト", len:849, seats:2, pts:[[371.0, 134.0], [350.0, 123.0], [325.0, 111.0], [305.0, 101.0], [289.0, 91.5], [272.5, 76.5], [255.0, 61.0], [230.0, 50.0], [200.0, 42.5], [157.5, 31.5]], badge:[380.0, 131.0], serves:["sv_dia","sv_fox","sv_eagle","sv_thunder"],
    txt:"スカイバレイ側の山頂へ上がるペアリフト。ディア・フォックス・イーグル・サンダーへ行けます。東鉢へ戻るときも、これで上がってディアコースへ。", src:"スカイバレイ公式"},
-  {id:"svl_bear", ch:"ベ", chip:"ベアトリプルリフト", name:"ベアトリプルリフト", len:676, seats:3, pts:[[415.0, 172.5], [395.0, 160.0], [370.0, 145.0], [340.0, 129.0], [310.0, 114.0], [282.5, 102.5], [272.5, 91.5], [257.5, 84.0]], badge:[424.0, 175.0], serves:["sv_bear","sv_fox"],
-   txt:"3人乗りのリフト。ベア・フォックスへ行けます。", src:"スカイバレイ公式"},
+  {id:"svl_bear", ch:"ベ", chip:"ベアトリプルリフト", name:"ベアトリプルリフト", len:676, seats:3, pts:[[415.0, 172.5], [395.0, 160.0], [370.0, 145.0], [340.0, 129.0], [310.0, 114.0], [282.5, 102.5], [272.5, 91.5], [257.5, 84.0]], badge:[424.0, 175.0], serves:["sv_bear","my_mx1tsjg7n34"], // 2つめ：中級 コース3（描いた 線。降り場の 近くから 乗り場の 近くまで。フォックスは 山頂から）
+   txt:"3人乗りのリフト。ベアコースへ行けます。", src:"スカイバレイ公式"},
 ];
 const SV_AREAS={
   sv_signHub:{name:"境の看板（カフェテリアのあたり）", lv:"東鉢とつながる所", show:["sv_wakaba","sv_gezan","sv_raku"], goMap:"tohachi", goLabel:"東鉢側にもどる",
@@ -4831,7 +4831,7 @@ function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kin
     const viz=`<div class="cviz"><div class="cv-row"><span class="cv-k">長さ</span><div class="lenbar"><i style="--w:${Math.round(L.len/900*100)}%"></i></div><span class="cv-v">${L.len}<small>m</small></span></div>`
       +(L.hours?`<div class="cv-row"><span class="cv-k">運行</span><span class="cv-v" style="grid-column:2/4">${L.hours}<small>標高差 ${L.vert}m</small></span></div>`
                :`<div class="cv-row"><span class="cv-k">定員</span><span class="cv-v" style="grid-column:2/4">${L.seats}<small>人乗り</small></span></div>`)+`</div>`;
-    const serves=(L.serves||[]).length?`<p class="note">このリフトで行けるコース：${L.serves.map(s=>esc(itemName(s))).join("・")}</p>`:"";
+    const go=(L.serves||[]).filter(s=>findItem(s)), serves=go.length?`<p class="note">このリフトで行けるコース：${go.map(s=>esc(itemName(s))).join("・")}</p>`:"";
     box.innerHTML=`<div class="dt-card fade">${head}${viz}${more}${L.hours?'<p class="note">東鉢の4基はぜんぶペアリフト（2人乗り）。輸送能力は4基で1時間に4,000人。</p>':""}${serves}</div>`;
   } else if(a){
     const list=a.list?`<ul class="svlist">${a.list.map(([n,l,len,t])=>`<li><b>${esc(n)}</b> <span class="tag ${lvCls(l)}">${esc(l)}</span><span class="km">${esc(len)}</span><br><span class="note">${esc(t)}</span></li>`).join("")}</ul>`:"";
