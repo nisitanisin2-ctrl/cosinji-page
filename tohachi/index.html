@@ -1143,6 +1143,10 @@ small{ font-size:max(.75rem, .83em); }
 .run-pill[hidden], .map.free3d .run-pill, .map.editing3d .run-pill{ display:none; }
 .run-pill b{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .run-pill .lvdot{ width:9px; height:9px; }
+#map .run-pill.air{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;height:auto;padding:8px 15px 9px 13px;border-radius:15px;left:calc(10px + var(--el));bottom:calc(12px + var(--eb));font-size:1rem;font-weight:800;line-height:1.3}
+.run-pill.air .lvdot{width:11px;height:11px;align-self:center}
+.run-pill.air #runSub{grid-column:2;font-size:.78rem;font-weight:700;color:#3f5a70}
+.run-pill #runSub:empty{display:none}
 #map .povbar{ z-index:6; top:10px; left:52px; right:auto; bottom:auto; transform:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; max-width:calc(100% - 104px); pointer-events:none; }
 #map .povbar > *{ pointer-events:auto; }
 #map .speedbtn, #map .fr-top .fr-x, #map .map.full .fr-top .fr-x{ position:relative; left:auto; top:auto; display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.94); color:var(--mt); box-shadow:var(--msd); font-size:1.06rem; line-height:1; backdrop-filter:none; -webkit-backdrop-filter:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -2274,6 +2278,13 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 #map .mc-acts{position:static;gap:6px}
 #map .mc-act{height:41px;box-shadow:none;background:#e4eff8}
 #map .mc-card:has(.mc-acts[hidden]){padding-bottom:3px}
+/* v893：コースは ボタン 4つ。絵を 上、字を 下に（せまい 画面でも 切れない） */
+#map .mc-acts.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:1 1 276px}
+#map .mc-card:has(.mc-acts.four) #mstSel{flex-grow:99}
+#map .mc-acts.four .mc-act{flex-direction:column;gap:2px;height:44px;padding:0 1px;font-size:clamp(11px,3.1vw,12px);line-height:1.15}
+@media(min-width:740px) and (min-height:601px){#map .mc-acts.four{flex-basis:304px}#map .mc-acts.four .mc-act{font-size:12.5px}}
+#map .mc-acts.four .trail-icon{display:block;width:17px;height:17px}
+#map .map.pov3d .m3d-lab.sel{display:none}
 /* v887：レベルと コースは 地図の 上に 浮かべる（利用者の 希望。前は 地図の 下の 帯）。下の ふちに コース 1列（横に 動かす）、その 上に レベル。ボタンの ない 所は 地図を さわれる */
 #map .map:has(>.lvdock.row){--dk:95px}
 #map .lvdock.row{position:absolute;z-index:4;left:calc(8px + var(--el));right:calc(8px + var(--er));bottom:calc(8px + var(--eb));display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0;pointer-events:none}
@@ -2598,7 +2609,7 @@ html:has(#rgDialog[open]){overflow:hidden}
 
 /* profile */
 /* 3Dマップのコース下見 */
-#map .mc-act.slope-open{color:#095888;font-size:clamp(12px,3.2vw,14px);padding:0 3px;white-space:nowrap}
+#map .mc-act.slope-open{color:#095888;white-space:nowrap}
 #map .slope-sheet{box-sizing:border-box;width:min(430px,calc(100vw - 20px));max-width:100%;max-height:calc(100dvh - 24px);margin:auto;padding:18px;overflow-y:auto;overscroll-behavior:contain;border-radius:20px;border:1px solid var(--line);color:var(--text);background:var(--panel);box-shadow:0 12px 48px #03182645;font:500 14px/1.6 var(--f-body);text-align:left;touch-action:pan-y}
 .slope-sheet::backdrop{background:#041b31a8}
 .slope-sheet button{border:none;cursor:pointer;font:inherit;font-weight:750}
@@ -2852,7 +2863,7 @@ html:has(#rgDialog[open]){overflow:hidden}
         <div class="areasw" id="areaSw" role="group" aria-label="エリアの切りかえ"><button type="button" data-a="tohachi" aria-pressed="true">東鉢</button><button type="button" data-a="sv" aria-pressed="false">スカイバレイ</button></div>
         <button type="button" class="m3d-menubtn" id="menuBtn" aria-label="メニュー" aria-haspopup="dialog" aria-expanded="false" aria-controls="m3dMenu"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span class="tx" aria-hidden="true">メニュー</span></button>
         <p class="m3d-hint" id="m3dHint"><span></span></p>
-        <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b></p>
+        <p class="run-pill" id="runBar" hidden><i class="lvdot" id="runDot" aria-hidden="true"></i><b id="runName"></b><span id="runSub" hidden></span></p>
         <div class="ride-tools" id="rideTools">
           <div class="fr-top"><button type="button" class="fr-x" id="frExit" aria-label="フリーランを終了" title="フリーランを 終わる（Esc）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><button type="button" class="fr-x fr-fold" id="frFold" aria-expanded="true" aria-controls="armBtn armPBtn frRpBtn sndBtn" aria-label="ボタンを たたむ" title="ボタンを たたむ"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-more"/></svg></i><span class="tx">その他</span></button><button type="button" class="fr-x fr-pin" id="frPinBtn" aria-label="場所を選び直す" title="スタート地点を かえる（P キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-pin"/></svg></i><span class="tx">場所</span></button><button type="button" class="fr-x fr-rp" id="frRpBtn" aria-label="リプレイを再生" title="リプレイを 見る（R キー）"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg></i><span class="tx">再生</span></button></div>
           <div class="povbar" id="povBar" role="group" aria-label="すべって いる 間の ボタン"><button type="button" class="speedbtn rb-end" id="runEnd" hidden aria-label="終了" title="終了"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></i><span class="tx">終了</span></button><i class="pb-sep" aria-hidden="true"></i><button type="button" class="speedbtn" id="frontBtn" hidden data-cap="向き" title="見る向きを正面にもどす" aria-label="向き：正面"><small class="cap" aria-hidden="true">向き</small><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-compass"/></svg></i><span class="tx">正面</span></button><button type="button" class="speedbtn" id="camBtn" hidden data-cap="見る位置" title="見る位置：目線・近く・遠く（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg> 目線</button><button type="button" class="speedbtn" id="gearBtn" hidden data-cap="道具" title="目線で使う道具：スキー・スノーボード（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-ski"/></svg> スキー</button><button type="button" class="speedbtn" id="speedBtn" hidden data-cap="速さ" title="目線で滑る速さ（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg> ふつう</button><button type="button" class="speedbtn arm" id="armBtn" hidden data-n="2" data-cap="腕の 形" title="スキーの 腕の 形・すべり方（押すたびに かわります）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-style"/></svg> 腕</button><button type="button" class="speedbtn arm" id="armPBtn" hidden data-cap="設定" aria-haspopup="dialog" aria-expanded="false" aria-controls="studio" title="すべりの設定（板・雪・操作・景色・フォーム）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg> 設定</button><button type="button" class="speedbtn" id="sndBtn" hidden aria-pressed="true" data-cap="音" title="すべる 音（押すと オン／オフ）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sound"/></svg> オン</button><button type="button" class="speedbtn" id="frFull" hidden aria-label="全画面にする" title="全画面にする"><i class="ic" aria-hidden="true"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg></i><span class="tx">全画面</span></button></div>
@@ -4065,7 +4076,7 @@ window.tohachiPlaces=(()=>{
 // コースカードの「斜度・下見」。開くまでは斜度の計算もグラフの描画もしない。
 (()=>{
   const notes={
-    beginner:["3号リフト乗り場に戻る練習コース","ふもとに戻る道には急な所もあります。"],
+    beginner:["3号リフト乗り場","ふもとに戻る道には急な所もあります。"],
     centerD:["東鉢のふもと・レストラン前","林間コース。前半と終盤の急斜面に注意。"],
     centerC:["東鉢のふもと・4号リフト乗り場","カフェテリアから4号リフトにそって下る道。チャンピオンコースとの合流に注意。"],
     centerB:["東鉢のふもと・1号リフト乗り場","幅の広い斜面。途中に急な所があります。"],
@@ -4091,8 +4102,9 @@ window.tohachiPlaces=(()=>{
     parent.append(b);
     return b;
   }
+  window.tohachiGoal=id=>notes[id]?.[0]; // v893：空撮の 終わりに 出す
   window.tohachiProfile=(acts,c,{load3D,toast,isCurrent})=>{
-    const open=button(acts,"mc-act slope-open","斜度・下見",async()=>{
+    const open=button(acts,"mc-act slope-open","",async()=>{
       if(!isCurrent()||document.querySelector(".slope-sheet[open]")) return;
       const dlg=document.createElement("dialog");
       dlg.className="slope-sheet";
@@ -4126,7 +4138,7 @@ window.tohachiPlaces=(()=>{
         graph(body,data,c.id,preview);
       }catch(e){ body.textContent="斜度を取得できませんでした。地図が表示されたら、もう一度お試しください。"; }
     });
-    open.setAttribute("aria-haspopup","dialog");
+    open.innerHTML='<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-slope"/></svg><span>斜度・下見</span>'; open.setAttribute("aria-haspopup","dialog");
   };
   function graph(body,data,id,preview){
     const high=Math.max(20,Math.ceil(Math.max(...data)/10)*10), n=data.length;
@@ -4530,7 +4542,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=f19b3965"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a24b627b"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -4707,7 +4719,7 @@ const MM=(()=>{ const btn=$("#menuBtn"), pop=$("#m3dMenu"), scrim=$("#mmScrim");
 const GUIDE=(()=>{ let ov=null, i=0, back=null, tm=0;
   const S=[
     {h:"まず コースを えらぶ", p:()=>($("#lvDock").getBoundingClientRect().left>$("#map3d").getBoundingClientRect().left+30?"右の":"下の")+" 初級・中級・上級を 押すと、その レベルの コースが 出ます。コースを 押すと 地図で 光って、すべる 人が 出ます。", el:()=>$("#lvDock"), pre(){ if(selected) closeCard(true); }},
-    {h:"すべる 人を 見る", p:"コースを えらぶと 出る カードで「滑走を見る」「自分で滑る」を えらべます。見終わったら、左上の「終了」で戻れます。", el:()=>$("#mcActs"),
+    {h:"すべる 人を 見る", p:"コースを えらぶと 出る カードで「滑走を見る」「空撮で見る」「自分で滑る」を えらべます。見終わったら、左上の「終了」で戻れます。", el:()=>$("#mcActs"),
      pre(){ const L=LEVELS.find(x=>x.id===level)||LEVELS[0], id=L.rec.concat(["centerB"]).find(x=>{ const f=findItem(x); return f&&f.kind==="course"&&has3D(x); })||"centerB"; if(selected!==id) select(id,false); }},
     {h:"ほかの 機能は メニューに", p:()=>"雪景色や航空写真の切り替え、リプレイ、使い方はこちら。"+(edOn?"":"木や 建物を 作る エディターは「情報 → 設定」で ON に できます。"), el:()=>$("#menuBtn")}
   ];
@@ -4800,7 +4812,7 @@ function courseViz(c){
   </div>`;
 }
 // えらんだ とき：上の 帯（●名前・長さ・✕）・地図の 下の ボタン（すべる人を 見る／自分で すべる）・コースの ボタンの 下に くわしく
-const IC3={play:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-play"/></svg>',eye:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg>',ski:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>',share:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-share"/></svg>'};
+const IC3={air:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg>',play:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-play"/></svg>',eye:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-eye"/></svg>',ski:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg>',share:'<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-share"/></svg>'};
 const sent1=t=>{ const s=String(t||""), i=s.indexOf("。"); return i<0||i===s.length-1?[s,""]:[s.slice(0,i+1),s.slice(i+1)]; }; // はじめの 1文と のこり
 function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kind==="lift"?it:null, a=f.kind==="area"?it:null;
   const sh=c?(LVSH[c.lv]||"c"):L?"s":"c", col=c?(LVC[c.lv]||"var(--acc)"):L?"var(--acc)":"var(--gold)";
@@ -4809,10 +4821,10 @@ function renderCard(id,f){ const it=f.item, c=f.kind==="course"?it:null, L=f.kin
   $("#mcMeta").textContent=c?(c.route||!c.len?tagOf(c):`${c.custom?"約":""}${c.len.toLocaleString()}m・最大${c.max}°`):L?`${L.len.toLocaleString()}m・${L.seats||2}人乗り`:(a&&a.lv)||"";
   $("#mcCard").hidden=false;
   const acts=$("#mcActs"), W=L?["pov",IC3.eye,"目線で乗る","上から滑る"]:["watch",IC3.play,"滑走を見る","自分で滑る"]; // v745：コースの「目線で すべる」は なくした（すべる人を 見る が その 動き）。v859：リフトの「乗車を見る」も なくした（えらぶと 乗る 人は ひとりでに 動く）
-  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="${W[0]}">${W[1]}<span>${W[2]}</span></button><button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[3]}</span></button>`
+  acts.innerHTML=(c||L)&&has3D(id)?`<button type="button" class="mc-act pri" data-act="${W[0]}">${W[1]}<span>${W[2]}</span></button>${c?`<button type="button" class="mc-act" data-act="air">${IC3.air}<span>空撮で見る</span></button>`:""}<button type="button" class="mc-act" data-act="free">${IC3.ski}<span>${W[3]}</span></button>`
     :a&&a.goMap?`<button type="button" class="mc-act pri" data-act="go"><span>${esc(a.goLabel)}</span></button>`:"";
   if(c&&has3D(id)) window.tohachiProfile?.(acts,c,{load3D,toast,isCurrent:()=>selected===id&&curTab==="map"});
-  acts.classList.toggle("one",!(c||L)); acts.classList.toggle("two",acts.children.length===2); acts.hidden=!acts.innerHTML; actsInset();
+  acts.classList.toggle("one",!(c||L)); acts.classList.toggle("two",acts.children.length===2); acts.classList.toggle("four",acts.children.length===4); acts.hidden=!acts.innerHTML; actsInset();
   // くわしく：名前・送る・タグ・ひとこと・長さと 斜度・ヒント・スタンプ
   const T=[]; // [文字, 色つき（レベル）, 色]
   if(c){ T.push([tagOf(c),1,LVC[c.lv]]); if(!c.route&&c.len){ T.push([(c.custom?"約":"")+c.len.toLocaleString()+"m"]); if(c.avg) T.push(["平均 "+c.avg+"°"]); T.push(["最大 "+c.max+"°"]); } }
@@ -4869,7 +4881,7 @@ $("#mcActs").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"
   if(k==="go"){ const a=f&&f.item; if(a&&a.goMap) select(a.goMap==="tohachi"?(LEVELS.find(x=>x.id===level)||LEVELS[0]).rec[0]:a.goMap,false); return; }
   // 3D の 読みこみが まだの とき：押した ことが わかる ように（できたら 始まる）
   if(b.getAttribute("aria-busy")==="true") return; const wait=!T3D||!$("#m3dMsg").hidden; if(wait){ b.setAttribute("aria-busy","true"); toast("3Dマップを読み込んでいます。準備ができたら始まります"); }
-  load3D().finally(()=>b.removeAttribute("aria-busy")).then(T=>{ if(selected!==id) return; if(k==="watch") T.watch(); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
+  load3D().finally(()=>b.removeAttribute("aria-busy")).then(T=>{ if(selected!==id) return; if(k==="watch") T.watch(); else if(k==="air") T.air(); else if(k==="pov") T.pov(); else if(k==="free") T.freeRun((f&&f.kind==="lift"?"lift:":"course:")+id); }).catch(()=>{}); });
 // 設定の ボタン（情報 → 設定）
 $("#setEd").onclick=()=>{ edOn=!edOn; store.set("edOn3d",edOn); edApply(); if(!edOn&&T3D) T3D.endEdit(); if(selected){ const f=findItem(selected); if(f) renderCard(selected,f); }
   toast(edOn?"🛠 エディターを ON に しました（地図の メニューに 出ます）":"エディターを OFF に しました（作った ものは 残ります）"); };
