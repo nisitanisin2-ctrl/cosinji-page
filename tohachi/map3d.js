@@ -6748,8 +6748,8 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   //  fr：下の ボタンに かくれない 高さの わりあい（ボタンが ない ときは 1）
   function fitDist(ext,fr){ const tv=Math.tan(FOV0*Math.PI/360), t=Math.min(tv*(fr||1),tv*camera.aspect); return ext*.52/t+180; }
   // v727：地図の 下に ボタン（すべる人を 見る など）が かさなる。かくれない 上の 部分の まん中に 映す（見る 点を カメラの 方へ ずらす）
-  function insetPx(){ const vh=box.clientHeight||1, b=Math.max(0,Math.min(vh*.6,+(PAGE.viewInset||{}).b||0)); return [b,vh]; }
-  function aimAt(target,dist,az,pol){ const [b,vh]=insetPx(); if(!b) return target; const tf=Math.tan(FOV0*Math.PI/360), dn=vh*Math.cos(pol)-b*tf*Math.sin(pol); if(dn<=vh*.05) return target;
+  function insetPx(all){ const vh=box.clientHeight||1, I=PAGE.viewInset||{}, b=Math.max(0,Math.min(vh*.6,(+I.b||0)-(all?+I.d||0:0))); return [b,vh]; }
+  function aimAt(target,dist,az,pol,all){ const [b,vh]=insetPx(all); if(!b) return target; const tf=Math.tan(FOV0*Math.PI/360), dn=vh*Math.cos(pol)-b*tf*Math.sin(pol); if(dn<=vh*.05) return target;
     const d=b*tf*dist/dn; return target.clone().add(new THREE.Vector3(Math.cos(az)*d,0,Math.sin(az)*d)); }
   // スカイバレイ側を えらんだ ときは、スカイバレイの ふもと（北東）から 山頂を 見上げる 向き（スカイバレイの リフトの 上の駅 → 下の駅の 向きの 平均）
   function azSV(){ let x=0, z=0; ["svl_sanchou","svl_bear","svl_rabbit","svl_touko"].forEach(id=>{ const ab=G.lifts[id]; if(!ab) return; const A=P3(...ab[0],0), B=P3(...ab[1],0), dx=A.x-B.x, dz=A.z-B.z, l=Math.hypot(dx,dz)||1; x+=dx/l; z+=dz/l; }); return x||z?Math.atan2(z,x):-.5; }
@@ -6760,7 +6760,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
   // 全体の ながめ。v862：利用者の 画面の 角度に 合わせた（リフトの 端 13か所から 逆算）。山頂から ふもとまで 縦に 入る 所から、細長い 枠では スカイバレイの 乗り場まで 横に 入る 所まで 下がる。
   //  きょりを かえたら index.html の posterFit と はじめの 絵（img/start3d.webp・start3dv.webp）も そろえる
   const HV={x:655.2,y:226.4,D:2397,az:.2965,pol:.9905}, homeD=a=>Math.max(HV.D,14+1765/a);
-  function home(ms){ follow=false; const D=homeD(camera.aspect), t=aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol); homeC.setFromSphericalCoords(D,HV.pol,Math.PI/2-HV.az).add(t); flyTo(t,D,HV.az,HV.pol,ms); if(!tw) homeC.copy(camera.position); }
+  function home(ms){ follow=false; const D=homeD(camera.aspect), t=aimAt(P3(HV.x,HV.y,0),D,HV.az,HV.pol,true); homeC.setFromSphericalCoords(D,HV.pol,Math.PI/2-HV.az).add(t); flyTo(t,D,HV.az,HV.pol,ms); if(!tw) homeC.copy(camera.position); }
 
   // v862：地図を 開いた ときの 空撮（5秒 以内）。v879：アーティファクトと 同じ 決まりに して、どこでも・どの 端末でも・地図を 開く たび（利用者の 希望。動きを へらす 設定でも 出る。前は アーティファクトの 外では 1人 1回だけで、新しい 版に しても 出なかった）。見た目・日ざしの 向き・山の 明るさを かえて いても 出る（前は、はじめの 絵が 出ない ときの 別の 動き introPose と ぶつかって、いちども 出なかった）。4号リフトの 乗り場の 少し 手前（1号・3号・4号が 端から 端まで 入る 所）から ゆっくり 入り、
   //  右（4号リフトの 線の 上）に 寄りながら ゆっくり 2号リフトの 終点（山頂）まで 上がって、一気に 遠くへ 離れ、いつもの 全体の ながめに 落ちつく（どれも 利用者の 希望）。a・b＝山頂に 着く 時・いちばん 離れる 時（秒）
@@ -12090,7 +12090,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     if(pwDepth.value)pwDraw();else pwDug.value.z=0;
     if(eyeOn&&!rideChair){ const nr=fpMode()?Math.max(.2,Math.min(1,.85*eyeSnow())):1; if(Math.abs(camera.near-nr)>.02){ camera.near=nr; projUpd(); } } // 体の 目線：画面の 下の はしの 雪が near より 手前に こない ように（1m→0.2m。v783：目の 高さを 決めうちに して いて、深い ターンで 目が 雪に 近づくと 手前の 雪が 切れて 水色に 見えて いた）
     else if(!rideChair&&!FR.on){ const nr=spOn?1:5; if(camera.near!==nr){ camera.near=nr; projUpd(); } } // v859：滑走を見る を 外から 見る ときも フリーランと 同じ 1m から 描く（5m の ままだと、＋で 近づいた とき 手前の 雪が 直線で 切れた）
-    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.6&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-homeD(a))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
+    if(bdOn){ const k=bdNow(); const a=vw/vh, fit=a>.43&&a<1.78&&Math.abs(camera.position.distanceTo(controls.target)-homeD(a))<15; if(!bdKey) bdKey=k; if(k!==bdKey||!fit||FR.on||ed.on||anim) bdEnd(); else sky.visible=sideMesh.visible=false; }
     lastR=now; sky.position.copy(camera.position); if(rideChair&&ownRide.on) renderRide(); else if(eyeOn&&!rideChair&&riderM.visible) renderFP(); else renderer.render(scene,camera); placeLabels(); if(RPV.on) rpvFrame(); if(seen) setTimeout(seenGo,60); }
   const fpCam=new THREE.PerspectiveCamera(60,1,.04,80); fpCam.layers.set(1); let fpLay=false;
   function fpLayers(){ if(!fpLay){ riderM.traverse(o=>o.layers.enable(1)); scene.traverse(o=>{ if(o.isLight) o.layers.enable(1); }); fpLay=true; } } // 人と 光だけ 2つめの 層にも
