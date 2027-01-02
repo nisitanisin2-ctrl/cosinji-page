@@ -2439,12 +2439,12 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 /* 現地で使う：雪上では文字と押せる面を大きく。地図は施設を選んだときだけ印を出す。 */
 .v-mode,.v-grid,.v-ways,.v-more,.v-actions{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .v-mode{width:min(100%,520px);margin:0 auto 13px;gap:4px;padding:4px;background:var(--panel2);border-radius:15px}
-.v-mode button,.v-grid button,.v-ways button,.v-row,.v-actions button,.v-more button,.v-more a,.v-dialog button,.v-dialog a,#gpsExtras button,#heroTag{cursor:pointer;touch-action:manipulation}
-.v-mode button,.v-grid button,.v-ways button,.v-row,.v-actions button,.v-more button,.v-more a,.v-pill,.v-close,#gpsExtras button{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:750;line-height:1.42;border:0;padding:8px;min-height:44px;text-decoration:none;text-align:center;font-size:.91rem;background:transparent;color:var(--sub2);border-radius:11px}
+.v-mode button,.v-grid button,.v-ways button,.v-row,.v-actions button,.v-more button,.v-more a,.v-dialog button,.v-dialog a,#gpsExtras button,#gpsRec button,#heroTag{cursor:pointer;touch-action:manipulation}
+.v-mode button,.v-grid button,.v-ways button,.v-row,.v-actions button,.v-more button,.v-more a,.v-pill,.v-close,#gpsExtras button,#gpsRec button{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:750;line-height:1.42;border:0;padding:8px;min-height:44px;text-decoration:none;text-align:center;font-size:.91rem;background:transparent;color:var(--sub2);border-radius:11px}
 .v-mode [aria-pressed=true]{color:var(--text);background:var(--panel);box-shadow:var(--seg-sh)}
 .v-mode [data-visit=field][aria-pressed=true],.v-primary{background:var(--acc);color:var(--on-acc)}
 .v-mode .trail-icon,.v-panel .trail-icon,.v-dialog .trail-icon,#gpsExtras .trail-icon{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
-#scr-home.on-site :is(#hero,.quick4,.spec),.v-panel[hidden],#gpsExtras[hidden],#gpsExtras button[hidden]{display:none!important}
+#scr-home.on-site :is(#hero,.quick4,.spec),.v-panel[hidden],#gpsExtras[hidden],#gpsExtras button[hidden],#gpsRec[hidden],#gpsRec button[hidden],#trkLine[hidden]{display:none!important}
 #hero #heroTag{border:0;pointer-events:auto;z-index:5}
 #hero #heroTag::after{content:"›";font-size:1.15em;line-height:1}
 .v-panel{margin:0 auto;max-width:940px}
@@ -2499,9 +2499,40 @@ header.top #qrOpen svg{stroke-linecap:butt;stroke-linejoin:miter}
 /* 地図から 開いた ときは「現在地」ボタンが 地図に あるので、同じ タイルは 出さない */
 #vBody .v-grid [data-visit=gps]{display:none}
 #vBody .v-grid [data-visit=back]{grid-column:1/-1}
-#gpsExtras{display:flex;gap:5px;margin-top:8px}
-#gpsExtras button{font-size:.78rem;background:var(--panel2);color:var(--acc2);padding:6px 3px;flex:1;min-height:36px;gap:4px;white-space:nowrap}
+#gpsExtras,#gpsRec{display:flex;gap:5px;margin-top:8px}
+#gpsRec{margin-top:5px}
+#gpsExtras button,#gpsRec button{font-size:.78rem;background:var(--panel2);color:var(--acc2);padding:6px 3px;flex:1;min-height:36px;gap:4px;white-space:nowrap}
 #gpsExtras button:first-child{flex:1.45;background:var(--acc);color:var(--on-acc)}
+/* v888：滑った ルートの 記録 */
+#gpsRec button:first-child{flex:1.45}
+#gpsRec button.on{background:#c62828;color:#fff}
+#gpsRec button.on .trk-dot{background:#fff;border-radius:2px}
+.trk-dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:#d32f2f}
+#map .gps-card .trk-line{margin-top:7px;gap:6px;font-size:.78rem;font-weight:700}
+#map #gpsBtn.rec,#map #gpsBtn.rec.on{background:#ffe9e7;color:#b3261e}
+.trk-nums{display:flex;gap:8px;margin:2px 0 12px}
+.trk-nums div{flex:1;min-width:0;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 3px}
+.trk-nums b{display:block;font-size:1.06rem;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.trk-nums i{font-style:normal;font-size:.72rem;letter-spacing:0;margin-left:1px}
+.v-dialog .v-row[data-trk] small{word-break:keep-all;overflow-wrap:anywhere}
+.trk-nums small{display:block;font-size:.69rem;color:var(--sub);margin-top:2px}
+.trk-when{margin:0 0 8px;color:var(--sub);font-weight:600}
+.trk-no{flex:none;width:30px;height:30px;border-radius:50%;background:#d6006c;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
+.v-dialog .v-row[data-trk]{grid-column:1/-1;width:100%;min-height:58px;padding:9px 12px;margin-top:8px}
+.v-dialog .danger{background:#c62828!important;color:#fff!important}
+.v-row.trk-open{width:100%;margin-top:14px;cursor:pointer}
+.v-row.trk-open .trail-icon{flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+#map .map.trk-on,#map .map.trk-on:has(>.lvdock.row){--dk:58px}
+#map .trk-on :is(#mapRun,#m3dHint,#gpsCard),#map .map.trk-on .lvdock.row{display:none!important}
+#map .trk-bar{width:max-content}
+#map .trk-bar .trk-lab{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#map .trk-bar button span{font-size:1.5rem;line-height:1}
+#trkNight{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:calc(14vh + env(safe-area-inset-top,0px)) 20px calc(9vh + env(safe-area-inset-bottom,0px));background:#000;color:#8d949c;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#trkNight[open]{display:flex;flex-direction:column;align-items:center;gap:10px}
+#trkNight p{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}
+#trkNight>b{font-size:4rem;font-weight:700;line-height:1.1;font-family:var(--f-num)}
+#trkNight button{margin-top:auto;border:1px solid #3c434a;border-radius:99px;background:linear-gradient(90deg,#4a535c 50%,#0000 50%) 100% 0/200% 100%;color:#aeb5bd;font:inherit;font-weight:700;padding:16px 34px;touch-action:none;-webkit-touch-callout:none}
+#trkNight button.on{background-position:0 0;transition:background-position .9s linear}
 #map .gps-card{max-height:calc(100% - var(--mcb,48px) - 59px);overflow:auto;overscroll-behavior:contain}
 #map .gps-card .gps-w{white-space:normal;line-height:1.35;text-align:left}
 #map .gps-lift{white-space:normal;line-height:1.42}
@@ -2814,6 +2845,7 @@ html:has(#rgDialog[open]){overflow:hidden}
     <p class="note">滑ったコースは、マップでコースを選んで「滑った！」を押すと記録されます（この端末だけに保存）。</p>
     <div class="stampgrid" id="stampGrid"></div>
     <div class="badges" id="badges"></div>
+    <button type="button" class="v-row trk-open" id="stTrack" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#th-route"/></svg><span><b>滑った記録</b><small>GPSで残したルートを3Dマップで見る</small></span></button>
   </div>
 </section>
 </div>
@@ -2821,7 +2853,7 @@ html:has(#rgDialog[open]){overflow:hidden}
 <div class="screen" data-tab="map" data-title="コースマップ" id="scr-map" hidden>
 <div class="wrap">
 <!-- ============ MAP ============ -->
-<section id="map"><dialog id="studio" aria-labelledby="studioTitle">
+<section id="map"><dialog id="trkNight" aria-label="滑走を記録中"><p><i class="trk-dot" aria-hidden="true"></i>記録中</p><b id="tnT"></b><span id="tnD"></span><button type="button" id="tnX">長押しで もどる</button></dialog><dialog id="studio" aria-labelledby="studioTitle">
  <div class="stwrap" data-tab="gear">
  <header><strong id="studioTitle">すべりの設定</strong><button type="button" id="stExit">完了</button></header>
  <div id="stView"><span id="stTarget" role="status" hidden></span><span id="stInfo"></span><span id="stPhase"></span></div>
@@ -2920,10 +2952,12 @@ html:has(#rgDialog[open]){overflow:hidden}
         <p class="xp-tip" id="xpTip" hidden aria-hidden="true"><i class="lvdot"></i><b></b><span></span></p>
         <p class="m3d-msg" id="m3dMsg" hidden></p>
         <div class="gps-card" id="gpsCard" hidden>
-          <p class="gps-l1"><span id="gpsWhere" role="status"></span><span class="gps-acc" id="gpsAcc" title="位置の ずれ（だいたい）"></span><button type="button" class="gps-x" id="gpsX" aria-label="いまここを 終わる" title="いまここを 終わる"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></p>
+          <p class="gps-l1"><span id="gpsWhere" role="status"></span><span class="gps-acc" id="gpsAcc" title="位置の ずれ（だいたい）"></span><button type="button" class="gps-x" id="gpsX" aria-label="カードを閉じる" title="カードを閉じる（現在地は出したまま）"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></button></p>
           <p class="gps-l2" id="gpsL2"><span class="gps-lift" id="gpsLift"></span><button type="button" class="gps-auto" id="gpsAuto" aria-pressed="true" aria-label="コース制覇の 自動記録" title="コース制覇の 自動記録：コースを 上から 下まで すべると、スタンプを 自動で 押します"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-flag"/></svg> 自動 ON</button></p>
           <span class="v-near" id="vNearby" hidden></span>
           <div id="gpsExtras" hidden><button id="vShare" type="button" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-share"/></svg>現在地を共有</button><button type="button" data-visit="all">周辺施設</button><button type="button" data-visit="back">帰り道</button></div>
+          <p class="trk-line" id="trkLine" hidden><i class="trk-dot" aria-hidden="true"></i><span></span></p>
+          <div id="gpsRec"><button type="button" id="trkGo"><i class="trk-dot" aria-hidden="true"></i><span>滑走を記録</span></button><button type="button" id="trkDark" hidden>画面を暗く</button><button type="button" id="trkList">滑った記録</button><button type="button" id="gpsOff">現在地オフ</button></div>
         </div>
         <div class="m3d-edit" id="m3dEdit" hidden>
           <div class="ed-tools" role="group" aria-label="編集するもの">
@@ -2990,6 +3024,7 @@ html:has(#rgDialog[open]){overflow:hidden}
         <button type="button" class="mm-row" id="homeBtn3d"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-mountain"/></svg><span class="mm-t">ゲレンデ全体を表示</span></button>
         <button type="button" class="mm-row" id="mmFull"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-full"/></svg><span class="mm-t" id="mmFullT">全画面で 見る</span></button>
         <button type="button" class="mm-row" id="frBtn"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-skier"/></svg><span class="mm-t">フリーラン<small>スタート地点を選んで滑る</small></span></button>
+        <button type="button" class="mm-row" id="mmTrack" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-route"/></svg><span class="mm-t">滑った記録<small>GPSでルートを残す・見る</small></span></button>
         <button type="button" class="mm-row" id="mmStudio" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-sliders"/></svg><span class="mm-t">すべりの設定<small>板・雪・操作・景色・フォーム・色</small></span></button>
         <button type="button" class="mm-row" id="rpBtn3d" hidden><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-replay"/></svg><span class="mm-t">リプレイ<small>自由に すべった 動きを 見る</small></span></button>
         <button type="button" class="mm-row" id="helpBtn3d" aria-haspopup="dialog"><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-help"/></svg><span class="mm-t">使い方</span></button>
@@ -3080,7 +3115,7 @@ html:has(#rgDialog[open]){overflow:hidden}
       <ul class="rest">
         <li><b>ふもとの食事処</b><br>1号リフト側にはシルバーホルン、ちさと山荘、ロッジ鉢、4号リフト側にはママス＆パパスがあります。</li>
         <li><b>カフェテリア フライングフォックス</b><br>中腹の3号乗り場と4号降り場のあいだ。館内にトイレがあります。</li>
-        <li><b>ふもとのトイレ・更衣室</b><br>1号乗り場の東側、駐車場のそばにトイレがあります。無料更衣室とパウダールームは4号乗り場の近くです。</li>
+        <li><b>ふもとのトイレ・更衣室</b><br>1号乗り場の東側、駐車場のそばにトイレがあります。4号乗り場のすぐ横にも、公衆トイレと無料更衣室・パウダールームがあります。</li>
       </ul>
       <div class="v-actions"><button type="button" id="restPlaces">両ゲレンデのトイレ・休憩所を見る</button></div>
       <p class="note">わからないことは、気軽にスタッフへ（リフト事務所 079-667-8201）。</p>
@@ -3426,9 +3461,10 @@ get(&#x27;copy&#x27;).onclick=async()=&gt;{try{await navigator.clipboard.writeTe
       <ul class="ht-ul">
         <li>地図の左にある <b>現在地</b>を 押すと、いる 所に <b>青い 点</b> が 出ます（はじめは 位置情報の 許可を 聞かれます）。うすい 青の 輪は 位置の ずれ（だいたい）です。</li>
         <li>地図の 下に 出る カードに、<b>いる コース</b>（押すと くわしい 説明）と、<b>近い リフト乗り場</b>（下って 行ける 所を 先に）までの きょりが 出ます。リフトに 乗って いる ときは、上の 駅までの きょり。</li>
-        <li>もう一度 <b>現在地</b> を 押すと、いる 所へ もどります。終わる ときは カードの <b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-close"/></svg></b>。</li>
+        <li>もう一度 <b>現在地</b> を 押すと、いる 所へ もどります。カードを とじても 青い 点は 出た ままです。消す ときは カードの <b>現在地オフ</b>。</li>
+        <li><b>滑走を記録</b> を 押すと、滑った ルートを 残します。見る ときは、メニューの <b>滑った記録</b>。画面が 消えて いる 間は 記録できないので、ポケットに 入れる ときは <b>画面を暗く</b> を 押します。</li>
         <li><b><svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#th-flag"/></svg> 自動</b>（コース制覇の 自動記録）が ON の ときは、コースを <b>上から 下まで</b> すべると（12に 分けた うち 9か所 以上を 通ると）、<b>コース制覇の スタンプ</b> を 自動で 押します。リフトで 上がる ときは 数えません。</li>
-        <li>位置は端末内で処理し、保存しません。ゲレンデ付近で「現在地を共有」を押すと、測位時刻・誤差・近くの施設を確認できます。共有先の選択やコピーは自分で操作したときだけです。距離は直線の目安です。</li>
+        <li>位置は端末内で処理します。保存するのは「滑走を記録」を押している間だけで、この端末にだけ残ります。ゲレンデ付近で「現在地を共有」を押すと、測位時刻・誤差・近くの施設を確認できます。共有先の選択やコピーは自分で操作したときだけです。距離は直線の目安です。</li>
       </ul>
     </section>
     <section class="ht-sec" id="ht-eye" aria-labelledby="ht-eye-h">
@@ -3840,10 +3876,11 @@ window.tohachiPlaces=(()=>{
     rent:"M6 21V7q0-4 3-4M13 21V7q0-4 3-4M4 14h4m3 0h4M19 9v12m-2-3h4M18 7h2",
     lodge:"M3 21V6m0 11h18v4M3 14h18v3M6 14v-4h4v4m3 0V8h5q3 0 3 3v3",
     car:"M7 21V3h7a6 6 0 0 1 0 12H7",
-    views:"M2 21 11 4l6 11 2-4 4 10H2ZM7 12l4-1 3 1"
+    views:"M2 21 11 4l6 11 2-4 4 10H2ZM7 12l4-1 3 1",
+    ticket:"M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM14 6v2m0 3v2m0 3v2"
   };
   const svg=k=>`<svg class="pl-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
-  // 1号側は現地のピンをGPSと同じ座標系に変換。4号側の更衣室は引き続き乗り場が目印。
+  // 1号側は現地のピンをGPSと同じ座標系に変換。4号側のトイレと券売り場は、利用者が 3Dマップの建物に印を付けて知らせた（v888）。
   const baseWC=[35.386161,134.566904];
   const svRestaurant=["https://skyvalley.jp/restaurant","公式レストハウス案内"];
   const places=[
@@ -3852,8 +3889,10 @@ window.tohachiPlaces=(()=>{
       link:["https://www.google.com/maps/search/?api=1&query="+baseWC.join(","),"Google マップ"]},
     {id:"fox",group:"food",icon:"food",name:"フライングフォックス",label:"カフェテリア",point:[630.98,229.8],range:256,az:1.95,
       toilet:"中腹・3号乗り場と4号降り場の間",hint:"東鉢中腹・3号乗り場と4号降り場の間",text:"緑の屋根のカフェテリア内にトイレがあります。スカイバレイとの境に近いので、出発前に行き先の看板を確認しましょう。"},
-    {id:"wc",group:"rest",icon:"wc",name:"公衆トイレ・無料更衣室",label:"4号乗り場が目印",point:[792.5,350],range:155,area:true,
-      toilet:"4号乗り場付近・パウダールームあり",hint:"東鉢ふもと・4号リフト乗り場付近",text:"無料更衣室とパウダールームがあります。3Dの印は目印の4号乗り場です。入口は現地の案内と公式の周辺施設地図でご確認ください。"},
+    {id:"wc",group:"rest",icon:"wc",name:"公衆トイレ・無料更衣室",label:"4号側のトイレ",point:[791.15,354.25],range:118,pol:.7,roof:6.5,
+      toilet:"4号乗り場のすぐ横・パウダールームあり",hint:"東鉢ふもと・4号リフト乗り場のすぐ横",text:"急な三角屋根の白い建物が目印です。無料更衣室とパウダールームもあります。"},
+    {id:"ticket4",icon:"ticket",name:"リフト券売り場（4号側）",label:"リフト券売り場",point:[792.75,352.95],range:118,pol:.7,roof:3.4,
+      hint:"東鉢ふもと・4号リフト乗り場のすぐ横",text:"4号乗り場とトイレの建物の間にある、小さな建物です。窓口の時間は当日の掲示か、リフト事務所でご確認ください。",phone:"079-667-8201"},
     {id:"shelter",group:"rest",icon:"rest",name:"無料休憩所",label:"無料休憩所",point:[739.5,377.6],range:112,hint:"東鉢ふもと・受付の東側",text:"受付の隣にある灰色の建物が目印です。"},
     {id:"silver",group:"food",icon:"food",name:"シルバーホルン",label:"シルバーホルン",point:[719.4,347.9],hint:"東鉢ふもと・1号乗り場の少し上",text:"大きな三角屋根が目印。ハンバーグやカレーをテーブルサービスで楽しめるお店です。",phone:"079-667-7910"},
     {id:"chisato",group:"food",icon:"food",name:"ちさと山荘",label:"ちさと山荘",point:[729.13,381.17],range:209,az:-1.2,pol:.72,
@@ -3903,7 +3942,7 @@ window.tohachiPlaces=(()=>{
     if(!app||!q)return null;
     let best=null;
     for(const p of places){
-      if(p.area||p.lot||/^(views|whole)$/.test(p.group))continue;
+      if(p.lot||/^(views|whole)$/.test(p.group))continue;
       const d=Math.hypot(p.point[0]-q[0],p.point[1]-q[1])*app.GEO3D.mpp;
       if(d<=600&&(!best||d<best.d))best={id:p.id,name:p.name,d};
     }
@@ -3941,7 +3980,7 @@ window.tohachiPlaces=(()=>{
     const img=category==="views"&&(!site||site.id==="top")?'<img class="pl-cover" src="img/hero.webp" alt="東鉢山頂から望むゲレンデとふもとの実景">':"";
     dialog.innerHTML=`<div class="v-bar"><h2 id="plTitle">${title}</h2>${button("close",'<svg class="trail-icon" viewBox="0 0 24 24" aria-label="閉じる"><use href="#th-close"/></svg>',"v-close")}</div><div class="v-body">`+(site?
       `${img}<div class="v-detail"><strong>${site.lot?toLift(site):site.hint}</strong>${site.lot?(site.more?site.more+"。":"")+(site.maru?"ご利用の方は、まるこやのトイレと更衣室を使えます。":"")+`料金は${fee}。場所は目安です。当日は係員の案内に従ってください。`:site.text}</div>
-      <div class="v-actions">${button("map-"+id,site.group==="views"?"3Dと写真で見比べる":site.area?"目印のリフトを3Dで見る":"3Dで場所を見る","v-primary v-wide")}
+      <div class="v-actions">${button("map-"+id,site.group==="views"?"3Dと写真で見比べる":"3Dで場所を見る","v-primary v-wide")}
       ${site.maru?button("parking","設備と料金の案内"):site.phone?`<a class="v-pill v-wide" href="tel:${site.phone}">電話 ${site.phone}</a>`:""}
       ${button("cat-"+category,"一覧に戻る")}${site.lot?link("https://www.google.com/maps/dir/?api=1&destination="+app.px2ll(...site.point).map(v=>v.toFixed(6)).join(","),"Google マップで経路"):site.search?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(site.search),"Google マップ"):site.link?link(...site.link):site.group==="views"?link("https://tohachi.jp/area","公式コース案内"):!site.sv?official():""}</div>`:
       `<div class="pl-tabs">${Object.entries(groups).map(([id,g])=>button("cat-"+id,g,"",id===category)).join("")}</div>
@@ -3983,14 +4022,14 @@ window.tohachiPlaces=(()=>{
         app.setArea(site.sv?"sv":"tohachi");
         window.scrollTo({top:0,behavior:"instant"});
         // 目印は固定の矢印ではなく、回転してもリフトの駅に追従する。
-        const stations={top:[[1,1],[3,1]],base:[[1,0]],border:[[3,0],[4,1]],wc1:[[1,0]],chisato:[[1,0]],fox:[[3,0],[4,1]]};
+        const stations={top:[[1,1],[3,1]],base:[[1,0]],border:[[3,0],[4,1]],wc1:[[1,0]],wc:[[4,0]],ticket4:[[4,0]],chisato:[[1,0]],fox:[[3,0],[4,1]]};
         const signs=(stations[site.id]||(site.of==="park"?[]:site.of?[[4,0]]:site.lot||site.rental?[[1,0],[4,0]]:[])).map(([n,up])=>({sign:n+"号"+(up?"降り場":"乗り場"),point:app.GEO3D.lifts["lift"+n][up]}));
-        // トイレを探している間、飲食店にもトイレのマークを使う。乗り場で代用した地点は選択時だけ示す。
+        // トイレを探している間、飲食店にもトイレのマークを使う。
         const rest=category==="rest"&&site.toilet;
         const whole=!!site.of, lead=whole?-1:0;
         // 横長の画面では山を奥に、縦長では集落の並びを縦にして、全部の印を入れる。
         if(whole){ const W=box.clientWidth,H=box.clientHeight,wide=W>H*1.15,tall=H/Math.max(120,H-155); site.az=wide?.95:-.62; site.range=1.5*site.span*(wide?Math.max(H/(W-170),.45*tall):tall); }
-        const near=[...shown(/^(food|rent|park)$/.test(category)?category:"all").filter(p=>p!==site&&!p.area&&(!rest||p.toilet))], pins=whole?[...near,...signs]:[site,...signs,...near];
+        const near=[...shown(/^(food|rent|park)$/.test(category)?category:"all").filter(p=>p!==site&&(!rest||p.toilet))], pins=whole?[...near,...signs]:[site,...signs,...near];
         const label=rest&&site.id==="fox"?site.name:site.label;
         const nodes=pins.map((p,i)=>{
           if(p.sign){
@@ -4006,7 +4045,7 @@ window.tohachiPlaces=(()=>{
           b.innerHTML=svg(icon)+(i===lead?`<span>${label}</span>`:site.of==="rent"?`<span>${p.label}</span>`:"");
           return b;
         });
-        const span=Math.min(96,Math.max(56,(label.length*13+46)/2)), spot=(site.roof||site.lot||iconFor(site)==="wc"||site.group==="food")&&!site.area&&!whole, taken=[], half=p=>p.label.length*6+11;
+        const span=Math.min(96,Math.max(56,(label.length*13+46)/2)), spot=(site.roof||site.lot||iconFor(site)==="wc"||site.group==="food"||site.id==="ticket4")&&!whole, taken=[], half=p=>p.label.length*6+11;
         let stem=0;
         if(spot)nodes[0].classList.add("pl-spot");
         const draw=(pts,w,h)=>{
@@ -4591,7 +4630,7 @@ var curShow=[];
 // 3Dマップの プログラム（map3d.js）：マップを 開いた ときだけ 読む（v726〜。はじめの 表示を 速く）。わたす ページの 名前（かわる 値は いつも 今の 値）
 function ctx3D(){ return {$,$$,C3D,COURSES,COURSES3D,COURSE_IDS,GEO3D,LIFTS3D,LVC,LVS,LVSH,MAPS,MAXPARK,MAXTREE,ORIGN,RC3D,RUN3D,SEED3D,SHOW3D,SV3D_LIFTS,SV_ORDER,course3d,deleteMy3d,envClean,findItem,icoLab,trailIcons,img3D,isMy,okPts,pickCourse,tapPick,reduce,resetCourse3d,rng,saveCourse3d,saveEnv,saveMy3d,saveNames,setFull3d,fs3d,fsBack,fsGive,fsNeed,sideOf,store,svCourses3D,toast,posterEnd,calm3D,get fsLost(){ return fsLost; },get fsWait(){ return fsWait; },get ENV3D(){ return ENV3D; },get MY3D(){ return MY3D; },get posterOn(){ return posterOn; },get NAME3D(){ return NAME3D; },get curShow(){ return curShow; },get curTab(){ return curTab; },get full3d(){ return full3d; },get ovr3d(){ return ovr3d; },get selected(){ return selected; },get viewInset(){ return viewInset; }}; }
 let m3dP=null;
-function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=a6522016"; s.async=true;
+function map3dJs(){ return m3dP||(m3dP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="map3d.js?v=aaf95e81"; s.async=true;
   s.onload=()=>{ try{ if(typeof window.tohachi3D!=="function") throw new Error("map3d.js"); res(window.tohachi3D(ctx3D())); }catch(e){ m3dP=null; rej(e); } };
   s.onerror=()=>{ m3dP=null; s.remove(); rej(new Error("map3d.js")); }; document.head.appendChild(s); })); }
 
@@ -5444,7 +5483,7 @@ setLevel(LEVELS.some(l=>l.id===level)?level:"first");
 // 表電卓から開いたとき（#from=hyo）は、左上に「← 表電卓」を出す（iPhone には画面に「戻る」がないため）
 { let fromHyo=false; try{ if(/from=hyo/.test(location.hash)){ sessionStorage.setItem("tohachi_from_hyo","1"); history.replaceState(history.state,"",location.pathname+location.search); } fromHyo=sessionStorage.getItem("tohachi_from_hyo")==="1"; }catch(e){}
   const b=$("#backHyo"); b.hidden=!fromHyo; b.onclick=()=>{ location.href="../"+(location.protocol==="file:"?"index.html":""); }; }
-/* 現地で使う。保存するのは画面の選択だけ。GPSは「現在地」を押したときに開始する。 */
+/* 現地で使う。保存するのは画面の選択だけ。GPSは「現在地」を押したときに開始し、オンのまま読みなおしたときだけ続ける（v888）。 */
 // 施設とGPSで共用する緯度・経度 ⇔ 地図のpx（ズーム15、1px＝約3.9m）
 const Z15=256*2**15, X0=7329196, Y0=3311328, R2D=180/Math.PI;
 const ll2px=(lat,lon)=>{ const s=Math.sin(lat/R2D); return [(lon+180)/360*Z15-X0,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*Z15-Y0]; };
@@ -5584,7 +5623,8 @@ renderHome();
 { const m=(location.hash||"").match(/^#map\/(.+)$/); if(m){ let id=m[1]; try{ id=decodeURIComponent(id); }catch(e){} showTab("map"); if(findItem(id)) select(id,false); } } // 直リンク
 
 /* ---------- v726：いまここ（GPS）。3Dマップに 青い 点・いる コース・近い リフト乗り場。コースを 上から 下まで すべると、コース制覇の スタンプを 自動で ----------
-   位置は 保存しない。利用者が共有を選んだときだけ、その測位結果を渡す。画面が ついて いる 間だけ 動く */
+   位置は、利用者が「滑走を記録」を 押して いる 間だけ この 端末に 残す（v888）。共有は、選んだときだけ その測位結果を渡す。画面が ついて いる 間だけ 動く
+   v888：カードの ✕ は カードを しまうだけ。現在地が オンの 間は 青い 点を 出したまま に する（やめる ときは「現在地オフ」） */
 { const btn=$("#gpsBtn"), card=$("#gpsCard"), mapEl=$(".stage-map .map");
   if(btn&&card&&mapEl){
   const MPP=GEO3D.mpp;
@@ -5641,31 +5681,141 @@ renderHome();
     const near=!errMsg&&fix?.w.in&&!fix.w.ride&&window.tohachiPlaces?.nearest(fix.q);
     $("#vNearby").hidden=!near;
     $("#vNearby").textContent=near?`${near.name}まで直線${mR(near.d)}`:"";
-    $("#gpsExtras").hidden=!errMsg&&!fix; $("#vShare").hidden=!!errMsg||!fix?.w.in;
+    $("#gpsExtras").hidden=!errMsg&&!fix; $("#gpsRec").hidden=!!errMsg; $("#vShare").hidden=!!errMsg||!fix?.w.in;
     setH($("#gpsWhere"),wH); setH($("#gpsLift"),sub); const a=$("#gpsAcc"); a.textContent=accT; a.classList.toggle("weak",weak); L2.classList.toggle("err",!!errMsg);
     const ab=$("#gpsAuto"); ab.hidden=!!errMsg; ab.setAttribute("aria-pressed",String(auto));
     let lab=auto?"🏁 自動 ON":"🏁 自動 OFF"; const cur=fix&&fix.w&&fix.w.course, R=auto&&cur&&runs[cur.c.id];
     if(R&&R.bins.size>=2&&!fix.w.ride) lab=`🏁 記録中 ${Math.min(99,Math.round(R.bins.size/NEED*100))}%`; if(ab.dataset.state!==lab){trailIcons.write(ab,lab);ab.dataset.state=lab;} }
   function place(q,acc,focus){ const go=T=>{ T.here(q[0],q[1],acc); if(focus&&curTab==="map"){ const b=fix.w.course, id=b?b.c.id:null, f=id&&findItem(id); setArea(f&&f.map==="sv"?"sv":"tohachi"); T.hereFocus(id); } };
     if(T3D) go(T3D); else if(curTab==="map") load3D().then(go).catch(()=>{}); }
-  function onPos(p){ const c=p.coords; if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)) return; errMsg=null;
-    fix={lat:c.latitude,lon:c.longitude,acc:Math.max(0,c.accuracy||0),t:p.timestamp||Date.now()}; btn.classList.remove("wait");
+  function onPos(p){ const c=p.coords, now=Date.now(); if(!c||!isFinite(c.latitude)||!isFinite(c.longitude)) return; errMsg=null;
+    fix={lat:c.latitude,lon:c.longitude,acc:Math.max(0,c.accuracy||0),t:Math.abs(now-p.timestamp)<864e5?p.timestamp:now,v:Number.isFinite(c.speed)?c.speed:-1}; btn.classList.remove("wait");
     const q=ll2px(fix.lat,fix.lon), all=inMap(q)?COURSES3D.map(c=>({c,r:onLine(GEO3D.courses[c.id]||[],q)})).filter(o=>o.r.L>0):[]; fix.q=q; fix.w=where(q,all);
     if(fix.w.in){ if(auto&&fix.acc<=40&&!fix.w.ride) track(all,fix.t); place(q,fix.acc,first); }
     else { if(T3D) T3D.hereOff(); if(first) toast(`📍 スキー場の 外です（ふもとまで ${mR(fix.w.km*1000)}）`); }
+    TRK.push(fix); if(fix.t-onAt>60000){ onAt=fix.t; store.set("gpsOn",onAt); }
     first=false; draw(); }
   function onErr(e){ const c=e&&e.code;
-    if(c===1){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(x){} } watch=null; btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false");
+    if(c===1){ TRK.finish(true); store.set("gpsOn",0); if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(x){} } watch=null; btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false");
       errMsg=inPreview?["📍 位置情報が 使えません","この 画面（枠の 中）では 使えない ことが あります。公開ページや ホーム画面の アプリで 開いて ください",SITE_URL+"#map"]:["📍 位置情報が 使えません","ブラウザの 設定で、この サイトの 位置情報を「許可」に して ください"]; draw(); return; }
     if(!fix){ errMsg=null; draw(); setH($("#gpsWhere"),`<span class="gps-w">📍 いる 所が まだ わかりません</span>`); } }
-  function start(){ errMsg=null;
-    if(!("geolocation" in navigator)||!window.isSecureContext){ errMsg=["📍 位置情報が 使えません","この ブラウザ（または http の ページ）では 位置情報が 使えません"]; card.hidden=false; mapEl.classList.add("gpson"); draw(); return; }
-    first=true; fix=null; card.hidden=false; mapEl.classList.add("gpson"); btn.classList.add("on","wait"); btn.setAttribute("aria-pressed","true"); draw();
+  let onAt=0;
+  function showCard(on){ card.hidden=!on; mapEl.classList.toggle("gpson",on); }
+  function start(quiet){ errMsg=null; onAt=0;
+    if(!("geolocation" in navigator)||!window.isSecureContext){ errMsg=["📍 位置情報が 使えません","この ブラウザ（または http の ページ）では 位置情報が 使えません"]; showCard(true); draw(); return; }
+    first=!quiet; fix=null; if(!quiet) showCard(true); btn.classList.add("on","wait"); btn.setAttribute("aria-pressed","true"); draw();
+    look4(); }
+  function look4(){ if(watch!=null) try{ navigator.geolocation.clearWatch(watch); }catch(e){} watch=null;
     try{ watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000}); }catch(e){ onErr({code:2}); } }
-  function stop(){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(e){} } watch=null; fix=null; errMsg=null; liftRide=null; for(const k in runs) delete runs[k];
-    card.hidden=true; mapEl.classList.remove("gpson"); btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false"); if(T3D) T3D.hereOff(); }
-  btn.onclick=()=>{ if(watch==null){ start(); return; }
-    if(fix&&Date.now()-fix.t>=120000){ stop(); start(); return; }
+  function stop(){ if(watch!=null){ try{ navigator.geolocation.clearWatch(watch); }catch(e){} } watch=null; store.set("gpsOn",0); fix=null; errMsg=null; liftRide=null; for(const k in runs) delete runs[k];
+    showCard(false); btn.classList.remove("on","wait"); btn.setAttribute("aria-pressed","false"); if(T3D) T3D.hereOff(); }
+
+  // ---------- v888：滑った ルートの 記録と 履歴 ----------
+  //  「滑走を記録」を 押して いる 間だけ、スキー場の 中の 位置を この 端末の 中（ブラウザの IndexedDB）に 残す。外へは 送らない。画面が 消えて いる 間は ブラウザが 位置を 受けとれないので、記録中は 画面を つけて おく（wakeLock）。
+  //  a＝[x×20, y×20, はじめからの 0.1秒, 速さ×10（わからない ときは −1）] の くりかえし（地図の px）
+  const TRK=(()=>{ const K=20, KEEP=3*3600e3, box=$("#map3d"), body=$("#vBody"), night=$("#trkNight"), mem=new Map();
+    let rec=null, pend=null, lock=null, view=null, bad=0, dirty=false, tm=0, askDel=0;
+    const DB=(()=>{ let p=null; const open=()=>p||(p=new Promise((ok,no)=>{ const q=indexedDB.open("tohachi-track",1);
+        q.onupgradeneeded=()=>{ for(const s of ["meta","data"]) q.result.createObjectStore(s,{keyPath:"id"}); }; q.onsuccess=()=>ok(q.result); q.onerror=q.onblocked=()=>no(q.error); }).catch(e=>{ p=null; throw e; }));
+      const tx=(mode,fn)=>open().then(d=>new Promise((ok,no)=>{ const t=d.transaction(["meta","data"],mode), r=fn(t.objectStore("meta"),t.objectStore("data")); t.oncomplete=()=>ok(r&&r.result); t.onerror=t.onabort=()=>no(t.error); }));
+      // 保存が 使えない 端末（プライベート など）では、開いて いる 間だけ 覚える
+      return { put:(m,a)=>tx("readwrite",(s,d)=>{ s.put(m); d.put({id:m.id,a:Int32Array.from(a)}); }).catch(()=>{ mem.set(m.id,{m,a:Int32Array.from(a)}); }),
+        list:()=>tx("readonly",s=>s.getAll()).catch(()=>[]).then(l=>l.concat([...mem.values()].map(v=>v.m)).sort((x,y)=>y.id-x.id)),
+        data:id=>mem.has(id)?Promise.resolve(mem.get(id).a):tx("readonly",(s,d)=>d.get(id)).then(v=>v?v.a:null,()=>null),
+        del:id=>{ mem.delete(id); return tx("readwrite",(s,d)=>{ s.delete(id); d.delete(id); }).catch(()=>{}); } }; })();
+    // 記録を 読みとく：リフトに 乗った 所と 滑った 所に 分けて、1本ずつの きょり・高低差・いちばん 速い 所・コースを 出す
+    function look(a){ const n=Math.floor(a.length/4), X=i=>a[i*4]/K, Y=i=>a[i*4+1]/K, T=i=>a[i*4+2]/10, H=(i,j)=>Math.hypot(X(j)-X(i),Y(j)-Y(i))*MPP, by=new Uint8Array(n), lifts=[], segs=[], runs=[];
+      LIFTS3D.forEach((L,k)=>{ const ab=GEO3D.lifts[L.id]; if(!ab) return; let c=null;
+        // 乗り場から 上へ、線に そって 長く 進んだら 乗った ことに する（歩く・滑る 速さは のぞく）
+        const end=()=>{ if(c&&c.hi-c.lo>=Math.min(150,c.L*.4)&&(c.hi-c.lo)/Math.max(1,T(c.i1)-T(c.i0))<8){ by.fill(k+1,c.i0+1,c.i1+1); lifts.push({id:L.id,i0:c.i0,i1:c.i1}); } c=null; };
+        for(let i=0;i<n;i++){ const r=onLine(ab,[X(i),Y(i)]); if(r.d>25){ if(c&&++c.miss>2) end(); continue; }
+          if(c&&r.s<c.hi-25) end(); if(!c){ c={i0:i,i1:i,lo:r.s,hi:r.s,L:r.L,miss:0}; continue; } c.miss=0;
+          if(c.hi-c.lo<20&&r.s<=c.lo+8){ c.i0=i; c.i1=i; c.lo=Math.min(c.lo,r.s); c.hi=Math.max(c.hi,r.s); } else if(r.s>c.hi){ c.hi=r.s; c.i1=i; } } end(); });
+      lifts.sort((x,y)=>x.i0-y.i0);
+      const jump=i=>{ const d=H(i-1,i), t=T(i)-T(i-1); return t>90&&d>150||d>45*Math.max(1,t); }, line=(s,e)=>{ const p=[]; for(let i=s;i<=e;i++) p.push([X(i),Y(i)]); return p; };
+      const spd=(i,s)=>{ const v=j=>a[j*4+3]; if(v(i)>=0&&v(i-1)>=0&&i+1<n&&v(i+1)>=0) return [v(i-1),v(i),v(i+1)].sort((x,y)=>x-y)[1]/10; let j=i; while(j>s&&T(i)-T(j)<4) j--; const t=T(i)-T(j); return t>=3&&t<20?H(j,i)/t:0; };
+      for(let i=1;i<n;){ const s=i-1, k=by[i]; if(!k&&jump(i)){ i++; continue; }
+        while(i<n&&by[i]===k&&(k||!jump(i))) i++; let e=i-1; if(k){ segs.push({k:"lift",p:line(s,e)}); continue; }
+        // 前と うしろの 歩き・待ち時間は 入れない（時速 9km より 速い 所から、さいごに 速かった 所まで）
+        let b=s, z=e; while(b<z&&spd(b+1,s)<2.5) b++; while(z>b&&spd(z,s)<2.5) z--; if(b>s) segs.push({k:"move",p:line(s,b)}); if(z<e) segs.push({k:"move",p:line(z,e)}); if(z<=b) continue;
+        e=z; let dist=0, drop=0, hi=-1e9, top=0, sec=0, far=25, z0=elevAt([X(b),Y(b)]); let near=[]; const ids=[], all=z0!=null;
+        for(let j=b;j<=e;j++){ const z=all?elevAt([X(j),Y(j)]):0; hi=Math.max(hi,z); drop=Math.max(drop,hi-z); if(j===b) continue;
+          const d=H(j-1,j), t=T(j)-T(j-1); dist+=Math.hypot(d,z-z0); z0=z; if(d/Math.max(.1,t)>.5) sec+=t; top=Math.max(top,Math.min(40,spd(j,s))); far+=d;
+          if(far>=25){ const q=[X(j),Y(j)], c=COURSES3D.filter(c=>{ const P=GEO3D.courses[c.id]; return P&&P.length>1&&onLine(P,q).d<=35; }).map(c=>c.id); if(c.length) near.push({j,far,c}); far=0; } }
+        if(dist<120||all&&drop<20){ segs.push({k:"move",p:line(b,e)}); continue; }
+        // コース：いちばん 長く そって いた コースから 順に（重なる 所は 先の コースの もの）。のこりが 短ければ おわり
+        for(let k=0;k<3;k++){ const w={}; for(const v of near) for(const c of v.c) w[c]=(w[c]||0)+v.far; const m=Object.entries(w).sort((x,y)=>y[1]-x[1])[0]; if(!m||k&&m[1]<Math.max(150,dist*.15)) break; ids.push([near.find(v=>v.c.includes(m[0])).j,m[0]]); near=near.filter(v=>!v.c.includes(m[0])); }
+        segs.push({k:"run",i:runs.length,p:line(b,e)});
+        runs.push({dist:Math.round(dist),drop:all?Math.round(drop):null,top:Math.round(top*3.6),sec:Math.round(sec),at:Math.round(T(b)),ids:ids.sort((x,y)=>x[0]-y[0]).map(x=>x[1])}); }
+      const add=f=>runs.reduce((s,r)=>s+f(r),0), cnt={}; lifts.forEach(l=>{ cnt[l.id]=(cnt[l.id]||0)+1; });
+      return {segs,sum:{v:1,runs,lifts:cnt,dist:add(r=>r.dist),drop:runs.some(r=>r.drop==null)?null:add(r=>r.drop),sec:add(r=>r.sec),top:Math.max(0,...runs.map(r=>r.top))}}; }
+    const meta=(r,open)=>({id:r.id,t1:r.t1,open,n:r.a.length/4,sum:r.sum||look(r.a).sum});
+    // 画面を つけた まま に する（対応して いない 端末では なにも しない）
+    async function awake(on){ try{ if(on){ if(!lock&&navigator.wakeLock&&!document.hidden){ const l=await navigator.wakeLock.request("screen"); lock=l; l.addEventListener("release",()=>{ if(lock===l) lock=null; }); if(!rec) awake(false); } } else if(lock){ const l=lock; lock=null; await l.release(); } }catch(e){} }
+    function save(){ if(!rec||!dirty) return; dirty=false; rec.sum=look(rec.a).sum; DB.put(meta(rec,true),rec.a); ui(); }
+    function push(f){ if(!rec||!f.w.in||f.acc>45) return; const a=rec.a, n=a.length, x=Math.round(f.q[0]*K), y=Math.round(f.q[1]*K), t=Math.round((f.t-rec.id)/100);
+      if(n){ const d=Math.hypot(x-a[n-4],y-a[n-3])/K*MPP, dt=(t-a[n-2])/10; if(dt<=0||d<Math.max(4,f.acc*.35)) return; if(d>45*Math.max(1,dt)&&++bad<4) return; if(dt<90) rec.m+=d; } // 少しの ゆれは 入れない。とんだ 位置は 4回 つづいたら 本当の 移動
+      bad=0; a.push(x,y,Math.max(0,t),f.v>=0?Math.round(f.v*10):-1); rec.t1=f.t; dirty=true; if(Date.now()-tm>30000){ tm=Date.now(); save(); } }
+    function begin(quiet){ const old=pend&&Date.now()-pend.t1<KEEP?pend:null; pend=null; if(!old&&quiet) return;
+      rec=old||{id:Date.now(),t1:Date.now(),a:[],m:0}; bad=0; tm=Date.now(); store.set("trkOn",rec.id); awake(true); ui(); if(!quiet) toast(old?"● 記録の つづきを 始めました":"● 記録を 始めました（画面は つけた まま に します）"); }
+    function start2(){ if(rec) return; if(watch==null) start(); if(watch!=null) begin(); }
+    async function finish(quiet){ const r=rec; if(!r) return; rec=null; dirty=false; store.set("trkOn",0); awake(false); if(night.open) night.close(); ui();
+      if(r.a.length<20||r.m<60){ await DB.del(r.id); if(!quiet) toast("スキー場の 中で 動いた 記録が なかったので、残しませんでした"); return; }
+      r.sum=look(r.a).sum; await DB.put(meta(r,false),r.a); if(!quiet) detail(r.id); }
+    // とじた あと・読みなおした あと：3時間 以内なら つづきから。古い ものは そこまでで 終わりに する
+    async function wake(){ const id=store.get("trkOn",0); if(!id) return; const a=await DB.data(id), m=(await DB.list()).find(x=>x.id===id); if(!a||!m){ store.set("trkOn",0); return; }
+      const r={id,t1:m.t1,a:Array.from(a),m:m.sum?Math.max(61,m.sum.dist):61}; if(Date.now()-m.t1<KEEP) pend=r; else { rec=r; await finish(true); } }
+    const two=v=>String(v).padStart(2,"0"), hm=t=>{ const d=new Date(t); return d.getHours()+":"+two(d.getMinutes()); }, km=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(1)+"km";
+    const day=t=>{ const d=new Date(t), y=d.getFullYear(); return (y===new Date().getFullYear()?"":y+"年")+`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`; }, span=s=>s<3600?Math.max(1,Math.round(s/60))+"分":Math.floor(s/3600)+"時間"+Math.round(s%3600/60)+"分";
+    const names=r=>r.ids.map(id=>{ const c=COURSES3D.find(c=>c.id===id); return c&&(c.short||c.name); }).filter(Boolean).join("→")||"コースの外";
+    const ico=id=>`<svg class="trail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#th-${id}"/></svg>`, btn2=(key,t,ic,cl="")=>`<button type="button" class="${cl}" data-trk="${key}">${ic?ico(ic):""}${t}</button>`;
+    const nums=l=>`<div class="trk-nums">${l.map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join("")}</div>`;
+    function ui(){ const on=!!rec, L=$("#trkLine"), go=$("#trkGo"); btn.classList.toggle("rec",on); btn.querySelector(".tx").textContent=on?"記録中":"現在地"; go.classList.toggle("on",on); go.querySelector("span").textContent=on?"記録を終える":"滑走を記録";
+      $("#trkDark").hidden=!on; $("#trkList").hidden=on; L.hidden=!on; if(!on) return;
+      const s=rec.sum, t=rec.a.length?`${span((Date.now()-rec.id)/1000)}　${s&&s.runs.length?s.runs.length+"本　"+km(s.dist):"動いた距離 "+km(rec.m)}`:"スキー場の中で動くと記録します"; L.querySelector("span").textContent="記録中　"+t;
+      if(night.open){ $("#tnT").textContent=hm(Date.now()); $("#tnD").textContent=t; } }
+    setInterval(()=>{ if(rec&&!document.hidden) ui(); },10000);
+    const live=()=>({id:"live",t1:rec.t1,a:rec.a,at:rec.id});
+    async function list(){ trkOff(); if(pend&&!rec){ rec=pend; pend=null; await finish(true); } const l=(await DB.list()).filter(m=>m.sum&&!m.open), all=f=>l.reduce((s,m)=>s+f(m.sum),0);
+      VISIT.open("滑った記録",(l.length?nums([[new Set(l.map(m=>day(m.id))).size,"日"],[all(s=>s.runs.length),"本"],[km(all(s=>s.dist)),"すべった距離"]]):"")+
+        VISIT.actions(rec?btn2("o:live",`<span><b>記録中</b><small>${hm(rec.id)}から</small></span>`,"route","v-row"):btn2("start","滑走の記録を始める","route","v-primary v-wide"))+
+        l.map(m=>btn2("o:"+m.id,`<span><b>${day(m.id)}</b><small>${hm(m.id)}–${hm(m.t1)}・${m.sum.runs.length}本・${km(m.sum.dist)}${m.sum.top?"・最高"+m.sum.top+"km/h":""}</small></span>`,"flag","v-row")).join("")+
+        VISIT.note("記録はこの端末だけに保存します。画面が消えている間は記録できません。")); }
+    async function get(id){ if(id==="live") return rec?live():null; id=+id; const m=(await DB.list()).find(x=>x.id===id); if(!m) return null; return {...m,at:id,a:null}; }
+    async function detail(id){ trkOff(); const r=await get(id); if(!r) return list(); let s=r.sum;
+      if(!s||s.drop==null&&T3D){ const a=r.a||await DB.data(r.id); if(!a) return list(); s=look(a).sum; if(r.id!=="live") DB.put({id:r.id,t1:r.t1,open:false,n:a.length/4,sum:s},a); } // 高さは 3Dの 地形から。まだ 読んで いなかった ときは ここで
+      const lf=Object.entries(s.lifts).map(([k,c])=>{ const L=LIFTS3D.find(x=>x.id===k); return L&&`${liftNm(L)} ${c}回`; }).filter(Boolean).join("・");
+      VISIT.open(day(r.at),`<p class="trk-when">${hm(r.at)}–${hm(r.t1)}</p>`+nums([[s.runs.length,"本"],[km(s.dist),"距離"],...(s.drop==null?[]:[[s.drop+"m","高低差"]]),[s.top+"<i>km/h</i>","最高速度"]])+
+        VISIT.actions(btn2("m:"+r.id+":-1","3Dマップでルートを見る","map","v-primary v-wide"))+
+        s.runs.map((q,i)=>btn2(`m:${r.id}:${i}`,`<i class="trk-no">${i+1}</i><span><b>${esc(names(q))}</b><small>${hm(r.at+q.at*1000)}・${km(q.dist)}${q.drop==null?"":"・高低差"+q.drop+"m"}・最高${q.top}km/h</small></span>`,"","v-row")).join("")+
+        (lf?VISIT.note(esc(lf)):"")+VISIT.actions(btn2("list","一覧に戻る","")+(r.id==="live"?"":btn2("d:"+r.id,"この記録を消す","trash")))); askDel=0; }
+    function trkOff(){ if(!view) return; view=null; bar.hidden=true; mapEl.classList.remove("trk-on"); actsInset(); T3D?.trackOff(); }
+    const bar=document.createElement("div"); bar.className="pl-bar trk-bar"; bar.id="trkBar"; bar.hidden=true; box.append(bar);
+    function pick(i){ const V=view; if(!V) return; const n=V.sum.runs.length; V.i=i<-1?n-1:i>=n?-1:i; const q=V.sum.runs[V.i];
+      bar.innerHTML=btn2("s:-1",'<span aria-label="前の1本">‹</span>',"")+btn2("o:"+V.id,`<b>${q?`${V.i+1}/${n}`:"全部"}</b>　${q?esc(names(q))+"　"+km(q.dist):`${n}本　${km(V.sum.dist)}`}`,"","trk-lab")+btn2("s:1",'<span aria-label="次の1本">›</span>',"")+btn2("off",'<svg class="trail-icon" viewBox="0 0 24 24" aria-label="ルートを閉じる"><use href="#th-close"/></svg>',"");
+      T3D.trackPick(V.i,!!q&&q.ids.some(id=>findItem(id)?.map==="sv")); }
+    async function show(id,i){ const r=await get(id), a=r&&(r.a||await DB.data(r.id)); if(!a) return; $("#vDialog").close();
+      revealMap(async()=>{ try{ const T=await load3D(); await new Promise(requestAnimationFrame); if(curTab!=="map") return; closeCard(true); window.tohachiPlaces?.stop(); showCard(false); window.scrollTo({top:0,behavior:"instant"}); const V=look(a);
+        if(!V.segs.length||!T.trackShow(V.segs,trkOff)){ toast(V.segs.length?"滑走や編集を終えてから お試しください":"まだ ルートが ありません"); return; }
+        view={id,sum:V.sum,i:-1}; bar.hidden=false; mapEl.classList.add("trk-on"); actsInset(); pick(i); }catch(e){ console.error("滑った ルート",e); toast("3Dマップを開けません。通信状況をご確認ください"); } }); }
+    function act(e){ const b=e.target.closest("[data-trk]"); if(!b) return; e.stopPropagation(); const [k,id,i]=b.dataset.trk.split(":");
+      if(k==="list") list(); else if(k==="o") detail(id); else if(k==="m") show(id,+i); else if(k==="off") trkOff(); else if(k==="s") pick(view.i+ +id);
+      else if(k==="start"){ $("#vDialog").close(); revealMap(()=>{ showCard(true); start2(); }); }
+      else if(k==="d"){ if(askDel!==id){ askDel=id; b.textContent="本当に消す"; b.classList.add("danger"); } else DB.del(+id).then(list); } }
+    body.addEventListener("click",act); bar.addEventListener("click",act);
+    document.addEventListener("click",e=>{ if(view&&e.target.closest("#gpsBtn,#xpBtn,#areaSw,#tabbar,#frBtn,#mapRun,#rpBtn3d,[data-visit]")) trkOff(); },true);
+    $("#trkGo").onclick=()=>rec?finish():start2(); $("#trkList").onclick=$("#mmTrack").onclick=$("#stTrack").onclick=()=>list();
+    // ポケット用の 暗い 画面：ほかの 所に さわっても 反応しない。下の ボタンを 長く 押すと もどる
+    let hold=0; const tx=$("#tnX"), up=()=>{ clearTimeout(hold); tx.classList.remove("on"); };
+    $("#trkDark").onclick=()=>{ (document.fullscreenElement||document.body).append(night); night.showModal(); ui(); };
+    night.addEventListener("cancel",e=>e.preventDefault()); tx.addEventListener("contextmenu",e=>e.preventDefault());
+    tx.addEventListener("pointerdown",()=>{ tx.classList.add("on"); hold=setTimeout(()=>{ up(); night.close(); },900); }); for(const k of ["pointerup","pointercancel","pointerleave"]) tx.addEventListener(k,up);
+    tx.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") night.close(); });
+    document.addEventListener("visibilitychange",()=>{ if(!rec) return; if(document.hidden) save(); else awake(true); }); addEventListener("pagehide",save);
+    return {push,ui,wake,finish,begin,list,look,off:trkOff,get on(){ return !!rec; },st:()=>({rec:rec&&{n:rec.a.length/4,m:Math.round(rec.m)},pend:!!pend,view:view&&{id:view.id,i:view.i},lock:!!lock}),add:(id,a,t1)=>{ const r={id,t1,a,m:999}; r.sum=look(a).sum; return DB.put(meta(r,false),a); }}; })();
+  btn.onclick=()=>{ if(watch==null){ start(); if(watch!=null&&TRK.st().pend) TRK.begin(); return; }
+    showCard(true);
+    if(fix&&Date.now()-fix.t>=120000){ first=true; fix=null; btn.classList.add("wait"); draw(); look4(); return; } // 古い 位置の ときは 測りなおす（記録は つづける）
     if(!fix){ toast("📍 いる 所を さがして います…"); return; }
     if(!fix.w.in){ toast(`📍 スキー場の 外です（ふもとまで ${mR(fix.w.km*1000)}）`); return; }
     place(fix.q,fix.acc,true); };
@@ -5702,11 +5852,17 @@ renderHome();
       catch(e){ const ta=document.createElement("textarea"); ta.readOnly=true; ta.value=s; ta.rows=6; ta.className="v-clip"; ta.setAttribute("aria-label","共有用の位置情報");
         msg.replaceChildren("長押ししてコピーしてください。",ta); ta.select(); }};
   };
-  $("#gpsX").onclick=()=>{ stop(); btn.focus({preventScroll:true}); };
+  $("#gpsX").onclick=()=>{ if(errMsg) stop(); else showCard(false); btn.focus({preventScroll:true}); };
+  $("#gpsOff").onclick=()=>{ TRK.finish(); stop(); btn.focus({preventScroll:true}); };
+  // 画面に もどった とき、位置が 止まって いたら 測りなおす。地図を 開いた とき、点を 出しなおす
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&watch!=null&&(!fix||Date.now()-fix.t>15000)) look4(); });
+  new MutationObserver(()=>{ if(curTab==="map"&&fix?.w.in) place(fix.q,fix.acc,false); }).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
+  // 現在地を オンに した まま 読みなおした ときは、許可が ある 端末なら そのまま つづける（カードは 出さない）
+  TRK.wake().catch(()=>{}).then(async()=>{ if(watch!=null||Date.now()-store.get("gpsOn",0)>3*3600e3||!window.isSecureContext||!navigator.permissions) return; const p=await navigator.permissions.query({name:"geolocation"}).catch(()=>null); if(p?.state==="granted"&&watch==null){ start(true); TRK.begin(true); } });
   $("#gpsAuto").onclick=()=>{ auto=!auto; store.set("gpsAuto",auto); if(!auto) for(const k in runs) delete runs[k]; draw();
     toast(auto?"🏁 コースを 上から 下まで すべると、スタンプを 自動で 押します":"🏁 自動記録を 止めました（スタンプは 手で 押せます）"); };
   card.addEventListener("click",e=>{ const b=e.target.closest("button.gps-w[data-id]"); if(b) select(b.dataset.id,false); });
-  if(/[?&]dbg3d/.test(location.search)) window.__gps={pos:(lat,lon,acc,t)=>onPos({coords:{latitude:lat,longitude:lon,accuracy:acc==null?8:acc},timestamp:t||Date.now()}),px2ll,ll2px,onLine,
+  if(/[?&]dbg3d/.test(location.search)) window.__gps={pos:(lat,lon,acc,t,v)=>onPos({coords:{latitude:lat,longitude:lon,accuracy:acc==null?8:acc,speed:v},timestamp:t||Date.now()}),px2ll,ll2px,onLine,trk:TRK,G:GEO3D,
     st:()=>({watch:watch!=null,fix:fix&&{lat:fix.lat,lon:fix.lon,acc:fix.acc,q:fix.q,in:fix.w.in,course:fix.w.course&&[fix.w.course.c.id,Math.round(fix.w.course.r.d)],ride:fix.w.ride&&fix.w.ride.L.id,st:fix.w.st&&[fix.w.st.L.id,Math.round(fix.w.st.d)]},auto,err:errMsg,runs:Object.fromEntries(Object.entries(runs).map(([k,v])=>[k,[...v.bins].sort((a,b)=>a-b)]))})};
   } }
 

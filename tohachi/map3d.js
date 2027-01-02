@@ -3672,7 +3672,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     // 44〜（v879。利用者の ストリートビューの 写真 4枚と 航空写真から。まるこや駐車場と まわり）：駐車場の 赤い 屋根の 小屋、白い 車庫、シャッターの 小屋、プレハブ、アーチの まどの 白い 建物、
     //  こい 赤の 急な 屋根、屋根つき 駐車場の うらの 物置、裏の 家 2つ、南の 駐車場の 物置の 列と 小屋
     [772.5,355.55,7.4,3.7,0.06,"#9c4638"],[775.4,351.25,4.6,4.4,0.12,"#d8dadb"],
-    [788.85,354.35,5.8,4.6,0.03,"#4f86a8"],[789.85,354.75,2.9,2.6,0.05,"#8a6a58"],[791.15,354.25,7.6,8,-0.05,"#a9a59b"],
+    [788.85,354.35,5.8,4.6,0.03,"#4f86a8"],[789.85,354.75,2.9,2.6,0.05,"#8a6a58"],[791.15,354.25,7.6,8,-0.05,"#a9a59b"], // 48：4号側の 公衆トイレ・無料更衣室（利用者が 知らせた。v888）
     [785.5,354.5,6.6,6,2.0,"#6b3038"],[780.75,359.35,4,2.6,0.355,"#6f93ab"],
     [784.55,350.75,11,6.4,0.02,"#a65c3c"],[787.2,350.6,9,6.6,0.12,"#9aa1a8"],
     [794.15,361.1,25,5.2,-0.03,"#8b9096"],[792.75,352.95,6.6,4.4,2.17,"#8b8f92"],[800.3,355.2,4.4,3,-0.1,"#9a5040"]];
@@ -3691,7 +3691,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
   //  ふもとの 宿と 店（2026年12月の 写真 2つめ）：kyukei＝無料休憩所、redhut＝赤い 屋根の 小屋、snowland＝スノーランド、sansou3＝ロッヂ…山荘、
   //  seiwa＝清和荘、hachi＝ロッヂ鉢、royal＝ロイヤルハイツ、chisato＝ちさと山荘
   //  まるこや駐車場と まわり（v879）：carport＝屋根つき 駐車場、lothut＝赤い 屋根の 小屋、boxgarage＝白い 車庫、rentshop＝レンタルちさと、shutter＝シャッターの 小屋、prefab＝プレハブ、
-  //  archwin＝アーチの まどの 白い 建物、steepred＝こい 赤の 急な 屋根、shed＝物置、shedrow＝物置の 列
+  //  archwin＝アーチの まどの 白い 建物（4号側の トイレ）、ticket＝リフト券売り場、steepred＝こい 赤の 急な 屋根、shed＝物置、shedrow＝物置の 列
   const BLD_STY=[{x:BLDS[40][0],y:BLDS[40][1],r:1.1,s:"wc"},{x:719.4,y:347.9,r:2.2,s:"chalet"},{x:630.98,y:229.8,r:3,s:"lodge"},{x:735.8,y:377.5,r:1.6,s:"office"},{x:732.62,y:375.73,r:1.3,s:"patrol"},{x:736.44,y:363.6,r:2,s:"tudor"},
     {x:BLDS[3][0],y:BLDS[3][1],r:2,s:"arc"},{x:BLDS[41][0],y:BLDS[41][1],r:1.7,s:"mama"},
     {x:694.0,y:355.0,r:2.5,s:"hchalet"},{x:704.15,y:330.88,r:2.5,s:"sansou"},{x:626.85,y:234.55,r:1.2,s:"tower"},
@@ -3701,7 +3701,7 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
     {x:739.5,y:377.6,r:1.2,s:"kyukei"},{x:756.0,y:382.0,r:1.2,s:"redhut"},{x:746.69,y:382.13,r:2.5,s:"snowland"},{x:759.18,y:385.57,r:2.5,s:"sansou3"},
     {x:787.35,y:355.15,r:.9,s:"rentshop"},{x:780.15,y:357.45,r:2,s:"carport"},{x:772.5,y:355.55,r:1.6,s:"lothut"},{x:775.4,y:351.25,r:1,s:"boxgarage"},
     {x:788.85,y:354.35,r:.6,s:"shutter"},{x:789.85,y:354.75,r:.5,s:"prefab"},{x:791.15,y:354.25,r:.8,s:"archwin"},{x:785.5,y:354.5,r:.8,s:"steepred"},{x:780.75,y:359.35,r:.9,s:"shed"},
-    {x:794.15,y:361.1,r:2,s:"shedrow"},{x:792.75,y:352.95,r:.8,s:"shed"},{x:800.3,y:355.2,r:1.2,s:"shed"},
+    {x:794.15,y:361.1,r:2,s:"shedrow"},{x:792.75,y:352.95,r:.8,s:"ticket"},{x:800.3,y:355.2,r:1.2,s:"shed"},
     {x:755.11,y:391.2,r:2.5,s:"seiwa"},{x:739.25,y:388.8,r:2.5,s:"hachi"},{x:722.49,y:380.13,r:2.5,s:"royal"},{x:729.13,y:381.17,r:2.5,s:"chisato"}];
   const bldStyle=(x,y)=>{ let s=null, bd=1e9; for(const q of BLD_STY){ const d=Math.hypot(x-q.x,y-q.y); if(d<q.r&&d<bd){ bd=d; s=q.s; } } return s; };
   // 形を 作る 道具（その 建物の むき・大きさで）。高さは 世界の 高さ（g＝足もとの いちばん 高い 地面）
@@ -4370,7 +4370,11 @@ void main(){ vec3 d=normalize(vD); float h=d.y, q=max(h+.015,0.);
       for(let i=0;i<4;i++){ const c=X(.44+i*.115); arch(.62,1.62,([a,b])=>[c+a,C+.45+b,z1+.03],0x23282d); arch(.46,1.46,([a,b])=>[c+a,C+.53+b,z1+.05],0x55636e); } for(const [v,h] of [[.3,1.5],[.42,1.1],[.54,1.5]]){ arch(.5,h,([a,b])=>[x0-.03,C+.5+b,Z(v)+a],0x23282d); arch(.36,h-.14,([a,b])=>[x0-.05,C+.57+b,Z(v)+a],0x55636e); }
       const o=.75; slab(x0-.9,x1+.6,zr-.05,yr+.12,z1+o,eS-o*tS+.12,.22,rf); slab(x0-.9,x1+.6,zr+.05,yr+.12,z0-o,eN-o*tN+.12,.22,rf); slab(x0-.75,x1+.45,zr+.1,yr+.24,zr+(z1-zr)*.55,yr-(z1-zr)*.55*tS+.3,.12,SNOW); slab(x0-.75,x1+.45,zr-.1,yr+.24,zr-(zr-z0)*.8,yr-(zr-z0)*.8*tN+.3,.12,SNOW);
       for(const [za,ya] of [[z1+o,eS-o*tS],[z0-o,eN-o*tN]]) bar([x0-.92,ya,za],[x0-.92,yr,zr],.2,dk); bar([x0-.9,eS-o*tS,z1+o],[x1+.6,eS-o*tS,z1+o],.2,dk); // のきの こげ茶
-      box(x0+.1,x0+.7,y0+.75,y0+1.7,z1,z1+.28,0xc8402f); slab(x1,x1+1.9,Z(.35),W2-.2,Z(.85),W2-.7,.16,rf); for(const v of [.38,.82]) box(x1+1.6,x1+1.75,gy(x1+1.7,Z(v))-.2,W2-.55,Z(v)-.08,Z(v)+.08,wh); }, // 赤い 箱・東の 小さな 屋根
+      box(x0+.1,x0+.7,y0+.75,y0+1.7,z1,z1+.28,0xc8402f); slab(x1,x1+1.9,Z(.35),W2-.2,Z(.85),W2-.7,.16,rf); for(const v of [.38,.82]) box(x1+1.6,x1+1.75,gy(x1+1.7,Z(v))-.2,W2-.55,Z(v)-.08,Z(v)+.08,wh); // 赤い 箱・東の 小さな 屋根
+      k.sign("トイレ",X(.24),C-.35,z1+.06,0,1.5,.46,"#0f5f9c"); k.sign("トイレ",x1+.06,C+.6,Z(.16),Math.PI/2,1.5,.46,"#0f5f9c"); },
+    // リフト券売り場（4号側）：小さな 小屋の 長い 辺に 窓口と 台、上に 看板
+    ticket(k){ const {X,Z,g,base,box,winZ,roofX,rc}=k, wl=0xd9d6cc, H=g+2.5; box(X(0),X(1),base,H,Z(0),Z(1),wl); roofX(X(0),X(1),Z(0),Z(1),H,.28,rc,wl,.4,.75);
+      for(const s of [-1,1]){ const z=s<0?Z(0):Z(1); for(const u of [.3,.7]){ winZ(X(u),g+1.35,z,s,1.25,.85,0x8b3a2e,k.GLASS); box(X(u)-.75,X(u)+.75,g+.78,g+.86,z,z+s*.38,0xe8e4da); } k.sign("リフト券売り場",X(.5),g+2.16,z+s*.07,s<0?Math.PI:0,3.3,.5,"#8b2f26"); } },
     // こい 赤の 急な 屋根の 小屋
     steepred(k){ const {X,Z,g,base,box,winX,winZ,roofX}=k, wl=0x8f8272, H=g+2.5; box(X(0),X(1),base,H,Z(0),Z(1),wl); roofX(X(0),X(1),Z(0),Z(1),H,.92,0x6b3038,wl,.5,.3); winX(X(1),g+1.4,0,1,1.4,1.1,0xd8d4c8,k.GLASS); winX(X(0),H+1.2,0,-1,1.0,.9,0xd8d4c8,k.GLASS); winZ(0,g+1.35,Z(0),-1,1.4,1.0,0xd8d4c8,k.GLASS); },
     // 物置：トタンの かべと 引き戸、ゆるい 屋根（色は 一覧の 屋根の 色）
@@ -5995,7 +5999,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     const e=new THREE.BufferGeometry(); e.setAttribute("position",new THREE.BufferAttribute(new Float32Array(HN*3),3));
     HERE.edge=new THREE.LineLoop(e,new THREE.LineBasicMaterial({color:0x1a73e8,transparent:true,opacity:.6,depthTest:false,depthWrite:false}));
     for(const m of [HERE.disc,HERE.edge]){ m.frustumCulled=false; m.renderOrder=12; m.visible=false; scene.add(m); } }
-  function hereVis(){ if(!HERE.dot) return; const v=HERE.on&&!follow&&!FR.on&&!RPL.on; if(HERE.dot.visible!==v) needDraw=true; HERE.dot.visible=v; HERE.disc.visible=HERE.edge.visible=v&&HERE.acc>0; }
+  function hereVis(){ if(!HERE.dot) return; const v=HERE.on&&!FR.on&&!RPL.on; if(HERE.dot.visible!==v) needDraw=true; HERE.dot.visible=v; HERE.disc.visible=HERE.edge.visible=v&&HERE.acc>0; }
   function here(mx,my,acc){ hereMk(); Object.assign(HERE,{on:true,mx,my,acc:acc||0});
     const p=P3(mx,my,0), r=Math.max(4,Math.min(250,acc||0))/M, A=HERE.disc.geometry.attributes.position, E=HERE.edge.geometry.attributes.position; // r：地図の px
     HERE.dot.position.set(p.x,p.y+3,p.z); A.setXYZ(0,p.x,p.y+1,p.z);
@@ -11481,7 +11485,19 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     setPowder(snowU.value?+store.get("powder12",PW0):0,false);
     snowLabel(); vis3d();
   }
+  // v888：滑った ルート（GPS の 記録）。滑った 所＝こい ピンクの 線、リフトと 歩き＝灰色の 細い 線。木や 尾根の かげは うすく すける
+  let trk=null;
+  function trackOff(){ if(!trk) return; const t=trk; trk=null; scene.remove(t.grp); dispose(t.grp); needDraw=true; t.close(); }
+  function trackPts(p){ const q=p.map((c,i)=>i&&i<p.length-1?[(p[i-1][0]+2*c[0]+p[i+1][0])/4,(p[i-1][1]+2*c[1]+p[i+1][1])/4]:c), out=[q[0]]; // 位置の ゆれを ならし、長い 間は 地面に そうように 点を 足す
+    for(let i=1;i<q.length;i++){ const a=q[i-1], b=q[i], n=Math.max(1,Math.min(200,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5))); for(let k=1;k<=n;k++) out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]); } return out; }
+  function trackShow(segs,close){ if(!xpFree()) return false; placeOff(); flyStop(); xpSet(false); const grp=new THREE.Group(); scene.add(grp);
+    trk={grp,close,segs:segs.map(s=>{ const run=s.k==="run", g=lineGeo(trackPts(s.p),2.4), part=(m,ro)=>{ const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.renderOrder=ro; grp.add(o); return m.uniforms.uOp; }, back=lineMat(run?0xd6006c:0x5b6b7c,run?1.5:.8,1); back.depthTest=false;
+      return {s,run,ops:[[part(back,9),run?.3:.2],[part(lineMat(0xffffff,run?3.2:1.9,1),10),.85],[part(lineMat(run?0xd6006c:0x5b6b7c,run?2:1,1),11),1]]}; })}; return true; }
+  function trackPick(i,sv){ if(!trk) return; const at=[]; for(const o of trk.segs){ const on=i<0||o.run&&o.s.i===i, k=on?(o.run?1:.75):.16; o.ops.forEach(([u,v])=>{ u.value=v*k; }); if(on) at.push(...o.s.p); }
+    if(at.length){ if(camera.aspect>1){ const X=at.map(p=>p[0]), Y=at.map(p=>p[1]), a=Math.min(...X), b=Math.max(...X), c=Math.min(...Y), d=Math.max(...Y), e=Math.max(b-a,d-c)*.14; at.push([a-e,c-e],[b+e,d+e]); } // 横長の 画面は 上下が せまいので、少し 引く
+      frameXY(at,750,300,sv?azSV():AZ); } needDraw=true; }
   function placeOff(){
+    trackOff();
     if(!guidePins)return;
     const g=guidePins;
     placeLook(g.look);
@@ -12115,7 +12131,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
     renderer.autoClear=ac; }
   controls.addEventListener("start",()=>{ tw=null; endFollow(); $("#m3dHint").classList.add("gone"); });
   // 確かめ用（アドレスに ?dbg3d のときだけ）：駅の場所と、カメラを置く
-  if(/[?&]dbg3d/.test(location.search)) window.__m3d={ri:()=>{ const o={core:0,xc:0,inst:0,other:0,n:0}, cs=new Set(chunks.map(c=>c.mesh)), xs=new Set(XC.map(c=>c.mesh).concat(Array.from(xActive,p=>p.mesh))); // しらべ用：見えている 三角形の 数
+  if(/[?&]dbg3d/.test(location.search)) window.__m3d={trk:()=>({here:!!(HERE.dot&&HERE.dot.visible),segs:trk&&trk.segs.map(o=>[o.s.k,+o.ops[2][0].value.toFixed(2)])}),ri:()=>{ const o={core:0,xc:0,inst:0,other:0,n:0}, cs=new Set(chunks.map(c=>c.mesh)), xs=new Set(XC.map(c=>c.mesh).concat(Array.from(xActive,p=>p.mesh))); // しらべ用：見えている 三角形の 数
       scene.traverseVisible(m=>{ if(!m.isMesh) return; const g=m.geometry, t=Math.min(g.drawRange.count,(g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)-g.drawRange.start)/3; o.n++;
         if(m.isInstancedMesh) o.inst+=t*m.count; else if(cs.has(m)) o.core+=t; else if(xs.has(m)) o.xc+=t; else o.other+=t; }); for(const k in o) o[k]=Math.round(o[k]); o.geo=renderer.info.memory.geometries; o.tex=renderer.info.memory.textures; return o; },xseam:()=>{ const E=new Map(), key=(p,a)=>Math.round(p[a*3]*100)+","+Math.round(p[a*3+2]*100)+","+Math.round(p[a*3+1]*100); let bad=0, flip=0, tot=0, open=0; const ex=[]; // しらべ用：かたまりの すき間・うら返し
     chunks.map(c=>c.mesh).concat(XC.map(c=>c.mesh),Array.from(xActive,p=>p.mesh)).forEach(m=>{ const g=m.geometry, dr=g.drawRange, I=g.index.array.slice(dr.start,Math.min(g.index.array.length,dr.start+dr.count)), p=g.attributes.position.array, cnt=new Map();
@@ -13009,7 +13025,7 @@ void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition
         const i=CAMS.findIndex(c=>c[0]===view);
         if(i>=0){ camIdx=i; camLabel(); baseOK=false; }
       }
-    }, home(ms){ if(!FR.on) home(ms); }, theme, playSeq, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, placeFocus, placeLook, placeOff, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
+    }, home(ms){ if(!FR.on) home(ms); }, theme, playSeq, refreshCourse, removeCourse, myChanged(){ edBuild(); }, namesChanged(){ buildSigns(); edBuild(); }, envChanged, endEdit:edEnd, startEdit:(id,tool)=>edStart(id,tool||"course"), here, hereOff, hereFocus, trackShow, trackPick, trackOff, placeFocus, placeLook, placeOff, elevAt:(x,y)=>elev(x,y), riderColors(){ if(RC3D) RIG.colors(RC3D.get()); needDraw=true; } };
 }
 return build3D;
 };

@@ -48,7 +48,11 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     assert.ok(near.d < 1);
     await place('cat-rest');
     await place('info-wc');
-    assert.match(await page.innerText('.pl-dialog'), /目印の4号乗り場/);
+    assert.match(await page.innerText('.pl-dialog'), /4号リフト乗り場のすぐ横[\s\S]*三角屋根/);
+    // v888：4号側の トイレと 券売り場は、利用者が 知らせた 建物（3Dの 建物の 一覧の 48 と 54）を さす
+    for (const [id, b] of [['wc', [791.15, 354.25]], ['ticket4', [792.75, 352.95]]]) assert.ok(src.includes(`[${b[0]},${b[1]},`), id + ' の 建物');
+    assert.equal(await page.evaluate(() => tohachiPlaces.nearest([791.15, 354.25]).id), 'wc');
+    assert.equal(await page.evaluate(() => tohachiPlaces.nearest([792.75, 352.95]).id), 'ticket4');
     await place('close');
     assert.equal(await page.evaluate(() => window.calls), 0);
     console.log('✓ トイレ一覧の直リンク、1号側の座標と4号側の目印、スカイバレイの設備');
@@ -94,7 +98,11 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
     await tap('#vShare');
     assert.equal(await page.isDisabled('#vSend'), true);
     await close();
-    await tap('#gpsX');
+    await tap('#gpsX'); // v888：✕ は カードを しまうだけ。やめる ときは「現在地オフ」
+    assert.equal(await page.evaluate(() => __gps.st().watch), true);
+    await tap('#gpsBtn');
+    await tap('#gpsOff');
+    assert.equal(await page.evaluate(() => __gps.st().watch), false);
     console.log('✓ GPS拒否時、共有前の確認、古い位置の共有防止');
     await page.waitForFunction(() => window.__m3d && document.querySelector('#m3dMsg').hidden);
     assert.equal(await page.locator('#onSiteBtn').count(), 0); // v879：「現在地」と 重なって いた「現地」は やめた。現地ガイドは メニューから
@@ -126,7 +134,7 @@ const { chromium } = require('playwright'), { serve } = require('./tohachi-body'
       if (id.startsWith('sv')) assert.match(await page.locator('.pl-dialog a').getAttribute('href'), /^https:\/\/skyvalley\.jp\//);
       await place('map-' + id);
       await visible('.pl-pin.pl-wc:first-child[data-place="info-' + id + '"]');
-      assert.equal(await page.locator('.pl-pin.pl-spot').count(), id === 'wc' ? 0 : 1);
+      assert.equal(await page.locator('.pl-pin.pl-spot').count(), 1);
       assert.equal(await page.locator('#areaSw [aria-pressed=true]').getAttribute('data-a'), id.startsWith('sv') ? 'sv' : 'tohachi');
       await tap('.pl-bar [data-place=list]');
     }
